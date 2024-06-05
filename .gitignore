@@ -82,7 +82,8 @@ vignettes/*.pdf
 .Renviron
 
 # pkgdown site
-docs/
+### Removed to support Github Pages
+# docs/
 
 # translation temp files
 po/*~
