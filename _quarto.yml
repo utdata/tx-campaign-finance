@@ -1,19 +1,36 @@
 project:
   type: website
+  output-dir: docs
 
 website:
   title: "tx-campaign-finance"
-  navbar:
-    left:
-      - href: index.qmd
-        text: Home
-      - 01-Import.qmd
+  repo-url: https://github.com/utdata/tx-campaign-finance
+  repo-actions: [edit, issue]
+  sidebar:
+    style: "floating"
+    search: true
+    tools:
+      - icon: github
+        menu:
+          - text: Source Code
+            href: https://github.com/utdata/tx-campaign-finance
+    contents:
+      - text: "Home"
+        href: index.qmd
+      - 01-cleaning.qmd
+      - 02-explore.qmd
+      # - section: "Layout"
+      #   contents:
+      #     - layout.qmd
+      #     - layout-knitr.qmd
+      #     - layout-jupyter.qmd
 
 format:
   html:
     theme: cosmo
     css: styles.css
     toc: true
+    df-print: paged
 
 
 

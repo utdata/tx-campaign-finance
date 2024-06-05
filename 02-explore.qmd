@@ -1,0 +1,94 @@
+---
+title: "Explore"
+---
+
+Here we work out code for next steps in analysis or cleaning.
+
+## Setup
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+```
+
+## Import
+
+Watch the number of records as we often run short data for testing. See [Cleaning](01-cleaning.qmd).
+
+```{r}
+cand <- read_rds("data-processed/cand.rds")
+expend <- read_rds("data-processed/expend.rds")
+cover <- read_rds("data-processed/cover.rds")
+```
+
+## Candidate for each expend
+
+```{r}
+expend |> glimpse()
+```
+
+And look at candidates
+
+```{r}
+cand |> glimpse()
+```
+
+## Peek at some examples
+
+
+```{r}
+cand |> slice_tail(n = 200)
+```
+
+```{r}
+expend |> slice_tail(n = 100)
+```
+
+### Look at one day
+
+```{r}
+expend |> 
+  filter(received_dt == "2024-04-04")
+```
+
+```{r}
+one_day <- cand |> 
+  filter(received_dt == "2024-04-04")
+
+one_day
+```
+
+Let's see if we can figure out how money gets to a specific candidate:
+
+```{r}
+one_day |> count(report_info_ident, sort = T)
+```
+
+
+```{r}
+border_health_pac_one_day <- one_day |> filter(report_info_ident == 100949412)
+
+border_health_pac_one_day
+```
+
+While there are names (candidate_name_last, candidate_name_first) there is no candidate filerID. This could cause some issues?
+
+```{r}
+border_health_pac_one_day |> select(contains("ident"))
+```
+
+Can I find these records in the expend data?
+
+
+```{r}
+expend |> filter(report_info_ident == "100949412")
+```
+
+```{r}
+
+```
+

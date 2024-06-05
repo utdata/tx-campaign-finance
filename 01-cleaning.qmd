@@ -1,0 +1,273 @@
+---
+title: "Cleaning"
+---
+
+## Goals
+
+To work out the process to download, import and prepare the Texas Campaign Finance system data to analyze in other contexts.
+
+Since we have a specific goal right now to document the cost of running a campaign, we might be selective in the data we use depending on size and complexity.
+
+- Can we import all the expenses files?
+- What other tables do we need to understand those expenses?
+
+## To download the data
+
+From the [Campaign Finance Database](https://www.ethics.state.tx.us/search/cf/) site:
+
+- Click on the left navigation item **Database of Campaign Finance Reports**.
+- Click on the link [Campaign Finance CSV Database (As of MM/DD/YYYY)](https://www.ethics.state.tx.us/data/search/cf/TEC_CF_CSV.zip) to download the data
+- Unzip the file and move the **contents** into `data-csf`.
+
+## Setup
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+```
+
+
+## Cleaning functions
+
+To reduce import errors I'm importing everything as text and then converting columns to dates or numbers as needed. I have to do the same action on many of these files and the column names are named well enough to do this through shared functions.
+
+Note the [record layout](https://ethics.state.tx.us/data/search/cf/CFS-ReadMe.txt) which is also saved here in the resources folder. 
+
+### Parse numbers and dates
+
+Here I find certain column names and convert them to numbers or dates as appropriate.
+
+```{r}
+convert_datatypes <- function(df) {
+  df |>
+    mutate(
+      across(matches("_amount|info_ident|info_id$"), parse_number),
+      across(ends_with("_dt"), ymd)
+    )
+}
+```
+
+### Remove info_only
+
+When a report is corrected, the new one is not removed. Instead the `info_only_flag` is changed to "Y". We remove those records so we don't double count things.
+
+```{r}
+remove_info_only <- function(df) {
+  df |> filter(info_only_flag != "Y")
+}
+```
+
+## Cover sheets
+
+### Import
+
+```{r}
+cover_raw <- read_csv(
+  "data-cfs/cover.csv",
+  col_type = list(.default = col_character())
+) |> clean_names()
+
+cover_raw |> nrow()
+```
+
+### Fix dates and corrections
+
+```{r}
+cover_fixes <- cover_raw |> convert_datatypes() |> remove_info_only()
+
+cover_fixes |> glimpse()
+```
+
+### Prep for export
+
+```{r}
+cover_export <- cover_fixes
+```
+
+## CandidateData
+
+### Import
+
+```{r}
+cand_raw <- read_csv(
+  "data-cfs/cand.csv",
+  col_type = list(.default = col_character())
+) |> clean_names()
+```
+
+### Fix dates and corrections
+
+```{r}
+cand_fixes <- cand_raw |> convert_datatypes() |> remove_info_only()
+
+cand_fixes |> glimpse()
+```
+
+
+### Select expend cols
+
+We hope to cull some variables we don't need.
+
+```{r}
+## Make sure you export the right data
+## Can add select() here to focus columns
+
+cand_export <- cand_fixes
+```
+
+## ExpendData
+
+### Import peek
+
+First a peek at the first file.
+
+**This uses the argument `n_max` to reduce the number of rows. Comment that argument for production.**
+
+```{r}
+expend_raw <- read_csv(
+  "data-cfs/expend_01.csv",
+  n_max = 1000,
+  # col_select = 1:5
+) |> clean_names()
+
+expend_raw |> glimpse()
+```
+### Iterate to import
+
+Then get a list of all expend files.
+
+```{r}
+expend_files_list <- list.files(
+    "data-cfs",
+    pattern = "^expend",
+    full.names = T
+  )
+
+expend_files_list
+```
+
+Then map over the list to import and combine them.
+
+**Note the `n_max` argument.**
+
+```{r}
+expend_all_raw <-  map(
+    expend_files_list,
+    read_csv,
+    # col_select = c(col_1, col_2),
+    # n_max = 10000,
+    col_type = list(.default = col_character()),
+    show_col_types = FALSE
+  ) |> 
+  list_rbind() |> 
+  clean_names()
+
+expend_all_raw |> 
+  nrow()
+```
+
+### Fix dates and corrections
+
+```{r}
+expend_all_raw_fixes <- expend_all_raw |> convert_datatypes() |> remove_info_only()
+
+expend_all_raw_fixes |> glimpse()
+```
+
+
+### Prep for export
+
+We hope to cull some variables we don't need.
+
+```{r}
+## Make sure you export the right data
+## Can add select() here to focus columns
+
+expend_export <- expend_all_raw_fixes
+```
+
+
+## ContribsData
+
+### Import peek
+
+```{r}
+contribs_raw <- read_csv(
+  "data-cfs/contribs_01.csv",
+  n_max = 1000,
+  # col_select = 1:5
+) |> clean_names()
+
+contribs_raw |> glimpse()
+
+```
+
+### Interate import
+
+**Note we exceed memory if we pull in all files**. If needed, I could write a function to filter the records after they are imported but before they are binded.
+
+Right now I'm pulling in only the most recent based on starting with "_8".
+
+
+```{r}
+contribs_files_list <- list.files(
+    "data-cfs",
+    pattern = "^contribs_8+",
+    full.names = T
+  )
+
+contribs_files_list
+```
+
+Then map over the list to import and combine them.
+
+**Note the `n_max` argument.**
+
+```{r}
+contribs_all_raw <-  map(
+    contribs_files_list,
+    read_csv,
+    # col_select = c(col_1, col_2),
+    # n_max = 10,
+    show_col_types = FALSE,
+    col_type = list(.default = col_character())
+  ) |> 
+  list_rbind() |> 
+  clean_names()
+
+contribs_all_raw |> 
+  nrow()
+
+contribs_all_raw
+```
+
+### Fix dates and corrections
+
+```{r}
+contribs_fixes <- contribs_all_raw |> convert_datatypes() |> remove_info_only()
+
+contribs_fixes |> glimpse()
+```
+
+
+### Prep for export
+
+```{r}
+contribs_export <- contribs_fixes
+```
+
+
+
+## Export
+
+```{r}
+cover_export |> write_rds("data-processed/cover.rds")
+cand_export |> write_rds("data-processed/cand.rds")
+expend_export |> write_rds("data-processed/expend.rds")
+contribs_export |> write_rds("data-processed/contribs.rds")
+```
+
