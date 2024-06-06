@@ -46,8 +46,6 @@ Here I find certain column names and convert them to numbers or dates as appropr
 convert_datatypes <- function(df) {
   df |>
     mutate(
-      # across(matches("_amount|info_ident|info_id$"), parse_number),
-      # across(ends_with("_dt"), ymd)
       across(matches("amount|InfoIdent|InfoId$"), parse_number),
       across(ends_with("Dt"), ymd)
     )
@@ -60,7 +58,6 @@ When a report is corrected, the new one is not removed. Instead the `info_only_f
 
 ```{r}
 remove_info_only <- function(df) {
-  # df |> filter(info_only_flag != "Y")
   df |> filter(infoOnlyFlag != "Y")
 }
 ```
