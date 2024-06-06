@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>tx-campaign-finance</title>
+<title>tx-campaign-finance - Notes</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -147,49 +147,49 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#questions-answers" id="toc-questions-answers" class="nav-link active" data-scroll-target="#questions-answers">Questions &amp; Answers</a>
-  <ul class="collapse">
-  <li><a href="#questions-for-ethics-commisison" id="toc-questions-for-ethics-commisison" class="nav-link" data-scroll-target="#questions-for-ethics-commisison">Questions for Ethics commisison</a></li>
-  <li><a href="#things-learned-from-matt-and-leila" id="toc-things-learned-from-matt-and-leila" class="nav-link" data-scroll-target="#things-learned-from-matt-and-leila">Things learned from Matt and Leila</a></li>
-  </ul></li>
+  <li><a href="#concepts" id="toc-concepts" class="nav-link active" data-scroll-target="#concepts">Concepts</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/resources/questions.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/resources/notes.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Notes</h1>
+</div>
 
 
 
-<section id="questions-answers" class="level1">
-<h1>Questions &amp; Answers</h1>
-<section id="questions-for-ethics-commisison" class="level2">
-<h2 class="anchored" data-anchor-id="questions-for-ethics-commisison">Questions for Ethics commisison</h2>
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Notes on how to summarize expenditures.</p>
+<ol type="1">
+<li>Figure out who your candidates are.
 <ul>
-<li>is there someone who can walk me through this database?
-<ul>
-<li>For more assistance with searching campaign finance reports please call Technical Support at 512-463-5800 Monday through Friday, 8:00AM - 5:00PM Central Time.</li>
+<li><a href="https://www.sos.texas.gov/elections/historical/elections-results-archive.shtml">Historical election results</a> from the Texas Secretary of State. Consider primary elections, general elections and runoffs if applicable.</li>
+<li><a href="https://redistrictingdatahub.org/state/texas/">Redistricting Hub</a> has data for past elections.</li>
 </ul></li>
-<li>I want to make sure I take into account spending by a pack specifically for a candidate. How can I ensure this? How do these expenditures work with cand.csv, expend.csv and cover.csv.</li>
-<li>I want to make sure I handle cover_ss.csv and cover_t.csv correctly.</li>
-<li>Are records in the <code>cands</code> file reflected in the <code>cover</code> “total_expend_amount” file?</li>
-<li>Do non-monetary contributions (services, etc) reflected in cover records?</li>
-</ul>
-</section>
-<section id="things-learned-from-matt-and-leila" class="level2">
-<h2 class="anchored" data-anchor-id="things-learned-from-matt-and-leila">Things learned from Matt and Leila</h2>
-<p>Matt Zdun and Leila Darwiche of the Houston Chronicle were very generous with their time to help me understand concepts around the database.</p>
-<p>Some interesting learnings from them:</p>
+<li>Figure out the candidates filerIdent
 <ul>
-<li>Leila noted the <code>info_only_flag</code> which is applied to a report after a correction is filed. We have to filter where this flag is Y so we don’t double-count anything.</li>
-<li>The cover data has the total contributions and expenditures for that report, so they have to be summed together. The cash on hand and loans are as of that report, so they should NOT be summed.</li>
-<li>We have to watch out for SPACs, where a candidate (usually a senator) creates a special purpose political action committee to run their campaign. There is a file spac.csv that describes these relationships.</li>
-<li>There is nothing in these files to indicate the candidate party or hometown. ballotpedia might be a source for this.</li>
-<li>There is a report type A1 which is money directly to a candidate. If we want to include services, we’ll have to figure that out.</li>
-</ul>
+<li></li>
+</ul></li>
+</ol>
+<section id="concepts" class="level2">
+<h2 class="anchored" data-anchor-id="concepts">Concepts</h2>
+<p>Perhaps we could get the cost for each candidate running for state rep in a given cycle, then get the median, then compare that media over time (adjusting for inflation.)</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->
@@ -580,4 +580,4 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/resources/questions.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/resources/notes.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

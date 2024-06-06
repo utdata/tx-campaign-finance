@@ -6,10 +6,9 @@ title: "Cleaning"
 
 To work out the process to download, import and prepare the Texas Campaign Finance system data to analyze in other contexts.
 
-Since we have a specific goal right now to document the cost of running a campaign, we might be selective in the data we use depending on size and complexity.
+> Since we have a specific goal right now to document the cost of running a campaign, we might be selective in the data we use depending on size and complexity.
 
-- Can we import all the expenses files?
-- What other tables do we need to understand those expenses?
+There is a [record layout](https://ethics.state.tx.us/data/search/cf/CFS-ReadMe.txt) for this data. (A copy is stored in this repo in the resources folder.) Since this is so useful, we don't use `clean_names()` upon import so our column variables will match what is in the record layout.
 
 ## To download the data
 
@@ -18,6 +17,8 @@ From the [Campaign Finance Database](https://www.ethics.state.tx.us/search/cf/) 
 - Click on the left navigation item **Database of Campaign Finance Reports**.
 - Click on the link [Campaign Finance CSV Database (As of MM/DD/YYYY)](https://www.ethics.state.tx.us/data/search/cf/TEC_CF_CSV.zip) to download the data
 - Unzip the file and move the **contents** into `data-csf`.
+
+Before doing any reporting, it is important to re-download the data and make note of your data date in your story. As reports are corrected, OLDER records are updated with the `infoOnlyFlag`.
 
 ## Setup
 
@@ -45,8 +46,10 @@ Here I find certain column names and convert them to numbers or dates as appropr
 convert_datatypes <- function(df) {
   df |>
     mutate(
-      across(matches("_amount|info_ident|info_id$"), parse_number),
-      across(ends_with("_dt"), ymd)
+      # across(matches("_amount|info_ident|info_id$"), parse_number),
+      # across(ends_with("_dt"), ymd)
+      across(matches("amount|InfoIdent|InfoId$"), parse_number),
+      across(ends_with("Dt"), ymd)
     )
 }
 ```
@@ -57,7 +60,8 @@ When a report is corrected, the new one is not removed. Instead the `info_only_f
 
 ```{r}
 remove_info_only <- function(df) {
-  df |> filter(info_only_flag != "Y")
+  # df |> filter(info_only_flag != "Y")
+  df |> filter(infoOnlyFlag != "Y")
 }
 ```
 
@@ -69,7 +73,7 @@ remove_info_only <- function(df) {
 cover_raw <- read_csv(
   "data-cfs/cover.csv",
   col_type = list(.default = col_character())
-) |> clean_names()
+)
 
 cover_raw |> nrow()
 ```
@@ -96,7 +100,7 @@ cover_export <- cover_fixes
 cand_raw <- read_csv(
   "data-cfs/cand.csv",
   col_type = list(.default = col_character())
-) |> clean_names()
+)
 ```
 
 ### Fix dates and corrections
@@ -131,8 +135,7 @@ First a peek at the first file.
 expend_raw <- read_csv(
   "data-cfs/expend_01.csv",
   n_max = 1000,
-  # col_select = 1:5
-) |> clean_names()
+)
 
 expend_raw |> glimpse()
 ```
@@ -163,8 +166,7 @@ expend_all_raw <-  map(
     col_type = list(.default = col_character()),
     show_col_types = FALSE
   ) |> 
-  list_rbind() |> 
-  clean_names()
+  list_rbind()
 
 expend_all_raw |> 
   nrow()
@@ -193,6 +195,8 @@ expend_export <- expend_all_raw_fixes
 
 ## ContribsData
 
+This is the biggest set of data ... too much for the memory of my machine.
+
 ### Import peek
 
 ```{r}
@@ -200,10 +204,9 @@ contribs_raw <- read_csv(
   "data-cfs/contribs_01.csv",
   n_max = 1000,
   # col_select = 1:5
-) |> clean_names()
+)
 
 contribs_raw |> glimpse()
-
 ```
 
 ### Interate import
@@ -236,8 +239,7 @@ contribs_all_raw <-  map(
     show_col_types = FALSE,
     col_type = list(.default = col_character())
   ) |> 
-  list_rbind() |> 
-  clean_names()
+  list_rbind()
 
 contribs_all_raw |> 
   nrow()

@@ -1,13 +1,23 @@
-# Questions & Answers
+# FAQ
 
 ## Questions for Ethics commisison
 
-- is there someone who can walk me through this database?
-    - For more assistance with searching campaign finance reports please call Technical Support at 512-463-5800 Monday through Friday, 8:00AM - 5:00PM Central Time.
-- I want to make sure I take into account spending by a pack specifically for a candidate. How can I ensure this? How do these expenditures work with cand.csv, expend.csv and cover.csv.
+There records search [starts here](https://ethics.state.tx.us/search/cf/). The database [record layout](https://ethics.state.tx.us/data/search/cf/CFS-ReadMe.txt).
+
+If you have questions about the data, you can cal Technical Support at 512-463-5800 Monday through Friday, 8:00AM - 5:00PM Central Time or email them at support@ethics.state.tx.us.
+
+## About the records
+
+- The cover.csv file has to 
+
+
+
+- I want to make sure I take into account spending by a pac specifically for a candidate. How can I ensure this? How do these expenditures work with cand.csv, expend.csv and cover.csv.
 - I want to make sure I handle cover_ss.csv and cover_t.csv correctly.
-- Are records in the `cands` file reflected in the `cover` "total_expend_amount" file?
+- Are records in the `cands` file reflected in the `cover` "total_expend_amount" file? If they don't contain totals, what are they for? CAN RELY ON SUBSEQUNT REPORT.
 - Do non-monetary contributions (services, etc) reflected in cover records?
+
+it is not an accounting system, it is a disclosure system.
 
 ## Things learned from Matt and Leila
 

@@ -1,0 +1,16 @@
+---
+title: "Notes"
+---
+
+Notes on how to summarize expenditures.
+
+1. Figure out who your candidates are. 
+    - [Historical election results](https://www.sos.texas.gov/elections/historical/elections-results-archive.shtml) from the Texas Secretary of State. Consider primary elections, general elections and runoffs if applicable.
+    - [Redistricting Hub](https://redistrictingdatahub.org/state/texas/) has data for past elections.
+2. Figure out the candidates filerIdent
+    - 
+
+
+## Concepts
+
+Perhaps we could get the cost for each candidate running for state rep in a given cycle, then get the median, then compare that media over time (adjusting for inflation.)
