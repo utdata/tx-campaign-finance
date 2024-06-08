@@ -1,0 +1,52 @@
+---
+title: "Proof of concept"
+---
+
+
+Let's find Greg Abbott's reports ...
+
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+```
+
+```{r}
+cover <-  read_rds("data-processed/cover.rds")
+spac <- read_csv("data-cfs/spacs.csv")
+filers <- read_csv("data-cfs/filers.csv")
+```
+
+## Find the candidate filerIdents
+
+```{r}
+filers |>
+  filter(str_detect(filerName, "Abbott"), filerTypeCd %in% c("COH", "JCOH"))  |>
+  select(filerIdent, filerTypeCd, filerName, filerNameFirst, filerNameLast) |> 
+  filter(filerNameFirst == "Greg")
+```
+
+Perhaps a better way is to search first and last names once I'm sure that will work well.
+
+### Find spac filerIdent
+
+```{r}
+spac |> filter(str_detect(spacFilerName, "Abbott")) |> 
+  select(spacPositionCd)
+```
+
+
+```{r}
+cover |> 
+  filter(filerIdent %in% c(
+    "00051153",
+    "00070352",
+    "00031088",
+    "00070352"
+  ))
+```
+

@@ -8,9 +8,13 @@ Notes on how to summarize expenditures.
     - [Historical election results](https://www.sos.texas.gov/elections/historical/elections-results-archive.shtml) from the Texas Secretary of State. Consider primary elections, general elections and runoffs if applicable.
     - [Redistricting Hub](https://redistrictingdatahub.org/state/texas/) has data for past elections.
 2. Figure out the candidates filerIdent
-    - 
+    - Make sure they don't have an spac, and if they do get that
+3. Perhaps add a variable of electionSeason based on the reporting dates?
+    - This would allow us to group totals by the election season.
+4. group by the filer and season, then sum the totals expenditures.
+
 
 
 ## Concepts
 
-Perhaps we could get the cost for each candidate running for state rep in a given cycle, then get the median, then compare that media over time (adjusting for inflation.)
+Perhaps we could get the cost for each candidate running for state rep in a given cycle, then get the median, then compare that median over time (adjusting for inflation.)
