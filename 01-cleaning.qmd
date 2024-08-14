@@ -40,7 +40,7 @@ Note the [record layout](https://ethics.state.tx.us/data/search/cf/CFS-ReadMe.tx
 
 ### Parse numbers and dates
 
-Here I find certain column names and convert them to numbers or dates as appropriate.
+This function will find certain column names and convert them to numbers or dates as appropriate.
 
 ```{r}
 convert_datatypes <- function(df) {
@@ -54,7 +54,7 @@ convert_datatypes <- function(df) {
 
 ### Remove info_only
 
-When a report is corrected, the new one is not removed. Instead the `info_only_flag` is changed to "Y". We remove those records so we don't double count things.
+When a report is corrected, the old record is not removed. Instead the `info_only_flag` is changed to "Y". This function will remove those records so we don't double count things.
 
 ```{r}
 remove_info_only <- function(df) {
@@ -63,6 +63,8 @@ remove_info_only <- function(df) {
 ```
 
 ## Cover sheets
+
+Cover sheets are the first several pages of a campaign finance filing and includes things like`totalContribAmount` and `totalExpendAmount`. This is an important file for us.
 
 ### Import
 
@@ -77,6 +79,8 @@ cover_raw |> nrow()
 
 ### Fix dates and corrections
 
+Here is use the convert_datatypes function to fix our nubmers and dates.
+
 ```{r}
 cover_fixes <- cover_raw |> convert_datatypes() |> remove_info_only()
 
@@ -90,6 +94,8 @@ cover_export <- cover_fixes
 ```
 
 ## CandidateData
+
+Candidate benefiting from a direct campaign expenditure.
 
 ### Import
 
@@ -108,7 +114,6 @@ cand_fixes <- cand_raw |> convert_datatypes() |> remove_info_only()
 cand_fixes |> glimpse()
 ```
 
-
 ### Select expend cols
 
 We hope to cull some variables we don't need.
@@ -121,6 +126,8 @@ cand_export <- cand_fixes
 ```
 
 ## ExpendData
+
+Expenditures - Schedules F/G/H/I. I think we consider these itemized expenses by the candidate?
 
 ### Import peek
 

@@ -44,7 +44,7 @@
     "href": "01-cleaning.html#cleaning-functions",
     "title": "Cleaning",
     "section": "Cleaning functions",
-    "text": "Cleaning functions\nTo reduce import errors I’m importing everything as text and then converting columns to dates or numbers as needed. I have to do the same action on many of these files and the column names are named well enough to do this through shared functions.\nNote the record layout which is also saved here in the resources folder.\n\nParse numbers and dates\nHere I find certain column names and convert them to numbers or dates as appropriate.\n\nconvert_datatypes &lt;- function(df) {\n  df |&gt;\n    mutate(\n      across(matches(\"amount|InfoIdent|InfoId$\"), parse_number),\n      across(ends_with(\"Dt\"), ymd)\n    )\n}\n\n\n\nRemove info_only\nWhen a report is corrected, the new one is not removed. Instead the info_only_flag is changed to “Y”. We remove those records so we don’t double count things.\n\nremove_info_only &lt;- function(df) {\n  df |&gt; filter(infoOnlyFlag != \"Y\")\n}",
+    "text": "Cleaning functions\nTo reduce import errors I’m importing everything as text and then converting columns to dates or numbers as needed. I have to do the same action on many of these files and the column names are named well enough to do this through shared functions.\nNote the record layout which is also saved here in the resources folder.\n\nParse numbers and dates\nHere I find certain column names and convert them to numbers or dates as appropriate.\n\nconvert_datatypes &lt;- function(df) {\n  df |&gt;\n    mutate(\n      across(matches(\"amount|InfoIdent|InfoId$\"), parse_number),\n      across(ends_with(\"Dt\"), ymd)\n    )\n}\n\n\n\nRemove info_only\nWhen a report is corrected, the old record is not removed. Instead the info_only_flag is changed to “Y”. We remove those records so we don’t double count things.\n\nremove_info_only &lt;- function(df) {\n  df |&gt; filter(infoOnlyFlag != \"Y\")\n}",
     "crumbs": [
       "Cleaning"
     ]
@@ -149,7 +149,7 @@
     "href": "resources/notes.html#concepts",
     "title": "Notes",
     "section": "Concepts",
-    "text": "Concepts\nPerhaps we could get the cost for each candidate running for state rep in a given cycle, then get the median, then compare that media over time (adjusting for inflation.)"
+    "text": "Concepts\nPerhaps we could get the cost for each candidate running for state rep in a given cycle, then get the median, then compare that median over time (adjusting for inflation.)"
   },
   {
     "objectID": "02-explore.html",
@@ -217,5 +217,19 @@
     "title": "About",
     "section": "",
     "text": "About this site\n\n1 + 1\n\n[1] 2"
+  },
+  {
+    "objectID": "02-proof-concept.html",
+    "href": "02-proof-concept.html",
+    "title": "Proof of concept",
+    "section": "",
+    "text": "Let’s find Greg Abbott’s reports …\nlibrary(tidyverse)\nlibrary(janitor)\ncover &lt;-  read_rds(\"data-processed/cover.rds\")\nspac &lt;- read_csv(\"data-cfs/spacs.csv\")\n\nRows: 491 Columns: 36\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (16): recordType, spacFilerIdent, spacFilerTypeCd, spacFilerName, spacFi...\ndbl (10): spactreasEffStartDt, spactreasEffStopDt, candidateEffStartDt, cand...\nlgl (10): candidateHoldOfficeDescr, candidateSeekOfficeCountyCd, candidateSe...\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\nfilers &lt;- read_csv(\"data-cfs/filers.csv\")\n\nWarning: One or more parsing issues, call `problems()` on your data frame for details,\ne.g.:\n  dat &lt;- vroom(...)\n  problems(dat)\n\n\nRows: 19237 Columns: 132\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr (97): recordType, filerIdent, filerTypeCd, filerName, unexpendContribFil...\ndbl (15): ctaSeekOfficePlace, filerPrimaryPhoneExt, filerHoldOfficeDistrict,...\nlgl (20): filerStreetCountyCd, filerStreetRegion, filerMailingCountyCd, file...\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message."
+  },
+  {
+    "objectID": "02-proof-concept.html#find-the-candidate-fileridents",
+    "href": "02-proof-concept.html#find-the-candidate-fileridents",
+    "title": "Proof of concept",
+    "section": "Find the candidate filerIdents",
+    "text": "Find the candidate filerIdents\n\nfilers |&gt;\n  filter(str_detect(filerName, \"Abbott\"), filerTypeCd %in% c(\"COH\", \"JCOH\"))  |&gt;\n  select(filerIdent, filerTypeCd, filerName, filerNameFirst, filerNameLast) |&gt; \n  filter(filerNameFirst == \"Greg\")\n\n\n  \n\n\n\nPerhaps a better way is to search first and last names once I’m sure that will work well.\n\nFind spac filerIdent\n\nspac |&gt; filter(str_detect(spacFilerName, \"Abbott\")) |&gt; \n  select(spacPositionCd)\n\n\n  \n\n\n\n\ncover |&gt; \n  filter(filerIdent %in% c(\n    \"00051153\",\n    \"00070352\",\n    \"00031088\",\n    \"00070352\"\n  ))"
   }
 ]
