@@ -3,7 +3,7 @@
 
 ### Custom Adds ###
 #
-data-cfs/
+data-cfs/*.csv
 data-processed/
 
 ### macOS ###

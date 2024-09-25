@@ -1,6 +1,9 @@
 project:
   type: website
   output-dir: docs
+  render: 
+    - "!01-duckdb-poc.qmd"
+
 
 website:
   title: "tx-campaign-finance"
