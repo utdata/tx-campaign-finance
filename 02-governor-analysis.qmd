@@ -1,0 +1,16 @@
+---
+title: "02-governor-analysis"
+---
+
+In this notebook, I'll use the governor spreadsheet we made to look at the cost over time and create a proof of concept that we can later apply to the other races.
+
+First, I'll load the libraries.
+
+```{r libraries}
+library(tidyverse)
+library(janitor)
+```
+
+## Import
+
+I'll import the 
