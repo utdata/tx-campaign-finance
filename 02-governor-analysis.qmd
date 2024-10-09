@@ -119,16 +119,16 @@ cover_cand_year
 
 ```{r}
 cover_cand_plot <- cover_cand_year |> 
+  filter(totalExpendAmount > 0) |> 
   group_by(election_year, name) |> 
-  summarize(total_expend = sum(totalExpendAmount)) |> 
-  filter(total_expend > 0)
+  summarize(total_expend = sum(totalExpendAmount))
 
 cover_cand_plot
 ```
 
 
 ```{r}
-ggplot(cover_cand_plot, aes(x = year, y = total_expend, group = name, color = name)) +
+ggplot(cover_cand_plot, aes(x = election_year, y = total_expend, group = name, color = name)) +
   geom_line(size = 1) +  # Line size
   geom_point(size = 2) +  # Points size
   labs(title = "Total Expenditures by Year for Each Candidate",
