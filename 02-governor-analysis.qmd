@@ -58,18 +58,18 @@ Now I'm going to merge the two dataframes so I get the candidates name on the co
 
 ```{r merge}
 governor_cand_new <- governor_cand |>
-  select(candidate_id, name)
+  select(candidate_id, name, general)
 
 cover_cand <- cover_cand |>
   left_join(governor_cand_new, by = c("filerIdent" = "candidate_id")) |> 
-  select(name, filerIdent, filedDt, totalExpendAmount, electionDt)
-
-cover_cand
+  select(name, filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, electionDt, general)
 ```
+
+Now I'm going to filter the data so we are only looking at the relevant years. (races 2010 to 2022)
 
 ```{r}
 cover_cand_filtered <- cover_cand |> 
-  filter(year(filedDt) >= 2009 & year(filedDt) <= 2022) #|> 
+  filter(year(filedDt) >= 2007 & year(filedDt) <= 2023) #|> 
   #group_by(electionDt, name) |> 
   #summarize(total_expend = sum(totalExpendAmount)) |> 
   #filter(total_expend > 0)
@@ -77,22 +77,30 @@ cover_cand_filtered <- cover_cand |>
 cover_cand_filtered
 ```
 
-There are years that aren't election years. To fix that, here is a function that finds the closest election year.
+There are years in the data that aren't election years. To fix that, here is a function that finds the closest election year.
 
 ```{r}
 get_closest_election_year <- function(dates) {
   valid_years <- c(2010, 2014, 2018, 2022)
   
   # Use sapply to apply the logic to each date
-  closest_years <- sapply(dates, function(dt) {
-    year_value <- year(dt)
-    
-    if (is.na(year_value)) {
-      return(NA)  # Return NA if year is NA
+  closest_years <- sapply(dates, function(date) {
+    if (is.na(date)) {
+      return(NA)  # Return NA if the input date is NA
     }
     
-    # Find the closest valid year
-    closest_year <- valid_years[which.min(abs(valid_years - year_value))]
+    year_value <- year(date)
+    
+    if (year_value <= 2011) {
+      closest_year <- 2010
+    } else if (year_value <= 2015) {
+      closest_year <- 2014
+    } else if (year_value <= 2019) {
+      closest_year <- 2018
+    } else {
+      closest_year <- 2022
+    }
+    
     return(closest_year)
   })
   
@@ -101,13 +109,13 @@ get_closest_election_year <- function(dates) {
 
 ```
 
-Now I'll apply the function. I am first trying to use electionDt, and then if that doesn't work, I'll use periodEndDt.
+Now I'll apply the function. I am first trying to use electionDt, and then if that doesn't work, I'll use filedDt (the date the report was filed).
 
 
 ```{r}
 cover_cand_year <- cover_cand_filtered |> 
   mutate(
-    election_year = case_when(
+    election = case_when(
       !is.na(electionDt) & year(electionDt) %in% c(2010, 2014, 2018, 2022) ~ year(electionDt),
       !is.na(electionDt) ~ get_closest_election_year(electionDt), # Use closest year if electionDt is not valid
       TRUE ~ get_closest_election_year(filedDt) # If electionDt is NA, use periodEndDt
@@ -117,10 +125,25 @@ cover_cand_year <- cover_cand_filtered |>
 cover_cand_year
 ```
 
+I'm realizing that there is a problem of some candidates raising money for an election year when they weren't running for governor. Thye were probably running for a different office. I'm going to do an inner join with the data from the governor_cand dataframe to fix this.
+
 ```{r}
-cover_cand_plot <- cover_cand_year |> 
-  filter(totalExpendAmount > 0) |> 
-  group_by(election_year, name) |> 
+cover_cand_new <- governor_cand |> 
+  select(name, year) |> 
+  # I want to keep the rows where the name and the year are the same in both dataframes
+  inner_join(cover_cand_year, by = c("name" = "name", "year" = "election")) |> 
+  rename(election = year)
+
+cover_cand_new
+```
+
+
+```{r}
+cover_cand_plot <- cover_cand_new |> 
+  distinct() |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  #filter(totalExpendAmount > 0) |> 
+  group_by(election, name) |> 
   summarize(total_expend = sum(totalExpendAmount))
 
 cover_cand_plot
@@ -128,7 +151,7 @@ cover_cand_plot
 
 
 ```{r}
-ggplot(cover_cand_plot, aes(x = election_year, y = total_expend, group = name, color = name)) +
+ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = name, color = name)) +
   geom_line(size = 1) +  # Line size
   geom_point(size = 2) +  # Points size
   labs(title = "Total Expenditures by Year for Each Candidate",
@@ -138,5 +161,43 @@ ggplot(cover_cand_plot, aes(x = election_year, y = total_expend, group = name, c
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
         legend.position = "right")  # Position legend
+```
+
+Now let's look at just peole who were in the general elections.
+
+```{r}
+cover_cand_plot_gen <- cover_cand_new |> 
+  distinct() |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  filter(#totalExpendAmount > 0,
+         str_detect(general, "y")) |> 
+  
+  group_by(election, name) |> 
+  summarize(total_expend = sum(totalExpendAmount))
+
+cover_cand_plot_gen
+```
+
+now i'll plot it
+
+```{r}
+ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, group = name, color = name)) +
+  geom_line(size = 1) +  # Line size
+  geom_point(size = 2) +  # Points size
+  labs(title = "Total Expenditures by Election for Each Candidate",
+       x = "Election",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Position legend
+```
+
+It seems strange to me that Greg Abbott didn't report anything? (it's kind of hard to see on the graph) in 2014 and 2018. I'm going to look back at the initial data to see what might be going one. I guess that's right.
+
+```{r}
+cover_cand |> 
+  filter(name == 'Greg Abbott',
+         year(filedDt) %in% c(2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018))
 ```
 
