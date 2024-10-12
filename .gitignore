@@ -2,8 +2,9 @@
 # Edit at https://www.toptal.com/developers/gitignore?templates=macos,r,windows
 
 ### Custom Adds ###
-#
+# Commits folders but not files
 data-cfs/*.csv
+!data-cfs/.gitkeep
 data-processed/
 !data-processed/.gitkeep
 
