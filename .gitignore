@@ -5,6 +5,7 @@
 #
 data-cfs/*.csv
 data-processed/
+!data-processed/.gitkeep
 
 ### macOS ###
 # General
