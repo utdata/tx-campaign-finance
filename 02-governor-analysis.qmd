@@ -36,6 +36,17 @@ cover$filerIdent <- as.numeric(cover$filerIdent)
 cover |> glimpse()
 ```
 
+Greg Abbott has some PACs that make him complicated to deal with. This probably isn't the best way, but the simplest way is to just change the filer IDs of the PACs to Greg Abbott's filer ID instead. So let's do that.
+
+```{r}
+cover <- cover |> 
+    mutate(filerIdent = case_when(
+    filerIdent == 70352 ~ 19652,
+    filerIdent == 51153 ~ 19652,
+    TRUE ~ filerIdent  # Keep the original value if no match
+  ))
+```
+
 
 Now I'll take the candidate IDs from governor_cand and put them into a vector to make them useful.
 
@@ -163,7 +174,7 @@ ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = name, color 
         legend.position = "right")  # Position legend
 ```
 
-Now let's look at just peole who were in the general elections.
+Now let's look at just people who were in the general elections.
 
 ```{r}
 cover_cand_plot_gen <- cover_cand_new |> 
@@ -193,7 +204,7 @@ ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, group = name, co
         legend.position = "right")  # Position legend
 ```
 
-It seems strange to me that Greg Abbott didn't report anything? (it's kind of hard to see on the graph) in 2014 and 2018. I'm going to look back at the initial data to see what might be going one. I guess that's right.
+It seems strange to me that Greg Abbott didn't report anything? (it's kind of hard to see on the graph) in 2014 and 2018. I'm going to look back at the initial data to see what might be going one. He must have had a different filer ID?
 
 ```{r}
 cover_cand |> 
@@ -201,3 +212,4 @@ cover_cand |>
          year(filedDt) %in% c(2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018))
 ```
 
+Okay. I went back up tot he top and saw that I changed the filer ID for Greg Abbott's PACs to his filer ID, and the problem is fixed, so if you were confused about what I was talking about, that's why. But now, Greg Abbott is just leaving everyone in the dust in terms of expenditures, so this is probably a problem across all candidates, which means we are going to have to pivot. 
