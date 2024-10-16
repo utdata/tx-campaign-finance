@@ -212,4 +212,4 @@ cover_cand |>
          year(filedDt) %in% c(2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018))
 ```
 
-Okay. I went back up tot he top and saw that I changed the filer ID for Greg Abbott's PACs to his filer ID, and the problem is fixed, so if you were confused about what I was talking about, that's why. But now, Greg Abbott is just leaving everyone in the dust in terms of expenditures, so this is probably a problem across all candidates, which means we are going to have to pivot. 
+Okay. I went back up to the top and changed the filer ID for Greg Abbott's PACs to his filer ID, and the problem is fixed, so if you were confused about what I was talking about, that's why. But now, Greg Abbott is just leaving everyone in the dust in terms of expenditures, so this is probably a problem across all candidates, which means we are going to have to pivot on how we are doing the spreadsheets. 
