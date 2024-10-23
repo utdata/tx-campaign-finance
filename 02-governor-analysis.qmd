@@ -36,44 +36,23 @@ cover$filerIdent <- as.numeric(cover$filerIdent)
 cover |> glimpse()
 ```
 
-Greg Abbott has some PACs that make him complicated to deal with. This probably isn't the best way, but the simplest way is to just change the filer IDs of the PACs to Greg Abbott's filer ID instead. So let's do that.
-
-```{r}
-cover <- cover |> 
-    mutate(filerIdent = case_when(
-    filerIdent == 70352 ~ 19652,
-    filerIdent == 51153 ~ 19652,
-    TRUE ~ filerIdent  # Keep the original value if no match
-  ))
-```
-
-
-Now I'll take the candidate IDs from governor_cand and put them into a vector to make them useful.
+Now I'll take the candidate IDs and SPAC ids from governor_cand and put them into a vector to make them useful.
 
 ```{r cand-ids}
-cand_ids <- as.vector(governor_cand$candidate_id)
+ids <- as.vector(c(governor_cand$candidate_id, governor_cand$spac_id))
 
-cand_ids
+ids <- ids[!is.na(ids)]
+
+ids
 ```
 
 Now that I have the candidate IDs in a vector, I'll create a new data frame that only contains rows with those IDs
 
 ```{r filter}
 cover_cand <- cover |>
-  filter(filerIdent %in% cand_ids)
+  filter(filerIdent %in% ids)
 
 cover_cand
-```
-
-Now I'm going to merge the two dataframes so I get the candidates name on the cover_cand dataframe.
-
-```{r merge}
-governor_cand_new <- governor_cand |>
-  select(candidate_id, name, general)
-
-cover_cand <- cover_cand |>
-  left_join(governor_cand_new, by = c("filerIdent" = "candidate_id")) |> 
-  select(name, filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, electionDt, general)
 ```
 
 Now I'm going to filter the data so we are only looking at the relevant years. (races 2010 to 2022)
@@ -136,21 +115,61 @@ cover_cand_year <- cover_cand_filtered |>
 cover_cand_year
 ```
 
-I'm realizing that there is a problem of some candidates raising money for an election year when they weren't running for governor. Thye were probably running for a different office. I'm going to do an inner join with the data from the governor_cand dataframe to fix this.
+Now I'm going to merge the two dataframes so I get the candidates name on the cover_cand_year dataframe.
+
+```{r merge}
+# First, select relevant columns from governor_cand
+governor_cand_new <- governor_cand |>
+  select(candidate_id, spac_id, name, general, year)
+
+# Join based on candidate_id and year first, then spac_id and year if no match
+cover_cand_merged <- cover_cand_year |>
+  left_join(governor_cand_new, by = c("filerIdent" = "candidate_id", "election" = "year"), suffix = c("", "_spac")) |>
+  
+  # Now join on spac_id and year for rows where name is still missing
+  left_join(governor_cand_new, by = c("filerIdent" = "spac_id", "election" = "year"), suffix = c("", "_spac")) |>
+  
+  # Use coalesce to fill in missing values
+  mutate(
+    name = coalesce(name, name_spac),   # Prioritize candidate_id match over spac_id
+    general = coalesce(general, general_spac)
+  ) |>
+  
+  # Group by filerIdent and fill in missing names where possible
+  group_by(filerIdent) |>
+  mutate(
+    name = first(na.omit(name)),    # Use the first non-NA name within each group
+    general = first(na.omit(general))  # Same for general
+  ) |>
+  ungroup() |>
+  
+  # Select final columns and remove .spac suffix columns
+  select(name, filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, electionDt, election, general) |>
+  
+  # Drop duplicates that happened in the merge
+  distinct()
+
+# Check the final structure
+cover_cand_merged |> glimpse()
+
+
+```
+
+I'm also realizing that there is a problem of some candidates raising money for an election year when they weren't running for governor. They were probably running for a different office. I'm going to do an inner join with the data from the governor_cand dataframe to fix this.
 
 ```{r}
-cover_cand_new <- governor_cand |> 
+cover_cand_merged <- governor_cand_new |> 
   select(name, year) |> 
   # I want to keep the rows where the name and the year are the same in both dataframes
-  inner_join(cover_cand_year, by = c("name" = "name", "year" = "election")) |> 
+  inner_join(cover_cand_merged, by = c("name" = "name", "year" = "election")) |> 
   rename(election = year)
 
-cover_cand_new
+cover_cand_merged |> glimpse()
 ```
 
 
 ```{r}
-cover_cand_plot <- cover_cand_new |> 
+cover_cand_plot <- cover_cand_merged |> 
   distinct() |> 
   filter(!is.na(totalExpendAmount)) |> 
   #filter(totalExpendAmount > 0) |> 
@@ -177,7 +196,7 @@ ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = name, color 
 Now let's look at just people who were in the general elections.
 
 ```{r}
-cover_cand_plot_gen <- cover_cand_new |> 
+cover_cand_plot_gen <- cover_cand_merged |> 
   distinct() |> 
   filter(!is.na(totalExpendAmount)) |> 
   filter(#totalExpendAmount > 0,
@@ -204,12 +223,4 @@ ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, group = name, co
         legend.position = "right")  # Position legend
 ```
 
-It seems strange to me that Greg Abbott didn't report anything? (it's kind of hard to see on the graph) in 2014 and 2018. I'm going to look back at the initial data to see what might be going one. He must have had a different filer ID?
-
-```{r}
-cover_cand |> 
-  filter(name == 'Greg Abbott',
-         year(filedDt) %in% c(2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018))
-```
-
-Okay. I went back up to the top and changed the filer ID for Greg Abbott's PACs to his filer ID, and the problem is fixed, so if you were confused about what I was talking about, that's why. But now, Greg Abbott is just leaving everyone in the dust in terms of expenditures, so this is probably a problem across all candidates, which means we are going to have to pivot on how we are doing the spreadsheets. 
+Even though I checked for associated PACs for each candidate, there's still a lot of people who are showing that they raised close to no money. Not sure what's up with that. Also Rick Perry is being included in 2022 when he wasn't in the general election. The problem seems to be occurring in the merge, but I'm not sure how to fix it. 
