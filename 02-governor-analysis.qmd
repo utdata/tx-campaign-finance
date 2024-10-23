@@ -17,7 +17,8 @@ library(DT)
 I'll import and glimpse the data now.
 
 ```{r import}
-cover <-  read_rds("data-processed/cover.rds")
+cover <-  read_rds("data-processed/cover.rds") |> 
+  filter(infoOnlyFlag == "N")
 governor_cand <- read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vTT1Sft0Yuw_BnaGZ9aqwY0iLEOKASjNZF5-4634gmHWqUiAM34GqCA9MMHzH7sqtiY-Q1VnsdngozR/pub?output=csv') |> clean_names()
 ```
 
@@ -33,15 +34,13 @@ To get the candidate IDs to match, I'll convert the filer IDs in cover to number
 ```{r}
 cover$filerIdent <- as.numeric(cover$filerIdent)
 
-cover |> glimpse()
+cover
 ```
 
 Now I'll take the candidate IDs and SPAC ids from governor_cand and put them into a vector to make them useful.
 
 ```{r cand-ids}
-ids <- as.vector(c(governor_cand$candidate_id, governor_cand$spac_id))
-
-ids <- ids[!is.na(ids)]
+ids <- as.vector(c(governor_cand$filer_id))
 
 ids
 ```
@@ -120,52 +119,23 @@ Now I'm going to merge the two dataframes so I get the candidates name on the co
 ```{r merge}
 # First, select relevant columns from governor_cand
 governor_cand_new <- governor_cand |>
-  select(candidate_id, spac_id, name, general, year)
+  select(candidate_id, candidate, filer_id, filer, year, general, party)
+
+cover_cand_select <- cover_cand_year |> 
+  select(filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, election)
 
 # Join based on candidate_id and year first, then spac_id and year if no match
-cover_cand_merged <- cover_cand_year |>
-  left_join(governor_cand_new, by = c("filerIdent" = "candidate_id", "election" = "year"), suffix = c("", "_spac")) |>
-  
-  # Now join on spac_id and year for rows where name is still missing
-  left_join(governor_cand_new, by = c("filerIdent" = "spac_id", "election" = "year"), suffix = c("", "_spac")) |>
-  
-  # Use coalesce to fill in missing values
-  mutate(
-    name = coalesce(name, name_spac),   # Prioritize candidate_id match over spac_id
-    general = coalesce(general, general_spac)
-  ) |>
-  
-  # Group by filerIdent and fill in missing names where possible
-  group_by(filerIdent) |>
-  mutate(
-    name = first(na.omit(name)),    # Use the first non-NA name within each group
-    general = first(na.omit(general))  # Same for general
-  ) |>
-  ungroup() |>
-  
-  # Select final columns and remove .spac suffix columns
-  select(name, filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, electionDt, election, general) |>
-  
-  # Drop duplicates that happened in the merge
-  distinct()
+cover_cand_merged <- cover_cand_select |>
+  left_join(governor_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
+  filter(!is.na(candidate)) |> 
+  select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general)
 
 # Check the final structure
-cover_cand_merged |> glimpse()
-
+cover_cand_merged
 
 ```
 
-I'm also realizing that there is a problem of some candidates raising money for an election year when they weren't running for governor. They were probably running for a different office. I'm going to do an inner join with the data from the governor_cand dataframe to fix this.
-
-```{r}
-cover_cand_merged <- governor_cand_new |> 
-  select(name, year) |> 
-  # I want to keep the rows where the name and the year are the same in both dataframes
-  inner_join(cover_cand_merged, by = c("name" = "name", "year" = "election")) |> 
-  rename(election = year)
-
-cover_cand_merged |> glimpse()
-```
+Now I'
 
 
 ```{r}
@@ -173,7 +143,7 @@ cover_cand_plot <- cover_cand_merged |>
   distinct() |> 
   filter(!is.na(totalExpendAmount)) |> 
   #filter(totalExpendAmount > 0) |> 
-  group_by(election, name) |> 
+  group_by(election, candidate) |> 
   summarize(total_expend = sum(totalExpendAmount))
 
 cover_cand_plot
@@ -181,19 +151,20 @@ cover_cand_plot
 
 
 ```{r}
-ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = name, color = name)) +
+ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = candidate, color = candidate)) +
   geom_line(size = 1) +  # Line size
   geom_point(size = 2) +  # Points size
   labs(title = "Total Expenditures by Year for Each Candidate",
        x = "Year",
        y = "Total Money Spent") +
   scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
         legend.position = "right")  # Position legend
 ```
 
-Now let's look at just people who were in the general elections.
+you can't really tell anything from that chart. Let's look at just people who were in the general elections.
 
 ```{r}
 cover_cand_plot_gen <- cover_cand_merged |> 
@@ -202,7 +173,7 @@ cover_cand_plot_gen <- cover_cand_merged |>
   filter(#totalExpendAmount > 0,
          str_detect(general, "y")) |> 
   
-  group_by(election, name) |> 
+  group_by(election, candidate) |> 
   summarize(total_expend = sum(totalExpendAmount))
 
 cover_cand_plot_gen
@@ -211,16 +182,50 @@ cover_cand_plot_gen
 now i'll plot it
 
 ```{r}
-ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, group = name, color = name)) +
+ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, group = candidate, color = candidate)) +
   geom_line(size = 1) +  # Line size
   geom_point(size = 2) +  # Points size
   labs(title = "Total Expenditures by Election for Each Candidate",
        x = "Election",
        y = "Total Money Spent") +
   scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
         legend.position = "right")  # Position legend
 ```
 
-Even though I checked for associated PACs for each candidate, there's still a lot of people who are showing that they raised close to no money. Not sure what's up with that. Also Rick Perry is being included in 2022 when he wasn't in the general election. The problem seems to be occurring in the merge, but I'm not sure how to fix it. 
+Now I want to see how much each party has spent over time. 
+
+```{r}
+cover_cand_plot_party <- cover_cand_merged |> 
+  distinct() |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  #filter(totalExpendAmount > 0) |> 
+  group_by(election, party) |> 
+  summarize(total_expend = sum(totalExpendAmount))
+
+cover_cand_plot_party
+```
+
+```{r}
+ggplot(cover_cand_plot_party, aes(x = election, y = total_expend, group = party, color = party)) +
+  geom_line(size = 1) +  # Line size
+  geom_point(size = 2) +  # Points size
+  labs(title = "Total Expenditures by Election for Each Party",
+       x = "Election",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
+  scale_color_manual(values = c("R" = "red", 
+                                "D" = "blue", 
+                                "G" = "green", 
+                                "L" = "gold", 
+                                "I" = "purple")) +  # Customize colors
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Position legend
+
+```
+
+
