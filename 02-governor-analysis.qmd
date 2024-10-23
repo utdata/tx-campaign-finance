@@ -10,6 +10,7 @@ First, I'll load the libraries.
 library(tidyverse)
 library(janitor)
 library(DT)
+library(plotly)
 ```
 
 ## Import
@@ -135,7 +136,7 @@ cover_cand_merged
 
 ```
 
-Now I'
+Now I'll create a new data frame for plotting.
 
 
 ```{r}
@@ -149,9 +150,10 @@ cover_cand_plot <- cover_cand_merged |>
 cover_cand_plot
 ```
 
+Now I'll actually plot it. There are so many people on this one that it was really really small with a legend, so I did a fancy plotly chart.
 
 ```{r}
-ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = candidate, color = candidate)) +
+p <- ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = candidate, color = candidate)) +
   geom_line(size = 1) +  # Line size
   geom_point(size = 2) +  # Points size
   labs(title = "Total Expenditures by Year for Each Candidate",
@@ -161,7 +163,11 @@ ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = candidate, c
   scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
-        legend.position = "right")  # Position legend
+        legend.position = "none")  # Remove legend
+
+# Convert ggplot to plotly for interactive tooltips
+ggplotly(p, tooltip = c("x", "y", "color"))  # Show tooltips with x (election), y (total_expend), and candidate
+
 ```
 
 you can't really tell anything from that chart. Let's look at just people who were in the general elections.
