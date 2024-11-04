@@ -136,7 +136,7 @@ cover_cand_merged
 
 ```
 
-Now I'll create a new data frame for plotting.
+Now I'll create a new dataframe for plotting.
 
 
 ```{r}
