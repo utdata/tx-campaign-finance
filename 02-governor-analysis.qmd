@@ -153,9 +153,8 @@ cover_cand_plot
 Now I'll actually plot it. There are so many people on this one that it was really really small with a legend, so I did a fancy plotly chart.
 
 ```{r}
-p <- ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = candidate, color = candidate)) +
-  geom_line(size = 1) +  # Line size
-  geom_point(size = 2) +  # Points size
+p <- ggplot(cover_cand_plot, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
   labs(title = "Total Expenditures by Year for Each Candidate",
        x = "Year",
        y = "Total Money Spent") +
@@ -163,10 +162,10 @@ p <- ggplot(cover_cand_plot, aes(x = election, y = total_expend, group = candida
   scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
-        legend.position = "none")  # Remove legend
+        legend.position = "right")  # Show legend for candidate
 
 # Convert ggplot to plotly for interactive tooltips
-ggplotly(p, tooltip = c("x", "y", "color"))  # Show tooltips with x (election), y (total_expend), and candidate
+ggplotly(p, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
 
 ```
 
@@ -188,9 +187,8 @@ cover_cand_plot_gen
 now i'll plot it
 
 ```{r}
-ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, group = candidate, color = candidate)) +
-  geom_line(size = 1) +  # Line size
-  geom_point(size = 2) +  # Points size
+p <- ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
   labs(title = "Total Expenditures by Election for Each Candidate",
        x = "Election",
        y = "Total Money Spent") +
@@ -198,7 +196,11 @@ ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, group = candidat
   scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
-        legend.position = "right")  # Position legend
+        legend.position = "right")  # Position legend to the right
+
+# Convert ggplot to Plotly for interactive tooltips
+ggplotly(p, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+
 ```
 
 Now I want to see how much each party has spent over time. 
@@ -231,7 +233,28 @@ ggplot(cover_cand_plot_party, aes(x = election, y = total_expend, group = party,
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
         legend.position = "right")  # Position legend
-
 ```
 
+Here's this one as a grouped bar chart too
+
+```{r}
+p <- ggplot(cover_cand_plot_party, aes(x = election, y = total_expend, fill = party)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by party
+  labs(title = "Total Expenditures by Election for Each Party",
+       x = "Election",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
+  scale_fill_manual(values = c("R" = "red", 
+                               "D" = "blue", 
+                               "G" = "green", 
+                               "L" = "gold", 
+                               "I" = "purple")) +  # Customize colors for parties
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Position legend to the right
+
+# Convert ggplot to Plotly for interactive tooltips
+ggplotly(p, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and party
+```
 
