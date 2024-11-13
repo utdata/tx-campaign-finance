@@ -38,7 +38,7 @@ cover$filerIdent <- as.numeric(cover$filerIdent)
 cover
 ```
 
-Now I'll take the candidate IDs and SPAC ids from governor_cand and put them into a vector to make them useful.
+Now I'll take the candidate IDs from governor_cand and put them into a vector to make them useful.
 
 ```{r cand-ids}
 ids <- as.vector(c(governor_cand$filer_id))
@@ -141,7 +141,7 @@ Now I'll create a new dataframe for plotting.
 
 ```{r}
 cover_cand_plot <- cover_cand_merged |> 
-  distinct() |> 
+  #distinct() |> 
   filter(!is.na(totalExpendAmount)) |> 
   #filter(totalExpendAmount > 0) |> 
   group_by(election, candidate) |> 
@@ -173,7 +173,7 @@ you can't really tell anything from that chart. Let's look at just people who we
 
 ```{r}
 cover_cand_plot_gen <- cover_cand_merged |> 
-  distinct() |> 
+  #distinct() |> 
   filter(!is.na(totalExpendAmount)) |> 
   filter(#totalExpendAmount > 0,
          str_detect(general, "y")) |> 
@@ -207,7 +207,6 @@ Now I want to see how much each party has spent over time.
 
 ```{r}
 cover_cand_plot_party <- cover_cand_merged |> 
-  distinct() |> 
   filter(!is.na(totalExpendAmount)) |> 
   #filter(totalExpendAmount > 0) |> 
   group_by(election, party) |> 
