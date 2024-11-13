@@ -63,7 +63,7 @@ I'll prepare the data first.
 ```{r}
 house_bar_all <- house |> 
   filter(!is.na(totalExpendAmount)) |> 
-  group_by(election, candidate) |> 
+  group_by(election, candidate, district) |> 
   summarize(total_expend = sum(totalExpendAmount))
 
 house_bar_all |> glimpse()
@@ -72,7 +72,8 @@ house_bar_all |> glimpse()
 Now I'll make the grouped bar chart.
 
 ```{r}
-house_bar_all_chart <- ggplot(house_bar_all, aes(x = election, y = total_expend, fill = candidate)) +
+# Ensure `district` is in your data frame
+house_bar_all_chart <- ggplot(house_bar_all, aes(x = election, y = total_expend, fill = candidate, text = paste("District:", district))) +
   geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
   labs(title = "Total Expenditures by Year for Each Candidate",
        x = "Year",
@@ -84,7 +85,7 @@ house_bar_all_chart <- ggplot(house_bar_all, aes(x = election, y = total_expend,
         legend.position = "right")  # Show legend for candidate
 
 # Convert ggplot to plotly for interactive tooltips
-ggplotly(house_bar_all_chart, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+ggplotly(house_bar_all_chart, tooltip = c("x", "y", "fill", "text"))  # Show tooltips with x (election), y (total_expend), candidate, and district
 ```
 
 
@@ -96,7 +97,7 @@ I'll prepare the data first.
 house_bar_gen <- house |> 
   filter(!is.na(totalExpendAmount)) |> 
   filter(str_detect(general, "y")) |> 
-  group_by(election, candidate) |> 
+  group_by(election, candidate, district) |> 
   summarize(total_expend = sum(totalExpendAmount))
 
 house_bar_gen |> glimpse()
@@ -105,7 +106,7 @@ house_bar_gen |> glimpse()
 Now I'll plot it.
 
 ```{r house-bar-gen-plot}
-house_bar_gen_chart <- ggplot(house_bar_gen, aes(x = election, y = total_expend, fill = candidate)) +
+house_bar_gen_chart <- ggplot(house_bar_gen, aes(x = election, y = total_expend, fill = candidate, text = paste("District:", district))) +
   geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
   labs(title = "Total Expenditures by Year for Each Candidate",
        x = "Year",
@@ -117,7 +118,8 @@ house_bar_gen_chart <- ggplot(house_bar_gen, aes(x = election, y = total_expend,
         legend.position = "right")  # Show legend for candidate
 
 # Convert ggplot to plotly for interactive tooltips
-ggplotly(house_bar_gen_chart, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+ggplotly(house_bar_gen_chart, tooltip = c("x", "y", "fill", "text"))  # Show tooltips with x (election), y (total_expend), candidate, and district
+
 ```
 
 This chart is still equally crazy. Let's try one more thing. I'm only going to look at candidates that actually won the primary (they were not a write-in candidate).
@@ -128,7 +130,7 @@ I'll prepare the data first.
 house_bar_gen_2 <- house |> 
   filter(!is.na(totalExpendAmount)) |> 
   filter(general == "y") |> 
-  group_by(election, candidate) |> 
+  group_by(election, candidate, district) |> 
   summarize(total_expend = sum(totalExpendAmount))
 
 house_bar_gen_2 |> glimpse()
@@ -137,7 +139,7 @@ house_bar_gen_2 |> glimpse()
 Now I'll plot it.
 
 ```{r}
-house_bar_gen_chart_2 <- ggplot(house_bar_gen_2, aes(x = election, y = total_expend, fill = candidate)) +
+house_bar_gen_chart_2 <- ggplot(house_bar_gen_2, aes(x = election, y = total_expend, fill = candidate, text = paste("District:", district))) +
   geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
   labs(title = "Total Expenditures by Year for Each Candidate",
        x = "Year",
@@ -149,7 +151,7 @@ house_bar_gen_chart_2 <- ggplot(house_bar_gen_2, aes(x = election, y = total_exp
         legend.position = "right")  # Show legend for candidate
 
 # Convert ggplot to plotly for interactive tooltips
-ggplotly(house_bar_gen_chart_2, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+ggplotly(house_bar_gen_chart_2, tooltip = c("x", "y", "fill", "text"))  # Show tooltips with x (election), y (total_expend), candidate, and district
 ```
 
 That really does not look any better. I'm just going to move on.
@@ -161,10 +163,11 @@ First, I'll prepare the data.
 ```{r}
 house_sep_bar_charts <- house |>
   filter(!is.na(totalExpendAmount)) |>
-  select(election, candidate, totalExpendAmount) |>
-  arrange(election, desc(totalExpendAmount))
+  group_by(candidate, election, district) |>
+  summarize(total_expend = sum(totalExpendAmount)) |> 
+  arrange(election, desc(total_expend))
 
-house_sep_bar_charts
+house_sep_bar_charts |> head()
 ```
 
 Now I'll make the bar charts.
@@ -174,10 +177,12 @@ Now I'll make the bar charts.
 for (year in unique(house_sep_bar_charts$election)) {
   plot <- plot_ly(
     data = house_sep_bar_charts |> filter(election == year),
-    x = ~totalExpendAmount,
+    x = ~total_expend,
     y = ~candidate,
     type = 'bar',
-    orientation = 'h'
+    orientation = 'h',
+    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),  # Custom tooltip without extra trace
+    hoverinfo = 'none'  # Disable default hoverinfo (trace name, etc.)
   ) |>
     layout(
       title = paste("Candidate Spending in Election", year),
@@ -191,3 +196,44 @@ for (year in unique(house_sep_bar_charts$election)) {
 ```
 
 That works, though it's not in descending order. I'm not sure why, because I sorted the data frame. I'll get help with that.
+
+I'm going to repeat that but only look at candidates that made it to the general election.
+
+First, I'll prepare the data.
+
+```{r}
+house_sep_bar_charts_gen <- house |>
+  filter(!is.na(totalExpendAmount)) |>
+  filter(general == "y") |> 
+  group_by(candidate, election, district) |>
+  summarize(total_expend = sum(totalExpendAmount)) |> 
+  arrange(election, desc(total_expend))
+
+house_sep_bar_charts_gen |> head()
+```
+
+Now I'll plot it.
+
+```{r}
+# Loop over each election year and print each plot
+for (year in unique(house_sep_bar_charts_gen$election)) {
+  plot <- plot_ly(
+    data = house_sep_bar_charts_gen |> filter(election == year),
+    x = ~total_expend,
+    y = ~candidate,
+    type = 'bar',
+    orientation = 'h',
+    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),  # Custom tooltip without extra trace
+    hoverinfo = 'none'  # Disable default hoverinfo (trace name, etc.)
+  ) |>
+    layout(
+      title = paste("Candidate Spending in Election", year),
+      xaxis = list(title = "Total Spending (in dollars)"),
+      yaxis = list(title = "Candidate")
+    )
+  
+  # Print each chart
+  print(plot)
+}
+```
+

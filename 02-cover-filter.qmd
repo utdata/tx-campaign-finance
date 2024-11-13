@@ -130,7 +130,7 @@ Now I'm going to merge the two dataframes so I get the candidates name on the co
 ```{r merge}
 # First, select relevant columns from governor_cand
 house_cand_new <- house_cand |>
-  select(candidate_id, candidate, filer_id, filer, year, general, party)
+  select(candidate_id, candidate, filer_id, filer, year, general, party, district)
 
 cover_cand_select <- cover_cand_year |> 
   select(filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, election)
@@ -139,7 +139,7 @@ cover_cand_select <- cover_cand_year |>
 cover_cand_merged <- cover_cand_select |>
   left_join(house_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
   filter(!is.na(candidate)) |> 
-  select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general)
+  select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general, district)
 
 # Check the final structure
 cover_cand_merged
