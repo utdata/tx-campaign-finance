@@ -1,0 +1,193 @@
+---
+title: "03-house-analysis"
+---
+
+In this notebook, I'm going to create charts using the house-cover file I made in the last notebook.
+
+First, I'll import the libraries
+
+```{r libraries}
+library(tidyverse)
+library(janitor)
+library(DT)
+library(plotly)
+```
+
+
+Now, I'll import and glimpse the data
+
+```{r import}
+house <- read_rds('data-processed/house-cover.rds')
+
+house |> glimpse()
+```
+
+The first chart I'm going to make is a line chart with total spending for all candidates summed over each cycle.
+
+I have to prepare the data first. I'll group by cycle and sum the spending.
+
+```{r line-chart-prep}
+house_line_chart <- house |> 
+  filter(!is.na(totalExpendAmount)) |>
+  group_by(election) |> 
+  summarise(total_spending = sum(totalExpendAmount)) |>
+  arrange(election)
+
+house_line_chart
+```
+
+Now I'll create the line chart.
+
+```{r line-chart}
+line_plot <- plot_ly(
+  data = house_line_chart,
+  x = ~election,
+  y = ~total_spending,
+  type = 'scatter',
+  mode = 'lines+markers'
+) |>
+  layout(
+    title = "Total Spending Over Elections",
+    xaxis = list(title = "Election Year"),
+    yaxis = list(title = "Total Spending (in dollars)"),
+    hovermode = "x unified"
+  )
+
+line_plot
+```
+
+Now I'm going to make a grouped bar chart with all the candidates spending over all election cycles.
+
+I'll prepare the data first.
+
+```{r}
+house_bar_all <- house |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  group_by(election, candidate) |> 
+  summarize(total_expend = sum(totalExpendAmount))
+
+house_bar_all |> glimpse()
+```
+
+Now I'll make the grouped bar chart.
+
+```{r}
+house_bar_all_chart <- ggplot(house_bar_all, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
+  labs(title = "Total Expenditures by Year for Each Candidate",
+       x = "Year",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024)) +  # Set specific x-axis labels
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Show legend for candidate
+
+# Convert ggplot to plotly for interactive tooltips
+ggplotly(house_bar_all_chart, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+```
+
+
+That's pretty crazy. I'm going to do that but only look at candidates that made it to the general election.
+
+I'll prepare the data first.
+
+```{r house-bar-general}
+house_bar_gen <- house |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  filter(str_detect(general, "y")) |> 
+  group_by(election, candidate) |> 
+  summarize(total_expend = sum(totalExpendAmount))
+
+house_bar_gen |> glimpse()
+```
+
+Now I'll plot it.
+
+```{r house-bar-gen-plot}
+house_bar_gen_chart <- ggplot(house_bar_gen, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
+  labs(title = "Total Expenditures by Year for Each Candidate",
+       x = "Year",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024)) +  # Set specific x-axis labels
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Show legend for candidate
+
+# Convert ggplot to plotly for interactive tooltips
+ggplotly(house_bar_gen_chart, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+```
+
+This chart is still equally crazy. Let's try one more thing. I'm only going to look at candidates that actually won the primary (they were not a write-in candidate).
+
+I'll prepare the data first.
+
+```{r}
+house_bar_gen_2 <- house |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  filter(general == "y") |> 
+  group_by(election, candidate) |> 
+  summarize(total_expend = sum(totalExpendAmount))
+
+house_bar_gen_2 |> glimpse()
+```
+
+Now I'll plot it.
+
+```{r}
+house_bar_gen_chart_2 <- ggplot(house_bar_gen_2, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
+  labs(title = "Total Expenditures by Year for Each Candidate",
+       x = "Year",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024)) +  # Set specific x-axis labels
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Show legend for candidate
+
+# Convert ggplot to plotly for interactive tooltips
+ggplotly(house_bar_gen_chart_2, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+```
+
+That really does not look any better. I'm just going to move on.
+
+I'm now going to make a horizontal bar chart for each election showing all the candidates for that cycle.
+
+First, I'll prepare the data.
+
+```{r}
+house_sep_bar_charts <- house |>
+  filter(!is.na(totalExpendAmount)) |>
+  select(election, candidate, totalExpendAmount) |>
+  arrange(election, desc(totalExpendAmount))
+
+house_sep_bar_charts |> glimpse()
+```
+
+Now I'll make the bar charts.
+
+```{r}
+# Loop over each election year and print each plot
+for (year in unique(house_sep_bar_charts$election)) {
+  plot <- plot_ly(
+    data = house_sep_bar_charts |> filter(election == year),
+    x = ~totalExpendAmount,
+    y = ~candidate,
+    type = 'bar',
+    orientation = 'h'
+  ) |>
+    layout(
+      title = paste("Candidate Spending in Election", year),
+      xaxis = list(title = "Total Spending (in dollars)"),
+      yaxis = list(title = "Candidate")
+    )
+  
+  # Print each chart
+  print(plot)
+}
+```
+
+That works, though it's not in descending order. I'm not sure why, because I sorted the data frame. I'll get help with that.
