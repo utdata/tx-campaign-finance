@@ -164,7 +164,7 @@ house_sep_bar_charts <- house |>
   select(election, candidate, totalExpendAmount) |>
   arrange(election, desc(totalExpendAmount))
 
-house_sep_bar_charts |> glimpse()
+house_sep_bar_charts
 ```
 
 Now I'll make the bar charts.
