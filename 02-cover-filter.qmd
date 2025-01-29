@@ -48,6 +48,7 @@ ids <- as.vector(c(house_cand$filer_id))
 ids |> glimpse()
 ```
 
+
 Now that I have the candidate IDs in a vector, I'll create a new data frame that only contains rows with those IDs
 
 ```{r filter}
@@ -61,7 +62,7 @@ Now I'm going to filter the data so we are only looking at the relevant years. (
 
 ```{r}
 cover_cand_filtered <- cover_cand |> 
-  filter(year(filedDt) >= 2009 & year(filedDt) <= 2024) #|> 
+  filter(year(filedDt) >= 2011 & year(filedDt) <= 2025) #|> 
   #group_by(electionDt, name) |> 
   #summarize(total_expend = sum(totalExpendAmount)) |> 
   #filter(total_expend > 0)
@@ -73,7 +74,7 @@ There are years in the data that aren't election years. To fix that, here is a f
 
 ```{r}
 get_closest_election_year <- function(dates) {
-  valid_years <- c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024)
+  valid_years <- c(2012, 2014, 2016, 2018, 2020, 2022, 2024)
   
   # Use sapply to apply the logic to each date
   closest_years <- sapply(dates, function(date) {
@@ -83,9 +84,7 @@ get_closest_election_year <- function(dates) {
     
     year_value <- year(date)
     
-    if (year_value <= 2010) {
-      closest_year <- 2010
-    } else if (year_value <= 2012) {
+    if (year_value <= 2012) {
       closest_year <- 2012
     } else if (year_value <= 2014) {
       closest_year <- 2014
@@ -120,7 +119,8 @@ cover_cand_year <- cover_cand_filtered |>
       !is.na(electionDt) ~ get_closest_election_year(electionDt), # Use closest year if electionDt is not valid
       TRUE ~ get_closest_election_year(filedDt) # If electionDt is NA, use periodEndDt
     )
-  )
+  ) |> 
+  filter(election > 2010)
 
 cover_cand_year
 ```
@@ -143,6 +143,16 @@ cover_cand_merged <- cover_cand_select |>
 
 # Check the final structure
 cover_cand_merged
+```
+
+```{r}
+cover_cand_missing <- cover_cand_year |>
+  left_join(house_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
+  filter(is.na(candidate)) |> 
+  # just looking a fewer cols
+  select(6:8, filedDt, electionDt, 129:135)
+
+cover_cand_missing
 
 ```
 
