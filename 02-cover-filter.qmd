@@ -145,14 +145,20 @@ cover_cand_merged <- cover_cand_select |>
 cover_cand_merged
 ```
 
+Now I'm going to investigate which candidates got NA as a candidate name after the merge.
+
 ```{r}
 cover_cand_missing <- cover_cand_year |>
   left_join(house_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
   filter(is.na(candidate)) |> 
   # just looking a fewer cols
-  select(6:8, filedDt, electionDt, 129:135)
+  select(6:8, filedDt, electionDt, 129:135) |> 
+  distinct(filerIdent, filerName, election)
 
-cover_cand_missing
+cover_cand_missing |> 
+  head(10)
+
+cover_cand_missing |> write_csv("data-processed/na_candidates.csv")
 
 ```
 

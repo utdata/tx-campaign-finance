@@ -203,19 +203,24 @@ Now I'll make the bar charts.
 ```{r}
 # Loop over each election year and print each plot
 for (year in unique(house_sep_bar_charts$election)) {
+  top_10 <- house_sep_bar_charts |> 
+    filter(election == year) |> 
+    arrange(desc(total_expend)) |>  # Ensure proper sorting
+    head(10)  # Select top 10 candidates by spending
+  
   plot <- plot_ly(
-    data = house_sep_bar_charts |> filter(election == year),
+    data = top_10,
     x = ~total_expend,
-    y = ~candidate,
+    y = ~reorder(candidate, total_expend),  # Ensure proper ordering in the plot
     type = 'bar',
     orientation = 'h',
-    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),  # Custom tooltip without extra trace
-    hoverinfo = 'none'  # Disable default hoverinfo (trace name, etc.)
+    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),
+    hoverinfo = 'none'
   ) |>
     layout(
-      title = paste("Candidate Spending in Election", year),
+      title = paste("Top 10 Candidate Spending in Election", year),
       xaxis = list(title = "Total Spending (in dollars)"),
-      yaxis = list(title = "Candidate")
+      yaxis = list(title = "Candidate", categoryorder = "total ascending")  # Ensure sorting in plot
     )
   
   # Print each chart

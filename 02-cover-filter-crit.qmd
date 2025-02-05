@@ -301,26 +301,17 @@ house_cand_new |>
 
 Now I'm trying to find out why we have more rows after the join.
 
-I'm looking at the house candidate file. Where is a candidate listed more than once in a year.
+DONE. I'm looking at the house candidate file. Where is a candidate listed more than once in a year. 
 
 ```{r}
 house_cand_new |> 
-  count(filer_id, year, sort = T) |> 
+  count(filer_id, filer, year, sort = T) |> 
   filter(n > 1)
-
-# this instance has a filer_id with more than one name
-# this is likely an error
-house_cand_new |> 
-  filter(filer_id == 86212, year == 2022)
-
-# this seems fine. primary vs general
-house_cand_new |> 
-  filter(filer_id == 31496, year == 2016)
 ```
 
 #### Compare candidate_id, filer_id
 
-OK, these are cases where there might be different PACs for the candidate, so that makes sense.
+DONE. OK, these are cases where there might be different PACs for the candidate, so that makes sense.
 
 ```{r}
 house_cand |> 
@@ -329,7 +320,7 @@ house_cand |>
 
 #### Differing candidate names
 
-Cases where a filer_id has more than one version of a candidate name. Since we control house_cand, can we make these consistent?
+DONE. Cases where a filer_id has more than one version of a candidate name. Since we control house_cand, can we make these consistent?
 
 ```{r}
 # get the list of ids that have different candidate names
