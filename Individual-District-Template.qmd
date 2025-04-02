@@ -23,7 +23,7 @@ library(janitor)
 import and glimpse the data
 
 ```{r import}
-house <- read_rds('data-processed/house-cover-2.rds')
+house <- read_rds('data-processed/house-cover.rds')
 
 house |> glimpse()
 ```
