@@ -17,6 +17,8 @@ to filter the campaign finance data to only include those candidates.
 This process can be seen in 02-cover-filter.qmd, and the analysis of the data and our visualizations
 can be seen in 03-analysis.qmd. 
 
+We made overall charts and template charts for each district that are created within their own GitHub pages. 
+
 We also tested our concept first by looking at campaign finance reports for Texas governor instead from 2012
 to 2024 since that was significantly less data to look at. This analysis can be seen in 02-governor-analysis.qmd
 
