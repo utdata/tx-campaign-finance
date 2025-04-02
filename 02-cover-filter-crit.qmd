@@ -1,0 +1,347 @@
+---
+title: "02-cover-filter"
+---
+
+In this notebook, I'll be filtering the big cover file down to just the house candidates.
+
+First, I'll load the libraries
+
+::: callout
+- use new labels for setup, the rest you can leave.
+- use some markdown headlines.
+- call it setup so it will run automatically
+- add warning and message false
+:::
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+library(DT)
+library(plotly)
+```
+
+Next, I'll load the data
+
+```{r import}
+cover <-  read_rds("data-processed/cover.rds") |> 
+  filter(infoOnlyFlag == "N")
+
+house_cand <- read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vTT1Sft0Yuw_BnaGZ9aqwY0iLEOKASjNZF5-4634gmHWqUiAM34GqCA9MMHzH7sqtiY-Q1VnsdngozR/pub?gid=1834892433&single=true&output=csv') |> clean_names()
+```
+
+I'll glimpse both datasets to make sure everything looks right.
+
+```{r}
+glimpse(cover)
+```
+
+```{r}
+glimpse(house_cand)
+```
+
+To get the candidate IDs to match, I'll convert the filer IDs in cover to numbers, which will also remove the extra zeros
+
+::: callout
+This isn't wrong, but I would use tidyverse methods of mutate and parse_number.
+:::
+
+```{r}
+cover$filerIdent <- as.numeric(cover$filerIdent)
+
+# cover <- cover |> mutate(filerIdent = parse_number(filerIdent))
+
+cover
+```
+
+::: callout
+Again, not wrong, but a little more than you need. 
+
+- You can just pull the column into an object. No need for as.vector or c.
+- You do have duplicate ids. Could use unique or distinct depending.
+- pull() is usful to create vectors.
+- **I did notice an NA in the list**. Should there be any? Perhaps there were candidate that never filed with TEC?
+
+:::
+
+Now I'll take the candidate IDs from house_cand and put them into a vector to make them useful.
+
+```{r cand-ids}
+ids <- as.vector(c(house_cand$filer_id))
+
+ids |> glimpse()
+
+ids_2 <- house_cand$filer_id
+ids_3 <- unique(house_cand$filer_id)
+ids_crit <- house_cand |> distinct(filer_id) |> pull()
+```
+
+Now that I have the candidate IDs in a vector, I'll create a new data frame that only contains rows with those IDs
+
+```{r filter}
+cover_cand <- cover |>
+  filter(filerIdent %in% ids)
+
+cover_cand
+```
+
+::: callout-important
+This one might need a little work as we end up with election dates in 2008.
+:::
+
+
+Now I'm going to filter the data so we are only looking at the relevant years. (races 2012 to 2024)
+
+```{r}
+cover_cand_filtered <- cover_cand |> 
+  filter(year(filedDt) >= 2009 & year(filedDt) <= 2024) #|> 
+  #group_by(electionDt, name) |> 
+  #summarize(total_expend = sum(totalExpendAmount)) |> 
+  #filter(total_expend > 0)
+
+## this perhaps shows some records that need to be excluded.
+cover_cand_filtered |>
+  filter(electionDt < "2010-01-01") |> 
+  select(ends_with("Dt"))
+```
+
+::: callout
+Again, I don't think this is wrong, just a little overcomplicated.
+
+I approached it a little differently. In short I checked if the year of the date is even, and if not add 1. See below.
+:::
+
+There are years in the data that aren't election years. To fix that, here is a function that finds the closest election year.
+
+```{r}
+get_closest_election_year <- function(dates) {
+  valid_years <- c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024)
+  
+  # Use sapply to apply the logic to each date
+  closest_years <- sapply(dates, function(date) {
+    if (is.na(date)) {
+      return(NA)  # Return NA if the input date is NA
+    }
+    
+    year_value <- year(date)
+    
+    if (year_value <= 2010) {
+      closest_year <- 2010
+    } else if (year_value <= 2012) {
+      closest_year <- 2012
+    } else if (year_value <= 2014) {
+      closest_year <- 2014
+    } else if (year_value <= 2016) {
+      closest_year <- 2016
+    } else if (year_value <= 2018) {
+      closest_year <- 2018
+    } else if (year_value <= 2020) {
+      closest_year <- 2020
+    } else if (year_value <= 2022) {
+      closest_year <- 2022
+    } else {
+      closest_year <- 2024
+    }
+    
+    return(closest_year)
+  })
+  
+  return(closest_years)
+}
+
+```
+
+Now I'll apply the function. I am first trying to use electionDt, and then if that doesn't work, I'll use filedDt (the date the report was filed).
+
+
+```{r}
+cover_cand_year <- cover_cand_filtered |> 
+  mutate(
+    election = case_when(
+      !is.na(electionDt) & year(electionDt) %in% c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024) ~ year(electionDt),
+      !is.na(electionDt) ~ get_closest_election_year(electionDt), # Use closest year if electionDt is not valid
+      TRUE ~ get_closest_election_year(filedDt) # If electionDt is NA, use periodEndDt
+    )
+  )
+
+cover_cand_year |> count(filedDt, electionDt, election)
+```
+
+## Crit set election year
+
+- If electionDt is not NA
+  - check if electionDt is even (divisable by 2 without a remainder)
+    - If yes, use the year of electionDt. If no, add 1 to electionDt
+- If electionDt is NA
+  - check if fileDt is even (divisable by 2 without a remainder)
+    - If yes, use the year of fileDt If no, add 1 to fileDt
+
+```{r}
+cover_cand_filtered |> 
+  mutate(
+    election_crit = case_when(
+      !is.na(electionDt) & ((year(electionDt) %% 2) == 0) ~ year(electionDt),
+      !is.na(electionDt) & ((year(electionDt) %% 2) != 0) ~ year(electionDt) + 1,
+      is.na(electionDt) & ((year(filedDt) %% 2) == 0) ~ year(filedDt),
+      is.na(electionDt) & ((year(filedDt) %% 2) != 0) ~ year(filedDt) + 1,
+      .default = NA
+    )
+  ) |> 
+  count(filedDt, electionDt, election_crit)
+```
+
+::: callout-warning
+
+Here I'm worried because we end up with more rows than we started and have a warning about too many joins. If we are just pulling over house_cand information for reference, I think we should end up with the same number of rows.
+
+This could be because
+- ~~we are just selecting certain columns and there is a different one that differentiates it.~~ I've looked at this and I don't think it is an issue?
+- could there be multiple matches because of errors in the candidate file?
+- Also, why do we have 5k+ records with no candidate name?
+
+_I think this is because of errors in our house_cand file._.
+
+:::
+
+
+Now I'm going to merge the two dataframes so I get the candidates name on the cover_cand_year dataframe.
+
+```{r merge}
+# First, select relevant columns from governor_cand
+house_cand_new <- house_cand |>
+  select(candidate_id, candidate, filer_id, filer, year, general, party, district)
+
+cover_cand_select <- cover_cand_year |> 
+  select(filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, election)
+
+# Join based on candidate_id and year first, then spac_id and year if no match
+cover_cand_merged <- cover_cand_select |>
+  left_join(house_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
+  # crit - this next line scares me. why?
+  filter(!is.na(candidate)) |> 
+  select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general, district)
+
+# Check the final structure
+cover_cand_merged
+
+```
+
+## Crit testing merge
+
+### Why "dulplicate" rows
+
+This might not be a problem, but I'm exploring ...
+
+These are cover records where when looking at just these variables (as we do in the merge above), there are duplicate rows. This appears this way because we are not including the variable that is different. This might be OK, we just need to make sure we understand why.
+
+```{r}
+cover_cand_year |> 
+  # from cover_cand_select list above
+  count(filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, election, sort = T) |> 
+  filter(n > 1)
+```
+
+Here we peek at a set of "duplicate" records. This exmaples has different reportTypeCd1.
+
+```{r}
+cover_cand_year |> 
+  filter(
+    filerIdent == 62755,
+    filedDt == "2009-03-23"
+  )
+```
+
+I guess it is OK to have these "duplicate" rows because they appear just to be different filings.
+
+### Why is join bigger?
+
+We tart with 17,916 rows in cover_cand_year, but after the merge have 18,036 (this is before we remove blank candidate names, which either part of the issue or another one.)
+
+#### Blank candidate names
+
+We are getting merges that have NO candidate name because they are not in our spreadsheet for that particular year. **We need to check if this is an error.**
+
+Here I find those rows (after merge) that didn't get a candidate name from our house_cand list.
+
+```{r}
+cover_cand_missing <- cover_cand_year |>
+  left_join(house_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
+  filter(is.na(candidate)) |> 
+  # just looking a fewer cols
+  select(6:8, filedDt, electionDt, 129:135)
+
+cover_cand_missing
+```
+
+An examples: Mr. Miller filed covers in 2010 but he's not in our spreadsheet for that year. 
+
+```{r}
+cover_cand_missing |> 
+  filter(filerIdent == 15447)
+
+house_cand_new |> 
+  filter(filer_id == 15447)
+  
+```
+
+Donaldson has records above from 2010 and 2014 (at least), but is not in our spreadsheet for those years.
+
+```{r}
+cover_cand_missing |> 
+  filter(filerIdent == 20045)
+
+house_cand_new |> 
+  filter(filer_id == 20045)
+```
+
+#### Where are extra rows
+
+Now I'm trying to find out why we have more rows after the join.
+
+DONE. I'm looking at the house candidate file. Where is a candidate listed more than once in a year. 
+
+```{r}
+house_cand_new |> 
+  count(filer_id, filer, year, sort = T) |> 
+  filter(n > 1)
+```
+
+#### Compare candidate_id, filer_id
+
+DONE. OK, these are cases where there might be different PACs for the candidate, so that makes sense.
+
+```{r}
+house_cand |> 
+  filter(candidate_id != filer_id)
+```
+
+#### Differing candidate names
+
+DONE. Cases where a filer_id has more than one version of a candidate name. Since we control house_cand, can we make these consistent?
+
+```{r}
+# get the list of ids that have different candidate names
+dupe_cands <- house_cand |> 
+  distinct(candidate_id, candidate) |> 
+  count(candidate_id, sort = T) |> 
+  filter(n > 1) |> 
+  pull(candidate_id)
+
+# filter based on that list and get distinct to see them
+house_cand |> filter(candidate_id %in% dupe_cands) |> 
+  arrange(candidate_id) |> 
+  distinct(candidate_id, candidate)
+```
+
+> End crit look
+
+
+Now I'll export the data as an rds.
+
+```{r export}
+cover_cand_merged |> write_rds("data-processed/house-cover.rds")
+```
+
