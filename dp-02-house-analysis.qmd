@@ -1,12 +1,19 @@
 ---
-title: "03-house-analysis"
+title: "House Analysis v1"
+author: "Aislyn Gaddis"
 ---
+
+> Christian thinks this was Aislyn's first look. Need to check if this is needed.
 
 In this notebook, I'm going to create charts using the house-cover file I made in the last notebook.
 
 First, I'll import the libraries
 
 ```{r libraries}
+#| label: setup
+#| message: false
+#| warning: false
+
 library(tidyverse)
 library(janitor)
 library(DT)

@@ -1,12 +1,19 @@
 ---
-title: "02-governor-analysis"
+title: "Governor analysis"
+author: "Aislyn Gaddis"
 ---
+
+> Christian thinks this was Aislyn initial exploration. Need to check/decide if this is needed.
 
 In this notebook, I'll use the governor spreadsheet we made to look at the cost over time and create a proof of concept that we can later apply to the other races.
 
 First, I'll load the libraries.
 
 ```{r libraries}
+#| label: setup
+#| message: false
+#| warning: false
+
 library(tidyverse)
 library(janitor)
 library(DT)

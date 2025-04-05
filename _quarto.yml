@@ -5,8 +5,10 @@ project:
     - "*.qmd"
     - "!x-*.qmd"
     - "!dr-*.qmd"
-    - "!dp-*.qmd"
-    # - "!pr-*.qmd"
+    # - "!dp-*.qmd"
+    - "!pr-*.qmd"
+  post-render:
+    - pr-district-render.R
 
 
 website:
@@ -24,8 +26,7 @@ website:
     contents:
       - text: "Home"
         href: index.qmd
-      - 01-cleaning.qmd
-      - 02-explore.qmd
+      - auto: "*.qmd"
 
 format:
   html:

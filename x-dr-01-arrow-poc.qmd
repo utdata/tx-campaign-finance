@@ -1,5 +1,6 @@
 ---
 title: "Arrow POC"
+author: "Christian McDonald"
 ---
 
 Developing a proof of concept to analyze these larger-than-memory datasets using arrow. This is based on things I learned at posit::conf(2024) in [Big Data in R with Arrow](https://posit-conf-2024.github.io/arrow/).

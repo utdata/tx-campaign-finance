@@ -1,14 +1,19 @@
 ---
-title: "overall analysis template"
+title: "Overall House Analysis"
+author: "Yasmin Garcia"
 ---
 
-# Overall House Elections Analysis: Candidate Representation and Spending Trends
+> Pretty sure this is Yasmin. Need to check
 
 ## Setup:
 
 import the libraries
 
 ```{r libraries}
+#| label: setup
+#| message: false
+#| warning: false
+
 library(tidyverse)
 library(janitor)
 library(plotly)

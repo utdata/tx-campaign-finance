@@ -1,5 +1,6 @@
 ---
 title: "Explore"
+author: "Christian McDonald"
 ---
 
 Here we work out code for next steps in analysis or cleaning.

@@ -7,6 +7,10 @@ In this notebook, I'll be filtering the big cover file down to just the house ca
 First, I'll load the libraries
 
 ```{r libraries}
+#| label: setup
+#| message: false
+#| warning: false
+
 library(tidyverse)
 library(janitor)
 library(DT)
@@ -48,6 +52,7 @@ ids <- as.vector(c(house_cand$filer_id))
 ids |> glimpse()
 ```
 
+
 Now that I have the candidate IDs in a vector, I'll create a new data frame that only contains rows with those IDs
 
 ```{r filter}
@@ -61,7 +66,7 @@ Now I'm going to filter the data so we are only looking at the relevant years. (
 
 ```{r}
 cover_cand_filtered <- cover_cand |> 
-  filter(year(filedDt) >= 2009 & year(filedDt) <= 2024) #|> 
+  filter(year(filedDt) >= 2011 & year(filedDt) <= 2025) #|> 
   #group_by(electionDt, name) |> 
   #summarize(total_expend = sum(totalExpendAmount)) |> 
   #filter(total_expend > 0)
@@ -73,7 +78,7 @@ There are years in the data that aren't election years. To fix that, here is a f
 
 ```{r}
 get_closest_election_year <- function(dates) {
-  valid_years <- c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024)
+  valid_years <- c(2012, 2014, 2016, 2018, 2020, 2022, 2024)
   
   # Use sapply to apply the logic to each date
   closest_years <- sapply(dates, function(date) {
@@ -83,9 +88,7 @@ get_closest_election_year <- function(dates) {
     
     year_value <- year(date)
     
-    if (year_value <= 2010) {
-      closest_year <- 2010
-    } else if (year_value <= 2012) {
+    if (year_value <= 2012) {
       closest_year <- 2012
     } else if (year_value <= 2014) {
       closest_year <- 2014
@@ -120,7 +123,8 @@ cover_cand_year <- cover_cand_filtered |>
       !is.na(electionDt) ~ get_closest_election_year(electionDt), # Use closest year if electionDt is not valid
       TRUE ~ get_closest_election_year(filedDt) # If electionDt is NA, use periodEndDt
     )
-  )
+  ) |> 
+  filter(election > 2010)
 
 cover_cand_year
 ```
@@ -130,7 +134,7 @@ Now I'm going to merge the two dataframes so I get the candidates name on the co
 ```{r merge}
 # First, select relevant columns from governor_cand
 house_cand_new <- house_cand |>
-  select(candidate_id, candidate, filer_id, filer, year, general, party)
+  select(candidate_id, candidate, filer_id, filer, year, general, party, district)
 
 cover_cand_select <- cover_cand_year |> 
   select(filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, election)
@@ -139,10 +143,34 @@ cover_cand_select <- cover_cand_year |>
 cover_cand_merged <- cover_cand_select |>
   left_join(house_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
   filter(!is.na(candidate)) |> 
-  select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general)
+  select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general, district)
 
 # Check the final structure
 cover_cand_merged
+```
+
+Now I'm going to investigate which candidates got NA as a candidate name after the merge. Upon investigation --- aside from a couple errors in our spreadsheet --- this is happening for two main reasons:
+
+1) The candidate ran for the Texas house at some point from 2012-2024, so they exist on our spreadsheet, BUT they also ran for another office at some point in that time frame and/or they retired but kept raising money for their party or whatever other reason and kept filing reports. In this case, the filer_id is on our spreadsheet and is matching up with the filerIdent, but the year is NOT matching with election, resulting in NA as the candidate name. In most cases, the error just shows up in the election cycle following the one where they stopped running and stops after that.
+
+2) The candidate ran in a special election, and we either recorded this in our spreadsheet (which some people did and some people didn't for their districts) or we didn't. In the first case, where we DID record the special election in our spreadsheet, the filer IDs are matching up and year and election are NOT matching up, because the election field can only contain regular, even election years, resulting in NA for the candidate name. In the second case, where we DID NOT record the special election in our spreadsheet, the candidate, like in the first main reason, just ran for another office during our time frame and kept filing reports for years they did not run for a state house seat, so the year and election fields don't match and we get NA for the candidate name.
+
+3) I know I said there were two main reasons, and there definitely are, but there's one more case I've noticed. It's only come up a handful of times, but I think it's worth mentioning. Sometimes, a candidate (especially an incumbent) will begin fundraising for the next election cycle (or people are just donating money regularly), and they don't end up running, or withdraw before the primaries. So this is basically still happening for the first main reason, but I think it's a case worth mentioning. 
+
+In the 400 or so of the 1300 or so unique candidates and elections that have gotten an NA candidate name, I have noticed a handful of people we just missed in our spreadsheet for whatever reason, but about 95% or so have been fine. If you're applying this process to another state or race, I would recommend looking at how many errors you're seeing (in this case we had around 5000 rows with an NA candidate name, and about 1300 unique candidates and elections) relative to how large your data set is. Ask yourself if it is a significant number. Second, when charting, pay attention to any gaps you see in your data, especially when you chart individual districts (that will be when missing data is most obvious). This might reveal where you might have missed some people in your spreadsheet. Finally, if you just want to be as thorough and as close to 100% accurate as possible, you need to just manually go through each error like I do below. I exported the all the unique filerIdents, filerNames, and elections with errors into a csv, which I then opened in Google Sheets and researched each row on Ballotpedia to check that 1) the candidate DID NOT run for the Texas House in that year and 2) the candidate DID run for Texas House at some point in our time frame.
+
+```{r}
+cover_cand_missing <- cover_cand_year |>
+  left_join(house_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
+  filter(is.na(candidate)) |> 
+  # just looking a fewer cols
+  select(6:8, filedDt, electionDt, 129:135) |> 
+  distinct(filerIdent, filerName, election)
+
+cover_cand_missing |> 
+  head(10)
+
+cover_cand_missing |> write_csv("data-processed/na_candidates.csv")
 
 ```
 
@@ -151,4 +179,3 @@ Now I'll export the data as an rds.
 ```{r export}
 cover_cand_merged |> write_rds("data-processed/house-cover.rds")
 ```
-

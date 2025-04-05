@@ -1,5 +1,6 @@
 ---
 title: "duckdb poc"
+author: "Christian McDonald"
 ---
 
 ## Goals

@@ -1,8 +1,9 @@
 ---
-title: "Template"
+title: "Single House Analysis"
 ---
 
-# Individual District Analysis: Candidate Representation and Spending Trends
+
+> Need to check author. Yasmin?
 
 ## Setup:
 
