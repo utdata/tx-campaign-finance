@@ -1,0 +1,60 @@
+---
+title: "duckdb poc"
+author: "Christian McDonald"
+---
+
+## Goals
+
+The goal here is to see how duckdb might help us work with larger-than-memory data within the Texas Campaign Finance System.
+
+- [duckdb](https://duckdb.org/) is an analytical database that has R bindings.
+  - [duckdb documentation](https://duckdb.org/docs/guides/overview.html) including the [R api](https://duckdb.org/docs/api/r).
+- [duckplr](https://duckdblabs.github.io/duckplyr/) allows you to write dplyr type functions against a duckdb databse.
+- Maybe help? [talk](https://bwlewis.github.io/duckdb_and_r/)
+- [Databases workshop materials](https://github.com/posit-conf-2024/databases/) from posit::conf(2024)
+  - [smaller repo](https://github.com/krlmlr/posit-conf-2024-databases-small)
+
+## Setup
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+library(duckdb)
+library(duckplyr)
+```
+
+test a single import
+
+```{r}
+contrib_one <- "data-cfs/contribs_01.csv"
+
+df_from_csv(contrib_one)
+```
+
+## Multiple files
+
+```{r}
+contrib_two <- c("data-cfs/contribs_01.csv", "data-cfs/contribs_02.csv")
+
+df_from_csv(contrib_two)
+```
+
+## Write out a single parquet file
+
+```{r}
+contrib_files <- list.files(path = "data-cfs", "contribs_", full.names = T)
+
+# df_from_csv(contrib_files) |> df_to_parquet("data-processed/contribs_parquet.parquet")
+```
+
+
+## Read in the parquet file
+
+```{r}
+# duckplyr_df_from_parquet("data-processed/contribs_parquet.parquet")
+```
+

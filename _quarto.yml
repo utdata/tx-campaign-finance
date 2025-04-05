@@ -2,11 +2,18 @@ project:
   type: website
   output-dir: docs
   render: 
-    - "!01-duckdb-poc.qmd"
+    - "*.qmd"
+    - "!x-*.qmd"
+    - "!resources/"
+    - "!pr-*.qmd"
+    - "!*cfs-*.qmd"
+    # - "!*dp-*.qmd"
+  post-render:
+    - pr-district-render.R
 
 
 website:
-  title: "tx-campaign-finance"
+  title: "TX CFS"
   repo-url: https://github.com/utdata/tx-campaign-finance
   repo-actions: [edit, issue]
   sidebar:
@@ -20,13 +27,7 @@ website:
     contents:
       - text: "Home"
         href: index.qmd
-      - 01-cleaning.qmd
-      - 02-explore.qmd
-      # - section: "Layout"
-      #   contents:
-      #     - layout.qmd
-      #     - layout-knitr.qmd
-      #     - layout-jupyter.qmd
+      - auto: "*.qmd"
 
 format:
   html:

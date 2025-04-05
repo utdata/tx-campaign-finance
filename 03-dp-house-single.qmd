@@ -1,0 +1,271 @@
+---
+title: "Single House Analysis"
+---
+
+
+> Need to check author. Yasmin?
+
+## Setup:
+
+import the libraries
+
+```{r libraries}
+library(ggplot2) 
+library(plotly)
+library(dplyr)
+library(scales)
+library(readr)
+library(clipr)
+library(tidyverse)
+library(janitor)
+```
+
+import and glimpse the data
+
+```{r import}
+house <- read_rds('data-processed/house-cover.rds')
+
+house |> glimpse()
+```
+
+## 
+
+### Set district dynamically
+
+\# Change this value to analyze a different district
+
+```{r}
+selected_district <- 28
+```
+
+### Filter data once to avoid repetition
+
+```{r}
+house_district <- house |> 
+  filter(district == selected_district, !is.na(totalExpendAmount))
+```
+
+## 1. Total spending per election
+
+```{r}
+# Summarize total spending for the selected district
+house_total_spending <- house_district |>  
+  group_by(election) |> 
+  summarize(total_spending = sum(totalExpendAmount), .groups = "drop")
+```
+
+```{r}
+# Generate the total spending plot
+house_total_spending_chart <- plot_ly(
+  data = house_total_spending,
+  x = ~election,
+  y = ~total_spending,
+  type = 'scatter',
+  mode = 'lines+markers',
+  marker = list(size = 6)  # Customize marker size for visibility
+) |> 
+  layout(
+    title = paste("Total Spending Per Election (District", selected_district, ")"),
+    xaxis = list(title = "Election Year"),
+    yaxis = list(title = "Total Money Spent", tickformat = "$,.0f"),  # Format y-axis as dollars
+    hovermode = "x unified"  # Makes hover labels more readable
+  )
+
+# Display the interactive plot
+house_total_spending_chart
+```
+
+## 2. Total Expenditures by Year for Each Candidate
+
+```{r}
+house_bar_district <- house_district |>  
+  group_by(election, candidate) |> 
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
+```
+
+#### Creating Bar Chart
+
+```{r}
+house_bar_chart <- ggplot(house_bar_district, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
+  labs(title = paste("Total Expenditures by Year for Each Candidate (District", selected_district, ")"),
+       x = "Election Year",
+       y = "Total Money Spent",
+       fill = "Candidate") +
+  scale_y_continuous(labels = dollar_format()) + # Format y-axis as dollar
+  scale_x_continuous(breaks = seq(min(house_bar_district$election), max(house_bar_district$election), 2)) +  
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), # Rotate x-axis labels
+        legend.position = "right") # Show legend for candidate
+
+# Convert to an interactive Plotly chart
+ggplotly(house_bar_chart, tooltip = c("x", "y", "fill"))
+```
+
+## 3. Total Expenditures by Year for Each Candidate (General)
+
+```{r}
+house_bar_district_general <- house_district |>  
+  filter(general == "y") |> 
+  group_by(election, candidate) |> 
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
+```
+
+#### Creating Bar Chart
+
+```{r}
+house_bar_chart_general <- ggplot(house_bar_district_general, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
+  labs(title = paste("Total Expenditures by Year for Each Candidate (District", selected_district, ")"),
+       x = "Election Year",
+       y = "Total Money Spent",
+       fill = "Candidate") +
+  scale_y_continuous(labels = dollar_format()) + # Format y-axis as dollar
+  scale_x_continuous(breaks = seq(min(house_bar_district_general$election), max(house_bar_district$election), 2)) +  
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), # Rotate x-axis labels
+        legend.position = "right") # Show legend for candidate
+
+# Convert to an interactive Plotly chart
+ggplotly(house_bar_chart_general, tooltip = c("x", "y", "fill"))
+```
+
+## 4. Change over time for each candidate
+
+```{r}
+house_line_district <- house_district |>  
+  group_by(election, candidate) |> 
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
+```
+
+#### Line Chart for Candidates
+
+```{r}
+house_line_chart <- ggplot(house_line_district, aes(x = election, y = total_expend, color = candidate, group = candidate)) +
+  geom_line(size = 1.2) +  # Line for each candidate
+  geom_point(size = 3) +  # Add points for emphasis
+  labs(title = paste("Change Over Time for Each Candidate (District", selected_district, ")"),
+       x = "Election Year",
+       y = "Total Money Spent",
+       color = "Candidate") +
+  scale_y_continuous(labels = dollar_format()) +   # Format y-axis as dollar
+  scale_x_continuous(breaks = seq(min(house_line_district$election), max(house_line_district$election), 2)) +  # Dynamic x-axis
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "right") # Show legend for candidate
+
+# Convert to an interactive Plotly chart
+ggplotly(house_line_chart, tooltip = c("x", "y", "color"))
+
+```
+
+## 5. Change Over Time by Party
+
+```{r}
+house_line_party <- house_district |>  
+  group_by(election, party) |> 
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
+```
+
+\# Define custom colors for parties
+
+```{r}
+party_colors <- c("D" = "deepskyblue3", "R" = "red3")
+```
+
+\# Line Chart for Parties
+
+```{r}
+house_line_party_chart <- ggplot(house_line_party, aes(x = election, y = total_expend, color = party, group = party)) +
+  geom_line(size = 1.2) +  
+  geom_point(size = 3) +   
+  labs(title = paste("Change Over Time by Party (District", selected_district, ")"),
+       x = "Election Year",
+       y = "Total Money Spent",
+       color = "Party") +
+  scale_color_manual(values = party_colors) +  
+  scale_y_continuous(labels = dollar_format()) +  
+  scale_x_continuous(breaks = seq(min(house_line_party$election), max(house_line_party$election), 2)) +  
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "right")
+
+ggplotly(house_line_party_chart, tooltip = c("x", "y", "color"))
+```
+
+## 6. Top 10: District candidate spending by year
+
+#Aislyns code
+
+```{r}
+house_sep_bar_charts <- house_district |>
+  filter(!is.na(totalExpendAmount)) |>
+  group_by(candidate, election, district) |>
+  summarize(total_expend = sum(totalExpendAmount)) |> 
+  arrange(election, desc(total_expend))
+
+house_sep_bar_charts |> head()
+```
+
+### Horizontal Bar Charts for Each Election
+
+```{r}
+# Loop over each election year and print each plot
+for (year in unique(house_sep_bar_charts$election)) {
+  top_10 <- house_sep_bar_charts |> 
+    filter(election == year) |> 
+    arrange(desc(total_expend)) |>  # Ensure proper sorting
+    head(10)  # Select top 10 candidates by spending
+  
+  plot <- plot_ly(
+    data = top_10,
+    x = ~total_expend,
+    y = ~reorder(candidate, total_expend),  # Ensure proper ordering in the plot
+    type = 'bar',
+    orientation = 'h',
+    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),
+    hoverinfo = 'none'
+  ) |>
+    layout(
+      title = paste("Top 10 Candidate Spending in Election", year),
+      xaxis = list(title = "Total Spending (in dollars)"),
+      yaxis = list(title = "Candidate", categoryorder = "total ascending")  # Ensure sorting in plot
+    )
+  
+  # Print each chart
+  print(plot)
+}
+```
+
+## 7. Total Expenditures by Party
+
+```{r}
+
+# Summarize total spending by party for each election in the selected district
+house_party_expenditures <- house_district |>  
+  group_by(election, party) |> 
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
+
+# Define custom colors for parties
+party_colors <- c("D" = "deepskyblue3", "R" = "red3")
+
+# Create a bar chart
+house_party_chart <- ggplot(house_party_expenditures, aes(x = election, y = total_expend, fill = party)) +
+  geom_bar(stat = "identity", position = "dodge") +  
+  labs(title = paste("Total Expenditures by Party (District", selected_district, ")"),
+       x = "Election Year",
+       y = "Total Money Spent",
+       fill = "Party") +
+  scale_fill_manual(values = party_colors) +  
+  scale_y_continuous(labels = dollar_format()) +  
+  scale_x_continuous(breaks = seq(min(house_party_expenditures$election), max(house_party_expenditures$election), 2)) +  
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "right")
+
+# Convert to an interactive Plotly chart
+ggplotly(house_party_chart, tooltip = c("x", "y", "fill"))
+
+```
+
+## 

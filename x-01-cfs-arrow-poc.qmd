@@ -1,0 +1,225 @@
+---
+title: "Arrow POC"
+author: "Christian McDonald"
+---
+
+Developing a proof of concept to analyze these larger-than-memory datasets using arrow. This is based on things I learned at posit::conf(2024) in [Big Data in R with Arrow](https://posit-conf-2024.github.io/arrow/).
+
+Some tables in the Texas CFS are too large to process on traditional laptop computers. For example, the contributions table is split into more than 80 csv files, which combined make up more than 30 million rows of data. This is too much for our computer memory.
+
+## How arrow can help us
+
+The [Apache arrow R package](https://arrow.apache.org/docs/r/index.html) can help us deal with large data sets in a number of ways.
+
+- We can query large and combined csv files without opening those files into our computer memory. While some tidyverse functions are not available, we can usually get the job done.
+- We could improve performance by using this package to converting our csv files into the columnar format [parquet](https://arrow.apache.org/docs/r/articles/read_write.html?q=parquet#parquet-format). Since our data changes every day, and isn't _that_ large, it might not be worth it to us
+- We could gain even more performance if we partition our data into files based on a common index, like dates. If we rewrite into parquet, we might as well do this.
+
+```{r}
+#| label: setup
+#| warning: false
+#| message: false
+
+library(arrow)
+library(tidyverse)
+```
+
+## One file in R
+
+This brings in one of the contribs file and glimpses it so we can see how R might deal with it. Of note:
+
+- This implementation has parsing errors.
+- We aren't saving it.
+
+```{r}
+#| label: read-csv
+
+read_csv("data-cfs/contribs_01.csv") |> glimpse()
+```
+
+## Set a schema for arrow
+
+::: callout
+An important part of this will be to set variable datatypes on import. I'll need to [reference this list of dataypes](https://arrow.apache.org/docs/r/reference/read_delim_arrow.html#specifying-column-types-and-names).
+:::
+
+Like any import, an amount of data is considered to predict a datatype for each variable. Arrow guesses incorrectly for the contribs data. In addition, there are more possible datatypes in arrow than R, so there could be additional issues.
+
+This will likely morph as I figure out things, but this chunk sets the schema for the contribs data.
+
+Known problems:
+
+- Without a manual schema, many variables are set as `null`. I use `utf8` as a default to get things working.
+- The date fields won't parse and are here set as text `utf8`.
+
+```{r}
+#| label: arrow-schema
+
+cfs_schema <- schema(
+    recordType = utf8(),
+    formTypeCd = utf8(),
+    schedFormTypeCd = utf8(),
+    reportInfoIdent = int64(),
+    receivedDt = utf8(),
+    infoOnlyFlag = utf8(),
+    filerIdent = utf8(),
+    filerTypeCd = utf8(),
+    filerName = utf8(),
+    contributionInfoId = int64(),
+    contributionDt = utf8(),
+    contributionAmount = float64(),
+    contributionDescr = utf8(),
+    itemizeFlag = utf8(),
+    travelFlag = utf8(),
+    contributorPersentTypeCd = utf8(),
+    contributorNameOrganization = utf8(),
+    contributorNameLast = utf8(),
+    contributorNameSuffixCd = utf8(),
+    contributorNameFirst = utf8(),
+    contributorNamePrefixCd = utf8(),
+    contributorNameShort = utf8(),
+    contributorStreetCity = utf8(),
+    contributorStreetStateCd = utf8(),
+    contributorStreetCountyCd = utf8(),
+    contributorStreetCountryCd = utf8(),
+    contributorStreetPostalCode = utf8(),
+    contributorStreetRegion = utf8(),
+    contributorEmployer = utf8(),
+    contributorOccupation = utf8(),
+    contributorJobTitle = utf8(),
+    contributorPacFein = utf8(),
+    contributorOosPacFlag = utf8(),
+    contributorLawFirmName = utf8(),
+    contributorSpouseLawFirmName = utf8(),
+    contributorParent1LawFirmName = utf8(),
+    contributorParent2LawFirmName = utf8()
+  )
+
+```
+
+## Import a single file
+
+Import a single file using the schema.
+
+> We should consider setting up a test-vs-production flag workflow that uses a single file for development. I've [done this before](https://github.com/utdata/thcic-pudf/blob/master/0101-process-lf-epi-loop.Rmd).
+
+```{r}
+contrib1 <- open_dataset(
+  "data-cfs/contribs_01.csv",
+  format = "csv",
+  skip = 1,
+  schema = cfs_schema
+)
+
+contrib1 |> nrow()
+```
+
+
+Let's try to do something with it. To get back results from an arrow dataset, you have to use `collect()`. You have to be careful that the return will not be so big that it will crash your R session.
+
+```{r}
+contrib1 |> head() |> collect()
+```
+
+## Multiple files
+
+Just a proof of concept that we can open more than one file at a time.
+
+```{r}
+contribs_two <- open_dataset(
+  sources = c("data-cfs/contribs_01.csv", "data-cfs/contribs_02.csv"),
+  format = "csv",
+  skip = 1,
+  schema = cfs_schema
+)
+
+
+contribs_two |> nrow()
+```
+
+## All contribs
+
+Let's get all the contribs data
+
+### List of files
+
+Create a list of all the contribs files.
+
+```{r}
+contrib_files <- list.files(path = "data-cfs", "contribs_", full.names = T)
+
+contrib_files
+```
+
+### Import into arrow
+
+Open them all into a binding ...
+
+```{r}
+contribs_combo <- open_dataset(
+  sources = contrib_files,
+  format = "csv",
+  skip = 1,
+  schema = cfs_schema
+
+)
+
+contribs_combo |> schema()
+```
+
+### Test it 
+
+How many rows?
+
+```{r}
+contribs_combo |> nrow()
+```
+
+Get the head and tail of the combination.
+
+
+```{r}
+contribs_combo |> head() |> collect()
+```
+
+```{r}
+contribs_combo |> tail() |> collect()
+```
+
+Get a total amount of all itemized contributions!
+
+```{r}
+contribs_combo |> 
+  summarise(tot_contribs = sum(contributionAmount)) |> 
+  collect()
+```
+
+
+## Single arrow import
+
+We can use arrow's csv reader to import as an arrow binding. Use `as_data_frame = FALSE` to open as an arrow table binding vs an R object.
+
+> Note we don't set schema here.
+
+```{r}
+contrib1_a <- read_csv_arrow("data-cfs/contribs_01.csv", as_data_frame = FALSE)
+```
+
+### Speed comparison
+
+> This test isn't valid until I build the equivalent of a schema for readr.
+
+The arrow read read csv function should be faster that readr which might help with a large csv file.
+
+```{r}
+read_csv_arrow("data-cfs/contribs_01.csv", as_data_frame = TRUE, schema = cfs_schema, skip = 1) |> system.time()
+```
+
+And in readr, but without a schema, so this is probably not valid.
+
+```{r}
+#| warning: false
+#| message: false
+read_csv("data-cfs/contribs_01.csv", show_col_types = FALSE) |> system.time()
+```
+
