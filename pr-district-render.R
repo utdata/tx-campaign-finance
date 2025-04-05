@@ -3,7 +3,8 @@ library(tidyverse)
 library(fs)
 
 # List of district inputs
-district_inputs <- c("1", "2", "3")
+district_inputs <- 1:150 |> as.character()
+
 
 # Create tibble for rendering reports
 district_reports <- tibble(

@@ -99,7 +99,7 @@ SS                          Special Session Report
 
 ----------------------------------------------------------------------------------------------------------------------------
 
-Description of the Schedules used for each record of activity ona report.
+Description of the Schedules used for each record of activity on a report.
 These codes are used in the 'schedFormTypeCd' fields.  
 
   Schedule        Schedule Description                                                            Category
@@ -163,6 +163,7 @@ DISTATTY_MULTI              District Attorney
 JUDGEDIST                   District Judge 
 JUDGEDIST_MULTI             District Judge  
 JUDGEDIST_FAMILY            Family District Court Judge 
+JUDGE_BUS                   Business District Court Judge
 GOVERNOR                    Governor 
 LANDCOMM                    Land Commissioner 
 LTGOVERNOR                  Lieutenant Governor 

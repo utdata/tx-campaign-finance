@@ -4,15 +4,16 @@ project:
   render: 
     - "*.qmd"
     - "!x-*.qmd"
-    - "!dr-*.qmd"
-    # - "!dp-*.qmd"
+    - "!resources/"
     - "!pr-*.qmd"
+    - "!*cfs-*.qmd"
+    # - "!*dp-*.qmd"
   post-render:
     - pr-district-render.R
 
 
 website:
-  title: "tx-campaign-finance"
+  title: "TX CFS"
   repo-url: https://github.com/utdata/tx-campaign-finance
   repo-actions: [edit, issue]
   sidebar:

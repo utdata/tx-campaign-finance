@@ -1,0 +1,104 @@
+---
+title: "Cover cleaning"
+author: "Christian McDonald"
+---
+
+
+## Goals
+
+To work out the process to download, import and prepare the Texas Campaign Finance system data to analyze in other contexts.
+
+This file is specifically for the "cover.csv" file.
+
+There is a [record layout](https://ethics.state.tx.us/data/search/cf/CFS-ReadMe.txt) for this data. (A copy is stored in this repo in the resources folder.) Since this is so useful, we don't use `clean_names()` upon import so our column variables will match what is in the record layout.
+
+## To download the data
+
+From the [Campaign Finance Database](https://www.ethics.state.tx.us/search/cf/) site:
+
+- Click on the left navigation item **Database of Campaign Finance Reports**.
+- Click on the link [Campaign Finance CSV Database (As of MM/DD/YYYY)](https://www.ethics.state.tx.us/data/search/cf/TEC_CF_CSV.zip) to download the data
+- Unzip the file and move the **contents** into `data-csf`.
+
+Before doing any reporting, it is important to re-download the data and make note of your data date in your story. As reports are corrected, OLDER records are updated with the `infoOnlyFlag`.
+
+## Setup
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+```
+
+
+## Cleaning functions
+
+To reduce import errors I'm importing everything as text and then converting columns to dates or numbers as needed. I have to do the same action on many of these files and the column names are named well enough to do this through shared functions.
+
+Note the [record layout](https://ethics.state.tx.us/data/search/cf/CFS-ReadMe.txt) which is also saved here in the resources folder. 
+
+### Parse numbers and dates
+
+This function will find certain column names and convert them to numbers or dates as appropriate.
+
+```{r}
+convert_datatypes <- function(df) {
+  df |>
+    mutate(
+      across(matches("amount|InfoIdent|InfoId$"), parse_number),
+      across(ends_with("Dt"), ymd)
+    )
+}
+```
+
+### Remove info_only
+
+When a report is corrected, the old record is not removed. Instead the `info_only_flag` is changed to "Y". This function will remove those records so we don't double count things.
+
+```{r}
+remove_info_only <- function(df) {
+  df |> filter(infoOnlyFlag != "Y")
+}
+```
+
+## Cover sheets
+
+Cover sheets are the first several pages of a campaign finance filing and includes things like`totalContribAmount` and `totalExpendAmount`. This is an important file for us.
+
+### Import
+
+```{r}
+cover_raw <- read_csv(
+  "data-cfs/cover.csv",
+  col_type = list(.default = col_character())
+)
+
+cover_raw |> nrow()
+```
+
+### Fix dates and corrections
+
+Here is use the convert_datatypes function to fix our nubmers and dates.
+
+```{r}
+cover_fixes <- cover_raw |> convert_datatypes() |> remove_info_only()
+
+cover_fixes |> glimpse()
+```
+
+### Export cover file
+
+Prep to pull in last cleaning tibble
+
+```{r}
+cover_export <- cover_fixes
+```
+
+Then export to rds
+```{r}
+cover_export |> write_rds("data-processed/cover.rds")
+```
+
