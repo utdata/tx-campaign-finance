@@ -1,0 +1,33 @@
+[
+  {
+    "objectID": "resources/notes.html",
+    "href": "resources/notes.html",
+    "title": "Notes",
+    "section": "",
+    "text": "Notes on how to summarize expenditures."
+  },
+  {
+    "objectID": "resources/notes.html#concepts",
+    "href": "resources/notes.html#concepts",
+    "title": "Notes",
+    "section": "Concepts",
+    "text": "Concepts\nPerhaps we could get the cost for each candidate running for state rep in a given cycle, then get the median, then compare that median over time (adjusting for inflation.)"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site\n\n1 + 1\n\n[1] 2"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Texas Campaign Finance System",
+    "section": "",
+    "text": "Texas Campaign Finance System\nA project to explore the Texas Ethics Commission’s Campaign Finance Database.\nHelpful things:\n\nCSV Record Layout Definition of Database Records\nExplanation of Codes used in Database Records",
+    "crumbs": [
+      "Home"
+    ]
+  }
+]

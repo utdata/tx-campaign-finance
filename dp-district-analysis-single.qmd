@@ -1,6 +1,5 @@
 ---
 title: "Template"
-editor: visual
 ---
 
 # Individual District Analysis: Candidate Representation and Spending Trends
@@ -38,7 +37,7 @@ house |> glimpse()
 selected_district <- 28
 ```
 
-\# Filter data once to avoid repetition
+### Filter data once to avoid repetition
 
 ```{r}
 house_district <- house |> 

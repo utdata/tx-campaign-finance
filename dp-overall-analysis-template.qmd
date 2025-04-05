@@ -1,6 +1,5 @@
 ---
 title: "overall analysis template"
-editor: visual
 ---
 
 # Overall House Elections Analysis: Candidate Representation and Spending Trends
@@ -10,23 +9,18 @@ editor: visual
 import the libraries
 
 ```{r libraries}
-library(ggplot2)
-library(plotly)
-library(dplyr)
-library(scales)
-library(readr)
-library(clipr)
 library(tidyverse)
 library(janitor)
-library(dplyr)
-library(purrr)
+library(plotly)
+library(scales)
+library(clipr)
 library(patchwork)
 ```
 
 import and glimpse the data
 
 ```{r import}
-house <- read_rds('data-processed/house-cover-2.rds')
+house <- read_rds('data-processed/house-cover.rds')
 
 house |> glimpse()
 ```
@@ -42,7 +36,7 @@ party_year_data <- house %>%
 
 ```
 
-\# Define party colors 
+\# Define party colors
 
 ```{r}
 party_colors <- c("D" = "deepskyblue3", "R" = "red3", "L" = "gold2", "G" = "green3", "I" = "purple3")

@@ -6,7 +6,7 @@ district_inputs <- c("1", "2", "3")
 
 # Create tibble for rendering reports
 district_reports <- tibble(
-  input = "report_template.qmd", 
+  input = "pr-district-template.qmd", 
   output_file = str_glue("{district_inputs}.html"),
   execute_params = map(district_inputs, ~list(district = .x))  # Map each district as a parameter
 )

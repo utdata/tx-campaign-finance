@@ -2,7 +2,11 @@ project:
   type: website
   output-dir: docs
   render: 
-    - "!01-duckdb-poc.qmd"
+    - "*.qmd"
+    - "!x-*.qmd"
+    - "!dr-*.qmd"
+    - "!dp-*.qmd"
+    # - "!pr-*.qmd"
 
 
 website:
@@ -22,11 +26,6 @@ website:
         href: index.qmd
       - 01-cleaning.qmd
       - 02-explore.qmd
-      # - section: "Layout"
-      #   contents:
-      #     - layout.qmd
-      #     - layout-knitr.qmd
-      #     - layout-jupyter.qmd
 
 format:
   html:

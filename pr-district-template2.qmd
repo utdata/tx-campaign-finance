@@ -3,7 +3,6 @@ title: "report-template"
 params:
   district: "1"
 echo: true
-output-dir: docs
 df-print: paged
 ---
 
