@@ -1,5 +1,5 @@
 ---
-title: "report-template"
+title: "House CF Reports"
 params:
   district: "1"
 echo: true
@@ -50,11 +50,9 @@ Districts: `r params$district`
 #|message: false
 #|warning: false
 house_district <- house |> 
-  filter(district %in% district_list)
+  filter((district %in% district_list), !is.na(totalExpendAmount))
 house_district
 ```
-
-
 
 
 ## 1. Total spending per election

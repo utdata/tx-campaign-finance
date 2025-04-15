@@ -2,12 +2,13 @@ project:
   type: website
   output-dir: docs
   render: 
-    - "*.qmd"
     - "!x-*.qmd"
     - "!resources/"
     - "!pr-*.qmd"
-    - "!*cfs-*.qmd"
-    # - "!*dp-*.qmd"
+    - "*cfs-*.qmd"
+    - "*dp-*.qmd"
+    - "index.qmd"
+    # - "*.qmd"
   post-render:
     - pr-district-render.R
 
