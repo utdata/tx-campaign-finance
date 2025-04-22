@@ -7,48 +7,38 @@ output-dir: docs
 df-print: paged
 ---
 
-Spending Trends
-
-## Setup:
-
-import the libraries
+## Spending Trends: District `r params$district`
 
 ```{r libraries}
-#| message: false
-#| warning: false
+#| label: setup
+#| include: false
 
-library(ggplot2) 
-library(plotly)
-library(dplyr)
-library(scales)
-library(readr)
-library(clipr)
 library(tidyverse)
+library(plotly)
+library(scales)
+library(clipr)
 library(janitor)
-library(quarto)
 ```
 
-import and glimpse the data
 
-```{r import}
-#|message: false
-#|warning: false
+```{r}
+#| label: import
+#| include: false
+
+# import filtered data
 house <- read_rds('data-processed/house-cover.rds')
 
 house
 ```
 
 ```{r}
-#| message: false
-#| warning: false
+#| label: district-selection
+#| include: false
+
+# create parameter list
 district_list <- str_split_1(params$district,",")
-```
 
-Districts: `r params$district`
-
-```{r}
-#|message: false
-#|warning: false
+# choose specific district
 house_district <- house |> 
   filter((district %in% district_list), !is.na(totalExpendAmount))
 house_district
@@ -57,9 +47,14 @@ house_district
 
 ## 1. Total spending per election
 
+This shows total spending by all candidates together for each election cycle.
+
+> I think this should be a bar chart.
+
 ```{r}
-#| message: false
-#| warning: false
+#| label: total-spending
+#| include: false
+
 # Summarize total spending for the selected district
 house_total_spending <- house_district |>  
   group_by(election) |> 
@@ -67,8 +62,11 @@ house_total_spending <- house_district |>
 ```
 
 ```{r}
+#| label: total-spending-chart
+#| echo: false
 #| message: false
 #| warning: false
+
 # Generate the total spending plot
 house_total_spending_chart <- plot_ly(
   data = house_total_spending,
@@ -89,21 +87,27 @@ house_total_spending_chart <- plot_ly(
 house_total_spending_chart
 ```
 
-## 2. Total Expenditures by Year for Each Candidate
+## 2. Totals by candidate
+
+Campaign spending by candidate, all elections.
+
+> I think we drop this in favor of what is now Chart 4. Candidates over time.
 
 ```{r}
-#|message: false
-#|warning: false
+#| label: indi-spending
+#| include: false
+
 house_bar_district <- house_district |>  
   group_by(election, candidate) |> 
   summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
 ```
 
-#### Creating Bar Chart
-
 ```{r}
-#|message: false
-#|warning: false
+#| label: indi-spending-chart
+#| echo: false
+#| message: false
+#| warning: false
+
 house_bar_chart <- ggplot(house_bar_district, aes(x = election, y = total_expend, fill = candidate)) +
   geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
   labs(
@@ -121,22 +125,28 @@ house_bar_chart <- ggplot(house_bar_district, aes(x = election, y = total_expend
 ggplotly(house_bar_chart, tooltip = c("x", "y", "fill"))
 ```
 
-## 3. Total Expenditures by Year for Each Candidate (General)
+## 3. Totals by candidate, general
+
+Spending by candidates, but just in the general election.
+
+> Question from Christian: How do we know this is just the general? Is this spending between a primary? Or just those who won their primary? What to do with this depends on those answers. If we keep it, it needs to be a line chart.
 
 ```{r}
-#|message: false
-#|warning: false
+#| label: total-general
+#| include: false
+
 house_bar_district_general <- house_district |>  
   filter(general == "y") |> 
   group_by(election, candidate) |> 
   summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
 ```
 
-#### Creating Bar Chart
-
 ```{r}
-#|message: false
-#|warning: false
+#| label: total-general-chart
+#| echo: false
+#| message: false
+#| warning: false
+
 house_bar_chart_general <- ggplot(house_bar_district_general, aes(x = election, y = total_expend, fill = candidate)) +
   geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
   labs(
@@ -156,19 +166,23 @@ ggplotly(house_bar_chart_general, tooltip = c("x", "y", "fill"))
 
 ## 4. Change over time for each candidate
 
+> A keeper
+
 ```{r}
-#|message: false
-#|warning: false
+#| label: cand-time
+#| include: false
+
 house_line_district <- house_district |>  
   group_by(election, candidate) |> 
   summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
 ```
 
-#### Line Chart for Candidates
-
 ```{r}
-#|message: false
-#|warning: false
+#| label: cand-time-chart
+#| echo: false
+#| message: false
+#| warning: false
+
 house_line_chart <- ggplot(house_line_district, aes(x = election, y = total_expend, color = candidate, group = candidate)) +
   geom_line(size = 1.2) +  # Line for each candidate
   geom_point(size = 3) +  # Add points for emphasis
@@ -190,27 +204,27 @@ ggplotly(house_line_chart, tooltip = c("x", "y", "color"))
 
 ## 5. Change Over Time by Party
 
+> A keeper.
+
 ```{r}
-#|message: false
-#|warning: false
+#| label: party
+#| include: false
+
 house_line_party <- house_district |>  
   group_by(election, party) |> 
   summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
 ```
 
-\# Define custom colors for parties
 
 ```{r}
-#|message: false
-#|warning: false
+#| label: party-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+# Define custom colors for parties
 party_colors <- c("D" = "deepskyblue3", "R" = "red3")
-```
 
-\# Line Chart for Parties
-
-```{r}
-#|message: false
-#|warning: false
 house_line_party_chart <- ggplot(house_line_party, aes(x = election, y = total_expend, color = party, group = party)) +
   geom_line(size = 1.2) +  
   geom_point(size = 3) +   
@@ -231,11 +245,15 @@ ggplotly(house_line_party_chart, tooltip = c("x", "y", "color"))
 
 ## 6. Top 10: District candidate spending by year
 
-#Aislyns code
+> This is Aislyn's code? I don't think the chart is working. Do we need this? I think it is covered above.
+
+The data:
 
 ```{r}
-#|message: false
-#|warning: false
+#| label: top-year
+#| message: false
+#| warning: false
+
 house_sep_bar_charts <- house_district |>
   filter(!is.na(totalExpendAmount)) |>
   group_by(candidate, election, district) |>
@@ -245,11 +263,13 @@ house_sep_bar_charts <- house_district |>
 house_sep_bar_charts |> head()
 ```
 
-### Horizontal Bar Charts for Each Election
+The chart:
 
 ```{r}
-#|message: false
-#|warning: false
+#| label: top-year-chart
+#| message: false
+#| warning: false
+
 # Loop over each election year and print each plot
 for (year in unique(house_sep_bar_charts$election)) {
   top_10 <- house_sep_bar_charts |> 
@@ -279,9 +299,12 @@ for (year in unique(house_sep_bar_charts$election)) {
 
 ## 7. Total Expenditures by Party
 
+> This is covered elsewhere
+
 ```{r}
-#|message: false
-#|warning: false
+#| message: false
+#| warning: false
+
 # Summarize total spending by party for each election in the selected district
 house_party_expenditures <- house_district |>  
   group_by(election, party) |> 
@@ -307,5 +330,5 @@ house_party_chart <- ggplot(house_party_expenditures, aes(x = election, y = tota
 
 # Convert to an interactive Plotly chart
 ggplotly(house_party_chart, tooltip = c("x", "y", "fill"))
-
 ```
+
