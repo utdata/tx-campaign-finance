@@ -3,16 +3,11 @@ title: "Overall House Analysis"
 author: "Yasmin Garcia"
 ---
 
-> Pretty sure this is Yasmin. Need to check
-
-## Setup:
-
-import the libraries
+\# Setup:
 
 ```{r libraries}
 #| label: setup
-#| message: false
-#| warning: false
+#| include: false
 
 library(tidyverse)
 library(janitor)
@@ -20,11 +15,16 @@ library(plotly)
 library(scales)
 library(clipr)
 library(patchwork)
+library(dplyr)
+library(purrr)
+library(ggplot2)
 ```
 
-import and glimpse the data
 
 ```{r import}
+#| label: import
+#| include: false
+
 house <- read_rds('data-processed/house-cover.rds')
 
 house |> glimpse()
@@ -32,25 +32,27 @@ house |> glimpse()
 
 ## 1. Candidate Representation by Party and Year
 
-\# Summarizing candidate count by election and party
 
 ```{r}
+#| label: Cand-represen-party-year
+#| include: false
+
 party_year_data <- house %>%
   group_by(election, party) %>%
   summarise(Candidate_Count = n(), .groups = "drop")
 
 ```
 
-\# Define party colors
 
 ```{r}
+#| label: Cand-Representation-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+# Define party colors
 party_colors <- c("D" = "deepskyblue3", "R" = "red3", "L" = "gold2", "G" = "green3", "I" = "purple3")
 
-```
-
-### Bar Chart: Candidate Representation
-
-```{r}
 ggplot(party_year_data, aes(x = factor(election), y = Candidate_Count, fill = party)) +
   geom_bar(stat = "identity") +
   scale_fill_manual(values = party_colors) +
@@ -65,15 +67,11 @@ ggplot(party_year_data, aes(x = factor(election), y = Candidate_Count, fill = pa
 
 ## 2. Total Candidate Spending per Election Cycle
 
-aislyns code
-
-prepare the data first
-
-group by cycle and sum the spending
-
-### Summarizing Spending by Election Year
 
 ```{r line-chart-prep}
+#| label: Total-Cand-Spending
+#| include: false
+
 house_line_chart <- house |> 
   filter(!is.na(totalExpendAmount)) |>
   group_by(election) |> 
@@ -83,15 +81,18 @@ house_line_chart <- house |>
 house_line_chart
 ```
 
-### Line Chart: Total Spending Over Elections
 
 ```{r line-chart}
-line_plot <- plot_ly(
+#| label: Total-Spending-bar-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+bar_chart <- plot_ly(
   data = house_line_chart,
   x = ~election,
   y = ~total_spending,
-  type = 'scatter',
-  mode = 'lines+markers'
+  type = 'bar'
 ) |>
   layout(
     title = "Total Spending Over Elections",
@@ -100,16 +101,16 @@ line_plot <- plot_ly(
     hovermode = "x unified"
   )
 
-line_plot
+bar_chart
 ```
 
 ## 3. Total Expenditures by Election for Each Party
 
-aislyns code
-
-Summarizing Spending by Party
 
 ```{r}
+#| label: Total-expend-election-party
+#| include: false
+
 house_party <- house |> 
   filter(!is.na(totalExpendAmount)) |> 
   group_by(election, party) |> 
@@ -118,9 +119,13 @@ house_party <- house |>
 house_party |> glimpse()
 ```
 
-### Line Chart: Party Spending Trends
 
 ```{r}
+#| label: party-spending-trends-chart
+#| echo: false
+#| message: false
+#| warning: false
+
 ggplot(house_party, aes(x = election, y = total_expend, group = party, color = party)) +
   geom_line(size = 1) +  # Line size
   geom_point(size = 2) +  # Points size
@@ -139,537 +144,403 @@ ggplot(house_party, aes(x = election, y = total_expend, group = party, color = p
         legend.position = "right")  # Position legend
 ```
 
-## 4. Candidate spending in Elections
+## 4. Candidate spending in Elections Top 10
 
-Horizontal bar chart for each election showing all the candidates for that cycle
-
-prepare the data
-
-\# aislyn's code
-
-### 4a. Candidates that won the primary (they were not a write-in candidate).
-
-I'll prepare the data first.
 
 ```{r}
+#| label: Top-spending-primary-processed
+#| include: false
+
 house_sep_bar_charts <- house |>
   filter(!is.na(totalExpendAmount)) |>
   group_by(candidate, election, district) |>
-  summarize(total_expend = sum(totalExpendAmount)) |> 
-  arrange(election, desc(total_expend))
-
-house_sep_bar_charts |> head()
-```
-
-### Horizontal Bar Charts for Each Election
-
-```{r}
-# Loop over each election year and print each plot
-for (year in unique(house_sep_bar_charts$election)) {
-  plot <- plot_ly(
-    data = house_sep_bar_charts |> filter(election == year),
-    x = ~total_expend,
-    y = ~candidate,
-    type = 'bar',
-    orientation = 'h',
-    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),  # Custom tooltip without extra trace
-    hoverinfo = 'none'  # Disable default hoverinfo (trace name, etc.)
-  ) |>
-    layout(
-      title = paste("Candidate Spending in Election", year),
-      xaxis = list(title = "Total Spending (in dollars)"),
-      yaxis = list(title = "Candidate")
-    )
-  
-  # Print each chart
-  print(plot)
-}
-```
-
-### 4b. General Election
-
-filter general election candidates
-
-\# aislyn's code
-
-```{r}
-house_sep_bar_charts_gen <- house |>
-  filter(!is.na(totalExpendAmount)) |>
-  filter(general == "y") |> 
-  group_by(candidate, election, district) |>
-  summarize(total_expend = sum(totalExpendAmount)) |> 
-  arrange(election, desc(total_expend))
-
-house_sep_bar_charts_gen |> head()
-```
-
-### Bar Charts: General Election Spending
-
-```{r}
-# Loop over each election year and print each plot
-for (year in unique(house_sep_bar_charts_gen$election)) {
-  plot <- plot_ly(
-    data = house_sep_bar_charts_gen |> filter(election == year),
-    x = ~total_expend,
-    y = ~candidate,
-    type = 'bar',
-    orientation = 'h',
-    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),  # Custom tooltip without extra trace
-    hoverinfo = 'none'  # Disable default hoverinfo (trace name, etc.)
-  ) |>
-    layout(
-      title = paste("Candidate Spending in Election", year),
-      xaxis = list(title = "Total Spending (in dollars)"),
-      yaxis = list(title = "Candidate")
-    )
-  
-  # Print each chart
-  print(plot)
-}
-```
-
-### 4c. Top 10
-
-#Aislyns code
-
-```{r}
-house_sep_bar_charts <- house |>
-  filter(!is.na(totalExpendAmount)) |>
-  group_by(candidate, election, district) |>
-  summarize(total_expend = sum(totalExpendAmount)) |> 
-  arrange(election, desc(total_expend))
-
-house_sep_bar_charts |> head()
-```
-
-### Horizontal Bar Charts for Each Election
-
-```{r}
-# Loop over each election year and print each plot
-for (year in unique(house_sep_bar_charts$election)) {
-  top_10 <- house_sep_bar_charts |> 
-    filter(election == year) |> 
-    arrange(desc(total_expend)) |>  # Ensure proper sorting
-    head(10)  # Select top 10 candidates by spending
-  
-  plot <- plot_ly(
-    data = top_10,
-    x = ~total_expend,
-    y = ~reorder(candidate, total_expend),  # Ensure proper ordering in the plot
-    type = 'bar',
-    orientation = 'h',
-    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),
-    hoverinfo = 'none'
-  ) |>
-    layout(
-      title = paste("Top 10 Candidate Spending in Election", year),
-      xaxis = list(title = "Total Spending (in dollars)"),
-      yaxis = list(title = "Candidate", categoryorder = "total ascending")  # Ensure sorting in plot
-    )
-  
-  # Print each chart
-  print(plot)
-}
-```
-
-### 4d. Top 10 General
-
-First, I'll prepare the data.
-
-```{r}
-house_sep_bar_charts_gen <- house |>
-  filter(!is.na(totalExpendAmount)) |>
-  filter(general == "y") |> 
-  group_by(candidate, election, district) |>
-  summarize(total_expend = sum(totalExpendAmount)) |> 
-  arrange(election, desc(total_expend))
-
-house_sep_bar_charts_gen |> head()
-```
-
-### Horizontal Bar Charts for Each Election General
-
-```{r}
-# Loop over each election year and print each plot
-for (year in unique(house_sep_bar_charts_gen$election)) {
-  top_10_gen <- house_sep_bar_charts_gen |> 
-    filter(election == year) |> 
-    arrange(desc(total_expend)) |>  # Ensure proper sorting
-    head(10)  # Select top 10 candidates by spending
-  
-  plot <- plot_ly(
-    data = top_10_gen,
-    x = ~total_expend,
-    y = ~reorder(candidate, total_expend),  # Ensure proper ordering in the plot
-    type = 'bar',
-    orientation = 'h',
-    hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", total_expend, "<br>Candidate: ", candidate, "<extra></extra>"),
-    hoverinfo = 'none'
-  ) |>
-    layout(
-      title = paste("Top 10 Candidate Spending in General Election", year),
-      xaxis = list(title = "Total Spending (in dollars)"),
-      yaxis = list(title = "Candidate", categoryorder = "total ascending")  # Ensure sorting in plot
-    )
-  
-  # Print each chart
-  print(plot)
-}
-
-```
-
-## 5. Facets: **Total Spending by Election Year for Each District**
-
-\# ellas code
-
-setup for all 150 districts
-
-```{r}
-all_charts <- data.frame(
-  x = rep(rnorm(100), 150),
-  group = rep(1:!50, each = 100),
-  id = rep(1:150, each = 100)
-)
-```
-
-#### 1-40 Districts
-
-```{r}
-
-# 1-40
-
-all_first_list <- list()
-
-  for (i in 1:40){
-  
-  #filter for district
-  first_filter <- house |>
-  filter(district == i)
-  
-  #district |> glimpse()
-  
-  #set up the data
-  first_loop <- first_filter |>
-  mutate(totalExpendAmount = ifelse(is.na(totalExpendAmount), 0, totalExpendAmount)) |> # chaptgpt told me this
-  group_by(election)|>
-  summarize(total_spending = sum(totalExpendAmount)) |>
-  arrange(desc(election))
-
-  #total |> glimpse()
-  
-  
-  #graph it
-  first_plot_loop <- plot_ly(data = first_loop, x = ~election, y = ~total_spending, type = 'scatter', mode = 'lines+markers') |>
-  layout(title = paste("District", i), xaxis = list(title = "Election year"), yaxis = list(title = "Total spent"))
-
-  # saving plots to list
-  all_first_list[[i]] <- first_plot_loop
-  
-  }
-
-# creating visualization
-first_charts <- subplot(all_first_list, nrows = 5) %>% 
-  layout(title = "Total spending by election year for Texas district 1-40", showlegend = FALSE, height = 800, width = 1700
-  )
-
-first_charts
-```
-
-#### 41-81 Districts
-
-```{r}
-
-# 41-81
-m = 41
-
-all_second_list <- list()
-
-  for (i in 1:40){
-  
-  #filter for district
-  second_filter <- house |>
-  filter(district == m)
-  
-  #set up the data
-  second_loop <- second_filter |>
-  mutate(totalExpendAmount = ifelse(is.na(totalExpendAmount), 0, totalExpendAmount)) |> # chaptgpt told me this
-  group_by(election)|>
-  summarize(total_spending = sum(totalExpendAmount)) |>
-  arrange(desc(election))
-  
-  #graph it
-  second_plot_loop <- plot_ly(
-  data = second_loop,
-  x = ~election,
-  y = ~total_spending,
-  type = 'scatter',
-  mode = 'lines+markers') |>
-  layout(title = paste("District", m), xaxis = list(title = "Election year"), yaxis = list(title = "Total spent"))
-  
-  # saving plots to list
-  all_second_list[[i]] <- second_plot_loop # use i becuase that's the spot in the list
-  
-  m = m + 1
-  
-  }
-
-# creating visualization
-second_charts <- subplot(all_second_list, nrows = 5) %>%
-  layout(title = "Total spending by election year for Texas districts 41-81", showlegend = FALSE, height = 800, width = 1700
-  )
-
-second_charts
-
-```
-
-#### 82-122 Districts
-
-```{r}
-
-# 82-122
-
-m = 82
-
-all_third_list <- list()
-
-  for (i in 1:40){
-  
-  #filter for district
-  third_filter <- house |>
-  filter(district == m)
-  
-  #district |> glimpse()
-  
-  #set up the data
-  third_loop <- third_filter |>
-  mutate(totalExpendAmount = ifelse(is.na(totalExpendAmount), 0, totalExpendAmount)) |> # chaptgpt told me this
-  group_by(election)|>
-  summarize(total_spending = sum(totalExpendAmount)) |>
-  arrange(desc(election))
-  
-  #graph it
-  third_plot_loop <- plot_ly(
-    data = third_loop, 
-    x = ~election, 
-    y = ~total_spending, 
-    type = 'scatter', 
-    mode = 'lines+markers') |>
-  layout(
-    title = paste("District", m), 
-    xaxis = list(title = "Election year"), 
-    yaxis = list(title = "Total spent"))
-
-  # saving plots to list
-  all_third_list[[i]] <- third_plot_loop
-  
-  m = m + 1
-  
-  }
-
-# creating visualization
-third_charts <- subplot(
-  all_third_list, 
-  nrows = 5) %>% 
-  layout(
-    title = "Total spending by election year for Texas district 82-122", 
-    showlegend = FALSE, 
-    height = 800, 
-    width = 1700
-  )
-
-third_charts
-```
-
-#### 123-150 Districts
-
-```{r}
-
-# 123-150
-
-m = 123
-
-all_fourth_list <- list()
-
-  for (i in 1:28){
-  
-  #filter for district
-  fourth_filter <- house |>
-  filter(district == m)
-  
-  #set up the data
-  fourth_loop <- fourth_filter |>
-  mutate(totalExpendAmount = ifelse(is.na(totalExpendAmount), 0, totalExpendAmount)) |> # chaptgpt told me this
-  group_by(election)|>
-  summarize(total_spending = sum(totalExpendAmount)) |>
-  arrange(desc(election))
-  
-  #graph it
-  fourth_plot_loop <- plot_ly(
-    data = fourth_loop, 
-    x = ~election, 
-    y = ~total_spending, 
-    type = 'scatter', 
-    mode = 'lines+markers') |>
-  layout(
-    title = paste("District", m), 
-    xaxis = list(title = "Election year"), 
-    yaxis = list(title = "Total spent"))
-
-  # saving plots to list
-  all_fourth_list[[i]] <- fourth_plot_loop
-  
-  m = m + 1
-  
-  }
-
-# creating visualization
-fourth_charts <- subplot(
-  all_fourth_list, 
-  nrows = 5) %>% 
-  layout(
-    title = "Total spending by election year for Texas district 123-150", 
-    showlegend = FALSE, 
-    height = 800, 
-    width = 1700
-  )
-
-fourth_charts
-```
-
-## 6. Facets (Function) : Top spending for Primary
-
-### 2x 5
-
-```{r}
-
-# Function to create plots for a given district
-create_district_plot <- function(district_num) {
-  district_data <- house %>%
-    filter(district == district_num) %>%
-    mutate(totalExpendAmount = ifelse(is.na(totalExpendAmount), 0, totalExpendAmount)) %>%
-    group_by(election) %>%
-    summarise(total_spending = sum(totalExpendAmount), .groups = "drop") %>%
-    arrange(desc(election))
-
-  plot_ly(
-    data = district_data,
-    x = ~election,
-    y = ~total_spending,
-    type = 'scatter',
-    mode = 'lines+markers'
-  ) %>%
-    layout(
-      title = paste("District", district_num),
-      xaxis = list(title = "Election Year"),
-      yaxis = list(title = "Total Spending")
-    )
-}
-
-# Get unique districts and split them into groups of ~40
-districts <- unique(house$district)
-district_groups <- split(districts, ceiling(seq_along(districts) / 10))
-
-# Generate and display each set of district plots
-district_plots <- map(district_groups, function(district_subset) {
-  plots_list <- map(district_subset, create_district_plot)
-  subplot(plots_list, nrows = 2) %>%
-    layout(
-      title = paste("Total Spending by Election Year for Texas Districts", min(district_subset), "-", max(district_subset)),
-      showlegend = FALSE,
-      height = 650,
-      width = 1100
-    )
-})
-
-# Display all plots
-district_plots
-
-```
-
-### 5 x 2 charts
-
-```{r}
-
-# Function to create plots for a given district
-create_district_plot <- function(district_num) {
-  district_data <- house %>%
-    filter(district == district_num) %>%
-    mutate(totalExpendAmount = ifelse(is.na(totalExpendAmount), 0, totalExpendAmount)) %>%
-    group_by(election) %>%
-    summarise(total_spending = sum(totalExpendAmount), .groups = "drop") %>%
-    arrange(desc(election))
-
-  plot_ly(
-    data = district_data,
-    x = ~election,
-    y = ~total_spending,
-    type = 'scatter',
-    mode = 'lines+markers'
-  ) %>%
-    layout(
-      title = paste("District", district_num),
-      xaxis = list(title = "Election Year"),
-      yaxis = list(title = "Total Spending")
-    )
-}
-
-# Get unique districts and split them into groups of ~40
-districts <- unique(house$district)
-district_groups <- split(districts, ceiling(seq_along(districts) / 10))
-
-# Generate and display each set of district plots
-district_plots <- map(district_groups, function(district_subset) {
-  plots_list <- map(district_subset, create_district_plot)
-  subplot(plots_list, nrows = 5) %>%
-    layout(
-      title = paste("Total Spending by Election Year for Texas Districts", min(district_subset), "-", max(district_subset)),
-      showlegend = FALSE,
-      height = 800,
-      width = 1000
-    )
-})
-
-# Display all plots
-district_plots
-
-```
-
-## 7. Top 10 District Spending in Election by year
-
-```{r}
-# Group data by district and election year
-house_district_spending <- house |> 
-  filter(!is.na(totalExpendAmount)) |> 
-  group_by(district, election) |> 
   summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |> 
   arrange(election, desc(total_expend))
 
-# Generate bar charts for each election year
-for (year in unique(house_district_spending$election)) {
-  top_districts <- house_district_spending |> 
-    filter(election == year) |> 
-    arrange(desc(total_expend)) |>  # Sort districts by total spending
-    head(10)  # Select top 10 districts by spending
+```
+
+```{r}
+#| label: Top-Cand-spending-function
+#| include: false
+
+create_top_candidate_chart <- function(year_data, year_label) {
+  top_10 <- year_data |> 
+    arrange(desc(total_expend)) |> 
+    head(10)
+
+  plot_ly(
+    data = top_10,
+    x = ~total_expend,
+    y = ~reorder(candidate, total_expend),
+    type = 'bar',
+    orientation = 'h',
+    hovertemplate = ~paste(
+      "District: ", district,
+      "<br>Total Spending: $", total_expend,
+      "<br>Candidate: ", candidate,
+      "<extra></extra>"
+    ),
+    hoverinfo = 'none'
+  ) |> layout(
+    title = paste("Top 10 Candidate Spending in Election", year_label),
+    xaxis = list(title = "Total Spending (in dollars)"),
+    yaxis = list(title = "Candidate", categoryorder = "total ascending"),
+    height = 500,
+    width = 800
+  )
+}
+
+```
+
+```{r}
+#| label: Top-Cand-spending-paged
+#| echo: false
+#| message: false
+#| warning: false
+
+# Split the dataset into a list by election year
+election_years <- unique(house_sep_bar_charts$election)
+election_plots <- list()
+
+for (yr in election_years) {
+  year_data <- house_sep_bar_charts |> filter(election == yr)
+  election_plots[[paste0("Election ", yr)]] <- create_top_candidate_chart(year_data, yr)
+}
+
+```
+
+```{r}
+#| label: Top-Cand-spending-rendered
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots[["Election 2012"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2014"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2016"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2018"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2020"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2022"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2024"]]
+
+
+```
+
+
+## 5. Top 10 District Spending in Election by year
+
+
+```{r}
+#| label: Top-District-Spending-Pages-Setup
+#| echo: false
+#| message: false
+#| warning: false
+
+# Helper function to create a bar chart for a single election year
+create_top_district_plot <- function(year, df) {
+  top_districts <- df %>%
+    filter(election == year) %>%
+    arrange(desc(total_expend)) %>%
+    head(10)
   
-  plot <- plot_ly(
+  plot_ly(
     data = top_districts,
     x = ~total_expend,
-    y = ~reorder(district, total_expend),  # Ensure proper ordering
+    y = ~reorder(district, total_expend),
     type = 'bar',
     orientation = 'h',
     hovertemplate = ~paste("District: ", district, "<br>Total Spending: $", scales::comma(total_expend), "<extra></extra>"),
     hoverinfo = 'none'
-  ) |> 
+  ) %>%
     layout(
       title = paste("Top 10 District Spending in Election", year),
       xaxis = list(title = "Total Spending (in dollars)", tickformat = "$,.0f"),
-      yaxis = list(title = "District", categoryorder = "total ascending")  # Ensure sorting
+      yaxis = list(title = "District", categoryorder = "total ascending")
     )
-  
-  # Print each chart
-  print(plot)
+}
+
+# Aggregate spending data
+house_district_spending <- house %>%
+  filter(!is.na(totalExpendAmount)) %>%
+  group_by(district, election) %>%
+  summarise(total_expend = sum(totalExpendAmount), .groups = "drop") %>%
+  arrange(election, desc(total_expend))
+
+# Create a named list of plots for each election year
+top_district_pages <- list()
+for (year in unique(house_district_spending$election)) {
+  top_district_pages[[paste0("Election ", year)]] <- create_top_district_plot(year, house_district_spending)
 }
 
 ```
 
-## 
+```{r}
+#| label: Top-District-Spending-Pages-Render
+#| echo: false
+#| message: false
+#| warning: false
+
+# Render each page individually with separators
+top_district_pages[["Election 2012"]]
+cat("\n\n---\n\n")
+
+top_district_pages[["Election 2014"]]
+cat("\n\n---\n\n")
+
+top_district_pages[["Election 2016"]]
+cat("\n\n---\n\n")
+
+top_district_pages[["Election 2018"]]
+cat("\n\n---\n\n")
+
+top_district_pages[["Election 2020"]]
+cat("\n\n---\n\n")
+
+top_district_pages[["Election 2022"]]
+cat("\n\n---\n\n")
+
+top_district_pages[["Election 2024"]]
+
+# Add more lines if more election years exist
+
+```
+
+
+## 6. top 10 overall spenders across all elections 
+
+```{r}
+#| label: Top-Cand-Spending-Overall-Year-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+# Get total spending per candidate per year
+cand_year_spending <- house |>
+  filter(!is.na(totalExpendAmount)) |>
+  group_by(candidate, election) |>
+  summarize(yearly_total = sum(totalExpendAmount), .groups = "drop")
+
+# Find each candidate's highest-spending year
+max_year_per_cand <- cand_year_spending |>
+  group_by(candidate) |>
+  slice_max(order_by = yearly_total, n = 1) |>
+  select(candidate, election)
+
+# Get total spending across all years per candidate
+top_10_overall <- house |>
+  filter(!is.na(totalExpendAmount)) |>
+  group_by(candidate) |>
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
+  arrange(desc(total_expend)) |>
+  slice_head(n = 10)
+
+# Join with year of highest spending
+top_10_overall <- top_10_overall |>
+  left_join(max_year_per_cand, by = "candidate") |>
+  mutate(label = paste0(candidate, " (", election, ")"))
+
+# Plot
+plot_ly(
+  data = top_10_overall,
+  x = ~total_expend,
+  y = ~reorder(label, total_expend),
+  type = 'bar',
+  orientation = 'h',
+  text = ~paste0("$", formatC(total_expend, format = "f", big.mark = ",", digits = 0)),
+  textposition = "auto",
+  hovertemplate = ~paste("Candidate: ", candidate,
+                         "<br>Peak Year: ", election,
+                         "<br>Total Spending: $", formatC(total_expend, big.mark = ",", format = "f", digits = 0),
+                         "<extra></extra>")
+) |>
+  layout(
+    title = "Top 10 Candidate Spending (All Elections: 2012–2024)",
+    xaxis = list(title = "Total Spending (in dollars)"),
+    yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")
+  )
+
+```
+
+## 7. Facets (Function) : Top spending 
+
+```{r}
+#| label: Spending-Overtime-facet-chart-setup
+#| echo: false
+#| message: false
+#| warning: false
+
+# Add district annotations above each subplot with tighter spacing
+add_district_annotations <- function(fig, nrows, ncols, district_labels) {
+  annotations <- list()
+  total_plots <- length(district_labels)
+
+  x_domain_width <- 1 / ncols
+  y_domain_height <- 1 / nrows
+
+  for (i in seq_len(total_plots)) {
+    row <- ceiling(i / ncols)
+    col <- (i - 1) %% ncols + 1
+
+    # Center X coordinate logic
+    if (row == nrows) {
+      last_row_plots <- total_plots %% ncols
+      if (last_row_plots == 0) last_row_plots <- ncols
+      col_last_row <- i - (nrows - 1) * ncols
+      x_domain_width_last_row <- 1 / last_row_plots
+      x_center <- (col_last_row - 1) * x_domain_width_last_row + x_domain_width_last_row / 2
+    } else {
+      x_center <- (col - 1) * x_domain_width + x_domain_width / 2
+    }
+
+    # Y offset just above subplot
+    y_top <- 1 - (row - 1) * y_domain_height
+    y_offset <- -0.02  # tighter spacing
+
+    annotations[[i]] <- list(
+      x = x_center,
+      y = y_top + y_offset,
+      text = paste("District", district_labels[i]),
+      showarrow = FALSE,
+      xref = "paper",
+      yref = "paper",
+      xanchor = "center",
+      yanchor = "bottom",
+      font = list(size = 13, color = "black", family = "Arial")
+    )
+  }
+
+  fig %>% layout(annotations = annotations)
+}
+
+# Function to create a single district plot
+create_district_plot <- function(district_num, house_data) {
+  district_data <- house_data %>%
+    filter(district == district_num) %>%
+    mutate(totalExpendAmount = ifelse(is.na(totalExpendAmount), 0, totalExpendAmount)) %>%
+    group_by(election) %>%
+    summarise(total_spending = sum(totalExpendAmount), .groups = "drop") %>%
+    arrange(desc(election))
+
+  plot_ly(
+    data = district_data,
+    x = ~election,
+    y = ~total_spending,
+    type = 'scatter',
+    mode = 'lines+markers'
+  ) %>%
+    layout(
+      xaxis = list(title = ""),
+      yaxis = list(title = ""),
+      showlegend = FALSE
+    )
+}
+
+# Main function to create all district pages
+create_all_district_pages <- function(house_data) {
+  districts <- sort(unique(house_data$district))
+  n_per_page <- 12
+  n_cols <- 4
+  n_total <- length(districts)
+
+  full_page_count <- floor(n_total / n_per_page)
+  remainder_count <- n_total %% n_per_page
+
+  district_plots <- list()
+  page_idx <- 1
+
+  for (i in seq_len(full_page_count)) {
+    start_idx <- (i - 1) * n_per_page + 1
+    end_idx <- i * n_per_page
+    district_subset <- districts[start_idx:end_idx]
+    nrows <- ceiling(length(district_subset) / n_cols)
+
+    plots <- map(district_subset, ~create_district_plot(.x, house_data))
+
+    subplot_combined <- subplot(plots, nrows = nrows, margin = 0.03, titleX = TRUE, titleY = TRUE) %>%
+      layout(
+        title = list(
+          text = paste("Spending Over Time by Districts", min(district_subset), "-", max(district_subset)),
+          y = 1.05
+        ),
+        height = 250 * nrows + 50,
+        width = 1000
+      )
+
+    annotated <- add_district_annotations(subplot_combined, nrows, n_cols, district_subset)
+    page_name <- paste0("Districts ", min(district_subset), " - ", max(district_subset))
+    district_plots[[page_name]] <- annotated
+  }
+
+  # Handle remainder districts (last group)
+  if (remainder_count > 0) {
+    remaining_districts <- districts[(n_total - remainder_count + 1):n_total]
+    last_plots <- map(remaining_districts, ~create_district_plot(.x, house_data))
+
+    last_n <- length(remaining_districts)
+    last_ncols <- ifelse(last_n >= 3, 3, last_n)
+    last_nrows <- ceiling(last_n / last_ncols)
+
+    last_subplot <- subplot(last_plots, nrows = last_nrows, margin = 0.02, titleX = TRUE, titleY = TRUE) %>%
+      layout(
+        title = list(
+          text = paste("Spending Over Time by Districts", min(remaining_districts), "-", max(remaining_districts)),
+          y = 1.05
+        ),
+        height = 400 * last_nrows + 50,
+        width = 1000
+      )
+
+    last_annotated <- add_district_annotations(last_subplot, last_nrows, last_ncols, remaining_districts)
+    last_page_name <- paste0("Districts ", min(remaining_districts), " - ", max(remaining_districts))
+    district_plots[[last_page_name]] <- last_annotated
+  }
+
+  district_plots
+}
+
+```
+
+
+```{r}
+#| label: Spending-Overtime-facet-pages
+#| echo: false
+#| message: false
+#| warning: false
+
+# Create the full list of district plots
+all_district_pages <- create_all_district_pages(house)
+
+# View paginated district plots
+all_district_pages[["Districts 1 - 12"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 13 - 24"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 25 - 36"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 37 - 48"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 49 - 60"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 61 - 72"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 73 - 84"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 85 - 96"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 97 - 108"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 109 - 120"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 121 - 132"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 133 - 144"]]
+cat("\n\n---\n\n") 
+all_district_pages[["Districts 145 - 150"]]
+```
+
