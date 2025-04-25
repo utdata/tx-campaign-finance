@@ -10,8 +10,8 @@ project:
     - "*dp-*.qmd"
     - "index.qmd"
     # - "*.qmd"
-  # post-render:
-  #   - pr-district-render.R
+  post-render:
+    - pr-district-render.R
 
 
 website:

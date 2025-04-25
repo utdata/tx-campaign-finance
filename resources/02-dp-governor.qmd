@@ -1,0 +1,269 @@
+---
+title: "Governor analysis"
+author: "Aislyn Gaddis"
+---
+
+In this notebook, I'll use the governor spreadsheet we made to look at the cost over time and create a proof of concept that we can later apply to the other races.
+
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(janitor)
+library(DT)
+library(plotly)
+```
+
+```{r}
+#| label: import
+#| include: false
+
+# Importing data
+
+cover <-read_rds("data-processed/cover.rds") |> 
+  filter(infoOnlyFlag == "N")
+
+governor_cand <- read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vTT1Sft0Yuw_BnaGZ9aqwY0iLEOKASjNZF5-4634gmHWqUiAM34GqCA9MMHzH7sqtiY-Q1VnsdngozR/pub?output=csv') |> clean_names()
+
+```
+
+We start with two data sets: The cover records, and a listing of all the governor candidates that we collected.
+
+```{r}
+
+cover |> glimpse()
+
+governor_cand |> glimpse()
+
+```
+
+
+To get the candidate IDs to match, I'll convert the filer IDs in cover to numbers, which will also remove the extra zeros
+
+```{r}
+cover$filerIdent <- as.numeric(cover$filerIdent)
+
+cover
+```
+
+Now I'll take the candidate IDs from governor_cand and put them into a vector to make them useful.
+
+```{r cand-ids}
+ids <- as.vector(c(governor_cand$filer_id))
+
+ids
+```
+
+Now that I have the candidate IDs in a vector, I'll create a new data frame that only contains rows with those IDs
+
+```{r filter}
+cover_cand <- cover |>
+  filter(filerIdent %in% ids)
+
+cover_cand
+```
+
+Now I'm going to filter the data so we are only looking at the relevant years. (races 2010 to 2022)
+
+```{r}
+cover_cand_filtered <- cover_cand |> 
+  filter(year(filedDt) >= 2007 & year(filedDt) <= 2023) #|> 
+  #group_by(electionDt, name) |> 
+  #summarize(total_expend = sum(totalExpendAmount)) |> 
+  #filter(total_expend > 0)
+
+cover_cand_filtered
+```
+
+There are years in the data that aren't election years. To fix that, here is a function that finds the closest election year.
+
+```{r}
+get_closest_election_year <- function(dates) {
+  valid_years <- c(2010, 2014, 2018, 2022)
+  
+  # Use sapply to apply the logic to each date
+  closest_years <- sapply(dates, function(date) {
+    if (is.na(date)) {
+      return(NA)  # Return NA if the input date is NA
+    }
+    
+    year_value <- year(date)
+    
+    if (year_value <= 2011) {
+      closest_year <- 2010
+    } else if (year_value <= 2015) {
+      closest_year <- 2014
+    } else if (year_value <= 2019) {
+      closest_year <- 2018
+    } else {
+      closest_year <- 2022
+    }
+    
+    return(closest_year)
+  })
+  
+  return(closest_years)
+}
+
+```
+
+Now I'll apply the function. I am first trying to use electionDt, and then if that doesn't work, I'll use filedDt (the date the report was filed).
+
+
+```{r}
+cover_cand_year <- cover_cand_filtered |> 
+  mutate(
+    election = case_when(
+      !is.na(electionDt) & year(electionDt) %in% c(2010, 2014, 2018, 2022) ~ year(electionDt),
+      !is.na(electionDt) ~ get_closest_election_year(electionDt), # Use closest year if electionDt is not valid
+      TRUE ~ get_closest_election_year(filedDt) # If electionDt is NA, use periodEndDt
+    )
+  )
+
+cover_cand_year
+```
+
+Now I'm going to merge the two dataframes so I get the candidates name on the cover_cand_year dataframe.
+
+```{r merge}
+# First, select relevant columns from governor_cand
+governor_cand_new <- governor_cand |>
+  select(candidate_id, candidate, filer_id, filer, year, general, party)
+
+cover_cand_select <- cover_cand_year |> 
+  select(filerIdent, filedDt, unitemizedExpendAmount, totalExpendAmount, election)
+
+# Join based on candidate_id and year first, then spac_id and year if no match
+cover_cand_merged <- cover_cand_select |>
+  left_join(governor_cand_new, by = c("filerIdent" = "filer_id", 'election' = 'year')) |> 
+  filter(!is.na(candidate)) |> 
+  select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general)
+
+# Check the final structure
+cover_cand_merged
+
+```
+
+Now I'll create a new dataframe for plotting.
+
+
+```{r}
+cover_cand_plot <- cover_cand_merged |> 
+  #distinct() |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  #filter(totalExpendAmount > 0) |> 
+  group_by(election, candidate) |> 
+  summarize(total_expend = sum(totalExpendAmount))
+
+cover_cand_plot
+```
+
+Now I'll actually plot it. There are so many people on this one that it was really really small with a legend, so I did a fancy plotly chart.
+
+```{r}
+p <- ggplot(cover_cand_plot, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
+  labs(title = "Total Expenditures by Year for Each Candidate",
+       x = "Year",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Show legend for candidate
+
+# Convert ggplot to plotly for interactive tooltips
+ggplotly(p, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+
+```
+
+you can't really tell anything from that chart. Let's look at just people who were in the general elections.
+
+```{r}
+cover_cand_plot_gen <- cover_cand_merged |> 
+  #distinct() |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  filter(#totalExpendAmount > 0,
+         str_detect(general, "y")) |> 
+  
+  group_by(election, candidate) |> 
+  summarize(total_expend = sum(totalExpendAmount))
+
+cover_cand_plot_gen
+```
+
+now i'll plot it
+
+```{r}
+p <- ggplot(cover_cand_plot_gen, aes(x = election, y = total_expend, fill = candidate)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by candidate
+  labs(title = "Total Expenditures by Election for Each Candidate",
+       x = "Election",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Position legend to the right
+
+# Convert ggplot to Plotly for interactive tooltips
+ggplotly(p, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and candidate
+
+```
+
+Now I want to see how much each party has spent over time. 
+
+```{r}
+cover_cand_plot_party <- cover_cand_merged |> 
+  filter(!is.na(totalExpendAmount)) |> 
+  #filter(totalExpendAmount > 0) |> 
+  group_by(election, party) |> 
+  summarize(total_expend = sum(totalExpendAmount))
+
+cover_cand_plot_party
+```
+
+```{r}
+ggplot(cover_cand_plot_party, aes(x = election, y = total_expend, group = party, color = party)) +
+  geom_line(size = 1) +  # Line size
+  geom_point(size = 2) +  # Points size
+  labs(title = "Total Expenditures by Election for Each Party",
+       x = "Election",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
+  scale_color_manual(values = c("R" = "red", 
+                                "D" = "blue", 
+                                "G" = "green", 
+                                "L" = "gold", 
+                                "I" = "purple")) +  # Customize colors
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Position legend
+```
+
+Here's this one as a grouped bar chart too
+
+```{r}
+p <- ggplot(cover_cand_plot_party, aes(x = election, y = total_expend, fill = party)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Bar chart, grouped by party
+  labs(title = "Total Expenditures by Election for Each Party",
+       x = "Election",
+       y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) +  # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2010, 2014, 2018, 2022)) +  # Set specific x-axis labels
+  scale_fill_manual(values = c("R" = "red", 
+                               "D" = "blue", 
+                               "G" = "green", 
+                               "L" = "gold", 
+                               "I" = "purple")) +  # Customize colors for parties
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # Rotate x-axis labels
+        legend.position = "right")  # Position legend to the right
+
+# Convert ggplot to Plotly for interactive tooltips
+ggplotly(p, tooltip = c("x", "y", "fill"))  # Show tooltips with x (election), y (total_expend), and party
+```
+

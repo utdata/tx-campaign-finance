@@ -1,6 +1,8 @@
-# Texas Campaign Finance Analysis
+# Texas Campaign Finance
 
-Our first analysis used only the cover sheets from campaign finance reports. You can see the cleaning routine for those records in Github in the file `01-cfs-cleaning-cover.qmd`.
+The goal of this project was to use the electronic [database of campaign finance reports](https://www.ethics.state.tx.us/search/cf/) supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis used only the cover sheets from campaign finance reports.
+
+Those files themselves are not stored in our repo because they are too large, but you can see the cleaning routine for those records in Github in the file `01-cfs-cleaning-cover.qmd`.
 
 ## Texas House Analysis
 
@@ -10,47 +12,22 @@ Overall, much more money is spent by candidates running for a seat in the Texas 
 
 Our biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn't included in the online data. We used [Ballotpedia](https://ballotpedia.org/Main_Page) to
 make a [spreadsheet](https://docs.google.com/spreadsheets/d/1OGF_ISZmDh9vmFRSCeyXEmBudCSnsvheBU2AsHxKXs0/edit?usp=sharing)
-of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates.
+of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the [Cover: House filter](02-dp-house-filter.qmd) file.
 
-This process can be seen in the [Cover: House filter](02-dp-house-filter.qmd) file, and an analysis all races can be found at [Overall House Analysis](03-dp-house-overall.qmd). 
+Based on this data, we have two notebooks:
 
-We made overall charts and template charts for each district that are created within their own GitHub pages. 
+- [Overall House analysis](03-dp-house-overall.qmd) looks all House races over time. 
+- [House districts analysis](03-dp-house-districts.qmd) has links to each house district, diving into individual candidate spending over time.
 
-|      |      |      |      |       |
-|:----:|:----:|:----:|:----:|:-----:|
-| [HD 1](hd-1.html) | [HD 2](hd-2.html) | [HD 3](hd-3.html) | [HD 4](hd-4.html) |  [HD 5](hd-5.html) |
-| [HD 6](hd-6.html) | [HD 7](hd-7.html) | [HD 8](hd-8.html) | [HD 9](hd-9.html) |  [HD 10](hd-10.html) |
-| [HD 11](hd-11.html) | [HD 12](hd-12.html) | [HD 13](hd-12.html) | [HD 14](hd-14.html) |  [HD 15](hd-15.html) |
-| [HD 16](hd-16.html) | [HD 17](hd-17.html) | [HD 18](hd-18.html) | [HD 19](hd-19.html) |  [HD 20](hd-20.html) |
-| [HD 21](hd-21.html) | [HD 22](hd-22.html) | [HD 23](hd-22.html) | [HD 24](hd-24.html) |  [HD 25](hd-25.html) |
-| [HD 26](hd-26.html) | [HD 27](hd-27.html) | [HD 28](hd-28.html) | [HD 29](hd-29.html) |  [HD 30](hd-30.html) |
-| [HD 31](hd-31.html) | [HD 32](hd-32.html) | [HD 33](hd-32.html) | [HD 24](hd-34.html) |  [HD 35](hd-35.html) |
-| [HD 36](hd-36.html) | [HD 37](hd-37.html) | [HD 38](hd-38.html) | [HD 29](hd-39.html) |  [HD 40](hd-40.html) |
-| [HD 41](hd-41.html) | [HD 42](hd-42.html) | [HD 43](hd-42.html) | [HD 44](hd-44.html) |  [HD 45](hd-45.html) |
-| [HD 46](hd-46.html) | [HD 47](hd-47.html) | [HD 48](hd-48.html) | [HD 49](hd-49.html) |  [HD 50](hd-50.html) |
-| [HD 51](hd-51.html) | [HD 52](hd-52.html) | [HD 53](hd-52.html) | [HD 54](hd-54.html) |  [HD 55](hd-55.html) |
-| [HD 56](hd-56.html) | [HD 57](hd-57.html) | [HD 58](hd-58.html) | [HD 59](hd-59.html) |  [HD 60](hd-60.html) |
-| [HD 61](hd-61.html) | [HD 62](hd-62.html) | [HD 63](hd-62.html) | [HD 64](hd-64.html) |  [HD 65](hd-65.html) |
-| [HD 66](hd-66.html) | [HD 67](hd-67.html) | [HD 68](hd-68.html) | [HD 69](hd-69.html) |  [HD 70](hd-70.html) |
-| [HD 71](hd-71.html) | [HD 72](hd-72.html) | [HD 73](hd-72.html) | [HD 74](hd-74.html) |  [HD 75](hd-75.html) |
-| [HD 76](hd-76.html) | [HD 77](hd-77.html) | [HD 78](hd-78.html) | [HD 79](hd-79.html) |  [HD 80](hd-80.html) |
-| [HD 81](hd-81.html) | [HD 82](hd-82.html) | [HD 83](hd-82.html) | [HD 84](hd-84.html) |  [HD 85](hd-85.html) |
-| [HD 86](hd-86.html) | [HD 87](hd-87.html) | [HD 88](hd-88.html) | [HD 89](hd-89.html) |  [HD 90](hd-90.html) |
-| [HD 91](hd-91.html) | [HD 92](hd-92.html) | [HD 93](hd-92.html) | [HD 94](hd-94.html) |  [HD 95](hd-95.html) |
-| [HD 96](hd-96.html) | [HD 97](hd-97.html) | [HD 98](hd-98.html) | [HD 99](hd-99.html) |  [HD 100](hd-100.html) |
-| [HD 101](hd-101.html) | [HD 102](hd-102.html) | [HD 103](hd-102.html) | [HD 104](hd-104.html) |  [HD 105](hd-105.html) |
-| [HD 106](hd-106.html) | [HD 107](hd-107.html) | [HD 108](hd-108.html) | [HD 109](hd-109.html) |  [HD 110](hd-110.html) |
-| [HD 111](hd-111.html) | [HD 112](hd-112.html) | [HD 113](hd-112.html) | [HD 114](hd-114.html) |  [HD 115](hd-115.html) |
-| [HD 116](hd-116.html) | [HD 117](hd-117.html) | [HD 118](hd-118.html) | [HD 119](hd-119.html) |  [HD 120](hd-120.html) |
-| [HD 121](hd-121.html) | [HD 122](hd-122.html) | [HD 123](hd-122.html) | [HD 124](hd-124.html) |  [HD 125](hd-125.html) |
-| [HD 126](hd-126.html) | [HD 127](hd-127.html) | [HD 128](hd-128.html) | [HD 129](hd-129.html) |  [HD 130](hd-130.html) |
-| [HD 131](hd-131.html) | [HD 132](hd-132.html) | [HD 133](hd-132.html) | [HD 134](hd-134.html) |  [HD 135](hd-135.html) |
-| [HD 136](hd-136.html) | [HD 137](hd-137.html) | [HD 138](hd-138.html) | [HD 139](hd-139.html) |  [HD 140](hd-140.html) |
-| [HD 141](hd-141.html) | [HD 142](hd-142.html) | [HD 143](hd-142.html) | [HD 144](hd-144.html) |  [HD 145](hd-145.html) |
-| [HD 146](hd-146.html) | [HD 147](hd-147.html) | [HD 148](hd-148.html) | [HD 149](hd-149.html) |  [HD 150](hd-150.html) |
+## Contributors
 
+A number of students contributed to this work:
 
-## Texas Governor analysis
+- Ella Barnes
+- Aislyn Gaddis
+- Yasmin Garcia
+- Isabella Zeff
 
-We also tested our concept first by looking at campaign finance reports for Texas governor instead from 2012 to 2024 since that was significantly less data to look at. This analysis can be seen in [Governor analysis](02-dp-governor.qmd).
+The were all data fellows for the Media Innovation Group during the 2024-2025 academic year.
 
+Christian McDonald is the leader of the Media Innovation Group and is innovation director for the Dallas Morning News Journalism Innovation Endowment.

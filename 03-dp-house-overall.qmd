@@ -1,9 +1,9 @@
 ---
-title: "Overall House Analysis"
+title: "House Analysis - Overall"
 author: "Yasmin Garcia"
 ---
 
-\# Setup:
+This notebook explores campaign spending patterns by Texas House districts from 2012 through 2024. The spending amount tracked comes from the `totalExpendAmount` field which is described as "Total political expend" in the [record layout](https://ethics.state.tx.us/data/search/cf/CFS-ReadMe.txt) for the Texas Ethics Commission's electonic campaign finance reports database.
 
 ```{r libraries}
 #| label: setup
@@ -13,11 +13,7 @@ library(tidyverse)
 library(janitor)
 library(plotly)
 library(scales)
-library(clipr)
 library(patchwork)
-library(dplyr)
-library(purrr)
-library(ggplot2)
 ```
 
 
@@ -30,43 +26,9 @@ house <- read_rds('data-processed/house-cover.rds')
 house |> glimpse()
 ```
 
-## 1. Candidate Representation by Party and Year
+## Total spending
 
-
-```{r}
-#| label: Cand-represen-party-year
-#| include: false
-
-party_year_data <- house %>%
-  group_by(election, party) %>%
-  summarise(Candidate_Count = n(), .groups = "drop")
-
-```
-
-
-```{r}
-#| label: Cand-Representation-chart
-#| echo: false
-#| message: false
-#| warning: false
-
-# Define party colors
-party_colors <- c("D" = "deepskyblue3", "R" = "red3", "L" = "gold2", "G" = "green3", "I" = "purple3")
-
-ggplot(party_year_data, aes(x = factor(election), y = Candidate_Count, fill = party)) +
-  geom_bar(stat = "identity") +
-  scale_fill_manual(values = party_colors) +
-  labs(
-    title = "Candidate Representation by Party and Year",
-    x = "Election Year",
-    y = "Number of Candidates",
-    fill = "Party"
-  ) +
-  theme_minimal()
-```
-
-## 2. Total Candidate Spending per Election Cycle
-
+Total spending by all Texas House candidates, combined, by year.
 
 ```{r line-chart-prep}
 #| label: Total-Cand-Spending
@@ -104,8 +66,45 @@ bar_chart <- plot_ly(
 bar_chart
 ```
 
-## 3. Total Expenditures by Election for Each Party
+## Spending by party
 
+A look at the number of candidates and their spending by party, each year.
+
+### Number of candidates
+
+```{r}
+#| label: Cand-represen-party-year
+#| include: false
+
+party_year_data <- house %>%
+  group_by(election, party) %>%
+  summarise(Candidate_Count = n(), .groups = "drop")
+
+```
+
+
+```{r}
+#| label: Cand-Representation-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+# Define party colors
+party_colors <- c("D" = "deepskyblue3", "R" = "red3", "L" = "gold2", "G" = "green3", "I" = "purple3")
+
+ggplot(party_year_data, aes(x = factor(election), y = Candidate_Count, fill = party)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values = party_colors) +
+  labs(
+    title = "Candidate Representation by Party and Year",
+    x = "Election Year",
+    y = "Number of Candidates",
+    fill = "Party"
+  ) +
+  theme_minimal()
+```
+
+### Expenditures
 
 ```{r}
 #| label: Total-expend-election-party
@@ -144,8 +143,64 @@ ggplot(house_party, aes(x = election, y = total_expend, group = party, color = p
         legend.position = "right")  # Position legend
 ```
 
-## 4. Candidate spending in Elections Top 10
+## Spending by candidate
 
+### Top spenders across all years
+
+```{r}
+#| label: Top-Cand-Spending-Overall-Year-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+# Get total spending per candidate per year
+cand_year_spending <- house |>
+  filter(!is.na(totalExpendAmount)) |>
+  group_by(candidate, election) |>
+  summarize(yearly_total = sum(totalExpendAmount), .groups = "drop")
+
+# Find each candidate's highest-spending year
+max_year_per_cand <- cand_year_spending |>
+  group_by(candidate) |>
+  slice_max(order_by = yearly_total, n = 1) |>
+  select(candidate, election)
+
+# Get total spending across all years per candidate
+top_10_overall <- house |>
+  filter(!is.na(totalExpendAmount)) |>
+  group_by(candidate) |>
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
+  arrange(desc(total_expend)) |>
+  slice_head(n = 10)
+
+# Join with year of highest spending
+top_10_overall <- top_10_overall |>
+  left_join(max_year_per_cand, by = "candidate") |>
+  mutate(label = paste0(candidate, " (", election, ")"))
+
+# Plot
+plot_ly(
+  data = top_10_overall,
+  x = ~total_expend,
+  y = ~reorder(label, total_expend),
+  type = 'bar',
+  orientation = 'h',
+  text = ~paste0("$", formatC(total_expend, format = "f", big.mark = ",", digits = 0)),
+  textposition = "auto",
+  hovertemplate = ~paste("Candidate: ", candidate,
+                         "<br>Peak Year: ", election,
+                         "<br>Total Spending: $", formatC(total_expend, big.mark = ",", format = "f", digits = 0),
+                         "<extra></extra>")
+) |>
+  layout(
+    title = "Top 10 Candidate Spending (All Elections: 2012–2024)",
+    xaxis = list(title = "Total Spending (in dollars)"),
+    yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")
+  )
+
+```
+
+### Top candidates each year
 
 ```{r}
 #| label: Top-spending-primary-processed
@@ -192,6 +247,10 @@ create_top_candidate_chart <- function(year_data, year_label) {
 
 ```
 
+
+
+
+
 ```{r}
 #| label: Top-Cand-spending-paged
 #| echo: false
@@ -233,8 +292,9 @@ election_plots[["Election 2024"]]
 ```
 
 
-## 5. Top 10 District Spending in Election by year
+## Spending by district
 
+### Top districts each year
 
 ```{r}
 #| label: Top-District-Spending-Pages-Setup
@@ -312,62 +372,15 @@ top_district_pages[["Election 2024"]]
 ```
 
 
-## 6. top 10 overall spenders across all elections 
+### Individual districts
 
-```{r}
-#| label: Top-Cand-Spending-Overall-Year-chart
-#| echo: false
-#| message: false
-#| warning: false
+These charts are grouped by a number of districts.
 
-# Get total spending per candidate per year
-cand_year_spending <- house |>
-  filter(!is.na(totalExpendAmount)) |>
-  group_by(candidate, election) |>
-  summarize(yearly_total = sum(totalExpendAmount), .groups = "drop")
+::: callout-warning
 
-# Find each candidate's highest-spending year
-max_year_per_cand <- cand_year_spending |>
-  group_by(candidate) |>
-  slice_max(order_by = yearly_total, n = 1) |>
-  select(candidate, election)
+The way these district charts are grouped, you may have to scroll within the group to see all of them.
 
-# Get total spending across all years per candidate
-top_10_overall <- house |>
-  filter(!is.na(totalExpendAmount)) |>
-  group_by(candidate) |>
-  summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
-  arrange(desc(total_expend)) |>
-  slice_head(n = 10)
-
-# Join with year of highest spending
-top_10_overall <- top_10_overall |>
-  left_join(max_year_per_cand, by = "candidate") |>
-  mutate(label = paste0(candidate, " (", election, ")"))
-
-# Plot
-plot_ly(
-  data = top_10_overall,
-  x = ~total_expend,
-  y = ~reorder(label, total_expend),
-  type = 'bar',
-  orientation = 'h',
-  text = ~paste0("$", formatC(total_expend, format = "f", big.mark = ",", digits = 0)),
-  textposition = "auto",
-  hovertemplate = ~paste("Candidate: ", candidate,
-                         "<br>Peak Year: ", election,
-                         "<br>Total Spending: $", formatC(total_expend, big.mark = ",", format = "f", digits = 0),
-                         "<extra></extra>")
-) |>
-  layout(
-    title = "Top 10 Candidate Spending (All Elections: 2012–2024)",
-    xaxis = list(title = "Total Spending (in dollars)"),
-    yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")
-  )
-
-```
-
-## 7. Facets (Function) : Top spending 
+:::
 
 ```{r}
 #| label: Spending-Overtime-facet-chart-setup
