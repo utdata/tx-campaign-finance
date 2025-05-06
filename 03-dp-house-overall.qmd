@@ -378,7 +378,7 @@ These charts are grouped by a number of districts.
 
 ::: callout-warning
 
-The way these district charts are grouped, you may have to scroll within the group to see all of them.
+The way these district charts are created and grouped, you have to scroll both up/down and left/right within each group to see all of them. They are also not on the same scale.
 
 :::
 
