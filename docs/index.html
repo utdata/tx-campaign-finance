@@ -6,8 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Media Innovation Group">
 
-<title>TX CFS</title>
+<title>Texas Campaign Finance – TX CFS</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -125,14 +126,14 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./03-dp-house-districts.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">House districts analysis</span></a>
+  <a href="./03-dp-house-overall.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">House Analysis - Overall</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./03-dp-house-overall.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">House Analysis - Overall</span></a>
+  <a href="./03-dp-house-single.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">House Analysis - Single</span></a>
   </div>
 </li>
     </ul>
@@ -145,49 +146,65 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#texas-campaign-finance" id="toc-texas-campaign-finance" class="nav-link active" data-scroll-target="#texas-campaign-finance">Texas Campaign Finance</a>
-  <ul class="collapse">
-  <li><a href="#texas-house-analysis" id="toc-texas-house-analysis" class="nav-link" data-scroll-target="#texas-house-analysis">Texas House Analysis</a></li>
+  <li><a href="#texas-house-analysis" id="toc-texas-house-analysis" class="nav-link active" data-scroll-target="#texas-house-analysis">Texas House Analysis</a></li>
   <li><a href="#contributors" id="toc-contributors" class="nav-link" data-scroll-target="#contributors">Contributors</a></li>
-  </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Texas Campaign Finance</h1>
+</div>
 
 
 
+<div class="quarto-title-meta">
 
-<section id="texas-campaign-finance" class="level1">
-<h1>Texas Campaign Finance</h1>
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Media Innovation Group </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
 <p>The goal of this project was to use the electronic <a href="https://www.ethics.state.tx.us/search/cf/">database of campaign finance reports</a> supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis used only the cover sheets from campaign finance reports.</p>
-<p>Those files themselves are not stored in our repo because they are too large, but you can see the cleaning routine for those records in Github in the file <code>01-cfs-cleaning-cover.qmd</code>.</p>
+<p>The original data files are not stored in our repo because they are too large, but you can see the cleaning routine for those records in <a href="https://github.com/utdata/tx-campaign-finance">Github</a> in the file <code>01-cfs-cleaning-cover.qmd</code>.</p>
 <section id="texas-house-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="texas-house-analysis">Texas House Analysis</h2>
 <p>We wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade.</p>
 <p>Overall, much more money is spent by candidates running for a seat in the Texas House of Representatives today than in 2012, but that story gets a lot more fuzzy when looking at individual districts, or even when looking at Republican vs Democratic spending.</p>
-<p>Our biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn’t included in the online data. We used <a href="https://ballotpedia.org/Main_Page">Ballotpedia</a> to make a <a href="https://docs.google.com/spreadsheets/d/1OGF_ISZmDh9vmFRSCeyXEmBudCSnsvheBU2AsHxKXs0/edit?usp=sharing">spreadsheet</a> of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the <a href="02-dp-house-filter.qmd">Cover: House filter</a> file.</p>
+<p>Our biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn’t included in the online data. We used <a href="https://ballotpedia.org/Main_Page">Ballotpedia</a> to make a <a href="https://docs.google.com/spreadsheets/d/1OGF_ISZmDh9vmFRSCeyXEmBudCSnsvheBU2AsHxKXs0/edit?usp=sharing">spreadsheet</a> of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the <code>02-dp-house-filter.qmd</code> file in <a href="https://github.com/utdata/tx-campaign-finance">Github</a>.</p>
 <p>Based on this data, we have two notebooks:</p>
 <ul>
-<li><a href="./03-dp-house-overall.html">Overall House analysis</a> looks all House races over time.</li>
-<li><a href="./03-dp-house-districts.html">House districts analysis</a> has links to each house district, diving into individual candidate spending over time.</li>
+<li><a href="./03-dp-house-overall.html">House Analysis - Overall</a> looks all House races over time.</li>
+<li><a href="./03-dp-house-single.html">House Analysis - Single</a> has links to each house district, diving into individual candidate spending over time.</li>
 </ul>
 </section>
 <section id="contributors" class="level2">
 <h2 class="anchored" data-anchor-id="contributors">Contributors</h2>
-<p>A number of students contributed to this work:</p>
+<p>A number of School of Journalism &amp; Media students contributed to this work:</p>
 <ul>
 <li>Ella Barnes</li>
 <li>Aislyn Gaddis</li>
 <li>Yasmin Garcia</li>
 <li>Isabella Zeff</li>
 </ul>
-<p>The were all data fellows for the Media Innovation Group during the 2024-2025 academic year.</p>
+<p>They were all data fellows for the Media Innovation Group during the 2024-2025 academic year.</p>
 <p>Christian McDonald is the leader of the Media Innovation Group and is innovation director for the Dallas Morning News Journalism Innovation Endowment.</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->

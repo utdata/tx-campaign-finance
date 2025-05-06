@@ -1,6 +1,6 @@
 ---
-title: "House districts analysis"
-format: html
+title: "House Analysis - Single"
+author: "Media Innovation Group"
 ---
 
 Here we take each of the Texas House districts and dive deeper into each election. Each district has their own page, listed below.
