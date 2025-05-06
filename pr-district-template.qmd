@@ -1,5 +1,5 @@
 ---
-title: "House CF Reports"
+title: "Individual House District Reports"
 params:
   district: "1"
 echo: true
@@ -8,6 +8,8 @@ df-print: paged
 ---
 
 ## Spending Trends: District `r params$district`
+
+[Back to Districts List](03-dp-house-single.html)
 
 ```{r libraries}
 #| label: setup

@@ -1,8 +1,11 @@
-# Texas Campaign Finance
+---
+title: "Texas Campaign Finance"
+author: "Media Innovation Group"
+---
 
 The goal of this project was to use the electronic [database of campaign finance reports](https://www.ethics.state.tx.us/search/cf/) supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis used only the cover sheets from campaign finance reports.
 
-Those files themselves are not stored in our repo because they are too large, but you can see the cleaning routine for those records in Github in the file `01-cfs-cleaning-cover.qmd`.
+The original data files are not stored in our repo because they are too large, but you can see the cleaning routine for those records in [Github](https://github.com/utdata/tx-campaign-finance) in the file `01-cfs-cleaning-cover.qmd`.
 
 ## Texas House Analysis
 
@@ -12,22 +15,22 @@ Overall, much more money is spent by candidates running for a seat in the Texas 
 
 Our biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn't included in the online data. We used [Ballotpedia](https://ballotpedia.org/Main_Page) to
 make a [spreadsheet](https://docs.google.com/spreadsheets/d/1OGF_ISZmDh9vmFRSCeyXEmBudCSnsvheBU2AsHxKXs0/edit?usp=sharing)
-of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the [Cover: House filter](02-dp-house-filter.qmd) file.
+of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the `02-dp-house-filter.qmd` file in [Github](https://github.com/utdata/tx-campaign-finance).
 
 Based on this data, we have two notebooks:
 
-- [Overall House analysis](03-dp-house-overall.qmd) looks all House races over time. 
-- [House districts analysis](03-dp-house-districts.qmd) has links to each house district, diving into individual candidate spending over time.
+- [House Analysis - Overall](03-dp-house-overall.qmd) looks all House races over time. 
+- [House Analysis - Single](03-dp-house-single.qmd) has links to each house district, diving into individual candidate spending over time.
 
 ## Contributors
 
-A number of students contributed to this work:
+A number of School of Journalism & Media students contributed to this work:
 
 - Ella Barnes
 - Aislyn Gaddis
 - Yasmin Garcia
 - Isabella Zeff
 
-The were all data fellows for the Media Innovation Group during the 2024-2025 academic year.
+They were all data fellows for the Media Innovation Group during the 2024-2025 academic year.
 
 Christian McDonald is the leader of the Media Innovation Group and is innovation director for the Dallas Morning News Journalism Innovation Endowment.

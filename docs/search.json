@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Texas Campaign Finance",
     "section": "",
-    "text": "The goal of this project was to use the electronic database of campaign finance reports supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis used only the cover sheets from campaign finance reports.\nThose files themselves are not stored in our repo because they are too large, but you can see the cleaning routine for those records in Github in the file 01-cfs-cleaning-cover.qmd.\n\n\nWe wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade.\nOverall, much more money is spent by candidates running for a seat in the Texas House of Representatives today than in 2012, but that story gets a lot more fuzzy when looking at individual districts, or even when looking at Republican vs Democratic spending.\nOur biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn’t included in the online data. We used Ballotpedia to make a spreadsheet of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the Cover: House filter file.\nBased on this data, we have two notebooks:\n\nOverall House analysis looks all House races over time.\nHouse districts analysis has links to each house district, diving into individual candidate spending over time.\n\n\n\n\nA number of students contributed to this work:\n\nElla Barnes\nAislyn Gaddis\nYasmin Garcia\nIsabella Zeff\n\nThe were all data fellows for the Media Innovation Group during the 2024-2025 academic year.\nChristian McDonald is the leader of the Media Innovation Group and is innovation director for the Dallas Morning News Journalism Innovation Endowment.",
+    "text": "The goal of this project was to use the electronic database of campaign finance reports supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis used only the cover sheets from campaign finance reports.\nThe original data files are not stored in our repo because they are too large, but you can see the cleaning routine for those records in Github in the file 01-cfs-cleaning-cover.qmd.",
     "crumbs": [
       "Home"
     ]
@@ -13,8 +13,8 @@
     "objectID": "index.html#texas-house-analysis",
     "href": "index.html#texas-house-analysis",
     "title": "Texas Campaign Finance",
-    "section": "",
-    "text": "We wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade.\nOverall, much more money is spent by candidates running for a seat in the Texas House of Representatives today than in 2012, but that story gets a lot more fuzzy when looking at individual districts, or even when looking at Republican vs Democratic spending.\nOur biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn’t included in the online data. We used Ballotpedia to make a spreadsheet of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the Cover: House filter file.\nBased on this data, we have two notebooks:\n\nOverall House analysis looks all House races over time.\nHouse districts analysis has links to each house district, diving into individual candidate spending over time.",
+    "section": "Texas House Analysis",
+    "text": "Texas House Analysis\nWe wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade.\nOverall, much more money is spent by candidates running for a seat in the Texas House of Representatives today than in 2012, but that story gets a lot more fuzzy when looking at individual districts, or even when looking at Republican vs Democratic spending.\nOur biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn’t included in the online data. We used Ballotpedia to make a spreadsheet of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the 02-dp-house-filter.qmd file in Github.\nBased on this data, we have two notebooks:\n\nHouse Analysis - Overall looks all House races over time.\nHouse Analysis - Single has links to each house district, diving into individual candidate spending over time.",
     "crumbs": [
       "Home"
     ]
@@ -23,20 +23,10 @@
     "objectID": "index.html#contributors",
     "href": "index.html#contributors",
     "title": "Texas Campaign Finance",
-    "section": "",
-    "text": "A number of students contributed to this work:\n\nElla Barnes\nAislyn Gaddis\nYasmin Garcia\nIsabella Zeff\n\nThe were all data fellows for the Media Innovation Group during the 2024-2025 academic year.\nChristian McDonald is the leader of the Media Innovation Group and is innovation director for the Dallas Morning News Journalism Innovation Endowment.",
+    "section": "Contributors",
+    "text": "Contributors\nA number of School of Journalism & Media students contributed to this work:\n\nElla Barnes\nAislyn Gaddis\nYasmin Garcia\nIsabella Zeff\n\nThey were all data fellows for the Media Innovation Group during the 2024-2025 academic year.\nChristian McDonald is the leader of the Media Innovation Group and is innovation director for the Dallas Morning News Journalism Innovation Endowment.",
     "crumbs": [
       "Home"
-    ]
-  },
-  {
-    "objectID": "03-dp-house-districts.html",
-    "href": "03-dp-house-districts.html",
-    "title": "House districts analysis",
-    "section": "",
-    "text": "Here we take each of the Texas House districts and dive deeper into each election. Each district has their own page, listed below.\n\n\n\nHD 1\nHD 2\nHD 3\nHD 4\nHD 5\n\n\nHD 6\nHD 7\nHD 8\nHD 9\nHD 10\n\n\nHD 11\nHD 12\nHD 13\nHD 14\nHD 15\n\n\nHD 16\nHD 17\nHD 18\nHD 19\nHD 20\n\n\nHD 21\nHD 22\nHD 23\nHD 24\nHD 25\n\n\nHD 26\nHD 27\nHD 28\nHD 29\nHD 30\n\n\nHD 31\nHD 32\nHD 33\nHD 24\nHD 35\n\n\nHD 36\nHD 37\nHD 38\nHD 29\nHD 40\n\n\nHD 41\nHD 42\nHD 43\nHD 44\nHD 45\n\n\nHD 46\nHD 47\nHD 48\nHD 49\nHD 50\n\n\nHD 51\nHD 52\nHD 53\nHD 54\nHD 55\n\n\nHD 56\nHD 57\nHD 58\nHD 59\nHD 60\n\n\nHD 61\nHD 62\nHD 63\nHD 64\nHD 65\n\n\nHD 66\nHD 67\nHD 68\nHD 69\nHD 70\n\n\nHD 71\nHD 72\nHD 73\nHD 74\nHD 75\n\n\nHD 76\nHD 77\nHD 78\nHD 79\nHD 80\n\n\nHD 81\nHD 82\nHD 83\nHD 84\nHD 85\n\n\nHD 86\nHD 87\nHD 88\nHD 89\nHD 90\n\n\nHD 91\nHD 92\nHD 93\nHD 94\nHD 95\n\n\nHD 96\nHD 97\nHD 98\nHD 99\nHD 100\n\n\nHD 101\nHD 102\nHD 103\nHD 104\nHD 105\n\n\nHD 106\nHD 107\nHD 108\nHD 109\nHD 110\n\n\nHD 111\nHD 112\nHD 113\nHD 114\nHD 115\n\n\nHD 116\nHD 117\nHD 118\nHD 119\nHD 120\n\n\nHD 121\nHD 122\nHD 123\nHD 124\nHD 125\n\n\nHD 126\nHD 127\nHD 128\nHD 129\nHD 130\n\n\nHD 131\nHD 132\nHD 133\nHD 134\nHD 135\n\n\nHD 136\nHD 137\nHD 138\nHD 139\nHD 140\n\n\nHD 141\nHD 142\nHD 143\nHD 144\nHD 145\n\n\nHD 146\nHD 147\nHD 148\nHD 149\nHD 150",
-    "crumbs": [
-      "House districts analysis"
     ]
   },
   {
@@ -87,6 +77,16 @@
     "text": "Spending by district\n\nTop districts each year\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\nIndividual districts\nThese charts are grouped by a number of districts.\n\n\n\n\n\n\nWarning\n\n\n\nThe way these district charts are created and grouped, you have to scroll both up/down and left/right within each group to see all of them. They are also not on the same scale.\n\n\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---\n\n\n\n\n\n\n\n\n---",
     "crumbs": [
       "House Analysis - Overall"
+    ]
+  },
+  {
+    "objectID": "03-dp-house-single.html",
+    "href": "03-dp-house-single.html",
+    "title": "House Analysis - Single",
+    "section": "",
+    "text": "Here we take each of the Texas House districts and dive deeper into each election. Each district has their own page, listed below.\n\n\n\nHD 1\nHD 2\nHD 3\nHD 4\nHD 5\n\n\nHD 6\nHD 7\nHD 8\nHD 9\nHD 10\n\n\nHD 11\nHD 12\nHD 13\nHD 14\nHD 15\n\n\nHD 16\nHD 17\nHD 18\nHD 19\nHD 20\n\n\nHD 21\nHD 22\nHD 23\nHD 24\nHD 25\n\n\nHD 26\nHD 27\nHD 28\nHD 29\nHD 30\n\n\nHD 31\nHD 32\nHD 33\nHD 24\nHD 35\n\n\nHD 36\nHD 37\nHD 38\nHD 29\nHD 40\n\n\nHD 41\nHD 42\nHD 43\nHD 44\nHD 45\n\n\nHD 46\nHD 47\nHD 48\nHD 49\nHD 50\n\n\nHD 51\nHD 52\nHD 53\nHD 54\nHD 55\n\n\nHD 56\nHD 57\nHD 58\nHD 59\nHD 60\n\n\nHD 61\nHD 62\nHD 63\nHD 64\nHD 65\n\n\nHD 66\nHD 67\nHD 68\nHD 69\nHD 70\n\n\nHD 71\nHD 72\nHD 73\nHD 74\nHD 75\n\n\nHD 76\nHD 77\nHD 78\nHD 79\nHD 80\n\n\nHD 81\nHD 82\nHD 83\nHD 84\nHD 85\n\n\nHD 86\nHD 87\nHD 88\nHD 89\nHD 90\n\n\nHD 91\nHD 92\nHD 93\nHD 94\nHD 95\n\n\nHD 96\nHD 97\nHD 98\nHD 99\nHD 100\n\n\nHD 101\nHD 102\nHD 103\nHD 104\nHD 105\n\n\nHD 106\nHD 107\nHD 108\nHD 109\nHD 110\n\n\nHD 111\nHD 112\nHD 113\nHD 114\nHD 115\n\n\nHD 116\nHD 117\nHD 118\nHD 119\nHD 120\n\n\nHD 121\nHD 122\nHD 123\nHD 124\nHD 125\n\n\nHD 126\nHD 127\nHD 128\nHD 129\nHD 130\n\n\nHD 131\nHD 132\nHD 133\nHD 134\nHD 135\n\n\nHD 136\nHD 137\nHD 138\nHD 139\nHD 140\n\n\nHD 141\nHD 142\nHD 143\nHD 144\nHD 145\n\n\nHD 146\nHD 147\nHD 148\nHD 149\nHD 150",
+    "crumbs": [
+      "House Analysis - Single"
     ]
   }
 ]
