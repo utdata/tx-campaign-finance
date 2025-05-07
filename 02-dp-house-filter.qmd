@@ -28,6 +28,8 @@ Next, I'll load the data
 
 ```{r}
 #| label: import
+#| message: false
+#| warning: false
 
 cover <-  read_rds("data-processed/cover.rds") |> 
   filter(infoOnlyFlag == "N")
@@ -53,7 +55,7 @@ To get the candidate IDs to match, I'll convert the filer IDs in cover to number
 ```{r}
 cover$filerIdent <- as.numeric(cover$filerIdent)
 
-cover
+cover |> slice_sample(n = 10)
 ```
 
 Now I'll take the candidate IDs from house_cand and put them into a vector to make them useful.
@@ -73,7 +75,9 @@ Now that I have the candidate IDs in a vector, I'll create a new data frame that
 cover_cand <- cover |>
   filter(filerIdent %in% ids)
 
-cover_cand
+cover_cand |> nrow()
+
+cover_cand |> slice_sample(n = 10)
 ```
 
 
@@ -86,7 +90,9 @@ cover_cand_filtered <- cover_cand |>
   #summarize(total_expend = sum(totalExpendAmount)) |> 
   #filter(total_expend > 0)
 
-cover_cand_filtered
+cover_cand_filtered |> nrow()
+
+cover_cand_filtered |> slice_sample(n = 10)
 ```
 
 There are years in the data that aren't election years. To fix that, here is a function that finds the closest election year.
@@ -141,7 +147,9 @@ cover_cand_year <- cover_cand_filtered |>
   ) |>
   filter(election > 2010)
 
-cover_cand_year
+cover_cand_year |> nrow()
+
+cover_cand_year |> slice_sample(n = 10)
 ```
 
 Now I'm going to merge the two dataframes so I get the candidate names on the cover_cand_year dataframe.
@@ -160,8 +168,10 @@ cover_cand_merged <- cover_cand_select |>
   filter(!is.na(candidate)) |> 
   select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general, district)
 
+cover_cand_merged |> nrow()
+
 # Check the final structure
-cover_cand_merged
+cover_cand_merged |> slice_sample(n = 10)
 ```
 
 ## Checks
