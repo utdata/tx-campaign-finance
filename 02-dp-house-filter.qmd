@@ -3,11 +3,15 @@ title: "Cover: House filter"
 author: "Aislyn Gaddis"
 ---
 
-In this notebook, I'll be filtering the big cover file down to just the house candidates.
+In this notebook, I'll be filtering the big cover file down to just the house candidates. This list of house candidates was curated by Media Innovation Group data fellows. They used Ballotpedia records to find the candidate, then looked up and recorded the filerIdent for those candidates.
+
+This notebook as some edits for clarity and style by Christian McDonald.
+
+## Setup
 
 First, I'll load the libraries
 
-```{r libraries}
+```{r}
 #| label: setup
 #| message: false
 #| warning: false
@@ -18,13 +22,18 @@ library(DT)
 library(plotly)
 ```
 
+## Import
+
 Next, I'll load the data
 
-```{r import}
+```{r}
+#| label: import
+
 cover <-  read_rds("data-processed/cover.rds") |> 
   filter(infoOnlyFlag == "N")
 
-house_cand <- read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vTT1Sft0Yuw_BnaGZ9aqwY0iLEOKASjNZF5-4634gmHWqUiAM34GqCA9MMHzH7sqtiY-Q1VnsdngozR/pub?gid=1834892433&single=true&output=csv') |> clean_names()
+house_cand <- read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vTT1Sft0Yuw_BnaGZ9aqwY0iLEOKASjNZF5-4634gmHWqUiAM34GqCA9MMHzH7sqtiY-Q1VnsdngozR/pub?gid=1834892433&single=true&output=csv') |>
+  clean_names()
 ```
 
 I'll glimpse both datasets to make sure everything looks right.
@@ -36,6 +45,8 @@ glimpse(cover)
 ```{r}
 glimpse(house_cand)
 ```
+
+## Managing filterIndent
 
 To get the candidate IDs to match, I'll convert the filer IDs in cover to numbers, which will also remove the extra zeros
 
@@ -54,6 +65,8 @@ ids |> glimpse()
 ```
 
 
+## Filtering
+
 Now that I have the candidate IDs in a vector, I'll create a new data frame that only contains rows with those IDs
 
 ```{r filter}
@@ -62,6 +75,7 @@ cover_cand <- cover |>
 
 cover_cand
 ```
+
 
 Now I'm going to filter the data so we are only looking at the relevant years. (races 2012 to 2024)
 
@@ -115,22 +129,22 @@ get_closest_election_year <- function(dates) {
 
 Now I'll apply the function. I am first trying to use electionDt, and then if that doesn't work, I'll use filedDt (the date the report was filed).
 
-
 ```{r}
-cover_cand_year <- cover_cand_filtered |> 
+cover_cand_year <- cover_cand_filtered |>
   mutate(
     election = case_when(
-      !is.na(electionDt) & year(electionDt) %in% c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024) ~ year(electionDt),
-      !is.na(electionDt) ~ get_closest_election_year(electionDt), # Use closest year if electionDt is not valid
+      !is.na(electionDt) &
+        year(electionDt) %in% c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024) ~ year(electionDt),!is.na(electionDt) ~ get_closest_election_year(electionDt),
+      # Use closest year if electionDt is not valid
       TRUE ~ get_closest_election_year(filedDt) # If electionDt is NA, use periodEndDt
     )
-  ) |> 
+  ) |>
   filter(election > 2010)
 
 cover_cand_year
 ```
 
-Now I'm going to merge the two dataframes so I get the candidates name on the cover_cand_year dataframe.
+Now I'm going to merge the two dataframes so I get the candidate names on the cover_cand_year dataframe.
 
 ```{r merge}
 # First, select relevant columns from governor_cand
@@ -150,6 +164,8 @@ cover_cand_merged <- cover_cand_select |>
 cover_cand_merged
 ```
 
+## Checks
+
 Now I'm going to investigate which candidates got NA as a candidate name after the merge. Upon investigation --- aside from a couple errors in our spreadsheet --- this is happening for two main reasons:
 
 1) The candidate ran for the Texas house at some point from 2012-2024, so they exist on our spreadsheet, BUT they also ran for another office at some point in that time frame and/or they retired but kept raising money for their party or whatever other reason and kept filing reports. In this case, the filer_id is on our spreadsheet and is matching up with the filerIdent, but the year is NOT matching with election, resulting in NA as the candidate name. In most cases, the error just shows up in the election cycle following the one where they stopped running and stops after that.
@@ -158,7 +174,7 @@ Now I'm going to investigate which candidates got NA as a candidate name after t
 
 3) I know I said there were two main reasons, and there definitely are, but there's one more case I've noticed. It's only come up a handful of times, but I think it's worth mentioning. Sometimes, a candidate (especially an incumbent) will begin fundraising for the next election cycle (or people are just donating money regularly), and they don't end up running, or withdraw before the primaries. So this is basically still happening for the first main reason, but I think it's a case worth mentioning. 
 
-In the 400 or so of the 1300 or so unique candidates and elections that have gotten an NA candidate name, I have noticed a handful of people we just missed in our spreadsheet for whatever reason, but about 95% or so have been fine. If you're applying this process to another state or race, I would recommend looking at how many errors you're seeing (in this case we had around 5000 rows with an NA candidate name, and about 1300 unique candidates and elections) relative to how large your data set is. Ask yourself if it is a significant number. Second, when charting, pay attention to any gaps you see in your data, especially when you chart individual districts (that will be when missing data is most obvious). This might reveal where you might have missed some people in your spreadsheet. Finally, if you just want to be as thorough and as close to 100% accurate as possible, you need to just manually go through each error like I do below. I exported the all the unique filerIdents, filerNames, and elections with errors into a csv, which I then opened in Google Sheets and researched each row on Ballotpedia to check that 1) the candidate DID NOT run for the Texas House in that year and 2) the candidate DID run for Texas House at some point in our time frame.
+In the 400 or so of the 1300 or so unique candidates and elections that have gotten an NA candidate name, I have noticed a handful of people we just missed in our spreadsheet for whatever reason, but about 95% or so have been fine. If you're applying this process to another state or race, I would recommend looking at how many errors you're seeing (in this case we had around 5000 rows with an NA candidate name, and about 1300 unique candidates and elections) relative to how large your data set is. Ask yourself if it is a significant number. Second, when charting, pay attention to any gaps you see in your data, especially when you chart individual districts (that will be when missing data is most obvious). This might reveal where you might have missed some people in your spreadsheet. Finally, if you just want to be as thorough and as close to 100% accurate as possible, you need to just manually go through each error like I do below. I exported all of the unique filerIdents, filerNames, and elections with errors into a csv, which I then opened in Google Sheets and researched each row on Ballotpedia to check that 1) the candidate DID NOT run for the Texas House in that year and 2) the candidate DID run for Texas House at some point in our time frame.
 
 ```{r}
 cover_cand_missing <- cover_cand_year |>
@@ -174,6 +190,8 @@ cover_cand_missing |>
 cover_cand_missing |> write_csv("data-processed/na_candidates.csv")
 
 ```
+
+## Export
 
 Now I'll export the data as an rds.
 

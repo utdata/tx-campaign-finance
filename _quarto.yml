@@ -5,9 +5,10 @@ project:
     - "!x-*.qmd"
     - "!resources/"
     - "!pr-*.qmd"
-    - "!*filter*.qmd"
-    - "!*cfs-*.qmd"
-    - "*dp-*.qmd"
+    # - "!*filter*.qmd"
+    - "01-cfs-*.qmd"
+    - "02-dp-house-filter.qmd"
+    - "03-dp-*.qmd"
     - "index.qmd"
     # - "*.qmd"
   post-render:

@@ -1,5 +1,5 @@
 ---
-title: "House Analysis - Overall"
+title: "House Analysis: Overall"
 author: "Yasmin Garcia"
 ---
 
