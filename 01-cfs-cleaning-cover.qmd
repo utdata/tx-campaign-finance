@@ -1,8 +1,7 @@
 ---
-title: "Cover cleaning"
+title: "Cover: Cleaning"
 author: "Christian McDonald"
 ---
-
 
 ## Goals
 
@@ -17,7 +16,7 @@ There is a [record layout](https://ethics.state.tx.us/data/search/cf/CFS-ReadMe.
 From the [Campaign Finance Database](https://www.ethics.state.tx.us/search/cf/) site:
 
 - Click on the left navigation item **Database of Campaign Finance Reports**.
-- Click on the link [Campaign Finance CSV Database (As of MM/DD/YYYY)](https://www.ethics.state.tx.us/data/search/cf/TEC_CF_CSV.zip) to download the data
+- Click on the link Campaign Finance CSV Database (As of MM/DD/YYYY) to download the data
 - Unzip the file and move the **contents** into `data-csf`.
 
 Before doing any reporting, it is important to re-download the data and make note of your data date in your story. As reports are corrected, OLDER records are updated with the `infoOnlyFlag`.
@@ -84,7 +83,9 @@ cover_raw |> nrow()
 Here is use the convert_datatypes function to fix our nubmers and dates.
 
 ```{r}
-cover_fixes <- cover_raw |> convert_datatypes() |> remove_info_only()
+cover_fixes <- cover_raw |>
+  convert_datatypes() |>
+  remove_info_only()
 
 cover_fixes |> glimpse()
 ```
@@ -98,6 +99,7 @@ cover_export <- cover_fixes
 ```
 
 Then export to rds
+
 ```{r}
 cover_export |> write_rds("data-processed/cover.rds")
 ```

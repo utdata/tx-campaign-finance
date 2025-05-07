@@ -3,11 +3,15 @@ title: "Cover: House filter"
 author: "Aislyn Gaddis"
 ---
 
-In this notebook, I'll be filtering the big cover file down to just the house candidates.
+In this notebook, I'll be filtering the big cover file down to just the house candidates. This list of house candidates was curated by Media Innovation Group data fellows. They used Ballotpedia records to find the candidate, then looked up and recorded the filerIdent for those candidates.
+
+This notebook as some edits for clarity and style by Christian McDonald.
+
+## Setup
 
 First, I'll load the libraries
 
-```{r libraries}
+```{r}
 #| label: setup
 #| message: false
 #| warning: false
@@ -18,13 +22,20 @@ library(DT)
 library(plotly)
 ```
 
+## Import
+
 Next, I'll load the data
 
-```{r import}
+```{r}
+#| label: import
+#| message: false
+#| warning: false
+
 cover <-  read_rds("data-processed/cover.rds") |> 
   filter(infoOnlyFlag == "N")
 
-house_cand <- read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vTT1Sft0Yuw_BnaGZ9aqwY0iLEOKASjNZF5-4634gmHWqUiAM34GqCA9MMHzH7sqtiY-Q1VnsdngozR/pub?gid=1834892433&single=true&output=csv') |> clean_names()
+house_cand <- read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vTT1Sft0Yuw_BnaGZ9aqwY0iLEOKASjNZF5-4634gmHWqUiAM34GqCA9MMHzH7sqtiY-Q1VnsdngozR/pub?gid=1834892433&single=true&output=csv') |>
+  clean_names()
 ```
 
 I'll glimpse both datasets to make sure everything looks right.
@@ -37,12 +48,14 @@ glimpse(cover)
 glimpse(house_cand)
 ```
 
+## Managing filterIndent
+
 To get the candidate IDs to match, I'll convert the filer IDs in cover to numbers, which will also remove the extra zeros
 
 ```{r}
 cover$filerIdent <- as.numeric(cover$filerIdent)
 
-cover
+cover |> slice_sample(n = 10)
 ```
 
 Now I'll take the candidate IDs from house_cand and put them into a vector to make them useful.
@@ -54,14 +67,19 @@ ids |> glimpse()
 ```
 
 
+## Filtering
+
 Now that I have the candidate IDs in a vector, I'll create a new data frame that only contains rows with those IDs
 
 ```{r filter}
 cover_cand <- cover |>
   filter(filerIdent %in% ids)
 
-cover_cand
+cover_cand |> nrow()
+
+cover_cand |> slice_sample(n = 10)
 ```
+
 
 Now I'm going to filter the data so we are only looking at the relevant years. (races 2012 to 2024)
 
@@ -72,7 +90,9 @@ cover_cand_filtered <- cover_cand |>
   #summarize(total_expend = sum(totalExpendAmount)) |> 
   #filter(total_expend > 0)
 
-cover_cand_filtered
+cover_cand_filtered |> nrow()
+
+cover_cand_filtered |> slice_sample(n = 10)
 ```
 
 There are years in the data that aren't election years. To fix that, here is a function that finds the closest election year.
@@ -115,22 +135,24 @@ get_closest_election_year <- function(dates) {
 
 Now I'll apply the function. I am first trying to use electionDt, and then if that doesn't work, I'll use filedDt (the date the report was filed).
 
-
 ```{r}
-cover_cand_year <- cover_cand_filtered |> 
+cover_cand_year <- cover_cand_filtered |>
   mutate(
     election = case_when(
-      !is.na(electionDt) & year(electionDt) %in% c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024) ~ year(electionDt),
-      !is.na(electionDt) ~ get_closest_election_year(electionDt), # Use closest year if electionDt is not valid
+      !is.na(electionDt) &
+        year(electionDt) %in% c(2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024) ~ year(electionDt),!is.na(electionDt) ~ get_closest_election_year(electionDt),
+      # Use closest year if electionDt is not valid
       TRUE ~ get_closest_election_year(filedDt) # If electionDt is NA, use periodEndDt
     )
-  ) |> 
+  ) |>
   filter(election > 2010)
 
-cover_cand_year
+cover_cand_year |> nrow()
+
+cover_cand_year |> slice_sample(n = 10)
 ```
 
-Now I'm going to merge the two dataframes so I get the candidates name on the cover_cand_year dataframe.
+Now I'm going to merge the two dataframes so I get the candidate names on the cover_cand_year dataframe.
 
 ```{r merge}
 # First, select relevant columns from governor_cand
@@ -146,9 +168,13 @@ cover_cand_merged <- cover_cand_select |>
   filter(!is.na(candidate)) |> 
   select(candidate, election, party, unitemizedExpendAmount, totalExpendAmount, general, district)
 
+cover_cand_merged |> nrow()
+
 # Check the final structure
-cover_cand_merged
+cover_cand_merged |> slice_sample(n = 10)
 ```
+
+## Checks
 
 Now I'm going to investigate which candidates got NA as a candidate name after the merge. Upon investigation --- aside from a couple errors in our spreadsheet --- this is happening for two main reasons:
 
@@ -158,7 +184,7 @@ Now I'm going to investigate which candidates got NA as a candidate name after t
 
 3) I know I said there were two main reasons, and there definitely are, but there's one more case I've noticed. It's only come up a handful of times, but I think it's worth mentioning. Sometimes, a candidate (especially an incumbent) will begin fundraising for the next election cycle (or people are just donating money regularly), and they don't end up running, or withdraw before the primaries. So this is basically still happening for the first main reason, but I think it's a case worth mentioning. 
 
-In the 400 or so of the 1300 or so unique candidates and elections that have gotten an NA candidate name, I have noticed a handful of people we just missed in our spreadsheet for whatever reason, but about 95% or so have been fine. If you're applying this process to another state or race, I would recommend looking at how many errors you're seeing (in this case we had around 5000 rows with an NA candidate name, and about 1300 unique candidates and elections) relative to how large your data set is. Ask yourself if it is a significant number. Second, when charting, pay attention to any gaps you see in your data, especially when you chart individual districts (that will be when missing data is most obvious). This might reveal where you might have missed some people in your spreadsheet. Finally, if you just want to be as thorough and as close to 100% accurate as possible, you need to just manually go through each error like I do below. I exported the all the unique filerIdents, filerNames, and elections with errors into a csv, which I then opened in Google Sheets and researched each row on Ballotpedia to check that 1) the candidate DID NOT run for the Texas House in that year and 2) the candidate DID run for Texas House at some point in our time frame.
+In the 400 or so of the 1300 or so unique candidates and elections that have gotten an NA candidate name, I have noticed a handful of people we just missed in our spreadsheet for whatever reason, but about 95% or so have been fine. If you're applying this process to another state or race, I would recommend looking at how many errors you're seeing (in this case we had around 5000 rows with an NA candidate name, and about 1300 unique candidates and elections) relative to how large your data set is. Ask yourself if it is a significant number. Second, when charting, pay attention to any gaps you see in your data, especially when you chart individual districts (that will be when missing data is most obvious). This might reveal where you might have missed some people in your spreadsheet. Finally, if you just want to be as thorough and as close to 100% accurate as possible, you need to just manually go through each error like I do below. I exported all of the unique filerIdents, filerNames, and elections with errors into a csv, which I then opened in Google Sheets and researched each row on Ballotpedia to check that 1) the candidate DID NOT run for the Texas House in that year and 2) the candidate DID run for Texas House at some point in our time frame.
 
 ```{r}
 cover_cand_missing <- cover_cand_year |>
@@ -174,6 +200,8 @@ cover_cand_missing |>
 cover_cand_missing |> write_csv("data-processed/na_candidates.csv")
 
 ```
+
+## Export
 
 Now I'll export the data as an rds.
 
