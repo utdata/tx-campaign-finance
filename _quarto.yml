@@ -4,15 +4,15 @@ project:
   render: 
     - "!x-*.qmd"
     - "!resources/"
-    - "!pr-*.qmd"
+    # - "!pr-*.qmd"
     # - "!*filter*.qmd"
     - "01-cfs-*.qmd"
     - "02-dp-house-filter.qmd"
     - "03-dp-*.qmd"
     - "index.qmd"
     # - "*.qmd"
-  post-render:
-    - pr-district-render.R
+ # post-render:
+   # - pr-district-render.R
 
 
 website:

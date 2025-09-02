@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.6.39">
+<meta name="generator" content="quarto-1.6.42">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -70,7 +70,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-e26003cea8cd680ca0c55a263523d882.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-6bd9cfa162949bde0a231f530c97869d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -302,7 +302,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 395113</code></pre>
+<pre><code>[1] 399926</code></pre>
 </div>
 </div>
 </section>
@@ -314,21 +314,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">convert_datatypes</span>() <span class="sc">|&gt;</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">remove_info_only</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>Warning: There was 1 warning in `mutate()`.
+<pre><code>Warning: There were 4 warnings in `mutate()`.
+The first warning was:
 ℹ In argument: `across(ends_with("Dt"), ymd)`.
 Caused by warning:
-!  13 failed to parse.</code></pre>
+!  1 failed to parse.
+ℹ Run `dplyr::last_dplyr_warnings()` to see the 3 remaining warnings.</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>cover_fixes <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Rows: 370,869
+<pre><code>Rows: 375,493
 Columns: 128
 $ recordType                 &lt;chr&gt; "CVR1", "CVR1", "CVR1", "CVR1", "CVR1", "CV…
 $ formTypeCd                 &lt;chr&gt; "COH", "COHUC", "COH", "MPAC", "MPAC", "MPA…
 $ reportInfoIdent            &lt;dbl&gt; 132307, 188588, 187537, 18801, 72676, 15825…
 $ receivedDt                 &lt;date&gt; 2000-01-18, 2002-01-24, 2002-01-15, 1994-0…
 $ infoOnlyFlag               &lt;chr&gt; "N", "N", "N", "N", "N", "N", "N", "N", "N"…
-$ filerIdent                 &lt;chr&gt; "00010066", "00010066", "00010191", "000106…
+$ filerIdent                 &lt;chr&gt; "10066", "10066", "10191", "10616", "10616"…
 $ filerTypeCd                &lt;chr&gt; "COH", "COH", "COH", "MPAC", "MPAC", "MPAC"…
 $ filerName                  &lt;chr&gt; "Lucero, Homero R. (Mr.)", "Lucero, Homero …
 $ reportTypeCd1              &lt;chr&gt; "FINAL", "UNEXPCONT_FINAL", "SEMIJAN", "CFJ…

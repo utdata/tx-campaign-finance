@@ -80,7 +80,7 @@ cover_raw |> nrow()
 
 ### Fix dates and corrections
 
-Here is use the convert_datatypes function to fix our nubmers and dates.
+Here is use the convert_datatypes function to fix our numbers and dates.
 
 ```{r}
 cover_fixes <- cover_raw |>
