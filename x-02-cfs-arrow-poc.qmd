@@ -1,0 +1,245 @@
+---
+title: "Arrow POC 2"
+author: "Diego Torrealba"
+---
+
+## Goals
+- Use the Arrow library to make Parquet files from the Texas Campaign Finance database. 
+
+## Libraries
+
+```{r}
+#| label: setup
+#| warning: false
+#| message: false
+
+library(arrow)
+library(tidyverse)
+```
+
+## Define schemas for each major table in database
+
+To use `arrow::open_dataset()`, I need to create a schema for each of the different tables that will be turned into partitioned parquet files. 
+
+```{r}
+#| label: creating-parse-cfs-readme-function
+
+parse_cfs_readme <- function(path) {
+  raw_txt_list <- read_lines(path)
+  txt_filtered_idx <- grep("Record Name:", raw_txt_list)
+  recordNames <- list()
+  for (index in txt_filtered_idx) {
+    recordName <- sub(".*Record Name:\\s*([A-Za-z0-9_]+).*", "\\1", raw_txt_list[index])
+    recordNames <- append(recordNames, recordName)
+  }
+  
+  blocks_n <- length(txt_filtered_idx)
+  blocks <- vector("list", blocks_n)
+  
+  for (i in seq_len(blocks_n)) {
+    begin <- txt_filtered_idx[i]
+    end <- if (i < blocks_n) txt_filtered_idx[i + 1] - 1 else length(raw_txt_list)
+    blocks[i] <- raw_txt_list[begin:end]
+  }
+  
+  names(blocks) <- recordNames
+  print(blocks)
+  
+ 
+  
+}
+
+parse_cfs_readme("data-cfs/CFS-ReadMe.txt")
+```
+
+
+
+```{r}
+#| label: define-contribs-schema
+#| include: FALSE
+
+create_cfs_schemas <- function(){
+  # converts all data types into strings, int64 for long, floats for amount
+  
+  # asset schema
+  asset_schema <- schema(
+    recordType = utf8(),
+    formTypeCd = utf8(),
+    schedFormTypeCd = utf8(),
+    reportInfoIdent = int64(),
+    receivedDt = utf8(),
+    infoOnlyFlag = utf8(),
+    filerIdent = utf8(),
+    filerTypeCd = utf8(),
+    filerName = utf8(),
+    assetInfoId = int64(),
+    assetDescr = utf8()
+  )
+  
+  # candidate schema
+  candidate_schema <- schema(
+    recordType = utf8(),
+    formTypeCd = utf8(),
+    schedFormTypeCd = utf8(),
+    reportInfoIdent = int64(),
+    receivedDt = utf8(),
+    infoOnlyFlag = utf8(),
+    filerIdent = utf8(),
+    filerTypeCd = utf8(),
+    filerName = utf8(),
+    expendInfoId = int64(),
+    expendPersentId = int64(),
+    expendDt = utf8(),
+    expendAmount = float64(),
+    expendDescr = utf8(),
+    expendCatCd = utf8(),
+    expendCatDescr = utf8(),
+    itemizeFlag = utf8(),
+    politicalExpendCd = utf8(),
+    reimburseIntendedFlag = utf8(),
+    srcCorpContribFlag = utf8(),
+    capitalLivingexpFlag = utf8(),
+    candidatePersentTypeCd = utf8(),
+    candidateNameOrganization = utf8(),
+    candidateNameLast = utf8(),
+    candidateNameSuffixCd = utf8(),
+    candidateNameFirst = utf8(),
+    candidateNamePrefixCd = utf8(),
+    candidateNameShort = utf8(),
+    candidateHoldOfficeCd = utf8(),
+    candidateHoldOfficeDistrict = utf8(),
+    candidateHoldOfficePlace = utf8(),
+    candidateHoldOfficeDescr = utf8(),
+    candidateHoldOfficeCountyCd = utf8(),
+    candidateHoldOfficeCountyDescr = utf8(),
+    candidateSeekOfficeCd = utf8(),
+    candidateSeekOfficeDistrict = utf8(),
+    candidateSeekOfficePlace = utf8(),
+    candidateSeekOfficeDescr = utf8(),
+    candidateSeekOfficeCountyCd = utf8(),
+    candidateSeekOfficeCountyDescr = utf8()
+  )
+  
+  # contribs schema
+  contribs_schema <- schema(
+      recordType = utf8(),
+      formTypeCd = utf8(),
+      schedFormTypeCd = utf8(),
+      reportInfoIdent = int64(),
+      receivedDt = utf8(),
+      infoOnlyFlag = utf8(),
+      filerIdent = utf8(),
+      filerTypeCd = utf8(),
+      filerName = utf8(),
+      contributionInfoId = int64(),
+      contributionDt = utf8(),
+      contributionAmount = float64(),
+      contributionDescr = utf8(),
+      itemizeFlag = utf8(),
+      travelFlag = utf8(),
+      contributorPersentTypeCd = utf8(),
+      contributorNameOrganization = utf8(),
+      contributorNameLast = utf8(),
+      contributorNameSuffixCd = utf8(),
+      contributorNameFirst = utf8(),
+      contributorNamePrefixCd = utf8(),
+      contributorNameShort = utf8(),
+      contributorStreetCity = utf8(),
+      contributorStreetStateCd = utf8(),
+      contributorStreetCountyCd = utf8(),
+      contributorStreetCountryCd = utf8(),
+      contributorStreetPostalCode = utf8(),
+      contributorStreetRegion = utf8(),
+      contributorEmployer = utf8(),
+      contributorOccupation = utf8(),
+      contributorJobTitle = utf8(),
+      contributorPacFein = utf8(),
+      contributorOosPacFlag = utf8(),
+      contributorLawFirmName = utf8(),
+      contributorSpouseLawFirmName = utf8(),
+      contributorParent1LawFirmName = utf8(),
+      contributorParent2LawFirmName = utf8()
+    )
+  
+  # cover sheet 1 schema
+  cover1_schema <- schema(
+    recordType = utf8(),
+    formTypeCd = utf8(),
+    reportInfoIdent = int64(),
+    receivedDt = utf8(),
+    infoOnlyFlag = utf8(),
+    filerIdent = utf8(),
+    filerTypeCd = utf8(),
+    filerName = utf8(),
+    reportTypeCd1 = utf8(),
+    reportTypeCd2 = utf8(),
+    reportTypeCd3 = utf8(),
+    reportTypeCd4 = utf8(),
+    reportTypeCd5 = utf8(),
+    reportTypeCd6 = utf8(),
+    reportTypeCd7 = utf8(),
+    reportTypeCd8 = utf8(),
+    reportTypeCd9 = utf8(),
+    reportTypeCd10 = utf8(),
+    sourceCategoryCd = utf8(),
+    dueDt = utf8(),
+    filedDt = utf8(),
+    periodStartDt = utf8(),
+    periodEndDt = utf8(),
+    unitemizedContribAmount = float64(),
+    totalContribAmount = float64(),
+    unitemizedExpendAmount = float64(),
+    totalExpendAmount = float64(),
+    loanBalanceAmount = float64(),
+    contribsMaintainedAmount = float64(),
+    unitemizedPledgeAmount = float64(),
+    unitemizedLoanAmount = float64(),
+    totalInterestEarnedAmount = float64(),
+    electionDt = utf8(),
+    electionTypeCd = utf8(),
+    electionTypeDescr = utf8(),
+    noActivityFlag = utf8(),
+    politicalPartyCd = utf8(),
+    politicalDivisionCd = utf8(),
+    politicalPartyOtherDescr = utf8(),
+    politicalPartyCountyCd = utf8(),
+    timelyCorrectionFlag = utf8(),
+    semiannualCheckboxFlag = utf8(),
+    highContribThreshholdCd = utf8(),
+    softwareRelease = utf8(),
+    internetVisibleFlag = utf8(),
+    signerPrintedName = utf8(),
+    addrChangeFilerFlag = utf8(),
+    addrChangeTreasFlag = utf8(),
+    addrChangeChairFlag = utf8(),
+    filerPersentTypeCd = utf8(), 
+    filerNameOrganization = utf8(),
+    filerNameLast = utf8(),
+    filerNameSuffixCd = utf8(),
+    filerNameFirst = utf8(),
+    filerNamePrefixCd = utf8(),
+    filerNameShort = utf8(),
+    filerStreetAddr1 = utf8(),
+    filerStreetAddr2 = utf8(),
+    filerStreetCity = utf8(),
+    filerStreetStateCd = utf8(),
+    filerStreetCountyCd = utf8(),
+    filerStreetCountryCd = utf8(),
+    filerStreetPostalCode = utf8(),
+    filerStreetRegion = utf8(),
+    filerHoldOfficeCd = utf8(), 
+    filerHoldOfficeDistrict = utf8(),
+    filerHoldOfficePlace = utf8(),
+    filerHoldOfficeDescr = utf8(),
+    filerHoldOfficeCountyCd = utf8(),
+    filerHoldOfficeCountyDescr = utf8(),
+    filerSeekOfficeCd = utf8(),
+    filerSeekOfficeDistrict = utf8(),
+    filerSeekOfficePlace = utf8(),
+    filerSeekOfficeDescr = utf8(),
+    filerSeekOfficeCountyCd = utf8(),
+  )
+}
+```
+
+
