@@ -21,42 +21,121 @@ library(tidyverse)
 
 To use `arrow::open_dataset()`, I need to create a schema for each of the different tables that will be turned into partitioned parquet files. 
 
+The function defined below, `parse_cfs_readme()`, will take the path to the `CFS-ReadMe.txt` file included in the ZIP of CSVs from TEC and return a list of lists of the different schemas it defines. 
+
+However, extra care must be given to the records that have an `Array` aspect to one of its fields, meaning there are more columns in the CSV than listed in `CFS-ReadMe.txt` for direct parsing. The files that have an `Array` aspect as of Sept. 4, 2025, are:
+
+- `CoverSheet1Data`
+  - There can be up to 10 `reportTypeCd`s for a single row. So it needs to create `reportTypeCd1` though `reportTypeCd10` and assign them all to `utf8()`. 
+- `DebtData`
+- `LoanData`
+
 ```{r}
 #| label: creating-parse-cfs-readme-function
 
 parse_cfs_readme <- function(path) {
   raw_txt_list <- read_lines(path)
+  # get indices for start of each record layout
   txt_filtered_idx <- grep("Record Name:", raw_txt_list)
+  if (length(txt_filtered_idx) == 0) return(NULL)
+  
   recordNames <- list()
+  
+  # creates a list of the record names extracted using regex
   for (index in txt_filtered_idx) {
     recordName <- sub(".*Record Name:\\s*([A-Za-z0-9_]+).*", "\\1", raw_txt_list[index])
     recordNames <- append(recordNames, recordName)
   }
   
   blocks_n <- length(txt_filtered_idx)
+  
+  # creates a list to be the same length as the number of record layouts
   blocks <- vector("list", blocks_n)
   
+  # extract each record layout block based on start of each record layout
   for (i in seq_len(blocks_n)) {
     begin <- txt_filtered_idx[i]
+    
+    # uses the next index in the list, or end of document if the last index 
     end <- if (i < blocks_n) txt_filtered_idx[i + 1] - 1 else length(raw_txt_list)
-    blocks[i] <- raw_txt_list[begin:end]
+    blocks[[i]] <- raw_txt_list[begin:end]
   }
   
   names(blocks) <- recordNames
-  print(blocks)
   
- 
+  parseType <- function(type_str) {
+    return(switch(type_str,
+                  String = utf8(),
+                  Long = int64(),
+                  Date = utf8(),
+                  BigDecimal = float64(),
+                  utf8())
+           )
+  }
   
-}
+  parseFields <- function(block) {
+    # Get to start of column fields
+    header_idx <- grep("^\\s*#\\s+Field Name\\s+Type\\s+Mask\\s+Start\\s+Len\\s+Description\\s*$", block)
+    fields <- block[(header_idx + 2L):(length(block) - 2L)]
+    
+    # Normal handling if there are no arrays
+    if (length(grep("Array", block))==0) {
+      
+      # field number, field name, type
+      field_matrix <- str_match(fields, "^\\s*(\\d+)\\s+([A-Za-z0-9_]+)\\s+([^\\s]+)")
+      
+      # remove NA rows (from extra spacing in document for description)
+      field_matrix <- field_matrix[!is.na(field_matrix[,1]) ,, drop = FALSE]
+      
+      # create a list for each field row using third column for name and fourth column for type
+      field_list <- lapply(seq_len(nrow(field_matrix)), function(i) {
+        list(
+          field_name = field_matrix[i, 3],
+          
+          # uses a switch functionality similar to JS based on the mapping described in `x-01-cfs-arrow-poc.qmd`
+          type = parseType(field_matrix[i, 4])
+        )})
+      
+      # name each field list after the field
+      names(field_list) <- field_matrix[, 3]
+      return(field_list)
+    }
+    
+    # Handling for Array in fields
+    else  {
+      return(NULL)
+    }
+  }
 
-parse_cfs_readme("data-cfs/CFS-ReadMe.txt")
+  # get fields for each block  
+ rec_fields_list <- lapply(blocks, parseFields)
+ 
+ # name each list of fields after the record name
+ names(rec_fields_list) <- recordNames
+ 
+ return(rec_fields_list)
+ 
+}
 ```
 
+```{r}
+parsed_cfs_readme <- parse_cfs_readme("data-cfs/CFS-ReadMe.txt")
+
+for (record_name in names(parsed_cfs_readme)) {
+  message("Record:", record_name, "\n")
+  record_fields <- parsed_cfs_readme[[record_name]]
+  
+  for (field_name in names(record_fields)) {
+    message("\tField:", field_name, " || Type:", record_fields[[field_name]]$type$ToString(), '\n')
+  }
+}
+```
 
 
 ```{r}
 #| label: define-contribs-schema
 #| include: FALSE
+#| eval: FALSE
 
 create_cfs_schemas <- function(){
   # converts all data types into strings, int64 for long, floats for amount
