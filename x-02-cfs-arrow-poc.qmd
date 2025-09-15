@@ -4,6 +4,7 @@ author: "Diego Torrealba"
 ---
 
 ## Goals
+
 - Use the Arrow library to make Parquet files from the Texas Campaign Finance database. 
 
 ## Libraries
