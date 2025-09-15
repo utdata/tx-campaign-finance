@@ -512,6 +512,8 @@ parsed_cfs_readme <- parse_cfs_readme("data-cfs/CFS-ReadMe.txt")
 
 We also need to create a function that outputs a list of the files that each schema belongs to. This will also be done according to the `CFS-ReadMe.txt`.
 
+`get_cfs_file_names()` takes the path to the directory containing the CSVs and a list of the record names to create a new list with the files that belong to each record name.
+
 ```{r}
 #| label: creating-list-of-file-names-for-each-record
 
@@ -530,10 +532,9 @@ get_cfs_file_names <- function(path, record_names) {
     else if (record_name == 'ContributionData') {
       contrib_reg_files <- list.files(path = path, pattern = "contribs_", full.names = T)
       
-    #  contrib_reg_files <- c(contrib_reg_files, c(paste0(path, "/cont_ss.csv")
-                                        #          ,paste0(path, "/cont_t.csv")
-                                                  #,paste0(path, "/returns.csv")
-                                           #       ))
+    contrib_reg_files <- c(contrib_reg_files, c(paste0(path, "/cont_ss.csv") ,paste0(path, "/cont_t.csv") 
+                                                #,paste0(path, "/returns.csv")
+                                                ))
       
       fileNames[[record_name]] <- contrib_reg_files
     }
@@ -601,17 +602,11 @@ parsed_cfs_file_names <- get_cfs_file_names('data-cfs', names(parsed_cfs_readme)
 
 ```
 
-```{r}
-for (record_name in names(parsed_cfs_file_names)) {
-  message("Record:", record_name, "\n")
-  cfs_files <- parsed_cfs_file_names[[record_name]]
-  print(cfs_files)
-}
-```
-
-
+Let's look at the fields for each record. 
 
 ```{r}
+#| label: print-each-record-with-its-fields
+#| output: FALSE
 
 for (record_name in names(parsed_cfs_readme)) {
   message("Record:", record_name, "\n")
@@ -698,6 +693,7 @@ for (record_name in names(parsed_cfs_file_names)) {
 
 
 ```{r}
+#| label: testing-contribution-congregated-table
 cfs_arrow_dataframes[['ContributionData']] 
 ```
 
