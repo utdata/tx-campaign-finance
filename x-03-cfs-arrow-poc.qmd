@@ -5,7 +5,7 @@ author: "Diego Torrealba"
 
 ## Goals
 
-- The goal of this notebook is to find a systematic way of using the partitioned parquet files created in Arrow POC 2 to effectively search and query Texas Campaign Finance data. 
+-   The goal of this notebook is to find a systematic way of using the partitioned parquet files created in Arrow POC 2 to effectively search and query Texas Campaign Finance data.
 
 ## Libraries
 
@@ -18,16 +18,15 @@ library(arrow)
 library(tidyverse)
 ```
 
-
 ## Import data
 
-In Arrow POC 2, we created partitioned parquet files in `data-cfs-parquet`. Each folder in `data-cfs-parquet` corresponds to the record name listed in `data-cfs/CFS-ReadMe.txt`. The number of parquet files in each folder ranges from only one to 332 files. 
+In Arrow POC 2, we created partitioned parquet files in `data-cfs-parquet`. Each folder in `data-cfs-parquet` corresponds to the record name listed in `data-cfs/CFS-ReadMe.txt`. The number of parquet files in each folder ranges from only one to 332 files.
 
-The parquet files in each folder have the structure of: `part-#.parquet`, and each file contains 10,000 rows of their record name type. 
+The parquet files in each folder have the structure of: `part-#.parquet`, and each file contains 10,000 rows of their record name type.
 
-Using [R Apache Arrow library](https://arrow.apache.org/docs/r/), I can create larger-than-memory tables that can access these partitioned files as if they were one. 
+Using [R Apache Arrow library](https://arrow.apache.org/docs/r/), I can create larger-than-memory tables that can access these partitioned files as if they were one.
 
-Let's create two functions---one that creates all of the tables using the folders in `data-cfs-parquet`, and another that takes a parameter to indicate which table one wants created into an arrow table. 
+Let's create two functions---one that creates all of the tables using the folders in `data-cfs-parquet`, and another that takes a parameter to indicate which table one wants created into an arrow table.
 
 ```{r}
 #| label: function-to-create-all-arrow-tables
@@ -57,6 +56,7 @@ create_CFS_tables <- function() {
 
 ```
 
+This singular table function takes the name that's listed in `CFS-ReadMe.txt` and returns that table if it's found.
 
 ```{r}
 #| label: function-to-create-one-arrow-table
@@ -81,8 +81,108 @@ create_CFS_table <- function(name) {
 
 ```
 
+This uses the first function defined to create a variable with all the tables in the database.
 
 ```{r}
+#| label: import-data-using-function
 CFS_db <- create_CFS_tables()
 ```
 
+## Preliminary data exploration
+
+Let's explore each table in the database and note interesting findings that will help us answer our overall question: How much does it cost to run for Texas House, and how has it changed over time?
+
+```{r}
+#| label: print-names-of-db-tables
+
+names(CFS_db)
+```
+
+### AssetData
+
+```{r}
+#| label: assetdata-number-of-rows
+
+CFS_db$AssetData |> nrow()
+```
+
+```{r}
+#| label: assetdata-head
+
+CFS_db$AssetData |> head() |> collect()
+```
+
+```{r}
+#| label: assetdata-tail
+
+CFS_db$AssetData |> tail() |> collect()
+```
+
+Let's collect the unique list of `filerIdent` to be able to compare across different tables.
+
+I filtered using the following form codes, as they indicate a candidate/office holder, as per `CFS-Codes.txt`:
+
+-   `COHFR`: "Candidate/Officeholder Designation of Final Report"
+
+Then, we will get the distinct `filerTypeCd` to see if we have any `COH`, which means "Candidate/Officeholder".
+
+```{r}
+#| label: finding-filer-types-for-coh-final-reports
+
+CFS_db$AssetData |>
+  filter(formTypeCd == 'COHFR') |>
+  distinct(filerTypeCd) |>
+  collect()
+```
+
+What this tells us is that this table really only has data about `JCOH`, or "Judicial Candidate/Officeholder," which isn't the focus of this project.
+
+### CandidateData
+
+As per `CFS-ReadMe.txt`, this table should contain:
+
+> Candidate benefiting from a direct campaign expenditure. A direct campaign expenditure to benefit a candidate is not a political contribution to that candidate. Instead, a direct campaign expenditure is a campaign expenditure made on someone else's behalf and without the prior consent or approval of that person. A given `EXPN` record can have zero or more related `CAND` records. Any `CAND` records are written to the file immediately after their related `EXPN` record.
+
+Let's see if we can use this table as a way to get our House candidates that we can search in the other tables.
+
+```{r}
+#| label: counting-rows-in-candidatedata
+
+CFS_db$CandidateData |> nrow()
+```
+
+```{r}
+#| label: candidatedata-head
+
+CFS_db$CandidateData |> head() |> collect()
+```
+
+```{r}
+#| label: candidatedata-tail
+
+CFS_db$CandidateData |> tail() |> collect()
+```
+
+Let's see what information this table has referring to candidates seeking to be state representatives.
+
+```{r}
+#| label: candidatedata-finding-filer-codes-for-candidates-seeking-staterep
+
+CFS_db$CandidateData |>
+  filter(candidateSeekOfficeCd == 'STATEREP') |>
+  distinct(filerTypeCd) |>
+  collect()
+```
+
+Thus, the above list of filer codes shows the different entities that are making direct campaign contributions, NOT political contributions, to a candidate seeking to become a Texas state representative. Let's save their filerIdent codes to be used in ExpendData. 
+
+```{r}
+#| label: getting-unique-filerIdents-for-cand-donations-to-statereps
+
+cand_staterep_donors_filerIdent_list <- CFS_db$CandidateData |>
+  filter(candidateSeekOfficeCd == 'STATEREP')|>
+  distinct(filerIdent) |>
+  collect() |> 
+  pull(filerIdent) 
+
+```
