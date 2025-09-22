@@ -5,7 +5,7 @@ author: "Diego Torrealba"
 
 ## Goals
 
--   The goal of this notebook is to find a systematic way of using the partitioned parquet files created in Arrow POC 2 to effectively search and query Texas Campaign Finance data.
+- The goal of this notebook is to find a systematic way of using the partitioned parquet files created in Arrow POC 2 to effectively search and query Texas Campaign Finance data.
 
 ## Libraries
 
@@ -186,3 +186,240 @@ cand_staterep_donors_filerIdent_list <- CFS_db$CandidateData |>
   pull(filerIdent) 
 
 ```
+
+### ContributionData
+
+Let's look at the number of rows, head and tail of `ContributionData`. 
+
+```{r}
+#| label: contributiondata-number-of-rows
+
+CFS_db$ContributionData |> nrow()
+```
+
+That means there are 33,159,660 rows in the `ContributionData` arrow table. **This does NOT include special session and special pre-election reports**, as I removed those from being included in `02-cfs-arrow-poc`. 
+
+Let's look at the head of this large dataset. 
+
+```{r}
+#| label: contributiondata-head
+
+CFS_db$ContributionData |> head() |> collect()
+```
+
+Now the tail, which will take longer because of the amount of files available. 
+
+```{r}
+#| label: contributiondata-tail
+
+CFS_db$ContributionData |> tail() |> collect()
+```
+
+Let's look at the `schedFormTypeCd`s available and filter for those we don't wish to consider. 
+
+```{r}
+#| label: contributiondata-schedFormCodes
+
+CFS_db$ContributionData |> 
+  count(schedFormTypeCd, name = "Instances") |>
+  arrange(desc(Instances), schedFormTypeCd) |>
+  collect()
+```
+
+According to the tibble above, `A1` scheduled forms constitute over 94% of the 33 million rows in `ContributionData`. 
+
+
+
+This is interesting because this includes more than just schedule codes A/C, as described by `CFS-ReadMe.txt`. According to `CFS-Codes.txt`, the schedules listed above are: 
+
+<details open>
+<summary>Schedules A/C</summary>
+- `A`: N/A
+- `A1`: Monetary Political Contributions
+- `A2`: Non-Monetary (In-Kind) Political Contributions
+- `A2SS`: Non-Monetary (In-Kind) Political Contributions (Special Session)
+- `AJ1`: Monetary Political Contributions (Judicial)
+- `AL`: Non-Caucus Member Contributions
+- `AS1`: Monetary Contributions (Speaker)
+- `AS2`: In-Kind Contributions (Speaker)
+- `B`: Pledged Contributions (PLEDGE rather than CONTRIBUTION)
+- `B2`: N/A
+- `C1`: Monetary Contributions From Corporation Or Labor Organization
+- `C2`: Non-Monetary (In-Kind) Contributions From Corporation Or Labor Organization
+- `C3`: Monetary Support From Corporation Or Labor Organization
+- `C4`: Non-Monetary Support From Corporation Or Labor Organization
+- `F1`: Political Expenditures From Political Contributions (EXPENDITURE rather than CONTRIBUTION)
+- `K`: Interest, Credits, Gains, Refunds, And Contributions Returned to Filer (CREDIT rather than CONTRIBUTION)
+</details>
+
+Before eliminating the ones that do not appear in the guide at all, I'll filter out the schedules that I know won't help in figuring out what it costs to be a House Representative, namely:
+
+- `A2SS` - not considering special sessions
+- `AJ1` - not considering judicial positions
+- `B` - considering contributions, not pledges. - `F1` - don't want expenditures in contributions
+- `K` - don't want credits in contributions. 
+
+```{r}
+#| label: filtering-out-unneeded-schedules-from-contributiondata
+
+CFS_db$ContributionData <- CFS_db$ContributionData |>
+  filter(!(schedFormTypeCd %in% c('A2SS', 'AJ1', 'B', 'F1', 'K'))) |> 
+  compute()
+```
+
+With those removed, let's inspect the schedule form codes that do not appear in `CFS-Codes.txt`. According to the histogram:
+
+- Five hundred twelve rows use `A`
+- Two rows use `B2`. 
+
+Let's first inspect the two rows with `B2`. 
+
+```{r}
+#| label: contributiondata-ispecting-b2-rows
+
+CFS_db$ContributionData |>
+  filter(schedFormTypeCd == 'B2') |>
+  collect()
+```
+
+According to the `contributionDescr` column of these two rows, these rows refer to pledges rahther than actual contributions, so they should've been marked as `B` rather than `B2`. This means, similar to `B`, we'll remove it from `ContributionData`. 
+
+Before that, let's inspect the 512 rows that are marked with `A`. 
+
+```{r}
+#| label: contributiondata-inspecting-a-rows
+
+CFS_db$ContributionData |>
+  filter(schedFormTypeCd == 'A') |>
+  count(filerName) |>
+  collect()
+```
+
+The above code chunk shows that these `A` rows are inputted incorrectly by a singular filer: Battleground Texas. 
+
+Of the codes, these ought to belong to `A1`, as they're monetary political contributions from a general-purpose PAC. 
+
+With this knowledge, let's remove the two rows with `B2` and fix these `A` rows to be `A1`: 
+
+```{r}
+#| label: contributiondata-removing-b2-and-fixing-a
+
+CFS_db$ContributionData <- CFS_db$ContributionData |>
+  filter(!(schedFormTypeCd == 'B2')) |>
+  mutate(
+    schedFormTypeCd = replace(schedFormTypeCd, schedFormTypeCd == 'A', 'A1')
+  ) |>
+  compute()
+
+CFS_db$ContributionData |>
+  filter(filerName == 'Battleground Texas') |>
+  count(schedFormTypeCd) |>
+  collect()
+```
+
+With those fixes, now I'll filter the contributions data to include the entities that we wish to track. 
+
+```{r}
+#| label: finding-different-filers-in-contributiondata
+CFS_db$ContributionData |>
+  count(filerTypeCd) |>
+  arrange(desc(n), filerTypeCd) |>
+  collect()
+```
+
+```{r}
+CFS_db$ContributionData |>
+  filter(filerTypeCd %in% c('MPAC', 'GPAC')) |>
+  count(filerName) |>
+  arrange(desc(n), filerName) |>
+  collect() 
+```
+
+This means that 77.75% of the rows in `ContributionData` consist of contributions from **general-purpose committees**.
+
+Let's move on to `ExpendData`, as that is what we are mainly concerned with. 
+
+### ExpendData
+
+As per `CFS-ReadMe.txt`, `ExpendData` contains schedules F/G/H/I. The current script in `02-cfs-arrow-poc.qmd` does not include `expn_t.csv`, which contains expenditures from special pre-election reports. 
+
+<details open>
+<summary>Schedule Codes F/G/H/I</summary>
+- `F1`: Political Expenditures From Political Contributions
+- `F2`: Unpaid Incurred Obligations
+- `F3`: Purchase of Investments From Political Contributions
+- `F4`: Expenditures Made by Credit Card
+- `FL`: Legislative Caucus Expenditures
+- `FS`: Expenditures (Speaker)
+- `G`: Political Expenditures From Personal Funds
+- `H`: Payment From Political Contributions To The Business of a C/OH
+- `I`: Non-Political Expenditures From Political Contributions
+</details>
+
+```{r}
+#| label: expenddata-number-of-rows
+
+CFS_db$ExpendData |> nrow() 
+```
+
+```{r}
+#| label: expenddata-head
+
+CFS_db$ExpendData |> head() |> collect()
+```
+
+
+```{r}
+#| label: expendata-tail
+
+CFS_db$ExpendData |> tail() |> collect()
+```
+
+
+```{r}
+#| label: expenddata-schedFormTypeCds-histogram
+
+CFS_db$ExpendData |>
+  count(schedFormTypeCd, name="count") |>
+  arrange(desc(count)) |>
+  collect()
+```
+
+
+```{r}
+#| label: expendata-filerTypeCd-histogram
+
+CFS_db$ExpendData |> 
+  count(filerTypeCd, name='count') |>
+  arrange(desc(count)) |>
+  collect()
+
+```
+
+```{r}
+#| label: expendata-expendCatCd-histogram
+
+CFS_db$ExpendData |>
+  count(expendCatCd, name="count") |>
+  arrange(desc(count)) |>
+  collect()
+```
+
+```{r}
+CFS_db$ExpendData |>
+  filter(payeePersentTypeCd == 'INDIVIDUAL', expendDescr == 'Campaign Contribution') |>
+  count(filerName) |>
+  arrange(desc(n)) |>
+  collect()
+```
+
+```{r}
+CFS_db$SpacData |> head() |> collect()
+```
+
+```{r}
+CFS_db$SpacData |> 
+  count(spacCommitteeStatusCd) |>
+  collect()
+```
+
