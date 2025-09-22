@@ -307,7 +307,10 @@ With this knowledge, let's remove the two rows with `B2` and fix these `A` rows 
 CFS_db$ContributionData <- CFS_db$ContributionData |>
   filter(!(schedFormTypeCd == 'B2')) |>
   mutate(
-    schedFormTypeCd = replace(schedFormTypeCd, schedFormTypeCd == 'A', 'A1')
+    schedFormTypeCd = case_when(
+      schedFormTypeCd == 'A' ~ 'A1',
+      TRUE ~ schedFormTypeCd
+    )
   ) |>
   compute()
 

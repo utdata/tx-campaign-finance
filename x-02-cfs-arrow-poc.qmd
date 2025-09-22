@@ -533,9 +533,9 @@ get_cfs_file_names <- function(path, record_names) {
     else if (record_name == 'ContributionData') {
       contrib_reg_files <- list.files(path = path, pattern = "contribs_", full.names = T)
       
-    contrib_reg_files <- c(contrib_reg_files, c(paste0(path, "/cont_ss.csv") ,paste0(path, "/cont_t.csv") 
+   # contrib_reg_files <- c(contrib_reg_files, c(paste0(path, "/cont_ss.csv") ,paste0(path, "/cont_t.csv") 
                                                 #,paste0(path, "/returns.csv")
-                                                ))
+                                            #    ))
       
       fileNames[[record_name]] <- contrib_reg_files
     }
@@ -562,7 +562,7 @@ get_cfs_file_names <- function(path, record_names) {
     else if (record_name == 'ExpendData') {
       expend_reg_files <- list.files(path = path, pattern = 'expend_', full.names=T)
       
-      expend_reg_files <- c(expend_reg_files, c(paste0(path, '/expn_t.csv')))
+    #  expend_reg_files <- c(expend_reg_files, c(paste0(path, '/expn_t.csv')))
       
       fileNames[[record_name]] <- expend_reg_files
     }
@@ -672,7 +672,7 @@ for (record_name in names(parsed_cfs_file_names)) {
     ) |>
       select(all_of(names(schema))) 
     
-    cfs_arrow_dataframes[[record_name]] <- union_all(contribs_ds_normal, contribs_ds_weird) |> compute()
+    cfs_arrow_dataframes[[record_name]] <- union_all(contribs_ds_normal, contribs_ds_weird) # |> compute()
   } else {
     cfs_arrow_dataframes[[record_name]] <- open_csv_dataset(
       sources = files,
