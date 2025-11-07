@@ -635,46 +635,61 @@ for (record_name in names(parsed_cfs_file_names)) {
   schema <- parsed_cfs_readme[[record_name]]
   files <- parsed_cfs_file_names[[record_name]]
   
-  if (record_name == "ContributionData") {
-    broken_file <- grep("contribs_59.csv", files, value=TRUE)
-    normal_files <- setdiff(files, broken_file)
-    
-    contribs_ds_normal <- open_csv_dataset(
-      sources = normal_files,
-      schema = schema,
-      read_options = csv_read_options(
-        skip_rows = 1,
-        column_names = names(schema)
-      ),
-      parse_options = csv_parse_options(
-        quote_char = '"',
-        double_quote = TRUE,
-        newlines_in_values = TRUE
-      )
-    )
-    
-    prev_schema_list <- lapply(schema$fields, function(field) field$type)
-    names(prev_schema_list) <- names(schema)
-    broken_schema <- schema(c(list(extra_col = utf8()), prev_schema_list))
-    
-    contribs_ds_weird <- open_csv_dataset(
-      sources = broken_file,
-      schema = broken_schema,
-      read_options = csv_read_options(
-        skip_rows = 1,
-        column_names = names(broken_schema)
-      ),
-      parse_options = csv_parse_options(
-        quote_char = '"',
-        double_quote = TRUE,
-        newlines_in_values = TRUE
-      )
-    ) |>
-      select(all_of(names(schema))) 
-    
-    cfs_arrow_dataframes[[record_name]] <- union_all(contribs_ds_normal, contribs_ds_weird) # |> compute()
-  } else {
-    cfs_arrow_dataframes[[record_name]] <- open_csv_dataset(
+  # if (record_name == "ContributionData") {
+  #   broken_file <- grep("contribs_59.csv", files, value=TRUE)
+  #   normal_files <- setdiff(files, broken_file)
+  #   
+  #   contribs_ds_normal <- open_csv_dataset(
+  #     sources = normal_files,
+  #     schema = schema,
+  #     read_options = csv_read_options(
+  #       skip_rows = 1,
+  #       column_names = names(schema)
+  #     ),
+  #     parse_options = csv_parse_options(
+  #       quote_char = '"',
+  #       double_quote = TRUE,
+  #       newlines_in_values = TRUE
+  #     )
+  #   )
+  #   
+  #   prev_schema_list <- lapply(schema$fields, function(field) field$type)
+  #   names(prev_schema_list) <- names(schema)
+  #   broken_schema <- schema(c(list(extra_col = utf8()), prev_schema_list))
+  #   
+  #   contribs_ds_weird <- open_csv_dataset(
+  #     sources = broken_file,
+  #     schema = broken_schema,
+  #     read_options = csv_read_options(
+  #       skip_rows = 1,
+  #       column_names = names(broken_schema)
+  #     ),
+  #     parse_options = csv_parse_options(
+  #       quote_char = '"',
+  #       double_quote = TRUE,
+  #       newlines_in_values = TRUE
+  #     )
+  #   ) |>
+  #     select(all_of(names(schema))) 
+  #   
+  #   cfs_arrow_dataframes[[record_name]] <- union_all(contribs_ds_normal, contribs_ds_weird) # |> compute()
+  # } else {
+  #   cfs_arrow_dataframes[[record_name]] <- open_csv_dataset(
+  #     sources = files,
+  #     schema = schema,
+  #     read_options = csv_read_options(
+  #       skip_rows = 1,
+  #       column_names = names(schema)
+  #     ),
+  #     parse_options = csv_parse_options(
+  #       quote_char = '"',
+  #       double_quote = TRUE,
+  #       newlines_in_values = TRUE
+  #     )
+  #   )
+  # }
+  
+  cfs_arrow_dataframes[[record_name]] <- open_csv_dataset(
       sources = files,
       schema = schema,
       read_options = csv_read_options(
@@ -687,7 +702,6 @@ for (record_name in names(parsed_cfs_file_names)) {
         newlines_in_values = TRUE
       )
     )
-  }
 }
 
 ```

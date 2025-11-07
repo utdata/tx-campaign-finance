@@ -340,6 +340,8 @@ CFS_db$ContributionData |>
 
 This means that 77.75% of the rows in `ContributionData` consist of contributions from **general-purpose committees**.
 
+
+
 Let's move on to `ExpendData`, as that is what we are mainly concerned with. 
 
 ### ExpendData
@@ -416,13 +418,176 @@ CFS_db$ExpendData |>
   collect()
 ```
 
+## Converting dates in database
+
+Now that we've explored the data, let's convert the date columns in the database so that we can filter them to the years we're interested in, i.e., 2012-now. 
+
+First we need to fix some values in the table that were entered wrong. 
 ```{r}
-CFS_db$SpacData |> head() |> collect()
+#| label: fixing-entry-mistakes-for-parsing
+CFS_db$CoverSheet1Data <- CFS_db$CoverSheet1Data |>
+  mutate(
+    filedDt = if_else(reportInfoIdent == 176298, '20010706', filedDt)
+  ) |>
+  compute()
+```
+
+
+Let's create a function that:
+
+1. Gets the names of each table in the database
+2. Collects the columns in the table that end with "-DB"
+3. Converts those columns to Date datatypes using lubridate
+4. Merges those columns back to the existing table
+5. Resaves the table with the fixed dates. 
+
+
+```{r}
+#| label: creating-a-safe-parse-date-function
+
+parse_ymd <- function(context, string) {
+  return(parse_date(
+    as.character(string),
+    format = "%Y%m%d",
+    na = c("", " ", "NA", "N/A", "NULL", "0", "00000000"),
+    trim_ws = TRUE
+  ))
+}
+
+register_scalar_function(
+  name = 'parse_ymd',
+  fun = ymd,
+  in_type = utf8(),
+  out_type = date32(),
+  auto_convert = TRUE
+)
+```
+
+
+```{r}
+CFS_db |> names()
+```
+
+
+
+
+```{r}
+#| label: function-to-convert-date-cols-in-db
+
+convert_db_dates <- function(db) {
+  table_names <- names(db)
+  for (table_name in table_names) {
+    table <- db[[table_name]]
+    
+    original_schema <- names(table)
+    
+    dt_cols <- names(table) |> str_subset("Dt$")
+    
+    if (length(dt_cols) == 0) next
+    
+    df <- table |> collect()
+    
+    df <- df |>
+      mutate(across(all_of(dt_cols), ~ ymd(.)))
+    
+    db[[table_name]] <- df |>
+      select(all_of(original_schema)) |>
+      arrow_table()
+  }
+  db
+}
 ```
 
 ```{r}
-CFS_db$SpacData |> 
-  count(spacCommitteeStatusCd) |>
+CFS_db_converted <- convert_db_dates(CFS_db)
+```
+
+```{r}
+CFS_db$ExpendData |> names() |> str_subset("Dt$")
+```
+
+
+```{r}
+sample <- CFS_db$ExpendData |>
+  select(expendInfoId, receivedDt) |>
+  slice_sample(n=10) |>
+  collect() 
+
+sample_ids <- c(sample$expendInfoId)
+
+sample
+```
+
+```{r}
+CFS_db_converted$ExpendData |>
+  filter(expendInfoId %in% sample_ids) |>
+  select(expendInfoId, receivedDt) |>
+  collect()
+```
+
+
+
+```{r}
+CFS_db_converted$ContributionData |> 
+  count(is.na(contributionDt)) |>
+  collect()
+```
+
+```{r}
+CFS_db$ContributionData |>
+  count(is.na(contributionDt)) |>
+  collect()
+```
+
+
+```{r}
+CFS_db$CoverSheet1Data |>
+  filter(!str_detect(periodEndDt, "^[0-9]{8}$") | is.na(periodEndDt)) |>
+  select(reportInfoIdent, periodStartDt, periodEndDt) |>
+  collect()
+  
+```
+
+
+
+```{r}
+CFS_db$CoverSheet1Data |>
+  filter(is.na(filedDt) == TRUE) |>
+  collect()
+```
+
+```{r}
+CFS_db_converted$CoverSheet1Data |>
+  filter(is.na(filedDt) == TRUE) |>
+  collect()
+```
+
+```{r}
+CFS_db_converted$CoverSheet1Data |>
+  filter(reportInfoIdent == 176298) |>
+  collect()
+```
+
+```{r}
+CFS_db$CoverSheet1Data |>
+  filter(reportInfoIdent == 176298) |>
+  collect()
+```
+
+```{r}
+CFS_db$SpacData |>
+  count(candidateEffStartDt) |>
+  collect()
+```
+
+
+```{r}
+CFS_db_converted$SpacData |> names()
+```
+
+```{r}
+CFS_db_converted$SpacData |>
+  filter(is.na(ctaSeekOfficeCd) == TRUE) |>
   collect()
 ```
 
