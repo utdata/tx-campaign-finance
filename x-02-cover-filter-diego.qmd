@@ -1,0 +1,104 @@
+---
+title: "x-02-cover-filter-diego"
+author: "Diego Torrealba"
+---
+
+## Goals
+
+- Import sample data and election cycle dates
+- Filter cover data to have these sample candidates
+- Add a column based on the period start and end dates of reports for Hosue candidates to denote what election cycle they belong to.
+
+## Import libraries
+
+Let's import the libraries necessary for this sample test. 
+
+```{r}
+#| label: import-libraries
+
+library(tidyverse)
+library(janitor)
+```
+
+## Import data 
+
+Let's load the data from `cover.rds`, created from `01-cfs-cleaning-cover.qmd`, and the sample data from [this Google Sheets document](). 
+
+```{r}
+#| label: importing-data
+#| message: false
+#| warning: false
+
+cover <- read_rds("data-processed/cover.rds")
+
+house_cand_sample <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vQ48lRHfuww6hY_2ZLD1Hx1Q0WYR7yfUjwNGazin3DyBGH06aE_d4k4ncEpt8Hn17Ux6K0nZJEPdBy7/pub?gid=0&single=true&output=csv") |>
+  clean_names()
+```
+
+Let's glimpse both of the datasets. 
+
+```{r}
+#| label: glimpse-cover
+
+glimpse(cover)
+```
+
+Now let's glimpse the sample data.
+
+```{r}
+#| label: glimpse-sample-data
+
+glimpse(house_cand_sample)
+```
+
+## Filling `NA` monetary amounts. 
+
+From our in-person meeting with the Texas Ethics Commission on 2025-10-31, we were told that `NA` values for the `cover` columns associated with monetary amounts could be replaced with `0`. 
+
+Let's do this so that we don't work with `NA` values and our analysis will include every row in `cover` that's associated with a particular candidate. 
+
+```{r}
+#| label: filling-amounts-with-na
+
+fill_na_amounts <- function(df) {
+  df |>
+    mutate(
+      across(ends_with("Amount"), ~ if_else(is.na(.x), 0.00, .x))
+    )
+}
+
+cover <- cover |> fill_na_amounts() 
+```
+
+Let's ensure that this worked.
+
+```{r}
+#| label: ensuring-we-filled-na-amounts
+
+cover |>
+  select(ends_with("Amount")) |>
+  head()
+```
+
+## Filtering for Texas House sample candidates
+
+I chose eight Texas House candidates, including those currently in office and those who have retired. 
+
+Most importantly, I ensured this sample of candidates ran or were in office between the dates 2016-2024, with some even running before hand. 
+
+Before focusing on how to filter the dates, let's filter the cover to only have these sample candidates. 
+
+```{r}
+cover |> glimpse()
+```
+
+
+```{r}
+#| label: filtering-cover-for-sample-house-candidates
+
+cover_sample <- cover |> 
+  filter(filerIdent %in% house_cand_sample$filer_id) 
+
+cover_sample |>
+  distinct(filerIdent)
+```
