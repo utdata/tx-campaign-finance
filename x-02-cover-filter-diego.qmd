@@ -15,9 +15,13 @@ Let's import the libraries necessary for this sample test.
 
 ```{r}
 #| label: import-libraries
+#| message: false
+#| warning: false
 
 library(tidyverse)
 library(janitor)
+library(ggplot2)
+library(scales)
 ```
 
 ## Import data 
@@ -99,6 +103,163 @@ cover |> glimpse()
 cover_sample <- cover |> 
   filter(filerIdent %in% house_cand_sample$filer_id) 
 
-cover_sample |>
-  distinct(filerIdent)
+# Confirming filtered for sample
+
+print(cover_sample |> distinct(filerIdent))
+
+print(cover_sample |> nrow())
 ```
+
+## Mutating rows to be grouped by election cycle
+
+To simulate what we will do with the candidate information we receive via PIR, let's import a Google Sheets sheet that has the dates we are currently using to group the election cycles. 
+
+```{r}
+#| label: importing-election-cycles
+
+election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&single=true&output=csv")
+
+election_cycles
+```
+
+Now here's how the logic will operate for this section:
+
+We will left join the `election_cycles` table with `cover_sample`, joining using the `join_by` method to specify dates for which to join the `election_cycle` column. 
+
+When joining, we are looking for rows whose `periodStartDt` value is after (greater) or on the day of the `cycle_start` and whose `periodEndDt` is before (less) or on the day of `cycle_end`, denoting that it belongs in that particular `election_cycle`. 
+
+Then, we will `relocate()` the new joined columns to be after the last `*DT` column in the `cover_sample`, which happens to be `periodEndDt`.
+
+Rows whose values fall out of these ranges specified in the `election_cycles` tibble will have `NA`s for the three joined columns. 
+
+```{r}
+#| label: adding-electin_cycle-column-to-cover-sample
+
+cover_sample <- cover_sample |> left_join(
+  election_cycles,
+  join_by(periodStartDt >= cycle_start,
+          periodEndDt <= cycle_end)
+) |> 
+  relocate(any_of(c("election_cycle", "cycle_start", "cycle_end")), .after = periodEndDt) 
+```
+
+Let's see the columns of the updated `cover_sample` using `glimpse()`:
+
+```{r}
+#| label: inspecting-joined-cover-sample
+
+cover_sample |> glimpse()
+```
+
+Let's sample rows whose values aren't `NA` to see if the join logic was applied correctly. 
+
+```{r}
+cover_sample |>
+  filter(is.na(election_cycle) == FALSE) |>
+  select(periodStartDt, periodEndDt, election_cycle, cycle_start, cycle_end) |>
+  sample_n(10)
+```
+
+From running the sample a few times, it seems that the rows are created correctly and placed in the correct election cycle. 
+
+Now let's explore how we can use this new column. 
+
+## Replacing `filer_name` with a standardized name
+
+Before being able to group by `filerIdent`, I want to standardize the sample candidates' names in `cover_sample` so that doesn't become a problem later and allows us to join on their names as recorded in the TEC online searchable database. 
+
+Let's join `cover_sample` with `house_cand_sample` by `filerIdent=filer_id` and then select `name` from `house_cand_sample`. 
+
+```{r}
+#| label: joining-cover_sample-with-house_cand_sample-by-filerIds
+
+house_cand_sample_distinct <- house_cand_sample |> select(-election_year) |> distinct()
+
+cover_sample <- cover_sample |> left_join(
+  house_cand_sample_distinct,
+  join_by(filerIdent == filer_id)
+) |>
+  relocate(any_of(c("name", "district")), .after = filerName) 
+
+cover_sample |> glimpse()
+```
+
+With a column that now has a standardized name, we can start to group and have a sense of the candidate rather than the `filerIdent` behind each accumulation. 
+
+## Grouping
+
+With all of the joins and reformatting complete, we can now explore and accumulate the data using grouping. 
+
+Let's first group the sample data using the `election_cycle` column and add each group's:
+- `unitemizedContribAmount`
+- `totalContribAmount`
+- `unitemizedExpendAmount`
+- `totalExpendAmount`
+- `loanBalanceAmount`
+- `contribsMaintainedAmount`
+- `unitemizedPledgeAmount`
+- `unitemizedLoanAmount`
+- `totalInterestEarnedAmount`
+
+```{r}
+#| label: grouping-by-election-cycle-for-sums
+
+election_cycle_amount_sums <- cover_sample |> 
+  filter(is.na(election_cycle) == FALSE) |>
+  group_by(election_cycle) |>
+  summarize(
+    unitemizedContribAmountSum = sum(unitemizedContribAmount),
+    totalContribAmountSum = sum(totalContribAmount),
+    unitemizedExpendAmountSum = sum(unitemizedExpendAmount),
+    totalExpendAmountSum = sum(totalExpendAmount),
+    loanBalanceAmountSum = sum(loanBalanceAmount),
+    contribsMaintainedAmountSum = sum(contribsMaintainedAmount),
+    unitemizedPledgeAmountSum = sum(unitemizedPledgeAmount),
+    unitemizedLoanAmountSum = sum(unitemizedLoanAmount),
+    totalInterestEarnedAmountSum = sum(totalInterestEarnedAmount)
+  )
+
+election_cycle_amount_sums |> glimpse()
+```
+
+Now let's see the totals for each candidate by election cycle. 
+
+```{r}
+#| label: grouping-by-election-cycle-and-candidate-for-sums
+
+election_cycle_candidate_amount_sums <- cover_sample |> 
+  filter(is.na(election_cycle) == FALSE) |>
+  group_by(election_cycle, name) |>
+  summarize(
+    unitemizedContribAmountSum = sum(unitemizedContribAmount),
+    totalContribAmountSum = sum(totalContribAmount),
+    unitemizedExpendAmountSum = sum(unitemizedExpendAmount),
+    totalExpendAmountSum = sum(totalExpendAmount),
+    loanBalanceAmountSum = sum(loanBalanceAmount),
+    contribsMaintainedAmountSum = sum(contribsMaintainedAmount),
+    unitemizedPledgeAmountSum = sum(unitemizedPledgeAmount),
+    unitemizedLoanAmountSum = sum(unitemizedLoanAmount),
+    totalInterestEarnedAmountSum = sum(totalInterestEarnedAmount)
+  ) |>
+  arrange(election_cycle)
+
+election_cycle_candidate_amount_sums
+
+```
+
+With these new dataframes, we can explore which years had the most expenditures as well as which candidate for which election cycle. 
+
+```{r}
+#| label: election-cycles-group-ordered-by-most-expenditures
+
+election_cycle_expend_total_sums <- election_cycle_amount_sums |>
+  arrange(desc(totalExpendAmountSum)) |>
+  select(election_cycle, totalExpendAmountSum) |>
+  mutate(election_cycle = as.character(election_cycle))
+
+ggplot(election_cycle_expend_total_sums, aes(x = election_cycle, y = totalExpendAmountSum, fill=election_cycle)) +
+  geom_col() +
+  scale_y_continuous(labels = comma) +
+  guides(fill="none")
+```
+
