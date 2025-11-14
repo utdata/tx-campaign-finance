@@ -45,7 +45,7 @@ All the files in `ballot-data` have the following schema:
 ```{r}
 #| label: importing-ballot-raw-data
 
-ballot_csvs <- list.files(path = "ballot-data", pattern = "\\.csv$", full.names = TRUE)
+ballot_csvs <- list.files(path = "data-ballot", pattern = "\\.csv$", full.names = TRUE)
 
 ballot_col_dtypes <- cols(
   .default = col_character()
@@ -131,11 +131,7 @@ At this point, the data still includes all the ballot information for all electi
 ```{r}
 #| label: exporting-ballot-data-all-to-rds
 
-if (file.exists("ballot-data-processed") == FALSE) {
-  dir.create("ballot-data-processed")
-}
-
-ballot_data_full |> write_rds("ballot-data-processed/ballot-data-full.rds")
+ballot_data_full |> write_rds("data-processed/ballot-data-full.rds")
 
 ```
 
@@ -163,7 +159,7 @@ Now let's export it this filtered ballot data to `ballot-data-house.rds` in the 
 ```{r}
 #| label: exporting-ballot_data_house-to-rds
 
-ballot_data_house |> write_rds("ballot-data-processed/ballot-data-house.rds")
+ballot_data_house |> write_rds("data-processed/ballot-data-house.rds")
 ```
 
 For convenience, I'll also make a simplified version of `ballot_data_house`, that creates a unified ballot name, creates an `election_year` column and removes columns that are consistent across all columns or are `NA`. 
@@ -219,6 +215,6 @@ Finally, let's also export this simplified Texas House ballot data into an `.rds
 ```{r}
 #| label: exporting-ballot_data_house_simplified
 
-ballot_data_house_simplified |> write_rds("ballot-data-processed/ballot-data-house-simplified.rds")
+ballot_data_house_simplified |> write_rds("data-processed/ballot-data-house-simplified.rds")
 ```
 
