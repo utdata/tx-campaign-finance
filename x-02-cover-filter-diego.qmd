@@ -119,7 +119,7 @@ To simulate what we will do with the candidate information we receive via PIR, l
 
 election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&single=true&output=csv")
 
-election_cycles
+election_cycles |> glimpse()
 ```
 
 Now here's how the logic will operate for this section:
@@ -261,5 +261,121 @@ ggplot(election_cycle_expend_total_sums, aes(x = election_cycle, y = totalExpend
   geom_col() +
   scale_y_continuous(labels = comma) +
   guides(fill="none")
+```
+
+## Joining with SPACs
+
+It's important to note that individual SPACs (Special-Purpose Political Action Committees) are separate entities reported on `cover.csv`. This means that we need to figure out which SPAC(s) are related (either SUPPORT or ASSIST) to a candidate we're tracking for Texas House and filter their filings to include those that fall within the same election cycles used to categorize the candidates. 
+
+In the downloaded Texas Ethics Commission data, there exists a `spacs.csv`, which acts as a bridge to figure out which SPACs are related to a specific candidate by filer ID. The following columns from `spacs.csv` will be particularly helpful for this analysis:
+
+- `spacFilerIdent`: Filer ID for the listed SPAC
+- `spacFilerTypeCd`: Used to filter for only `SPAC`, as `JSPC`, `SCPC` and `GPAC` rows are also present. 
+- `spacFilerName`: Name of SPAC
+- `spacCommitteeStatusCd`: Not particularly helpful, but allows us to see whether a listed SPAC is still operational. 
+- `spacPositionCd`: Used to filter for only `SUPPORT` or `ASSIST`, ignoring `OPPOSE` and `UNKOWN`. 
+- `candidateFilerIdent`: The filer ID of the candidate that the SPAC is associated with. 
+
+Let's first read the `spac.csv` file, perform the filtering and select only the columns we want. 
+
+```{r}
+#| label: importing-spacs-csv
+
+spacs_raw <- read_csv("data-cfs/spacs.csv")
+
+spacs_raw |> glimpse()
+```
+Now let's perform the filtering and select only the columns we want to join with the `cover_sample`. 
+
+```{r}
+#| label: filtering-and-selecting-spacs-raw
+
+spacs <- spacs_raw |>
+  filter(
+    spacFilerTypeCd == 'SPAC',
+    spacPositionCd == 'SUPPORT' | spacPositionCd == 'ASSIST',
+    candidateFilerIdent %in% cover_sample$filerIdent
+  ) |>
+  select(
+    spacFilerIdent, spacFilerTypeCd, spacFilerName, spacCommitteeStatusCd, spacPositionCd, candidateFilerIdent
+  )
+
+spacs |> glimpse()
+```
+
+Using `spacs`, we can then use `spacFilerIdent` to filter `cover` to find the reports that correlate with an SPAC identified to be related to a House candidate in our sample list. 
+
+```{r}
+#| label: getting-spac-cover-rows
+
+spac_cover_sample <- cover |>
+  filter(
+    filerIdent %in% spacs$spacFilerIdent,
+  ) 
+
+spac_cover_sample |> glimpse()
+```
+
+With `cover` filtered to have only rows for SPACs related to confirmed Texas House candidates, we can `periodStartDt` and `periodEndDt` to categorize them in our different election cycles, similarly to how we grouped the candidates [here](#mutating-rows-to-be-grouped-by-election-cycle).
+
+```{r}
+#| label: joining-spacs-cover-sample-with-election-cycles
+
+spac_cover_sample <- spac_cover_sample |> left_join(
+  election_cycles,
+  join_by(
+    periodStartDt >= cycle_start,
+    periodEndDt <= cycle_end
+  )
+) |>
+  relocate(any_of(c("election_cycle", "cycle_start", "cycle_end")), .after = periodEndDt) 
+
+spac_cover_sample |> glimpse()
+```
+
+If reports were before the dates indicated in `election_cycles`, the row will have an `NA` in `election_cycle`, `cycle_start` and `cycle_end`. 
+
+Let's confirm that our join worked by ensuring that the `periodStartDt` occurs on or after `cycle_start` and `periodEndDt` occurs before or on `cycle_end`. 
+
+```{r}
+#| label: ensuring-spac-cover-join-worked-correctly
+
+spac_cover_sample |>
+  filter(
+    is.na(election_cycle) == FALSE
+  ) |>
+  filter(
+    periodStartDt <= cycle_start | periodEndDt >= cycle_end
+  )
+```
+
+By filtering for the inverse of how we joined the rows, we can see that all the rows were joined correctly. 
+
+While we are here, let's get a list of the SPACs and candidates that have a match to be able to use as a more simplified bridge. 
+
+```{r}
+#| label: creating-candidate-spac-simplified-table
+
+spacs_x_cands <- spacs_raw |>
+  inner_join(
+    cover_sample,
+    join_by(
+      candidateFilerIdent == filerIdent
+    )
+  ) 
+
+spacs_x_cands <- spacs_x_cands |> 
+  select(
+    spacFilerIdent, spacFilerName, name, candidateFilerIdent
+  ) |>
+  distinct()
+```
+
+Let's glimpse `spacs_x_cands` to see if we successfully created our simplified bridge table to find SPACs and their associated Texas House candidates. 
+
+```{r}
+#| label: glimpsing-spacs-x-cands
+
+spacs_x_cands |> glimpse()
 ```
 
