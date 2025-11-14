@@ -1,0 +1,455 @@
+election_name,election_type_cd,election_dt,filer_ident,filer_type_cd,seek_office_name,seek_office_cd,seek_office_place,seek_office_district,seek_office_county_cd,political_party_cd,political_party_other_descr,unopposed_flag,filer_name_last,filer_name_first,ballot_name_last,ballot_name_first
+Primary Democrat 2022,PRIMARY,3/1/2022,86110,COH,State Representative,STATEREP,,61,,DEM,,Y,King, Sheena L.,King,Sheena
+Primary Democrat 2022,PRIMARY,3/1/2022,85622,JCOH,District Judge,JUDGEDIST,,228,,DEM,,N,Milledge,Samuel L.,Milledge,"Samuel ""Sam"""
+Primary Democrat 2022,PRIMARY,3/1/2022,82153,JCOH,District Judge,JUDGEDIST,,228,,DEM,,N,Aguilar (DECEASED),Frank,Aguilar,Frank
+Primary Democrat 2022,PRIMARY,3/1/2022,81681,COH,Governor,GOVERNOR,,,,DEM,,N,Cooper,Michael E.,Cooper,Michael
+Primary Democrat 2022,PRIMARY,3/1/2022,86142,COH,Governor,GOVERNOR,,,,DEM,,N,Diaz,Joy E.,Diaz,Joy
+Primary Democrat 2022,PRIMARY,3/1/2022,86096,COH,Governor,GOVERNOR,,,,DEM,,N,O'Rourke,Robert F.,O'Rourke,Beto
+Primary Democrat 2022,PRIMARY,3/1/2022,85117,COH,Governor,GOVERNOR,,,,DEM,,N,Barrientez,Inocencio,Barrientez,Inocencio (Inno)
+Primary Democrat 2022,PRIMARY,3/1/2022,85637,COH,Attorney General,ATTYGEN,,,,DEM,,N,Merritt,Lee,Merritt,Lee
+Primary Democrat 2022,PRIMARY,3/1/2022,86395,COH,Attorney General,ATTYGEN,,,,DEM,,N,Raynor,S.,Raynor,"S. ""Tbone"""
+Primary Democrat 2022,PRIMARY,3/1/2022,37903,COH,Attorney General,ATTYGEN,,,,DEM,,N,Fields,Michael R.,Fields,Mike
+Primary Democrat 2022,PRIMARY,3/1/2022,86192,COH,Comptroller,COMPTROLLER,,,,DEM,,N,Vega,Angel L.,Vega,Angel Luis
+Primary Democrat 2022,PRIMARY,3/1/2022,83742,COH,Comptroller,COMPTROLLER,,,,DEM,,N,Dudding,Janet T.,Dudding,Janet T.
+Primary Democrat 2022,PRIMARY,3/1/2022,86324,COH,Land Commissioner,LANDCOMM,,,,DEM,,N,Martinez,Sandragrace,Martinez,Sandragrace
+Primary Democrat 2022,PRIMARY,3/1/2022,66083,COH,Land Commissioner,LANDCOMM,,,,DEM,,N,Kleberg,Robert J.,Kleberg,Jay
+Primary Democrat 2022,PRIMARY,3/1/2022,55176,COH,Agriculture Commissioner,AGRICULTUR,,,,DEM,,N,Hays,Susan,Hays,Susan
+Primary Democrat 2022,PRIMARY,3/1/2022,86017,COH,Railroad Commissioner,RRCOMM,,,,DEM,,Y,Warford,Luke,Warford,Luke
+Primary Democrat 2022,PRIMARY,3/1/2022,86332,COH,State Board Of Education,STATEEDU,,1,,DEM,,N,Ortega,Melissa N.,Ortega,Melissa N
+Primary Democrat 2022,PRIMARY,3/1/2022,86315,COH,State Board Of Education,STATEEDU,,1,,DEM,,N,Yanar,Victor O.,Yanar,Omar
+Primary Democrat 2022,PRIMARY,3/1/2022,86299,COH,State Board Of Education,STATEEDU,,1,,DEM,,N,Marquez,Laura E.,Marquez,Laura
+Primary Democrat 2022,PRIMARY,3/1/2022,86362,COH,State Board Of Education,STATEEDU,,5,,DEM,,N,Guico,Kevin M.,Guico,Kevin
+Primary Democrat 2022,PRIMARY,3/1/2022,86392,COH,State Board Of Education,STATEEDU,,5,,DEM,,N,Juarez,Juan,JU�REZ,Juan
+Primary Democrat 2022,PRIMARY,3/1/2022,86371,COH,State Board Of Education,STATEEDU,,7,,DEM,,Y,Hochman,Daniel J.,Hochman,Dan
+Primary Democrat 2022,PRIMARY,3/1/2022,86250,COH,State Board Of Education,STATEEDU,,11,,DEM,,N,Sifuentes,Luis M.,Sifuentes,Luis Miguel
+Primary Democrat 2022,PRIMARY,3/1/2022,86349,COH,State Board Of Education,STATEEDU,,11,,DEM,,N,Whitfield,James,Whitfield,James
+Primary Democrat 2022,PRIMARY,3/1/2022,86213,COH,State Board Of Education,STATEEDU,,11,,DEM,,N,Caldwell,Daniel J.,Caldwell,Dc
+Primary Democrat 2022,PRIMARY,3/1/2022,86407,COH,State Board Of Education,STATEEDU,,12,,DEM,,N,Velasco,Roberto,Velasco,Roberto
+Primary Democrat 2022,PRIMARY,3/1/2022,86006,COH,State Board Of Education,STATEEDU,,12,,DEM,,N,Cornwallis,Alexander E.,Cornwallis,Alex
+Primary Democrat 2022,PRIMARY,3/1/2022,86307,COH,State Board Of Education,STATEEDU,,14,,DEM,,Y,Fisher,Tracy K.,Fisher,Tracy
+Primary Democrat 2022,PRIMARY,3/1/2022,85746,COH,State Senator,STATESEN,,2,,DEM,,Y,Giadolor,Prince S.,Giadolor,Prince S
+Primary Democrat 2022,PRIMARY,3/1/2022,85768,COH,State Senator,STATESEN,,4,,DEM,,Y,Bishop,Misty L.,Bishop,Misty
+Primary Democrat 2022,PRIMARY,3/1/2022,82195,COH,State Senator,STATESEN,,9,,DEM,,Y,Burud,Gwenn A. ,Burud,Gwenn
+Primary Democrat 2022,PRIMARY,3/1/2022,86269,COH,State Senator,STATESEN,,12,,DEM,,N,Mongo,Ferdinand A.,Mongo,Ferdi
+Primary Democrat 2022,PRIMARY,3/1/2022,86310,COH,State Senator,STATESEN,,12,,DEM,,N,Ly,Francine,Ly,Francine
+Primary Democrat 2022,PRIMARY,3/1/2022,19581,COH,State Senator,STATESEN,,15,,DEM,,N,Whitmire,John,Whitmire,John
+Primary Democrat 2022,PRIMARY,3/1/2022,85357,COH,State Senator,STATESEN,,18,,DEM,,Y,Tutt,Joshua K.,Tutt,Josh
+Primary Democrat 2022,PRIMARY,3/1/2022,86261,COH,State Senator,STATESEN,,24,,DEM,,N,Kohlwes,Jeremy D.,Kohlwes,Jeremy
+Primary Democrat 2022,PRIMARY,3/1/2022,86342,COH,State Senator,STATESEN,,24,,DEM,,N,Jones-Hospod,Kathy L.,Jones-Hospod,Kathy
+Primary Democrat 2022,PRIMARY,3/1/2022,86322,COH,State Senator,STATESEN,,27,,DEM,,N,Torres,Salomon,Torres,Salomon
+Primary Democrat 2022,PRIMARY,3/1/2022,83561,COH,State Senator,STATESEN,,27,,DEM,,N,Stapleton-Barrera,Sara M.,Stapleton-Barrera,Sara
+Primary Democrat 2022,PRIMARY,3/1/2022,86312,COH,State Representative,STATEREP,,19,,DEM,,Y,Baggett-Wallis,Pamela A.,Baggett,Pam
+Primary Democrat 2022,PRIMARY,3/1/2022,86245,COH,State Representative,STATEREP,,24,,DEM,,Y,Creedon,Michael J.,Creedon,Michael J
+Primary Democrat 2022,PRIMARY,3/1/2022,86413,COH,State Representative,STATEREP,,31,,DEM,,Y,Gutierrez,Martha M. ,Gutierrez,Martha M
+Primary Democrat 2022,PRIMARY,3/1/2022,86086,COH,State Representative,STATEREP,,33,,DEM,,N,Lynskey,Graeson N.,Lynskey,Graeson
+Primary Democrat 2022,PRIMARY,3/1/2022,86235,COH,State Representative,STATEREP,,33,,DEM,,N,Haase,Peter C.,Haase,Peter
+Primary Democrat 2022,PRIMARY,3/1/2022,54113,COH,State Senator,STATESEN,,3,,DEM,,Y,Russell,Stephen H.,Russell,Steve
+Primary Democrat 2022,PRIMARY,3/1/2022,86122,COH,State Representative,STATEREP,,37,,DEM,,N,Villarreal,Luis H. ,Villarreal,Luis
+Primary Democrat 2022,PRIMARY,3/1/2022,67837,COH,State Representative,STATEREP,,37,,DEM,,N,Cortez,Ruben,Cortez,Ruben
+Primary Democrat 2022,PRIMARY,3/1/2022,31364,COH,State Representative,STATEREP,,37,,DEM,,N,Puente,Francisco J.,Puente,Frank
+Primary Democrat 2022,PRIMARY,3/1/2022,86153,COH,State Representative,STATEREP,,42,,DEM,,N,Delgado,Jorge D.,Delgado,"Jorge ""JD"""
+Primary Democrat 2022,PRIMARY,3/1/2022,86386,COH,State Representative,STATEREP,,45,,DEM,,N,Villescaz,Angela A.,Villescaz,"Angela ""Tia Angie"""
+Primary Democrat 2022,PRIMARY,3/1/2022,86216,COH,State Representative,STATEREP,,45,,DEM,,N,Mejia,Jessica,Mejia,"Jessica ""Sirena"""
+Primary Democrat 2022,PRIMARY,3/1/2022,86266,COH,State Representative,STATEREP,,52,,DEM,,Y,Echegaray,Luis F.,Echegaray,Luis
+Primary Democrat 2022,PRIMARY,3/1/2022,85706,COH,State Representative,STATEREP,,56,,DEM,,Y,Shank,Erin B.,Shank,Erin
+Primary Democrat 2022,PRIMARY,3/1/2022,86169,COH,State Representative,STATEREP,,65,,DEM,,Y,Verdell,Brittney N.,Verdell,Brittney
+Primary Democrat 2022,PRIMARY,3/1/2022,86346,COH,State Representative,STATEREP,,66,,DEM,,Y,Ringness,Jesse,Ringness,Jesse
+Primary Democrat 2022,PRIMARY,3/1/2022,86260,COH,State Representative,STATEREP,,67,,DEM,,Y,Morris,Kevin A.,Morris,Kevin
+Primary Democrat 2022,PRIMARY,3/1/2022,85784,COH,State Representative,STATEREP,,73,,DEM,,Y,Calhoun,Justin D.,Calhoun,Justin
+Primary Democrat 2022,PRIMARY,3/1/2022,67943,COH,State Representative,STATEREP,,79,,DEM,,N,Fierro,Peter A.,Fierro,Art
+Primary Democrat 2022,PRIMARY,3/1/2022,85316,COH,State Representative,STATEREP,,85,,DEM,,Y,Baggett,Larry E.,Baggett,Larry E
+Primary Democrat 2022,PRIMARY,3/1/2022,85984,COH,State Representative,STATEREP,,92,,DEM,,N,Scott,Tracy Y. ,Scott,Tracy
+Primary Democrat 2022,PRIMARY,3/1/2022,86146,COH,State Representative,STATEREP,,92,,DEM,,N,Sharma,Dinesh,Sharma,Dinesh
+Primary Democrat 2022,PRIMARY,3/1/2022,86048,COH,State Representative,STATEREP,,93,,DEM,,Y,Chowdhury,Kazi,Chowdhury,KC
+Primary Democrat 2022,PRIMARY,3/1/2022,85733,COH,State Representative,STATEREP,,94,,DEM,,Y,Sherrard,Dennis M.,Sherrard,Dennis
+Primary Democrat 2022,PRIMARY,3/1/2022,85988,COH,State Representative,STATEREP,,97,,DEM,,N,Rector,Christopher D.,Rector,Christopher
+Primary Democrat 2022,PRIMARY,3/1/2022,86399,COH,State Representative,STATEREP,,97,,DEM,,N,McLaurin ,Laurin A.,Mclaurin,Laurin
+Primary Democrat 2022,PRIMARY,3/1/2022,86454,COH,State Representative,STATEREP,,98,,DEM,,Y,Elkins,Shannon L.,Elkins,Shannon
+Primary Democrat 2022,PRIMARY,3/1/2022,85868,COH,State Representative,STATEREP,,99,,DEM,,Y,Coffey,Elizabeth M.,Coffey,Mimi
+Primary Democrat 2022,PRIMARY,3/1/2022,69780,COH,State Representative,STATEREP,,100,,DEM,,N,Crenshaw,Sandra,Crenshaw,Sandra
+Primary Democrat 2022,PRIMARY,3/1/2022,86242,COH,State Representative,STATEREP,,100,,DEM,,N,Hawkins,Marquis L. ,Hawkins,Marquis
+Primary Democrat 2022,PRIMARY,3/1/2022,86234,COH,State Representative,STATEREP,,112,,DEM,,Y,Curl,Elva E.,Curl,Elva
+Primary Democrat 2022,PRIMARY,3/1/2022,85816,COH,State Representative,STATEREP,,113,,DEM,,N,Nkanga,Uduakobong,Nkanga,Uduak
+Primary Democrat 2022,PRIMARY,3/1/2022,85801,COH,State Representative,STATEREP,,118,,DEM,,Y,Ramirez,Frank A.,Ramirez,Frank
+Primary Democrat 2022,PRIMARY,3/1/2022,86223,COH,State Representative,STATEREP,,122,,DEM,,Y,Aramburu,Angela,Aramburu,Angi
+Primary Democrat 2022,PRIMARY,3/1/2022,86419,COH,State Representative,STATEREP,,124,,DEM,,N,Gilmore,Steven,Gilmore,Steven
+Primary Democrat 2022,PRIMARY,3/1/2022,86159,COH,State Representative,STATEREP,,124,,DEM,,N,Lopez,Gerald B.,Lopez,Gerald Brian
+Primary Democrat 2022,PRIMARY,3/1/2022,86072,COH,State Representative,STATEREP,,125,,DEM,,N,Garza,Eric M. ,Garza,Eric Michael
+Primary Democrat 2022,PRIMARY,3/1/2022,86314,COH,State Representative,STATEREP,,129,,DEM,,Y,Marvel,Kathi A.,Marvel,Kat
+Primary Democrat 2022,PRIMARY,3/1/2022,85398,COH,State Representative,STATEREP,,132,,DEM,,N,West,Chase E.,West,Chase
+Primary Democrat 2022,PRIMARY,3/1/2022,86284,COH,State Representative,STATEREP,,132,,DEM,,N,Campbell,Cameron A.,Campbell,"Cameron ""Cam"""
+Primary Democrat 2022,PRIMARY,3/1/2022,65781,COH,State Representative,STATEREP,,146,,DEM,,Y,Thierry,Shawn Nicole,Thierry,Shawn Nicole
+Primary Democrat 2022,PRIMARY,3/1/2022,86195,COH,State Representative,STATEREP,,150,,DEM,,Y,Brown Daniel,Geneva,Daniel,Ginny Brown
+Primary Democrat 2022,PRIMARY,3/1/2022,61342,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,4,1,,DEM,,Y,Engelhart,Mike,Engelhart,Mike
+Primary Democrat 2022,PRIMARY,3/1/2022,82433,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,3,2,,DEM,,Y,Watson,Delonia A.,Watson,Delonia A.
+Primary Democrat 2022,PRIMARY,3/1/2022,83707,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,4,3,,DEM,,N,Payan,Beth F.,Payan,Beth
+Primary Democrat 2022,PRIMARY,3/1/2022,85313,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,4,3,,DEM,,N,Knippa,Paula K.,Knippa,Paula
+Primary Democrat 2022,PRIMARY,3/1/2022,86148,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,2,9,,DEM,,Y,Mabry,Bobby S.,Mabry,Bob
+Primary Democrat 2022,PRIMARY,3/1/2022,84058,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,2,14,,DEM,,N,Thomas,Cheri C.,Thomas,Cheri C
+Primary Democrat 2022,PRIMARY,3/1/2022,85930,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,9,14,,DEM,,N,Conrad,Christopher H. ,Conrad,Chris
+Primary Democrat 2022,PRIMARY,3/1/2022,86391,JCOH,District Judge,JUDGEDIST,,40,,DEM,,Y,Hardesty,Rwan S.,Hardesty,Rwan Ro
+Primary Democrat 2022,PRIMARY,3/1/2022,86285,JCOH,District Judge,JUDGEDIST,,122,,DEM,,Y,Walsdorf,Kristie L.,Walsdorf,Kristie
+Primary Democrat 2022,PRIMARY,3/1/2022,85549,JCOH,District Judge,JUDGEDIST,,141,,DEM,,Y,Klein,Stefanie M.,Klein,Stefanie
+Primary Democrat 2022,PRIMARY,3/1/2022,81728,JCOH,District Judge,JUDGEDIST,,184,,DEM,,N,Anastasio,Abigail E.,Anastasio,Abigail
+Primary Democrat 2022,PRIMARY,3/1/2022,85987,JCOH,District Judge,JUDGEDIST,,185,,DEM,,N,Ferrell,Kate C. ,Ferrell,Kate
+Primary Democrat 2022,PRIMARY,3/1/2022,81881,JCOH,District Judge,JUDGEDIST,,185,,DEM,,N,Luong,Jason,Luong,Jason
+Primary Democrat 2022,PRIMARY,3/1/2022,85736,COH,State Representative,STATEREP,,131,,DEM,,N,Guillory,James O.,Guillory,James
+Primary Democrat 2022,PRIMARY,3/1/2022,85668,JCOH,District Judge,JUDGEDIST,,204,,DEM,,N,Boulware-West,Bree,West,Bree
+Primary Democrat 2022,PRIMARY,3/1/2022,65745,JCOH,District Judge,JUDGEDIST,,208,,DEM,,N,Glass,James Gregory,Glass,Greg
+Primary Democrat 2022,PRIMARY,3/1/2022,85539,JCOH,District Judge,JUDGEDIST,,208,,DEM,,N,McTorry,Kimberly N.,Mctorry,"Kimberly ""Kim"""
+Primary Democrat 2022,PRIMARY,3/1/2022,85583,JCOH,District Judge,JUDGEDIST,,230,,DEM,,N,Sanchez,Joseph M.,Sanchez,Joseph Matthew
+Primary Democrat 2022,PRIMARY,3/1/2022,86303,JCOH,District Judge,JUDGEDIST,,239,,DEM,,Y,Singleton,Percy C.,Singleton,Percy C.
+Primary Democrat 2022,PRIMARY,3/1/2022,80361,JCOH,District Judge,JUDGEDIST,,240,,DEM,,N,Fraley,Frank J.,Fraley,Frank J.
+Primary Democrat 2022,PRIMARY,3/1/2022,81777,JCOH,District Judge,JUDGEDIST,,245,,DEM,,N,Longino,Tristan H. ,Longino,Tristan Harris
+Primary Democrat 2022,PRIMARY,3/1/2022,85973,JCOH,District Judge,JUDGEDIST,,248,,DEM,,N,Mazzagatti,Linda ,Mazzagatti,Linda
+Primary Democrat 2022,PRIMARY,3/1/2022,58478,JCOH,District Judge,JUDGEDIST,,256,,DEM,,N,Lopez,David A.,Lopez,David
+Primary Democrat 2022,PRIMARY,3/1/2022,84083,JCOH,District Judge,JUDGEDIST,,261,,DEM,,N,Davis,Pamela F.,Davis,Pam
+Primary Democrat 2022,PRIMARY,3/1/2022,33149,JCOH,District Judge,JUDGEDIST,,282,,DEM,,N,Hawthorne,Teresa J.,Hawthorne,Teresa Jan
+Primary Democrat 2022,PRIMARY,3/1/2022,58203,JCOH,District Judge,JUDGEDIST,,282,,DEM,,N,Chatham,Andy M.,Chatham,Andy M.
+Primary Democrat 2022,PRIMARY,3/1/2022,80403,JCOH,District Judge,JUDGEDIST,,289,,DEM,,N,Quezada,Carlos G. ,Quezada,Carlos
+Primary Democrat 2022,PRIMARY,3/1/2022,65820,JCOH,District Judge,JUDGEDIST,,312,,DEM,,N,Wells,Clinton E.,Wells,"Clinton ""Chip"""
+Primary Democrat 2022,PRIMARY,3/1/2022,85925,JCOH,District Judge,JUDGEDIST,,323,,DEM,,Y,Adler,Frankie M. ,Adler,Frank
+Primary Democrat 2022,PRIMARY,3/1/2022,85275,JCOH,District Judge,JUDGEDIST,,324,,DEM,,Y,Gayden,Crystal L.,Gayden,Crystal
+Primary Democrat 2022,PRIMARY,3/1/2022,85287,JCOH,District Judge,JUDGEDIST,,328,,DEM,,N,Parker,Blair R.,Parker,Blair
+Primary Democrat 2022,PRIMARY,3/1/2022,86119,JCOH,District Judge,JUDGEDIST,,328,,DEM,,N,Abraham,Jetty J. ,Abraham,Jetty
+Primary Democrat 2022,PRIMARY,3/1/2022,85721,JCOH,District Judge,JUDGEDIST,,331,,DEM,,N,Huynh,Jessica V.,Huynh,Jessica
+Primary Democrat 2022,PRIMARY,3/1/2022,85966,JCOH,District Judge,JUDGEDIST,,357,,DEM,,N,Ramirez,Victor R,Ramirez,Victor Ricardo
+Primary Democrat 2022,PRIMARY,3/1/2022,86095,JCOH,District Judge,JUDGEDIST,,365,,DEM,,N,Juarez,Edgar H.,Juarez,Edgar H
+Primary Democrat 2022,PRIMARY,3/1/2022,85602,JCOH,District Judge,JUDGEDIST,,403,,DEM,,N,Moore,Craig J.,Moore,Craig
+Primary Democrat 2022,PRIMARY,3/1/2022,57729,JCOH,District Judge,JUDGEDIST,,419,,DEM,,N,Connor,Madeleine B.,Connor,Madeleine
+Primary Democrat 2022,PRIMARY,3/1/2022,62799,JCOH,District Judge,JUDGEDIST,,437,,DEM,,N,Simpson,Scott,Simpson,Scott
+Primary Democrat 2022,PRIMARY,3/1/2022,82219,JCOH,District Judge,JUDGEDIST,,458,,DEM,,N,Rolnick,Robert L. ,Rolnick,Robert L.
+Primary Democrat 2022,PRIMARY,3/1/2022,85967,JCOH,District Judge,JUDGEDIST,,458,,DEM,,N,Longoria,Stephen R. ,Longoria,Stephen
+Primary Democrat 2022,PRIMARY,3/1/2022,85965,JCOH,District Judge,JUDGEDIST,,482,,DEM,,N,Harvey,Alycia B. ,Harvey,Alycia
+Primary Democrat 2022,PRIMARY,3/1/2022,85893,JCOH,District Judge,JUDGEDIST,,482,,DEM,,N,Cruz,Sherlene M. ,Cruz,Sherlene
+Primary Democrat 2022,PRIMARY,3/1/2022,85624,JCOH,"Criminal District Court Judge, Tarrant Co.",CRIMINAL_JUDGEDIST_TAR,4,,TR,DEM,,Y,Williams,Samuel G.,Williams,Sam
+Primary Democrat 2022,PRIMARY,3/1/2022,85662,JCOH,District Judge,JUDGEDIST,,484,,DEM,,N,Garcia-Martinez,Noemi,Garcia-Martinez,Noemi
+Primary Democrat 2022,PRIMARY,3/1/2022,54938,SCC,County Party Chair,PARTYCHAIRCO,,,CF,DEM,,N,Shergold,John L.,Shergold,John
+Primary Democrat 2022,PRIMARY,3/1/2022,69189,SCC,County Party Chair,PARTYCHAIRCO,,,COL,DEM,,N,Rawlins,Michael C.,Rawlins,Michael C
+Primary Democrat 2022,PRIMARY,3/1/2022,86497,SCC,County Party Chair,PARTYCHAIRCO,,,COL,DEM,,N,Werner,Caroline M.,Werner,Caroline Marie
+Primary Democrat 2022,PRIMARY,3/1/2022,85257,SCC,County Party Chair,PARTYCHAIRCO,,,DL,DEM,,Y,Noble,Kristy,Noble,Kristy
+Primary Democrat 2022,PRIMARY,3/1/2022,80475,SCC,County Party Chair,PARTYCHAIRCO,,,FB,DEM,,N,Ginyard,Cynthia M.,GINYARD,CYNTHIA
+Primary Democrat 2022,PRIMARY,3/1/2022,84553,SCC,County Party Chair,PARTYCHAIRCO,,,FB,DEM,,N,Belt,Morris E.,BELT,MORRIS E.
+Primary Democrat 2022,PRIMARY,3/1/2022,86498,SCC,County Party Chair,PARTYCHAIRCO,,,FB,DEM,,N,Drew,Allison,DREW,ALLISON
+Primary Democrat 2022,PRIMARY,3/1/2022,85290,SCC,County Party Chair,PARTYCHAIRCO,,,HR,DEM,,Y,Evbagharu,Odus E.,Evbagharu,Osagioduwa
+Primary Democrat 2022,PRIMARY,3/1/2022,84867,SCC,County Party Chair,PARTYCHAIRCO,,,TV,DEM,,Y,Naranjo,Mary K.,Naranjo,Mary Katherine
+Primary Democrat 2022,PRIMARY,3/1/2022,86256,COH,State Senator,STATESEN,,17,,DEM,,N,Gonzalez,Miguel,Gonzalez,Miguel
+Primary Democrat 2022,PRIMARY,3/1/2022,84905,COH,State Senator,STATESEN,,17,,DEM,,N,Benton,Titus J.,Benton,Titus
+Primary Democrat 2022,PRIMARY,3/1/2022,23292,SCC,County Party Chair,PARTYCHAIRCO,,,NU,DEM,,N,Moeller-Hedge,Becky K.,Moeller,Becky K.
+Primary Democrat 2022,PRIMARY,3/1/2022,86420,COH,State Representative,STATEREP,,133,,DEM,,Y,Maarouf,Mohamad,Maarouf,Mohamad
+Primary Democrat 2022,PRIMARY,3/1/2022,86318,COH,State Representative,STATEREP,,51,,DEM,,N,Cadenas,Albino,Cadenas,"Albino ""Bino"""
+Primary Democrat 2022,PRIMARY,3/1/2022,85945,COH,State Representative,STATEREP,,51,,DEM,,N,Hendrix,Mike,Hendrix,Mike
+Primary Democrat 2022,PRIMARY,3/1/2022,86132,COH,State Representative,STATEREP,,51,,DEM,,N,O'Neal,Claire L. ,Campos-O'neal,Claire
+Primary Democrat 2022,PRIMARY,3/1/2022,86164,COH,State Representative,STATEREP,,51,,DEM,,N,Worthington,Matthew R.,Worthington,Matt
+Primary Democrat 2022,PRIMARY,3/1/2022,86093,COH,State Representative,STATEREP,,51,,DEM,,N,Arn,Cody R.,Arn,Cody
+Primary Democrat 2022,PRIMARY,3/1/2022,86480,COH,State Representative,STATEREP,,75,,DEM,,N,Rodriguez,Rene,Rodriguez,Rene
+Primary Democrat 2022,PRIMARY,3/1/2022,83847,COH,State Representative,STATEREP,,70,,DEM,,N,Sanchez,Lorenzo,Sanchez,Lorenzo
+Primary Democrat 2022,PRIMARY,3/1/2022,86244,COH,State Representative,STATEREP,,70,,DEM,,N,Garcia Hernandez,Cassandra,Hernandez,Cassandra Garcia
+Primary Democrat 2022,PRIMARY,3/1/2022,64574,JCOH,District Judge,JUDGEDIST,,327,,DEM,,N,Harbour-Valdez,Cori Ann,Harbour-Valdez,Cori
+Primary Democrat 2022,PRIMARY,3/1/2022,86337,JCOH,District Judge,JUDGEDIST,,327,,DEM,,N,Serra,Alexandria,Serra,Alexandria
+Primary Democrat 2022,PRIMARY,3/1/2022,85980,JCOH,District Judge,JUDGEDIST,,315,,DEM,,N,Champs,Ieshia N. ,Champs,Ieshia
+Primary Democrat 2022,PRIMARY,3/1/2022,84904,JCOH,District Judge,JUDGEDIST,,285,,DEM,,N,Uresti-Dasher,Lisa,Dasher,Lisa Uresti
+Primary Democrat 2022,PRIMARY,3/1/2022,86184,COH,State Representative,STATEREP,,121,,DEM,,N,Gregory,Gabrien W.,Gregory,Gabrien
+Primary Democrat 2022,PRIMARY,3/1/2022,83902,COH,State Representative,STATEREP,,121,,DEM,,N,Moyer DeFelice,Rebecca,DeFelice,Rebecca Moyer
+Primary Democrat 2022,PRIMARY,3/1/2022,86412,COH,State Representative,STATEREP,,27,,DEM,,N,Carreon,Rodrigo,Carreon,Rodrigo
+Primary Democrat 2022,PRIMARY,3/1/2022,86496,SCC,County Party Chair,PARTYCHAIRCO,,,BX,DEM,,Y,McGarvey,Kris,McGarvey,Kristen
+Primary Democrat 2022,PRIMARY,3/1/2022,86405,COH,State Board Of Education,STATEEDU,,2,,DEM,,N,Perez,Victor,Perez,Victor
+Primary Democrat 2022,PRIMARY,3/1/2022,66256,COH,State Board Of Education,STATEEDU,,2,,DEM,,N,Raasch,Wayne G.,Raasch,Wayne
+Primary Democrat 2022,PRIMARY,3/1/2022,86389,COH,State Board Of Education,STATEEDU,,2,,DEM,,N,Vargas (DECEASED),Michael A. ,Vargas,Michael
+Primary Democrat 2022,PRIMARY,3/1/2022,86372,COH,State Board Of Education,STATEEDU,,2,,DEM,,N,Garcia,Pedro,Garcia,Pete
+Primary Democrat 2022,PRIMARY,3/1/2022,41564,JCOH,District Judge,JUDGEDIST,,224,,DEM,,N,Fagin,Milton I.,Fagin,Milton Irving
+Primary Democrat 2022,PRIMARY,3/1/2022,43536,JCOH,District Judge,JUDGEDIST,,226,,DEM,,N,Duarte,Demetrio,Duarte,Demetrio
+Primary Democrat 2022,PRIMARY,3/1/2022,69674,JCOH,District Judge,JUDGEDIST,,280,,DEM,,N,Stalder,Barbara Jean,Stalder,"Barbara ""Babs"""
+Primary Democrat 2022,PRIMARY,3/1/2022,85557,JCOH,District Judge,JUDGEDIST,,183,,DEM,,N,Haynes,Gemayel L.,Haynes,Gemayel L.
+Primary Democrat 2022,PRIMARY,3/1/2022,86294,JCOH,District Judge,JUDGEDIST,,455,,DEM,,N,Clayborn ,Eugene A.,Clayborn,Eugene
+Primary Democrat 2022,PRIMARY,3/1/2022,85600,JCOH,District Judge,JUDGEDIST,,313,,DEM,,N,Duru,Adaugo Ifeoma,Duru,Glenda
+Primary Democrat 2022,PRIMARY,3/1/2022,84335,COH,State Representative,STATEREP,,17,,DEM,,Y,Eden,Madeline K.,Eden,Madeline
+Primary Democrat 2022,PRIMARY,3/1/2022,86369,COH,State Representative,STATEREP,,13,,DEM,,N,Peacock,Cuevas,Peacock,Cuevas Sean
+Primary Democrat 2022,PRIMARY,3/1/2022,58170,COH,State Representative,STATEREP,,13,,DEM,,N,Davis,Cedric W.,Davis,Cedric
+Primary Democrat 2022,PRIMARY,3/1/2022,86493,SCC,County Party Chair,PARTYCHAIRCO,,,BL,DEM,,Y,Nash,Lynda,Nash,Lynda
+Primary Democrat 2022,PRIMARY,3/1/2022,86396,COH,State Board Of Education,STATEEDU,,4,,DEM,,N,Mallet-Fontenot,Coretta L.,Mallet-Fontenot,Coretta
+Primary Democrat 2022,PRIMARY,3/1/2022,82236,COH,State Board Of Education,STATEEDU,,4,,DEM,,N,Johnson,Marvin E. ,Johnson,Marvin
+Primary Democrat 2022,PRIMARY,3/1/2022,84539,COH,State Board Of Education,STATEEDU,,4,,DEM,,N,McKinzie,Larry,Mckinzie,Larry
+Primary Democrat 2022,PRIMARY,3/1/2022,26632,COH,State Board Of Education,STATEEDU,,4,,DEM,,N,Branch,Theldon R.,Branch,Theldon
+Primary Democrat 2022,PRIMARY,3/1/2022,85324,COH,State Representative,STATEREP,,55,,DEM,,Y,Sanders,Tristian T.D.,Sanders,Tristian T.D.
+Primary Democrat 2022,PRIMARY,3/1/2022,81850,JCOH,District Judge,JUDGEDIST,,187,,DEM,,N,Legarreta,Veronica I. ,Legarreta,Veronica I.
+Primary Democrat 2022,PRIMARY,3/1/2022,86495,SCC,County Party Chair,PARTYCHAIRCO,,,BX,DEM,,N,Barron,Irma G.,Barron,Irma G.
+Primary Democrat 2022,PRIMARY,3/1/2022,82262,SCC,County Party Chair,PARTYCHAIRCO,,,BX,DEM,,N,Ramirez Alcantara,Monica,Alcantara,Monica Ramirez
+Primary Democrat 2022,PRIMARY,3/1/2022,85986,COH,State Representative,STATEREP,,114,,DEM,,N,Gearing,Charles,Gearing,Charlie
+Primary Democrat 2022,PRIMARY,3/1/2022,85743,COH,State Representative,STATEREP,,114,,DEM,,N,Guio,Alexandra,Guio,Alexandra
+Primary Democrat 2022,PRIMARY,3/1/2022,85650,COH,State Representative,STATEREP,,114,,DEM,,N,Leal,Christopher,Leal,Chris
+Primary Democrat 2022,PRIMARY,3/1/2022,81397,COH,State Representative,STATEREP,,114,,DEM,,N,Scudder,Kendall W.,Scudder,Kendall
+Primary Democrat 2022,PRIMARY,3/1/2022,86151,COH,State Representative,STATEREP,,147,,DEM,,N,Flowers,Reagan D. ,Flowers,Reagan Denise
+Primary Democrat 2022,PRIMARY,3/1/2022,86162,COH,State Representative,STATEREP,,147,,DEM,,N,Hines,Akwete D.,Hines,Akwete
+Primary Democrat 2022,PRIMARY,3/1/2022,85819,COH,State Representative,STATEREP,,147,,DEM,,N,Ik-Ejiofor,Somtoochukwu E.,Ik-Ejiofor,Somtoochukwu
+Primary Democrat 2022,PRIMARY,3/1/2022,85896,COH,State Representative,STATEREP,,147,,DEM,,N,Subramanian,Namrata,Subramanian,"Namrata ""Nam"""
+Primary Democrat 2022,PRIMARY,3/1/2022,83944,COH,State Representative,STATEREP,,147,,DEM,,N,Wagner,Aurelia J.,Wagner,Aurelia
+Primary Democrat 2022,PRIMARY,3/1/2022,86211,COH,State Representative,STATEREP,,147,,DEM,,N,Bess,Danielle K.,Bess,Danielle Keys
+Primary Democrat 2022,PRIMARY,3/1/2022,85781,JCOH,District Judge,JUDGEDIST,,317,,DEM,,Y,Ramos,Chelsie M.,Ramos,Chelsie
+Primary Democrat 2022,PRIMARY,3/1/2022,68200,COH,State Representative,STATEREP,,20,,DEM,,Y,Camacho,Raul F.,Camacho,Raul
+Primary Democrat 2022,PRIMARY,3/1/2022,85738,SCC,County Party Chair,PARTYCHAIRCO,,,HG,DEM,,N,Reyes,Samuel,Reyes,Samuel
+Primary Democrat 2022,PRIMARY,3/1/2022,86171,COH,State Representative,STATEREP,,22,,DEM,,N,Trahan,Joseph P.,Trahan,Joseph Paul
+Primary Democrat 2022,PRIMARY,3/1/2022,86361,COH,State Representative,STATEREP,,22,,DEM,,N,Weber,Lisa C.,Weber,Lisa C.
+Primary Democrat 2022,PRIMARY,3/1/2022,85391,COH,State Representative,STATEREP,,108,,DEM,,N,Heald,Freda C.,Heald,Freda
+Primary Democrat 2022,PRIMARY,3/1/2022,85833,JCOH,District Judge,JUDGEDIST,,225,,DEM,,N,Salmon-Haas,Shannon R.,Haas, Shannon Roberta Salmon
+Primary Democrat 2022,PRIMARY,3/1/2022,20897,JCOH,District Judge,JUDGEDIST,,148,,DEM,,Y,Valdez,Carlos,Valdez,Carlos
+Primary Democrat 2022,PRIMARY,3/1/2022,86045,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,2,8,,DEM,,N,Lerma,Veronica Teresa,Lerma,Veronica Teresa
+Primary Democrat 2022,PRIMARY,3/1/2022,70962,COH,State Representative,STATEREP,,76,,DEM,,N,DeMerchant,Laquitta,Demerchant,"L. ""Sarah"""
+Primary Democrat 2022,PRIMARY,3/1/2022,85969,COH,State Representative,STATEREP,,76,,DEM,,N,Johnson,Vanesia,Johnson,Vanesia R.
+Primary Democrat 2022,PRIMARY,3/1/2022,86080,COH,State Representative,STATEREP,,76,,DEM,,N,Burnett,James S.,Burnett,James
+Primary Democrat 2022,PRIMARY,3/1/2022,82035,COH,State Representative,STATEREP,,115,,DEM,,Y,Johnson,Julie,Johnson,Julie
+Primary Republican 2022,PRIMARY,3/1/2022,86409,COH,State Board Of Education,STATEEDU,,13,,REP,,N,Monette,Kathryn,Monette,Kathryn
+Primary Republican 2022,PRIMARY,3/1/2022,86321,COH,State Board Of Education,STATEEDU,,13,,REP,,N,Kohn ,Natalie N.,Khon,Natalie N.
+Primary Republican 2022,PRIMARY,3/1/2022,85424,COH,Governor,GOVERNOR,,,,REP,,N,Belew,Paul G.,Belew,Paul
+Primary Republican 2022,PRIMARY,3/1/2022,81683,COH,Governor,GOVERNOR,,,,REP,,N,Harrison,Daniel C.,Harrison,Danny
+Primary Republican 2022,PRIMARY,3/1/2022,86401,COH,Governor,GOVERNOR,,,,REP,,N,Horn,Kandy Kaye,Horn,Kandy Kaye
+Primary Republican 2022,PRIMARY,3/1/2022,86329,COH,Governor,GOVERNOR,,,,REP,,N,Perry,Ricky L.,Perry,Rick
+Primary Republican 2022,PRIMARY,3/1/2022,85280,COH,Governor,GOVERNOR,,,,REP,,N,Prather,Chad E.,Prather,Chad
+Primary Republican 2022,PRIMARY,3/1/2022,83877,COH,Governor,GOVERNOR,,,,REP,,N,West,Allen B.,West,Allen B.
+Primary Republican 2022,PRIMARY,3/1/2022,84792,COH,Lieutenant Governor,LTGOVERNOR,,,,REP,,N,Bullis,Todd,Bullis,Todd M.
+Primary Republican 2022,PRIMARY,3/1/2022,85834,COH,Lieutenant Governor,LTGOVERNOR,,,,REP,,N,Sorrells,Aaron M.,Sorrells,Aaron
+Primary Republican 2022,PRIMARY,3/1/2022,85883,COH,Lieutenant Governor,LTGOVERNOR,,,,REP,,N,Bradford,Trayce E. ,Bradford,Trayce
+Primary Republican 2022,PRIMARY,3/1/2022,86308,COH,Land Commissioner,LANDCOMM,,,,REP,,N,Avila,Victor,Avila,Victor
+Primary Republican 2022,PRIMARY,3/1/2022,67932,COH,Land Commissioner,LANDCOMM,,,,REP,,N,Lopez,Rufino E.,Lopez,Rufus
+Primary Republican 2022,PRIMARY,3/1/2022,67512,COH,Land Commissioner,LANDCOMM,,,,REP,,N,Martinez,Weston,Martinez,Weston
+Primary Republican 2022,PRIMARY,3/1/2022,61843,COH,Land Commissioner,LANDCOMM,,,,REP,,N,Minton,Don W.,Minton,Don W.
+Primary Republican 2022,PRIMARY,3/1/2022,86292,COH,Land Commissioner,LANDCOMM,,,,REP,,N,Westley,Timmy,Westley,Tim
+Primary Republican 2022,PRIMARY,3/1/2022,85686,COH,Land Commissioner,LANDCOMM,,,,REP,,N,Armenta,Ben,Armenta,Ben
+Primary Republican 2022,PRIMARY,3/1/2022,85594,COH,Agriculture Commissioner,AGRICULTUR,,,,REP,,N,Counsil,Carey A.,Counsil,Carey A.
+Primary Republican 2022,PRIMARY,3/1/2022,80430,COH,State Board Of Education,STATEEDU,,2,,REP,,N,DeShazo,Hilda Garza,Deshazo,Hilda Garza
+Primary Republican 2022,PRIMARY,3/1/2022,86404,COH,State Board Of Education,STATEEDU,,3,,REP,,N,Morrow,Ken,Morrow,Ken
+Primary Republican 2022,PRIMARY,3/1/2022,86320,COH,State Board Of Education,STATEEDU,,3,,REP,,N,Holland,Lana Jean,Holland,Lana Jean
+Primary Republican 2022,PRIMARY,3/1/2022,86406,COH,State Board Of Education,STATEEDU,,11,,REP,,N,Garcia,Rebecca,Garcia,Rebecca
+Primary Republican 2022,PRIMARY,3/1/2022,86078,COH,State Board Of Education,STATEEDU,,11,,REP,,N,Tarbay,Joshua J.,Tarbay,Joshua
+Primary Republican 2022,PRIMARY,3/1/2022,86213,COH,State Board Of Education,STATEEDU,,11,,REP,,N,Caldwell,Daniel J.,Caldwell,DC
+Primary Republican 2022,PRIMARY,3/1/2022,67883,COH,State Board Of Education,STATEEDU,,14,,REP,,N,Melton-Malone,Sue,Melton-Malone,Sue
+Primary Republican 2022,PRIMARY,3/1/2022,84256,COH,State Board Of Education,STATEEDU,,15,,REP,,N,Johnson,John A.,Johnson,Jay
+Primary Republican 2022,PRIMARY,3/1/2022,51804,COH,State Senator,STATESEN,,10,,REP,,N,Norred,Warren V.,Norred,Warren V.
+Primary Republican 2022,PRIMARY,3/1/2022,86254,COH,State Senator,STATESEN,,11,,REP,,N,Gracia,Bianca,Gracia,Bianca
+Primary Republican 2022,PRIMARY,3/1/2022,83650,COH,State Senator,STATESEN,,11,,REP,,N,Armstrong,Robin,Armstrong,Robin
+Primary Republican 2022,PRIMARY,3/1/2022,86173,COH,State Senator,STATESEN,,16,,REP,,Y,Copeland,Brandon R.,Copeland,Brandon
+Primary Republican 2022,PRIMARY,3/1/2022,86336,COH,State Senator,STATESEN,,20,,REP,,N,Wright,Westley,Wright,Westley
+Primary Republican 2022,PRIMARY,3/1/2022,86134,COH,State Senator,STATESEN,,20,,REP,,N,Partain,Johnny R.,Partain,Johnny
+Primary Republican 2022,PRIMARY,3/1/2022,85860,COH,State Senator,STATESEN,,25,,REP,,N,Cain,Channon C.,Cain,Channon
+Primary Republican 2022,PRIMARY,3/1/2022,86227,COH,State Senator,STATESEN,,26,,REP,,Y,Murray Hanna,Ashton G. ,Murray,Ashton
+Primary Republican 2022,PRIMARY,3/1/2022,86023,COH,State Representative,STATEREP,,2,,REP,,N,Bostick,Clyde B. ,Bostick,Clyde
+Primary Republican 2022,PRIMARY,3/1/2022,85794,COH,State Representative,STATEREP,,3,,REP,,N,McDonald,Kelly,Mcdonald,Kelly
+Primary Republican 2022,PRIMARY,3/1/2022,85644,COH,State Representative,STATEREP,,6,,REP,,N,Turner,Charles W.,Turner,Charles
+Primary Republican 2022,PRIMARY,3/1/2022,67818,COH,State Representative,STATEREP,,11,,REP,,N,Clardy,Travis P.,Clardy,Travis
+Primary Republican 2022,PRIMARY,3/1/2022,86147,COH,State Representative,STATEREP,,11,,REP,,N,Hale,Rachel S.,Hale,Rachel
+Primary Republican 2022,PRIMARY,3/1/2022,85978,COH,State Representative,STATEREP,,11,,REP,,N,Caldwell,William G.,Caldwell,Greg
+Primary Republican 2022,PRIMARY,3/1/2022,85867,COH,State Representative,STATEREP,,12,,REP,,N,Hamm,Joshua R.,Hamm,Joshua
+Primary Republican 2022,PRIMARY,3/1/2022,67801,COH,State Representative,STATEREP,,12,,REP,,N,Kacal,Kyle J.,Kacal,Kyle
+Primary Republican 2022,PRIMARY,3/1/2022,35933,COH,State Representative,STATEREP,,12,,REP,,N,Bius,Walter B.,Bius,Ben
+Primary Republican 2022,PRIMARY,3/1/2022,69263,COH,State Representative,STATEREP,,13,,REP,,N,Wilson,Dennis D.,Wilson,Dennis D.
+Primary Republican 2022,PRIMARY,3/1/2022,86325,COH,State Representative,STATEREP,,15,,REP,,N,Blair,Maris A.,Blair,Maris
+Primary Republican 2022,PRIMARY,3/1/2022,86240,COH,State Representative,STATEREP,,17,,REP,,N,Pape,Paul,Pape,Paul
+Primary Republican 2022,PRIMARY,3/1/2022,86249,COH,State Representative,STATEREP,,17,,REP,,N,Rutledge ,Trey D. ,Rutledge,Trey
+Primary Republican 2022,PRIMARY,3/1/2022,85869,COH,State Representative,STATEREP,,17,,REP,,N,Bezner,Jennifer E.,Bezner,Jen
+Primary Republican 2022,PRIMARY,3/1/2022,84342,COH,State Representative,STATEREP,,22,,REP,,Y,Randle,Jacorion X.,Randle,Jacorion
+Primary Republican 2022,PRIMARY,3/1/2022,86262,COH,State Representative,STATEREP,,23,,REP,,N,Longoria,Abel R.,Longoria,Abel
+Primary Republican 2022,PRIMARY,3/1/2022,86286,COH,State Representative,STATEREP,,23,,REP,,N,Smith,Gina D.,Smith,Gina D.
+Primary Republican 2022,PRIMARY,3/1/2022,86317,COH,State Representative,STATEREP,,23,,REP,,N,Gurski,Patrick H.,Gurski,Patrick
+Primary Republican 2022,PRIMARY,3/1/2022,86428,COH,State Representative,STATEREP,,27,,REP,,Y,Gilani,Sohrab,Gilani,Sohrab
+Primary Republican 2022,PRIMARY,3/1/2022,86429,COH,State Representative,STATEREP,,31,,REP,,N,Gutierrez-Berlanga,Alena,Berlanga,Alena
+Primary Republican 2022,PRIMARY,3/1/2022,86047,COH,State Representative,STATEREP,,31,,REP,,N,Monreal,Michael ,Monreal,Mike
+Primary Republican 2022,PRIMARY,3/1/2022,85796,COH,State Representative,STATEREP,,33,,REP,,N,LaMarca,Scott,Lamarca,Scott R.
+Primary Republican 2022,PRIMARY,3/1/2022,80066,COH,State Representative,STATEREP,,33,,REP,,N,Holland,Justin A.,Holland,Justin
+Primary Republican 2022,PRIMARY,3/1/2022,85744,COH,State Representative,STATEREP,,34,,REP,,N,Vaughn,Carolyn,Vaughn,Carolyn
+Primary Republican 2022,PRIMARY,3/1/2022,86008,COH,State Representative,STATEREP,,35,,REP,,Y,Rosa,Oscar,Rosa,Oscar
+Primary Republican 2022,PRIMARY,3/1/2022,86178,COH,State Representative,STATEREP,,37,,REP,,N,Rivera,George R.,Rivera,George
+Primary Republican 2022,PRIMARY,3/1/2022,85755,COH,State Representative,STATEREP,,39,,REP,,Y,Garcia,Jimmie L.,Garcia,Jimmie
+Primary Republican 2022,PRIMARY,3/1/2022,70336,COH,State Representative,STATEREP,,41,,REP,,Y,Guerra,John R.,Guerra,John (Doc) Robert
+Primary Republican 2022,PRIMARY,3/1/2022,86430,COH,State Representative,STATEREP,,42,,REP,,Y,Brennan,Joe,Brennan,Joe
+Primary Republican 2022,PRIMARY,3/1/2022,86351,COH,State Representative,STATEREP,,45,,REP,,Y,Lopez ,Michelle M.,Lopez,Michelle M.
+Primary Republican 2022,PRIMARY,3/1/2022,86431,COH,State Representative,STATEREP,,46,,REP,,Y,Strasser,Samuel M.,Strasser,Sam
+Primary Republican 2022,PRIMARY,3/1/2022,86105,COH,State Representative,STATEREP,,47,,REP,,Y,McCarthy,Robert E.,Mccarthy,Rob
+Primary Republican 2022,PRIMARY,3/1/2022,86432,COH,State Representative,STATEREP,,49,,REP,,Y,Griffin,Katherine,Griffin,Katherine
+Primary Republican 2022,PRIMARY,3/1/2022,86282,COH,State Representative,STATEREP,,50,,REP,,Y,Johnson,Victor A.,Johnson,Victor
+Primary Republican 2022,PRIMARY,3/1/2022,80280,COH,State Representative,STATEREP,,52,,REP,,N,Jarrin,Nelson A.,Jarrin,Nelson
+Primary Republican 2022,PRIMARY,3/1/2022,66255,COH,State Representative,STATEREP,,52,,REP,,N,McGuinness,Patrick J.,Mcguinness,Patrick
+Primary Republican 2022,PRIMARY,3/1/2022,86013,COH,State Representative,STATEREP,,52,,REP,,N,Schober,Jonathan D. ,Schober,Jonathan
+Primary Republican 2022,PRIMARY,3/1/2022,85951,COH,State Representative,STATEREP,,1,,REP,,N,Null,Carroll R.,Null,Ray
+Primary Republican 2022,PRIMARY,3/1/2022,26525,COH,State Representative,STATEREP,,1,,REP,,N,Lavender,George E.,Lavender,George
+Primary Republican 2022,PRIMARY,3/1/2022,86060,COH,State Representative,STATEREP,,19,,REP,,N,Devine,Nubia P.,Devine,Nubia
+Primary Republican 2022,PRIMARY,3/1/2022,86384,COH,State Representative,STATEREP,,19,,REP,,N,Hopkins,Perla Munoz,Hopkins,Perla
+Primary Republican 2022,PRIMARY,3/1/2022,83601,COH,State Representative,STATEREP,,19,,REP,,N,Berry,Justin L.,Berry,Justin
+Primary Republican 2022,PRIMARY,3/1/2022,84128,COH,State Representative,STATEREP,,60,,REP,,N,Rogers,Glenn M.,Rogers,Glenn
+Primary Republican 2022,PRIMARY,3/1/2022,86331,COH,State Representative,STATEREP,,60,,REP,,N,Turner,Lucas J.,Turner,Lucas
+Primary Republican 2022,PRIMARY,3/1/2022,85998,COH,State Representative,STATEREP,,60,,REP,,N,Marshall,Kit,Marshall,Kit
+Primary Republican 2022,PRIMARY,3/1/2022,67877,COH,State Representative,STATEREP,,61,,REP,,N,Herblin,James G.,Herblin,James
+Primary Republican 2022,PRIMARY,3/1/2022,86016,COH,State Representative,STATEREP,,61,,REP,,N,Chabot,Paul R. ,Chabot,Paul
+Primary Republican 2022,PRIMARY,3/1/2022,86210,COH,State Representative,STATEREP,,63,,REP,,N,Collier,Jake,Collier,Jake
+Primary Republican 2022,PRIMARY,3/1/2022,86123,COH,State Representative,STATEREP,,63,,REP,,N,Sanders,Carl N.,Sanders,Nick
+Primary Republican 2022,PRIMARY,3/1/2022,86097,COH,State Representative,STATEREP,,63,,REP,,N,Younger,Jeffrey D.,Younger,Jeff
+Primary Republican 2022,PRIMARY,3/1/2022,86191,COH,State Representative,STATEREP,,65,,REP,,N,Inge ,Peyton,Inge,Peyton
+Primary Republican 2022,PRIMARY,3/1/2022,86165,COH,State Representative,STATEREP,,65,,REP,,N,Cooksey,Robert M. ,Cooksey,Robert
+Primary Republican 2022,PRIMARY,3/1/2022,86385,COH,State Representative,STATEREP,,67,,REP,,N,Schmoker,Julia L.,Schmoker,Julia
+Primary Republican 2022,PRIMARY,3/1/2022,86009,COH,State Representative,STATEREP,,70,,REP,,N,Buggs,LaDale A.,Buggs,Ladale A.
+Primary Republican 2022,PRIMARY,3/1/2022,86434,COH,State Representative,STATEREP,,70,,REP,,N,Chandler,Daniel,Chandler,Daniel
+Primary Republican 2022,PRIMARY,3/1/2022,86278,COH,State Representative,STATEREP,,70,,REP,,N,Jolly,Jamee,Jolly,Jamee
+Primary Republican 2022,PRIMARY,3/1/2022,84411,COH,State Representative,STATEREP,,70,,REP,,N,Padgett,Hayden,Padgett,Hayden
+Primary Republican 2022,PRIMARY,3/1/2022,86225,COH,State Representative,STATEREP,,70,,REP,,N,Bowlin,Eric J.,Bowlin,Eric J.
+Primary Republican 2022,PRIMARY,3/1/2022,86335,COH,State Representative,STATEREP,,76,,REP,,N,Khan,Mike,Khan,Mike
+Primary Republican 2022,PRIMARY,3/1/2022,86161,COH,State Representative,STATEREP,,76,,REP,,N,Cherivirala,Ramesh K.,Cherivirala,Ramesh K.
+Primary Republican 2022,PRIMARY,3/1/2022,86183,COH,State Representative,STATEREP,,81,,REP,,N,Gray,Casey L.,Gray,Casey
+Primary Republican 2022,PRIMARY,3/1/2022,86435,COH,State Representative,STATEREP,,83,,REP,,N,Jordan,Austin,Jordan,Austin
+Primary Republican 2022,PRIMARY,3/1/2022,86129,COH,State Representative,STATEREP,,84,,REP,,N,Little (DECEASED),Cheryl A. ,Little,Cheryl
+Primary Republican 2022,PRIMARY,3/1/2022,86131,COH,State Representative,STATEREP,,84,,REP,,N,Wilcox,Ryan Kade,Wilcox,Kade
+Primary Republican 2022,PRIMARY,3/1/2022,86112,COH,State Representative,STATEREP,,84,,REP,,N,Glasheen,David,Glasheen,David
+Primary Republican 2022,PRIMARY,3/1/2022,86252,COH,State Representative,STATEREP,,92,,REP,,Y,Livingston,Joe F. ,Livingston,Joe F
+Primary Republican 2022,PRIMARY,3/1/2022,69489,COH,State Representative,STATEREP,,94,,REP,,Y,Tinderholt,Tony D.,Tinderholt,Tony
+Primary Republican 2022,PRIMARY,3/1/2022,86236,COH,State Representative,STATEREP,,95,,REP,,Y,Mondick,Taylor M. ,Mondick,Taylor
+Primary Republican 2022,PRIMARY,3/1/2022,86394,COH,State Representative,STATEREP,,102,,REP,,Y,Fischer,Susan,Fischer,Susan
+Primary Republican 2022,PRIMARY,3/1/2022,86437,COH,State Representative,STATEREP,,105,,REP,,N,Meagher,Allan E.,Meagher,Allan E.
+Primary Republican 2022,PRIMARY,3/1/2022,84399,COH,State Representative,STATEREP,,105,,REP,,N,Hernandez,Gerson I.,Hernandez,Gerson
+Primary Republican 2022,PRIMARY,3/1/2022,86330,COH,State Representative,STATEREP,,114,,REP,,Y,Hajdu,Mark A.,Hajdu,Mark
+Primary Republican 2022,PRIMARY,3/1/2022,84559,COH,State Representative,STATEREP,,115,,REP,,Y,Denis,Melisa A.,Denis,Melisa
+Primary Republican 2022,PRIMARY,3/1/2022,86073,COH,State Representative,STATEREP,,121,,REP,,N,Champion,Michael E.,Champion,Michael E.
+Primary Republican 2022,PRIMARY,3/1/2022,82201,COH,State Representative,STATEREP,,121,,REP,,N,Allison,Stephen P. ,Allison,Steve
+Primary Republican 2022,PRIMARY,3/1/2022,85981,COH,State Representative,STATEREP,,122,,REP,,N,Blanchard,Adam,Blanchard,Adam
+Primary Republican 2022,PRIMARY,3/1/2022,86439,COH,State Representative,STATEREP,,123,,REP,,Y,Valdez,Charlotte,Valdez,Charlotte
+Primary Republican 2022,PRIMARY,3/1/2022,82304,COH,State Representative,STATEREP,,124,,REP,,Y,Arredondo,Johnny,Arredondo,Johnny
+Primary Republican 2022,PRIMARY,3/1/2022,86029,COH,State Representative,STATEREP,,127,,REP,,N,Robertson,Deanna L.,Robertson,Deanna
+Primary Republican 2022,PRIMARY,3/1/2022,86212,COH,State Representative,STATEREP,,131,,REP,,Y,Monroe,Gerry,Monroe,Gerry The 5 Star General
+Primary Republican 2022,PRIMARY,3/1/2022,86304,COH,State Representative,STATEREP,,132,,REP,,N,Le,Erik,Le,Erik
+Primary Republican 2022,PRIMARY,3/1/2022,82344,COH,State Representative,STATEREP,,134,,REP,,N,McConnico,Ryan T. ,Mcconnico,Ryan
+Primary Republican 2022,PRIMARY,3/1/2022,86341,COH,State Representative,STATEREP,,134,,REP,,N,Dominguez,Alberto A.,Dominguez,A. A.
+Primary Republican 2022,PRIMARY,3/1/2022,86451,COH,State Representative,STATEREP,,135,,REP,,N,May,Michael P.,May,Mike
+Primary Republican 2022,PRIMARY,3/1/2022,86365,COH,State Representative,STATEREP,,135,,REP,,N,Hagerty,Stephen J.,Hagerty,Stephen
+Primary Republican 2022,PRIMARY,3/1/2022,86155,COH,State Representative,STATEREP,,136,,REP,,N,Evans ,Michelle L.,Evans,Michelle
+Primary Republican 2022,PRIMARY,3/1/2022,86440,COH,State Representative,STATEREP,,142,,REP,,Y,Varner,Richard B.,Varner,Richard
+Primary Republican 2022,PRIMARY,3/1/2022,86441,COH,State Representative,STATEREP,,145,,REP,,Y,Mabry,Michael,Mabry,Michael
+Primary Republican 2022,PRIMARY,3/1/2022,86277,COH,State Representative,STATEREP,,147,,REP,,N,Jones,Damien Thaddeus,Jones,Damien Thaddeus
+Primary Republican 2022,PRIMARY,3/1/2022,85100,COH,State Representative,STATEREP,,147,,REP,,N,Davis Baylor,Rashard S.,Baylor,Rashard
+Primary Republican 2022,PRIMARY,3/1/2022,86338,COH,State Representative,STATEREP,,138,,REP,,N,Kalmbach,Christine M.,Kalmbach,Christine
+Primary Republican 2022,PRIMARY,3/1/2022,86274,COH,State Representative,STATEREP,,88,,REP,,N,Hutto,Ted D.,Hutto,Ted
+Primary Republican 2022,PRIMARY,3/1/2022,84159,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,2,8,,REP,,Y,Alley,Jeffrey S.,Alley,Jeff
+Primary Republican 2022,PRIMARY,3/1/2022,85964,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,2,9,,REP,,N,Hall,Stephanie J. ,Hall,Stephanie
+Primary Republican 2022,PRIMARY,3/1/2022,86034,JCOH,District Judge,JUDGEDIST,,54,,REP,,N,Hunting Horse,Christi L.,Horse,Christi Hunting
+Primary Republican 2022,PRIMARY,3/1/2022,85244,JCOH,District Judge,JUDGEDIST,,72,,REP,,N,Carruth,Ann-Marie,Carruth,Ann-Marie
+Primary Republican 2022,PRIMARY,3/1/2022,66211,JCOH,District Judge,JUDGEDIST,,75,,REP,,Y,Morefield,Mark A.,Morefield,Mark
+Primary Republican 2022,PRIMARY,3/1/2022,69661,JCOH,District Judge,JUDGEDIST,,81,,REP,,N,Rodriguez,Sylvia,Rodriguez,Sylvia
+Primary Republican 2022,PRIMARY,3/1/2022,69484,JCOH,District Judge,JUDGEDIST,,81,,REP,,N,Rowell,Trent C.,Rowell,Trent
+Primary Republican 2022,PRIMARY,3/1/2022,86092,JCOH,District Judge,JUDGEDIST,,118,,REP,,Y,Seaton,Ronald Shane,Seaton,R. Shane
+Primary Republican 2022,PRIMARY,3/1/2022,66064,JCOH,District Judge,JUDGEDIST,,144,,REP,,Y,Rummel,Lorina I.,Rummel,Lorina I.
+Primary Republican 2022,PRIMARY,3/1/2022,86120,JCOH,District Judge,JUDGEDIST,,150,,REP,,Y,Bradney,Scott,Bradney,Scott
+Primary Republican 2022,PRIMARY,3/1/2022,86272,JCOH,District Judge,JUDGEDIST,,154,,REP,,Y,Say,Scott A.,Say,Scott
+Primary Republican 2022,PRIMARY,3/1/2022,85312,JCOH,District Judge,JUDGEDIST,,47,,REP,,N,Wilson,Joe Marr,Wilson,Joe Marr
+Primary Republican 2022,PRIMARY,3/1/2022,86081,JCOH,District Judge,JUDGEDIST,,45,,REP,,Y,Jay,Patricia Ann,Jay,Patricia
+Primary Republican 2022,PRIMARY,3/1/2022,86133,JCOH,District Judge,JUDGEDIST,,181,,REP,,N,Hatter,Quenton T.,Hatter,Quenton Todd
+Primary Republican 2022,PRIMARY,3/1/2022,69373,JCOH,District Judge,JUDGEDIST,,186,,REP,,Y,Previti Austin,Daphne J.,Austin,Daphne Previti
+Primary Republican 2022,PRIMARY,3/1/2022,80087,JCOH,District Judge,JUDGEDIST,,190,,REP,,Y,Shuchart,Fred L.,Shuchart,Fred
+Primary Republican 2022,PRIMARY,3/1/2022,85756,JCOH,District Judge,JUDGEDIST,,198,,REP,,Y,Maguire,M. Patrick,Maguire,"M. Patrick ""Pat"""
+Primary Republican 2022,PRIMARY,3/1/2022,25048,JCOH,District Judge,JUDGEDIST,,207,,REP,,N,Cusack,Mark E.,Cusack,Mark E.
+Primary Republican 2022,PRIMARY,3/1/2022,86293,JCOH,District Judge,JUDGEDIST,,207,,REP,,N,Wilde,Charmaine M.,Wilde,Charmaine
+Primary Republican 2022,PRIMARY,3/1/2022,86446,JCOH,District Judge,JUDGEDIST,,207,,REP,,N,Carroll,George,Carroll,George
+Primary Republican 2022,PRIMARY,3/1/2022,80161,JCOH,District Judge,JUDGEDIST,,209,,REP,,Y,Fulton,Kevin H.,Fulton,Kevin
+Primary Republican 2022,PRIMARY,3/1/2022,66213,JCOH,District Judge,JUDGEDIST,,224,,REP,,Y,Stryker,Cathleen M.,Stryker,Cathleen 'Cathy'
+Primary Republican 2022,PRIMARY,3/1/2022,65747,JCOH,District Judge,JUDGEDIST,,225,,REP,,Y,Yanta,Renee A.,Yanta,Renee
+Primary Republican 2022,PRIMARY,3/1/2022,86154,JCOH,District Judge,JUDGEDIST,,228,,REP,,Y,Taylor,Andrew C.,Taylor,Andy
+Primary Republican 2022,PRIMARY,3/1/2022,83916,JCOH,District Judge,JUDGEDIST,,231,,REP,,N,Nolen (DECEASED),William Shane,Nolen,William
+Primary Republican 2022,PRIMARY,3/1/2022,86064,JCOH,District Judge,JUDGEDIST,,232,,REP,,Y,Normand,Joshua ,Normand,Joshua
+Primary Republican 2022,PRIMARY,3/1/2022,67551,JCOH,District Judge,JUDGEDIST,,234,,REP,,Y,West,Michael D.,West,Michael
+Primary Republican 2022,PRIMARY,3/1/2022,82181,JCOH,District Judge,JUDGEDIST,,238,,REP,,N,DeAnda,Christopher L. ,Deanda,Christopher
+Primary Republican 2022,PRIMARY,3/1/2022,32262,JCOH,District Judge,JUDGEDIST,,244,,REP,,N,Jones,Dennis,Jones,Dennis
+Primary Republican 2022,PRIMARY,3/1/2022,86273,JCOH,District Judge,JUDGEDIST,,244,,REP,,N,Weir-Nutter,Cindy R. ,Weir-Nutter,Cindy
+Primary Republican 2022,PRIMARY,3/1/2022,68917,JCOH,District Judge,JUDGEDIST,,246,,REP,,Y,Prine,Charley E.,Prine,Charley
+Primary Republican 2022,PRIMARY,3/1/2022,86026,JCOH,District Judge,JUDGEDIST,,248,,REP,,Y,Ramirez,Julian ,Ramirez,Julian
+Primary Republican 2022,PRIMARY,3/1/2022,19833,JCOH,District Judge,JUDGEDIST,,249,,REP,,Y,Bridewell,Dennis W.,Bridewell,Wayne
+Primary Republican 2022,PRIMARY,3/1/2022,58672,JCOH,District Judge,JUDGEDIST,,258,,REP,,N,Hon,William Lee,Hon,William Lee
+Primary Republican 2022,PRIMARY,3/1/2022,86220,JCOH,District Judge,JUDGEDIST,,263,,REP,,Y,Cox ,Amber ,Cox,Amber
+Primary Republican 2022,PRIMARY,3/1/2022,81591,JCOH,District Judge,JUDGEDIST,,247,,REP,,Y,Tipsword,Geric L.,Tipsword,Geric
+Primary Republican 2022,PRIMARY,3/1/2022,85866,JCOH,District Judge,JUDGEDIST,,280,,REP,,Y,Cardenas,Rose,Cardenas,Rose
+Primary Republican 2022,PRIMARY,3/1/2022,85979,JCOH,District Judge,JUDGEDIST,,285,,REP,,Y,Thompson,Mark C.,Thompson,Mark
+Primary Republican 2022,PRIMARY,3/1/2022,37486,JCOH,District Judge,JUDGEDIST,,303,,REP,,Y,Hunter,Rhonda,Hunter,Rhonda
+Primary Republican 2022,PRIMARY,3/1/2022,69288,JCOH,District Judge,JUDGEDIST,,306,,REP,,Y,Darring,Anne B.,Darring,Anne B.
+Primary Republican 2022,PRIMARY,3/1/2022,85677,JCOH,District Judge,JUDGEDIST,,308,,REP,,N,Delaney,Michael P.,Delaney,Michael Patrick
+Primary Republican 2022,PRIMARY,3/1/2022,86140,JCOH,District Judge,JUDGEDIST,,311,,REP,,N,VanNorman,Rayland C.,Vannorman,Rayland
+Primary Republican 2022,PRIMARY,3/1/2022,85992,JCOH,District Judge,JUDGEDIST,,313,,REP,,N,Ketterman,Julie Ann,Ketterman,Julie A.
+Primary Republican 2022,PRIMARY,3/1/2022,86271,JCOH,District Judge,JUDGEDIST,,313,,REP,,N,Leal-Hudson,Rachel L.,Leal-Hudson,Rachel
+Primary Republican 2022,PRIMARY,3/1/2022,86168,JCOH,District Judge,JUDGEDIST,,314,,REP,,Y,Hide,Cynthia K.,Hide,Cindy
+Primary Republican 2022,PRIMARY,3/1/2022,82303,JCOH,District Judge,JUDGEDIST,,320,,REP,,N,Sirmon,Pamela C. ,Sirmon,Pamela
+Primary Republican 2022,PRIMARY,3/1/2022,85958,JCOH,District Judge,JUDGEDIST,,323,,REP,,N,Lederman,Pia R. ,Lederman,Pia
+Primary Republican 2022,PRIMARY,3/1/2022,85375,JCOH,District Judge,JUDGEDIST,,324,,REP,,N,Rivera,Elizabeth,Rivera,Elizabeth Liz
+Primary Republican 2022,PRIMARY,3/1/2022,81798,JCOH,District Judge,JUDGEDIST,,325,,REP,,N,DeAngelis Griffith,Lori L.,Griffith,Lori Deangelis
+Primary Republican 2022,PRIMARY,3/1/2022,69534,JCOH,District Judge,JUDGEDIST,,326,,REP,,Y,Rotenberry,Paul R.,Rotenberry,Paul R.
+Primary Republican 2022,PRIMARY,3/1/2022,81423,JCOH,District Judge,JUDGEDIST,,328,,REP,,Y,Armatys,Walter G.,Armatys,Walter
+Primary Republican 2022,PRIMARY,3/1/2022,86448,JCOH,District Judge,JUDGEDIST,,355,,REP,,N,Messina,Vincent J.,Messina,Vincent J
+Primary Republican 2022,PRIMARY,3/1/2022,26772,JCOH,District Judge,JUDGEDIST,,359,,REP,,Y,Hamilton,Kathleen A.,Hamilton,Kathleen
+Primary Republican 2022,PRIMARY,3/1/2022,85956,JCOH,District Judge,JUDGEDIST,,367,,REP,,N,Niehaus,Jason Edward,Niehaus,Jason Edward
+Primary Republican 2022,PRIMARY,3/1/2022,85767,JCOH,District Judge,JUDGEDIST,,368,,REP,,N,Ward,William L.,Ward,Will
+Primary Republican 2022,PRIMARY,3/1/2022,85561,JCOH,District Judge,JUDGEDIST,,372,,REP,,N,Boggess,Pamela A.,Boggess,Pamela
+Primary Republican 2022,PRIMARY,3/1/2022,57988,JCOH,District Judge,JUDGEDIST,,414,,REP,,Y,Menard,Vicki L.,Menard,Vicki
+Primary Republican 2022,PRIMARY,3/1/2022,66025,JCOH,District Judge,JUDGEDIST,,437,,REP,,Y,Skinner,Melisa C.,Skinner,Melisa
+Primary Republican 2022,PRIMARY,3/1/2022,86039,JCOH,District Judge,JUDGEDIST,,455,,REP,,Y,Doty,Cleve,Doty,Cleve W.
+Primary Republican 2022,PRIMARY,3/1/2022,65718,JCOH,"Criminal District Court Judge, Tarrant Co.",CRIMINAL_JUDGEDIST_TAR,3,,TR,REP,,Y,Catalano,Robb D.,Catalano,Robb
+Primary Republican 2022,PRIMARY,3/1/2022,85862,JCOH,District Judge,JUDGEDIST,,310,,REP,,Y,Bayley,Andrew M.,Bayley,Andrew Michael
+Primary Republican 2022,PRIMARY,3/1/2022,85712,SCC,County Party Chair,PARTYCHAIRCO,,,DN,REP,,Y,Hagenbuch,Brent,Hagenbuch,Brent
+Primary Republican 2022,PRIMARY,3/1/2022,86323,SCC,County Party Chair,PARTYCHAIRCO,,,NU,REP,,Y,Baker,Barbara A.,Baker,Barbie
+Primary Republican 2022,PRIMARY,3/1/2022,81956,SCC,County Party Chair,PARTYCHAIRCO,,,TR,REP,,N,Barnes,Rick D. ,Barnes,Rick
+Primary Republican 2022,PRIMARY,3/1/2022,86366,SCC,County Party Chair,PARTYCHAIRCO,,,TR,REP,,N,Marshall,Jeffrey W.,Marshall,Jeff
+Primary Republican 2022,PRIMARY,3/1/2022,86054,COH,Railroad Commissioner,RRCOMM,,,,REP,,N,Slocum,Thomas B.,Slocum,Tom
+Primary Republican 2022,PRIMARY,3/1/2022,86402,COH,Railroad Commissioner,RRCOMM,,,,REP,,N,Summers (DECEASED),Marvin,Summers,"Marvin ""Sarge"""
+Primary Republican 2022,PRIMARY,3/1/2022,86127,SCC,County Party Chair,PARTYCHAIRCO,,,BL,REP,,N,Latimer,Mackenzie A.,Latimer,Mack
+Primary Republican 2022,PRIMARY,3/1/2022,86253,SCC,County Party Chair,PARTYCHAIRCO,,,BL,REP,,N,Ware,Jeffery D.,Ware,Jeffery
+Primary Republican 2022,PRIMARY,3/1/2022,80249,SCC,County Party Chair,PARTYCHAIRCO,,,CF,REP,,N,Graham,Morgan A.,Graham,Morgan
+Primary Republican 2022,PRIMARY,3/1/2022,67729,SCC,County Party Chair,PARTYCHAIRCO,,,CF,REP,,N,Torres,Alejandro,Torres,"Alejandro ""Alex"""
+Primary Republican 2022,PRIMARY,3/1/2022,86125,SCC,County Party Chair,PARTYCHAIRCO,,,BO,REP,,Y,Green,Larry S.,Green,Shayne
+Primary Republican 2022,PRIMARY,3/1/2022,86438,COH,State Representative,STATEREP,,111,,REP,,Y,Yrigollen,Benjamin Flores,Yrigollen,Benny Flores
+Primary Republican 2022,PRIMARY,3/1/2022,63378,JCOH,District Judge,JUDGEDIST,,287,,REP,,Y,Gurley,Kathryn H.,Gurley,Kathryn H.
+Primary Republican 2022,PRIMARY,3/1/2022,84362,COH,State Representative,STATEREP,,51,,REP,,Y,Reynolds,Robert E.,Reynolds,Robert
+Primary Republican 2022,PRIMARY,3/1/2022,84237,SCC,County Party Chair,PARTYCHAIRCO,,,WM,REP,,Y,Armbruster,Steven W.,Armbruster,Steve
+Primary Republican 2022,PRIMARY,3/1/2022,86488,SCC,County Party Chair,PARTYCHAIRCO,,,DL,REP,,Y,Stoddard Hajdu,Jennifer,Hajdu,Jennifer Stoddard
+Primary Republican 2022,PRIMARY,3/1/2022,86489,SCC,County Party Chair,PARTYCHAIRCO,,,EP,REP,,Y,Baca,Raymundo,Baca,Ray
+Primary Republican 2022,PRIMARY,3/1/2022,86145,SCC,County Party Chair,PARTYCHAIRCO,,,GV,REP,,N,Pappous,Norman D.,Pappous,Norman D.
+Primary Republican 2022,PRIMARY,3/1/2022,86267,SCC,County Party Chair,PARTYCHAIRCO,,,HG,REP,,N,Garza,Lina M.,Garza,Lina M.
+Primary Republican 2022,PRIMARY,3/1/2022,86279,COH,State Representative,STATEREP,,71,,REP,,N,Weatherby,Samuel C.,Weatherby,Samuel
+Primary Republican 2022,PRIMARY,3/1/2022,58634,COH,State Board Of Education,STATEEDU,,5,,REP,,N,Loewe (DECEASED),Mark E.,Loewe,Mark
+Primary Republican 2022,PRIMARY,3/1/2022,86433,COH,State Representative,STATEREP,,68,,REP,,N,Franklin,Gary W.,Franklin,Gary W.
+Primary Republican 2022,PRIMARY,3/1/2022,86088,COH,State Representative,STATEREP,,68,,REP,,N,Middleton,Mark F. ,Middleton,Mark
+Primary Republican 2022,PRIMARY,3/1/2022,82221,COH,State Representative,STATEREP,,68,,REP,,N,Carter,Craig M. ,Carter,Craig
+Primary Republican 2022,PRIMARY,3/1/2022,85779,COH,State Representative,STATEREP,,73,,REP,,N,Green,George,Green,George
+Primary Republican 2022,PRIMARY,3/1/2022,83770,SCC,County Party Chair,PARTYCHAIRCO,,,TV,REP,,N,Fleck,Jennifer G.,Fleck,Jennifer
+Primary Republican 2022,PRIMARY,3/1/2022,86452,SCC,County Party Chair,PARTYCHAIRCO,,,BX,REP,,N,McManus,Jeffrey Robert,Mcmanus,Jeffrey R.
+Primary Republican 2022,PRIMARY,3/1/2022,84071,SCC,County Party Chair,PARTYCHAIRCO,,,BX,REP,,N,Austin,John B.,Austin,John
+Primary Republican 2022,PRIMARY,3/1/2022,84552,SCC,County Party Chair,PARTYCHAIRCO,,,BX,REP,,N,Martinez,Jacinto,Martinez,"Jacinto ""Chinto"""
+Primary Republican 2022,PRIMARY,3/1/2022,82002,JCOH,District Judge,JUDGEDIST,,117,,REP,,N,Kelly,William J. ,Kelly,Bill
+Primary Republican 2022,PRIMARY,3/1/2022,86296,COH,State Representative,STATEREP,,93,,REP,,N,Moon,Cary G.,Moon,Cary
+Primary Republican 2022,PRIMARY,3/1/2022,70664,COH,State Representative,STATEREP,,93,,REP,,N,Hill,Laura K.,Hill,Laura
+Primary Republican 2022,PRIMARY,3/1/2022,86482,JCOH,1st Multicounty Court Of Law,COL_MULTI_1,,,OTHER,REP,,Y,Hall,David C.,Hall,David C.
+Primary Republican 2022,PRIMARY,3/1/2022,51948,JCOH,"Criminal District Court Judge, Tarrant Co.",CRIMINAL_JUDGEDIST_TAR,4,,TR,REP,,N,McGinty,Glynis Adams,Mcginty,Glynis
+Primary Republican 2022,PRIMARY,3/1/2022,85587,JCOH,District Judge,JUDGEDIST,,149,,REP,,N,Townsend,Michelle R.,Townsend,Michelle R.
+Primary Republican 2022,PRIMARY,3/1/2022,85658,JCOH,District Judge,JUDGEDIST,,149,,REP,,N,Colvin,Douglas V.,Colvin,Doug
+Primary Republican 2022,PRIMARY,3/1/2022,85861,JCOH,District Judge,JUDGEDIST,,159,,REP,,N,Charanza,Albert J.,Charanza,Al
+Primary Republican 2022,PRIMARY,3/1/2022,85947,JCOH,District Judge,JUDGEDIST,,239,,REP,,N,Bridges,Cynthia Pulcher,Bridges,Cindy Pulcher
+Primary Republican 2022,PRIMARY,3/1/2022,86302,COH,State Representative,STATEREP,,150,,REP,,N,McGilvrey,Valerie,Mcgilvrey,Valerie
+Primary Republican 2022,PRIMARY,3/1/2022,51296,COH,State Representative,STATEREP,,150,,REP,,N,Riddle,Deborah A.,Riddle,Debbie
+Primary Republican 2022,PRIMARY,3/1/2022,86301,COH,State Representative,STATEREP,,150,,REP,,N,Le,Bryan,Le,Bryan
+Primary Republican 2022,PRIMARY,3/1/2022,40421,COH,Attorney General,ATTYGEN,,,,REP,,N,Guzman,Eva M.,Guzman,Eva
+Primary Republican 2022,PRIMARY,3/1/2022,68738,COH,Attorney General,ATTYGEN,,,,REP,,N,Bush,George P.,Bush,George P.
+Primary Republican 2022,PRIMARY,3/1/2022,85941,COH,State Representative,STATEREP,,133,,REP,,N,Keller,Albert L. ,Keller,Bert
+Primary Republican 2022,PRIMARY,3/1/2022,51336,COH,State Representative,STATEREP,,133,,REP,,N,Travis,Gregory R.,Travis,Greg
+Primary Republican 2022,PRIMARY,3/1/2022,86021,COH,State Representative,STATEREP,,133,,REP,,N,Barineau,Shelley Torian,Barineau,Shelley Torian
+Primary Republican 2022,PRIMARY,3/1/2022,86002,COH,State Senator,STATESEN,,24,,REP,,N,Lewis,Lamar O.,Lewis,Lamar
+Primary Republican 2022,PRIMARY,3/1/2022,85968,COH,State Senator,STATESEN,,24,,REP,,N,Reyes,Raul,Reyes,Raul
+Primary Republican 2022,PRIMARY,3/1/2022,38508,COH,State Representative,STATEREP,,85,,REP,,N,Stephenson,Phyllip Wayne,Stephenson,Phil W.
+Primary Republican 2022,PRIMARY,3/1/2022,86141,COH,State Representative,STATEREP,,85,,REP,,N,Hernandez,Artemio,Hernandez,"Artemio ""Art"""
+Primary Republican 2022,PRIMARY,3/1/2022,85977,JCOH,District Judge,JUDGEDIST,,87,,REP,,N,Sokolowski,Stanley A.,Sokolowski,Stanley
+Primary Republican 2022,PRIMARY,3/1/2022,85993,JCOH,District Judge,JUDGEDIST,,87,,REP,,N,Walsh,Brian D.,Walsh,Brian
+Primary Republican 2022,PRIMARY,3/1/2022,86445,JCOH,District Judge,JUDGEDIST,,87,,REP,,N,Scarbrough,Daniel R.,Scarbrough,Dan
+Primary Republican 2022,PRIMARY,3/1/2022,86043,COH,State Senator,STATESEN,,27,,REP,,N,Salinas,Isreal O. ,Salinas,Isreal
+Primary Republican 2022,PRIMARY,3/1/2022,61992,COH,State Senator,STATESEN,,27,,REP,,N,Torres,Raul,Torres,Raul
+Primary Republican 2022,PRIMARY,3/1/2022,85809,COH,State Representative,STATEREP,,57,,REP,,N,Poole,Matthew B,Poole,Matthew
+Primary Republican 2022,PRIMARY,3/1/2022,86115,COH,State Representative,STATEREP,,57,,REP,,N,Haines,Matthew E.,Haines,Matthew E.
+Primary Republican 2022,PRIMARY,3/1/2022,86436,COH,State Representative,STATEREP,,91,,REP,,N,Damico,Benjamin,Damico,Benjamin
+Primary Republican 2022,PRIMARY,3/1/2022,86042,COH,State Representative,STATEREP,,91,,REP,,N,Reed ,Anthony J.,Reed,Anthony
+Primary Republican 2022,PRIMARY,3/1/2022,85109,COH,State Representative,STATEREP,,91,,REP,,N,Silvey,David M.,Silvey,David M.
+Primary Republican 2022,PRIMARY,3/1/2022,69006,JCOH,District Judge,JUDGEDIST,,182,,REP,,Y,Jackson,Robert H.,Jackson,Robert H.
+Primary Republican 2022,PRIMARY,3/1/2022,85666,JCOH,District Judge,JUDGEDIST,,122,,REP,,N,Clark,Timothy M.,Clark,Timothy M.
+Primary Republican 2022,PRIMARY,3/1/2022,86177,COH,State Senator,STATESEN,,31,,REP,,N,Reid,Timothy S.,Reid,Tim
+Primary Republican 2022,PRIMARY,3/1/2022,85349,JCOH,"Court Of Appeals, Justice",JUSTICE_COA,7,5,,REP,,Y,Williams,Kristina M.,Williams,Kristina
+Primary Republican 2022,PRIMARY,3/1/2022,86201,COH,State Board Of Education,STATEEDU,,1,,REP,,N,Stevens,Michael Travis,Stevens,"Michael ""Travis"""
+Primary Republican 2022,PRIMARY,3/1/2022,83763,COH,State Board Of Education,STATEEDU,,1,,REP,,N,Popp,Lani A. ,Popp,Lani
+Primary Republican 2022,PRIMARY,3/1/2022,82059,JCOH,District Judge,JUDGEDIST,,109,,REP,,Y,Pool,John L. ,Pool,John L.
+Primary Republican 2022,PRIMARY,3/1/2022,80037,COH,State Representative,STATEREP,,148,,REP,,Y,Smith,Kay M.,Smith,Kay

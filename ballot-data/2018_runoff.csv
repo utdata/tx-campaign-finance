@@ -1,0 +1,37 @@
+election_name,election_type_cd,election_dt,filer_ident,filer_type_cd,seek_office_name,seek_office_cd,seek_office_place,seek_office_district,seek_office_county_cd,political_party_cd,political_party_other_descr,unopposed_flag,filer_name_last,filer_name_first,ballot_name_last,ballot_name_first
+Primary Runoff May 2018,RUNOFF,5/22/2018,81711,COH,State Representative,STATEREP,,107,,REP,,N,Metzger,Deanna Maria,Metzger,Deanna
+Primary Runoff May 2018,RUNOFF,5/22/2018,82209,JCOH,District Judge,JUDGEDIST,,172,,DEM,,N,Bradley ,Tina H. ,Bradley,Tina
+Primary Runoff May 2018,RUNOFF,5/22/2018,81890,JCOH,District Judge,JUDGEDIST,,172,,DEM,,N,Chappell,Melody G. ,Chappell,Melody
+Primary Runoff May 2018,RUNOFF,5/22/2018,82283,COH,Governor,GOVERNOR,,,,DEM,,N,Valdez,Guadalupe,Valdez,Guadalupe
+Primary Runoff May 2018,RUNOFF,5/22/2018,69650,COH,State Senator,STATESEN,,17,,DEM,,N,Lucido,Rita,Lucido,Rita
+Primary Runoff May 2018,RUNOFF,5/22/2018,81873,COH,State Senator,STATESEN,,17,,DEM,,N,Watson,Fransheneka J. ,Watson,Fransheneka Jene
+Primary Runoff May 2018,RUNOFF,5/22/2018,81983,COH,State Representative,STATEREP,,64,,DEM,,N,Pruneda,Mateo,Pruneda,Mateo
+Primary Runoff May 2018,RUNOFF,5/22/2018,81811,COH,State Representative,STATEREP,,64,,DEM,,N,Morris,Andrew D. ,Morris,Andrew
+Primary Runoff May 2018,RUNOFF,5/22/2018,81566,COH,State Representative,STATEREP,,133,,DEM,,N,Schexnayder,Martin S.,Schexnayder,Martin
+Primary Runoff May 2018,RUNOFF,5/22/2018,81864,COH,State Representative,STATEREP,,133,,DEM,,N,Moore,Sandra G. ,Moore,Sandra
+Primary Runoff May 2018,RUNOFF,5/22/2018,69686,JCOH,District Judge,JUDGEDIST,,264,,REP,,N,Parker,Jeffrey D.,Parker,Jeffrey
+Primary Runoff May 2018,RUNOFF,5/22/2018,80025,COH,State Representative,STATEREP,,8,,REP,,N,McNutt,Thomas M.N.,McNutt,Thomas
+Primary Runoff May 2018,RUNOFF,5/22/2018,81861,COH,State Representative,STATEREP,,62,,REP,,N,Lawson,Brent A.,Lawson,Brent
+Primary Runoff May 2018,RUNOFF,5/22/2018,80221,COH,State Representative,STATEREP,,54,,REP,,N,Cosper,Rodney S.,Cosper,Rodney
+Primary Runoff May 2018,RUNOFF,5/22/2018,82201,COH,State Representative,STATEREP,,121,,REP,,N,Allison,Stephen P. ,Allison,Stephen P.
+Primary Runoff May 2018,RUNOFF,5/22/2018,67964,COH,State Representative,STATEREP,,121,,REP,,N,Beebe,Matthew S.,Beebe,Matthew S.
+Primary Runoff May 2018,RUNOFF,5/22/2018,81382,JCOH,District Judge,JUDGEDIST,,412,,REP,,N,Allen,Keith G.,Allen,Keith Graydon
+Primary Runoff May 2018,RUNOFF,5/22/2018,82303,JCOH,District Judge,JUDGEDIST,,320,,REP,,N,Sirmon,Pamela C. ,Sirmon,Pamela
+Primary Runoff May 2018,RUNOFF,5/22/2018,80086,JCOH,District Judge,JUDGEDIST,,226,,REP,,N,Wiedermann,Libby,Wiedermann,Libby
+Primary Runoff May 2018,RUNOFF,5/22/2018,67663,JCOH,District Judge,JUDGEDIST,,295,,REP,,N,Risinger,Richard E.,Risinger,Richard
+Primary Runoff May 2018,RUNOFF,5/22/2018,67718,COH,State Representative,STATEREP,,4,,REP,,N,Spitzer,Stuart K.,Spitzer,Stuart
+Primary Runoff May 2018,RUNOFF,5/22/2018,82329,COH,State Representative,STATEREP,,13,,REP,,N,Wolfskill,Jill A. ,Wolfskill,Jill
+Primary Runoff May 2018,RUNOFF,5/22/2018,82334,COH,State Representative,STATEREP,,13,,REP,,N,Leman,Benjamin H.,Leman,Benjamin
+Primary Runoff May 2018,RUNOFF,5/22/2018,81166,COH,State Representative,STATEREP,,47,,DEM,,N,Fowler,Garen Elaina,Fowler,Garen Elaina
+Primary Runoff May 2018,RUNOFF,5/22/2018,20747,COH,State Representative,STATEREP,,37,,DEM,,N,Oliveira,Rene O.,Oliveira,Rene
+Primary Runoff May 2018,RUNOFF,5/22/2018,81137,COH,State Representative,STATEREP,,46,,DEM,,N,Vela,Jose,Vela III,"Jose ""Chito"""
+Primary Runoff May 2018,RUNOFF,5/22/2018,82263,COH,State Representative,STATEREP,,109,,DEM,,N,Lockhart Jones,Deshaundra,Jones,Deshaundra Latrese
+Primary Runoff May 2018,RUNOFF,5/22/2018,82115,JCOH,District Judge,JUDGEDIST,,187,,REP,,N,Contreras,Joey,Contreras,Jose
+Primary Runoff May 2018,RUNOFF,5/22/2018,81840,JCOH,District Judge,JUDGEDIST,,187,,REP,,N,Alexander,Karl M. ,Alexander,Karl Matthew
+Primary Runoff May 2018,RUNOFF,5/22/2018,82254,JCOH,District Judge,JUDGEDIST,,294,,REP,,N,Brumbelow,Tina Marie High,Brumbelow,Tina
+Primary Runoff May 2018,RUNOFF,5/22/2018,57720,JCOH,District Judge,JUDGEDIST,,193,,DEM,,N,Ginsberg,Carl H.,Ginsberg,Carl Haralson
+Primary Runoff May 2018,RUNOFF,5/22/2018,81887,JCOH,District Judge (Multi-county),JUDGEDIST_MULTI,,197,,DEM,,N,Masso ,Carlos R. ,Masso,Carlos Raul
+Primary Runoff May 2018,RUNOFF,5/22/2018,82217,JCOH,District Judge,JUDGEDIST,,378,,REP,,N,Flemins,Shani R. ,Flemins,Shani Renee
+Primary Runoff May 2018,RUNOFF,5/22/2018,82538,SCC,County Party Chair,PARTYCHAIRCO,,,BX,REP,,N,Gonzalez,Jo Ann P. ,Gonzalez,Jo Ann P.
+Primary Runoff May 2018,RUNOFF,5/22/2018,82411,SCC,County Party Chair,PARTYCHAIRCO,,,BX,REP,,N,Brehm,Cynthia G. ,Brehm,Cynthia G.
+Special Runoff Election Senate District 19,RUNOFF,9/18/2018,21163,COH,State Senator,STATESEN,,19,,DEM,,N,Gallego,Pete ,Gallego,Pete 
