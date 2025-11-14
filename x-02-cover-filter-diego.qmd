@@ -229,7 +229,7 @@ Now let's see the totals for each candidate by election cycle.
 
 election_cycle_candidate_amount_sums <- cover_sample |> 
   filter(is.na(election_cycle) == FALSE) |>
-  group_by(election_cycle, name) |>
+  group_by(election_cycle, filerIdent, name) |>
   summarize(
     unitemizedContribAmountSum = sum(unitemizedContribAmount),
     totalContribAmountSum = sum(totalContribAmount),
@@ -379,3 +379,79 @@ Let's glimpse `spacs_x_cands` to see if we successfully created our simplified b
 spacs_x_cands |> glimpse()
 ```
 
+## Exploring SPAC aggregates
+
+With `spac_cover_sample` and `cover_sample`, we can find the true aggregates that a candidate and their related SPAC spent per election cycle. 
+
+In each table, we can group by election cycle and SPAC/candidate and then add the monetary values of the two resulting tables. 
+
+Since we already have `election_cycle_candidate_amount_sums` let's create a similar table for the SPACs of `spac_cover_sample`. 
+
+```{r}
+election_cycle_candidate_amount_sums
+```
+
+```{r}
+#| label: grouping-spac_cover_sample-by-election-cycle
+
+election_cycle_spac_amount_sums <- spac_cover_sample |> 
+  filter(is.na(election_cycle)==FALSE) |>
+  group_by(filerIdent, filerName, election_cycle) |>
+  summarize(
+    unitemizedContribAmountSum = sum(unitemizedContribAmount),
+    totalContribAmountSum = sum(totalContribAmount),
+    unitemizedExpendAmountSum = sum(unitemizedExpendAmount),
+    totalExpendAmountSum = sum(totalExpendAmount),
+    loanBalanceAmountSum = sum(loanBalanceAmount),
+    contribsMaintainedAmountSum = sum(contribsMaintainedAmount),
+    unitemizedPledgeAmountSum = sum(unitemizedPledgeAmount),
+    unitemizedLoanAmountSum = sum(unitemizedLoanAmount),
+    totalInterestEarnedAmountSum = sum(totalInterestEarnedAmount)
+  ) |>
+  arrange(election_cycle) |>
+  rename(spac_FilerIdent = filerIdent, spac_ElectionCycle = election_cycle)
+
+election_cycle_spac_amount_sums |> glimpse()
+```
+
+With `election_cycle_spac_amount_sums` and `election_cycle_candidate_amount_sums` created, let's join them and add the columns with the same name. 
+
+```{r}
+election_cycle_cand_x_spac_amount_sums <- election_cycle_candidate_amount_sums |> 
+  rename(candName = name) |> 
+  left_join(
+    spacs_x_cands,
+    join_by(filerIdent == candidateFilerIdent)
+  ) |>
+  select(-name) |>
+  left_join(
+    election_cycle_spac_amount_sums,
+    join_by(spacFilerIdent == spac_FilerIdent, 
+            election_cycle == spac_ElectionCycle)
+  ) |>
+  select(-filerName) |> 
+  rename_with(
+    ~ str_replace(.x, "\\.x$", "Candidate"), ends_with('.x')
+  ) |>
+  rename_with(
+    ~ str_replace(.x, "\\.y$", "Spac"), ends_with(".y")
+  ) |>
+  mutate(
+    unitemizedContribAmountSumCombined = unitemizedContribAmountSumCandidate + coalesce(unitemizedContribAmountSumSpac, 0),
+    totalContribAmountSumCombined = totalContribAmountSumCandidate + coalesce(totalContribAmountSumSpac, 0),
+    unitemizedExpendAmountSumCombined = unitemizedExpendAmountSumCandidate + coalesce(unitemizedExpendAmountSumSpac, 0),
+    totalExpendAmountSumCombined = totalExpendAmountSumCandidate + coalesce(totalExpendAmountSumSpac, 0),
+    loanBalanceAmountSumCombined = loanBalanceAmountSumCandidate + coalesce(loanBalanceAmountSumSpac, 0),
+    contribsMaintainedAmountSumCombined = contribsMaintainedAmountSumCandidate + coalesce(contribsMaintainedAmountSumSpac, 0),
+    unitemizedPledgeAmountSumCombined = unitemizedPledgeAmountSumCandidate + coalesce(unitemizedPledgeAmountSumSpac, 0),
+    unitemizedLoanAmountSumCombined = unitemizedLoanAmountSumCandidate + coalesce(unitemizedLoanAmountSumSpac, 0),
+    totalInterestEarnedAmountSumCombined = totalInterestEarnedAmountSumCandidate + coalesce(totalInterestEarnedAmountSumSpac, 0)
+  )
+```
+
+
+```{r}
+election_cycle_cand_x_spac_amount_sums |> filter(
+  totalExpendAmountSumCandidate > 0.00 & totalExpendAmountSumSpac > 0.00
+)
+```
