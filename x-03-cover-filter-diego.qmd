@@ -74,6 +74,8 @@ To help in ensuring we are getting candidates only for when they run for House b
 
 ```{r}
 #| label: importing-election-cycles
+#| message: FALSE
+#| warning: FALSE
 
 election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&single=true&output=csv")
 
@@ -102,13 +104,12 @@ cover <- cover |> left_join(
 cover |> glimpse()
 ```
 
-
-With the `election_cycle` in `cover`, we can now filter for House candidates if both  `filer_ident` and `year` in `ballot_house` match `filerIdent` and `election_cycle` in `cover` by inner joining on the condition. 
+With the `election_cycle` in `cover`, we can now filter for House candidates if both `filer_ident` and `year` in `ballot_house` match `filerIdent` and `election_cycle` in `cover` by inner joining on the condition. 
 
 ```{r}
 #| label: filtering-cover-for-house-cands
 
-cover <- cover |> inner_join(
+cover_house <- cover |> inner_join(
   ballot_house,
   join_by(
     filerIdent == filer_ident,
@@ -125,6 +126,91 @@ With `cover` now filtered for Texas House candidates who have run between 2016-2
 ```{r}
 #| label: exporting-cover-with-house-filter-applied
 
-cover |> write_rds("data-processed/house-cover-2.rds")
+cover_house |> write_rds("data-processed/house-cover-2.rds")
+```
+
+## Filtering cover for SPACs related to Texas House candidates
+
+It's important to note that individual SPACs (Special-Purpose Political Action Committees) are separate entities reported on `cover.csv`. This means that we need to figure out which SPAC(s) are related (either SUPPORT or ASSIST) to a candidate we're tracking for Texas House and filter their filings to include those that fall within the same election cycles used to categorize the candidates. 
+
+In the downloaded Texas Ethics Commission data, there exists a `spacs.csv`, which acts as a bridge to figure out which SPACs are related to a specific candidate by filer ID. The following columns from `spacs.csv` will be particularly helpful for this analysis:
+
+- `spacFilerIdent`: Filer ID for the listed SPAC
+- `spacFilerTypeCd`: Used to filter for only `SPAC`, as `JSPC`, `SCPC` and `GPAC` rows are also present. 
+- `spacFilerName`: Name of SPAC
+- `spacCommitteeStatusCd`: Not particularly helpful, but allows us to see whether a listed SPAC is still operational. 
+- `spacPositionCd`: Used to filter for only `SUPPORT` or `ASSIST`, ignoring `OPPOSE` and `UNKOWN`. 
+- `candidateFilerIdent`: The filer ID of the candidate that the SPAC is associated with. 
+
+Let's first read the `spacs.csv` file, perform the filtering and select only the columns we want. 
+
+```{r}
+#| label: importing-spacs-csv
+#| message: FALSE
+#| warning: FALSE
+
+spacs_raw <- read_csv("data-cfs/spacs.csv")
+
+spacs_raw |> glimpse()
+```
+
+Using `ballot_house`, let's filter `spacs_raw` to get only SPACs that support or assist a candidate that appears in its distinct list of `filer_ident`s. 
+
+```{r}
+#| label: filtering-and-selecting-spacs_raw
+
+house_ids <- ballot_house |> distinct(filer_ident) |> pull(filer_ident)
+
+spacs <- spacs_raw |>
+  filter(
+    spacFilerTypeCd == 'SPAC',
+    spacPositionCd == 'SUPPORT' | spacPositionCd == 'ASSIST',
+    candidateFilerIdent %in% house_ids
+  ) |>
+  select(
+        spacFilerIdent, spacFilerTypeCd, spacFilerName, spacCommitteeStatusCd, spacPositionCd, candidateFilerIdent
+  )
+
+spacs |> glimpse()
+```
+
+Let's now join `ballot_house` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
+
+```{r}
+#| label: joining-ballot_house-with-spacs
+
+spacs_for_house <- ballot_house |> inner_join(
+  spacs,
+  join_by(filer_ident == candidateFilerIdent)
+) |> 
+  select(-c(spacFilerTypeCd, spacPositionCd, ballot_name_clean, seek_office_district)) |>
+  rename(candidateFilerIdent = filer_ident)
+
+spacs_for_house |> glimpse()
+
+```
+
+With `spacs_for_house`, we can filter `cover` to include SPACs related to Texas House candidates only for the election cycles they ran for Texas House.
+
+```{r}
+#| label: filter-cover-for-house-spacs
+
+cover_spacs <- cover |> inner_join(
+  spacs_for_house,
+  join_by(
+    filerIdent == spacFilerIdent,
+    election_cycle == election_year
+  )
+) |> relocate(any_of(c('candidateFilerIdent', 'spacFilerIdent', 'spacFilerName', 'spacCommitteeStatusCd')), .after=filerName)
+
+cover_spacs |> glimpse()
+```
+
+Let's write this as an rds file to be used for analysis as well. 
+
+```{r}
+#| label: exporting-cover_spacs-to-rds
+
+cover_spacs |> write_rds('data-processed/house-spacs-cover.rds')
 ```
 

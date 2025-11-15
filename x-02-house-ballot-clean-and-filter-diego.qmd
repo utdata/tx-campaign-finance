@@ -209,6 +209,21 @@ ballot_data_house_simplified <- ballot_data_house_simplified |>
 ballot_data_house_simplified |> glimpse()
 ```
 
+To ensure we're getting one row for candidate per year they ran for Texas House, let's distinct the four columns of `ballot_data_house_simplified`.
+
+```{r}
+#| label: distinct-ballot_data_house_simplified
+
+ballot_data_house_simplified <- ballot_data_house_simplified |> distinct(
+  election_year, filer_ident, ballot_name_clean, seek_office_district
+) 
+
+# ensuring that we have the result we want
+ballot_data_house_simplified |>
+  count(election_year, filer_ident, sort=T, name = 'count') |>
+  head(10)
+```
+
 
 Finally, let's also export this simplified Texas House ballot data into an `.rds` file in `ballot_data_processed` to be used in other notebooks. 
 

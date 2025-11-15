@@ -276,7 +276,7 @@ In the downloaded Texas Ethics Commission data, there exists a `spacs.csv`, whic
 - `spacPositionCd`: Used to filter for only `SUPPORT` or `ASSIST`, ignoring `OPPOSE` and `UNKOWN`. 
 - `candidateFilerIdent`: The filer ID of the candidate that the SPAC is associated with. 
 
-Let's first read the `spac.csv` file, perform the filtering and select only the columns we want. 
+Let's first read the `spacs.csv` file, perform the filtering and select only the columns we want. 
 
 ```{r}
 #| label: importing-spacs-csv
