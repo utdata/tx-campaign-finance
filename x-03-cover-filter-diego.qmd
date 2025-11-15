@@ -1,0 +1,130 @@
+---
+title: "x-03-cover-filter-diego"
+author: Diego Torrealba
+---
+
+## Goals
+
+- Import cleaned `cover.rds` and `ballot-data-house-simplified.rds`
+- Filter `cover.rds` for candidates that appear in `ballot-data-house-simplified.rds`
+- Create tables for candidates, their associated SPAC if applicable, and their total amounts
+
+## Import libraries
+
+```{r}
+#| label: setup
+#| message: FALSE
+#| warning: FALSE
+
+library(tidyverse)
+```
+
+## Import data
+
+```{r}
+#| label: import-datasets
+
+cover <- read_rds("data-processed/cover.rds")
+ballot_house <- read_rds("data-processed/ballot-data-house-simplified.rds")
+```
+
+Let's inspect both tables.
+
+```{r}
+#| label: glimpse-cover
+
+cover |> glimpse()
+```
+
+Now `ballot_house`
+
+```{r}
+#| label: glimpse-ballot_house
+
+ballot_house |> glimpse()
+```
+
+## Filling `NA` monetary amounts
+
+From our in-person meeting with the Texas Ethics Commission on 2025-10-31, we were told that `NA` values for the `cover` columns associated with monetary amounts could be replaced with `0`. 
+
+Let's do this so that we don't work with `NA` values and our analysis will include every row in `cover` that's associated with a particular candidate. 
+
+```{r}
+#| label: filling-cover-amounts-with-na
+
+cover <- cover |> mutate(
+  across(ends_with("Amount"), ~ replace_na(.x, 0))
+)
+```
+
+Let's ensure this worked.
+
+```{r}
+#| label: glimpse-cover-with-filled-amounts
+
+cover |>
+  select(ends_with("Amount")) |> 
+  slice_sample(n = 10)
+```
+
+## Mutating cover to add election cycle 
+
+To help in ensuring we are getting candidates only for when they run for House between the periods 2016-2024, let's import a Google Sheets document that has the dates we are currently using to group the election cycles. 
+
+```{r}
+#| label: importing-election-cycles
+
+election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&single=true&output=csv")
+
+election_cycles |> glimpse()
+```
+
+Now let's left join `cover` with `election_cycles`, using the `periodStartDt` and `periodEndDt` columns of `cover` to ensure they fall between the `cycle_start` and `cycle_end` for a particular election cycle. 
+
+I will then use `relocate()` to move the newly joined columns to be after the last `*Dt` column in `cover`, which is `periodEndDt`. 
+
+Rows whose values fall out of these election cycle ranges will have `NA`s for the three joined columns. 
+
+```{r}
+#| label: joining-election_cycle-to-cover
+
+cover <- cover |> left_join(
+  election_cycles,
+  join_by(
+    periodStartDt >= cycle_start,
+    periodEndDt <= cycle_end
+  ) 
+) |>
+  relocate(any_of(c("election_cycle", "cycle_start", "cycle_end")), .after = periodEndDt) |>
+  filter(is.na(election_cycle) == F)
+
+cover |> glimpse()
+```
+
+
+With the `election_cycle` in `cover`, we can now filter for House candidates if both  `filer_ident` and `year` in `ballot_house` match `filerIdent` and `election_cycle` in `cover` by inner joining on the condition. 
+
+```{r}
+#| label: filtering-cover-for-house-cands
+
+cover <- cover |> inner_join(
+  ballot_house,
+  join_by(
+    filerIdent == filer_ident,
+    election_cycle == election_year
+  )
+) |> 
+  relocate(any_of(c('ballot_name_clean', 'seek_office_district')), .after=filerName)
+
+cover |> glimpse()
+```
+
+With `cover` now filtered for Texas House candidates who have run between 2016-2024, let's export this version of `cover` into `data-processed`. 
+
+```{r}
+#| label: exporting-cover-with-house-filter-applied
+
+cover |> write_rds("data-processed/house-cover-2.rds")
+```
+

@@ -14,7 +14,7 @@ author: "Diego Torrealba"
 Let's import the libraries necessary for this sample test. 
 
 ```{r}
-#| label: import-libraries
+#| label: setup
 #| message: false
 #| warning: false
 
@@ -454,4 +454,4 @@ election_cycle_cand_x_spac_amount_sums <- election_cycle_candidate_amount_sums |
 election_cycle_cand_x_spac_amount_sums |> filter(
   totalExpendAmountSumCandidate > 0.00 & totalExpendAmountSumSpac > 0.00
 )
-```g
+```
