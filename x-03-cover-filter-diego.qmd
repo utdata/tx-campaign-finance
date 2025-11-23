@@ -116,7 +116,7 @@ cover_house <- cover |> inner_join(
     election_cycle == election_year
   )
 ) |> 
-  relocate(any_of(c('ballot_name_clean', 'seek_office_district')), .after=filerName)
+  relocate(any_of(c('filer_name_clean', 'seek_office_district')), .after=filerName)
 
 cover_house |> glimpse()
 ```
@@ -183,7 +183,7 @@ spacs_for_house <- ballot_house |> inner_join(
   spacs,
   join_by(filer_ident == candidateFilerIdent)
 ) |> 
-  select(-c(spacFilerTypeCd, spacPositionCd, ballot_name_clean, seek_office_district)) |>
+  select(-c(spacFilerTypeCd, spacPositionCd, filer_name_clean, seek_office_district)) |>
   rename(candidateFilerIdent = filer_ident)
 
 spacs_for_house |> glimpse()
