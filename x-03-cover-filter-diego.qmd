@@ -118,7 +118,7 @@ cover_house <- cover |> inner_join(
 ) |> 
   relocate(any_of(c('ballot_name_clean', 'seek_office_district')), .after=filerName)
 
-cover |> glimpse()
+cover_house |> glimpse()
 ```
 
 With `cover` now filtered for Texas House candidates who have run between 2016-2024, let's export this version of `cover` into `data-processed`. 

@@ -153,7 +153,6 @@ ballot_data_house <- ballot_data_full |>
 ballot_data_house |> count(seek_office_name)
 ```
 
-
 Now let's export it this filtered ballot data to `ballot-data-house.rds` in the `ballot-data-processed` folder. 
 
 ```{r}
@@ -162,7 +161,7 @@ Now let's export it this filtered ballot data to `ballot-data-house.rds` in the 
 ballot_data_house |> write_rds("data-processed/ballot-data-house.rds")
 ```
 
-For convenience, I'll also make a simplified version of `ballot_data_house`, that creates a unified ballot name, creates an `election_year` column and removes columns that are consistent across all columns or are `NA`. 
+For convenience, I'll also make a simplified version of `ballot_data_house`, that creates a unified filer name, creates an `election_year` column and removes columns that are consistent across all columns or are `NA`. 
 
 ```{r}
 #| label: creating-ballot_data_house_simplified
@@ -170,15 +169,27 @@ For convenience, I'll also make a simplified version of `ballot_data_house`, tha
 ballot_data_house_simplified <- ballot_data_house |> 
   select(-c(filer_type_cd, seek_office_name, seek_office_cd, seek_office_place, seek_office_county_cd)) |>
   mutate(
-    ballot_name_full = paste0(ballot_name_first, " ", ballot_name_last),
+    filer_name_full = paste0(filer_name_first, " ", filer_name_last),
     election_year = year(election_dt)
   ) |>
   select(-c(filer_name_last, filer_name_first, ballot_name_last, ballot_name_first)) |>
-  relocate(ballot_name_full, .after = filer_ident) |>
+  relocate(filer_name_full, .after = filer_ident) |>
   relocate(election_year, .after = election_dt)
 
 ballot_data_house_simplified |> glimpse()
 ```
+
+Let's see how many elections a person ran for a given year. This will also tell us how many rows we should have once we have filtered to get one row for each year a candidate has run for Texas House.
+
+```{r}
+#| label: finding-the-number-of-distinct-rows-in-ballot_data_house_simplfieid
+
+ballot_data_house_simplified |>
+  count(election_year, filer_ident, filer_name_full, sort=T) |>
+  filter()
+```
+
+This shows that we should have 1035 rows in the end of our filtering, with each row corresponding to a year a candidate had run for Texas House. 
 
 Let's standardize the names of House candidates so that when we group, it collects all the related rows. 
 
@@ -187,23 +198,26 @@ Let's standardize the names of House candidates so that when we group, it collec
 #| message: FALSE
 
 ballot_data_house_simplified <- ballot_data_house_simplified |> 
-  distinct(election_year, filer_ident, ballot_name_full, seek_office_district) |>
+  distinct(election_year, filer_ident, filer_name_full, seek_office_district) |>
   arrange(desc(election_year)) 
 
+# testing distinct discrepancies
+print(ballot_data_house_simplified |> nrow())
+
 filerIdent_and_name <- ballot_data_house_simplified |>
-  select(filer_ident, ballot_name_full)
+  select(filer_ident, filer_name_full)
 
 filerIdent_and_name <- filerIdent_and_name |> 
   group_by(filer_ident) |>
   slice_head(n=1) |>
-  rename(ballot_name_clean = ballot_name_full)
+  rename(filer_name_clean = filer_name_full)
 
 ballot_data_house_simplified <- ballot_data_house_simplified |> left_join(
   filerIdent_and_name)
 
 ballot_data_house_simplified <- ballot_data_house_simplified |> 
-  select(-ballot_name_full) |> 
-  relocate(ballot_name_clean, .after = filer_ident) |> 
+  select(-filer_name_full) |> 
+  relocate(filer_name_clean, .after = filer_ident) |> 
   arrange(election_year)
 
 ballot_data_house_simplified |> glimpse()
@@ -212,16 +226,65 @@ ballot_data_house_simplified |> glimpse()
 To ensure we're getting one row for candidate per year they ran for Texas House, let's distinct the four columns of `ballot_data_house_simplified`.
 
 ```{r}
-#| label: distinct-ballot_data_house_simplified
-
-ballot_data_house_simplified <- ballot_data_house_simplified |> distinct(
-  election_year, filer_ident, ballot_name_clean, seek_office_district
-) 
+#| label: data_house_simplifieddistinct-ballot_
 
 # ensuring that we have the result we want
 ballot_data_house_simplified |>
-  count(election_year, filer_ident, sort=T, name = 'count') |>
+  count(election_year, filer_ident, name = 'count') |>
+  arrange(desc(count)) |>
   head(10)
+
+ballot_data_house_simplified |> nrow()
+```
+
+Now, before we export, let's fix the fact that some rows have an `election_year` value that will not match to our joining logic when we join `ballot_data_house_simplified` to the cover sheet data using the election cycle. 
+
+Let's first inspect these columns and get a list of their filer IDs to see the election year they have listed. 
+
+```{r}
+#| label: getting-list-of-ids-for-uneven-year-candidates
+
+uneven_candidates <- ballot_data_house_simplified |>
+  filter(election_year %% 2 !=0 ) |>
+  pull(filer_ident)
+
+ballot_data_house_simplified |>
+  filter(filer_ident %in% uneven_candidates, election_year %% 2 != 0)
+```
+
+Let's inspect these rows from `ballot_data_house` to see what election cycle we should round them to based on `election_dt`.
+
+```{r}
+#| label: inspecting-ballot-data-house-for-uneven-year-candidates
+
+ballot_data_house |>
+  filter(year(election_dt) %% 2 != 0, filer_ident %in% uneven_candidates)
+```
+
+How we will mutate the above rows:
+
+- For Melissa Noriega in 2019, the respective `election_dt` value is `2019-03-05`, which falls within the **2020** election cycle. 
+- For Freddie A. Rangel in 2019, the respective `election_dt` value is `2019-03-12`, which also falls within the **2020** election cycle. 
+- For John C. Wray in 2021, the respective `election_dt` value is `2021-09-28`, which falls within the **2022** election cycle. 
+
+Let's now mutate these rows in `ballot_data_house_simplified` to avoid joining errors when we use it to filter the cover sheet. 
+
+```{r}
+#| label: fixing-uneven-year-columns-in_ballot_data_house_simplified
+
+ballot_data_house_simplified <- ballot_data_house_simplified |>
+  mutate(
+    election_year = case_when(
+      election_year == 2019 ~ 2020,
+      election_year == 2021 ~ 2022,
+      .default = election_year
+    )
+  ) 
+
+# ensuring we have even election_year now.
+
+ballot_data_house_simplified |>
+  count(election_year, sort=T)
 ```
 
 
