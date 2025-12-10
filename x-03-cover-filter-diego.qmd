@@ -288,7 +288,7 @@ Now let's export this final version of `cover_house_copy` to be used in the anal
 ```{r}
 #| label: exporting-cover_house_copy
 
-cover_house_copy |> write_rds("data-processed/house-cover-3")
+cover_house_copy |> write_rds("data-processed/house-cover-3.rds")
 ```
 
 
@@ -317,6 +317,7 @@ spacs_raw <- read_csv("data-cfs/spacs.csv")
 spacs_raw |> glimpse()
 ```
 
+
 Using `ballot_house_simp`, let's filter `spacs_raw` to get only SPACs that support or assist a candidate that appears in its distinct list of `filer_ident`s. 
 
 ```{r}
@@ -337,6 +338,16 @@ spacs <- spacs_raw |>
 spacs |> glimpse()
 ```
 
+```{r}
+spacs |> count(candidateFilerIdent, sort=T)
+```
+
+
+```{r}
+spacs |> filter(candidateFilerIdent == '00082292')
+```
+
+
 Let's now join `ballot_house_simp` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
 
 ```{r}
@@ -346,7 +357,7 @@ spacs_for_house <- ballot_house_simp |> inner_join(
   spacs,
   join_by(filer_ident == candidateFilerIdent)
 ) |> 
-  select(-c(spacFilerTypeCd, spacPositionCd, filer_name_clean, seek_office_district)) |>
+  select(-c(spacFilerTypeCd, spacPositionCd, filer_name_full, seek_office_district)) |>
   rename(candidateFilerIdent = filer_ident)
 
 spacs_for_house |> glimpse()
