@@ -5,8 +5,8 @@ author: Diego Torrealba
 
 ## Goals
 
-- Import cleaned `cover.rds` and `ballot-data-house-simplified.rds`
-- Filter `cover.rds` for candidates that appear in `ballot-data-house-simplified.rds`
+- Import cleaned `cover.rds` and `ballot-data-house-election-cycle-distinct.rds`
+- Filter `cover.rds` for candidates that appear in `ballot-data-house-election-cycle-distinct.rds`
 - Create tables for candidates, their associated SPAC if applicable, and their total amounts
 
 ## Import libraries
@@ -25,7 +25,7 @@ library(tidyverse)
 #| label: import-datasets
 
 cover <- read_rds("data-processed/cover.rds")
-ballot_house <- read_rds("data-processed/ballot-data-house-simplified.rds")
+ballot_house_simp <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 ```
 
 Let's inspect both tables.
@@ -36,12 +36,12 @@ Let's inspect both tables.
 cover |> glimpse()
 ```
 
-Now `ballot_house`
+Now `ballot_house_simp`
 
 ```{r}
-#| label: glimpse-ballot_house
+#| label: glimpse-ballot_house_simp
 
-ballot_house |> glimpse()
+ballot_house_simp |> glimpse()
 ```
 
 ## Filling `NA` monetary amounts
@@ -104,13 +104,13 @@ cover <- cover |> left_join(
 cover |> glimpse()
 ```
 
-With the `election_cycle` in `cover`, we can now filter for House candidates if both `filer_ident` and `year` in `ballot_house` match `filerIdent` and `election_cycle` in `cover` by inner joining on the condition. 
+With the `election_cycle` in `cover`, we can now filter for House candidates if both `filer_ident` and `year` in `ballot_house_simp` match `filerIdent` and `election_cycle` in `cover` by inner joining on the condition. 
 
 ```{r}
 #| label: filtering-cover-for-house-cands
 
 cover_house <- cover |> inner_join(
-  ballot_house,
+  ballot_house_simp,
   join_by(
     filerIdent == filer_ident,
     election_cycle == election_year
@@ -120,6 +120,63 @@ cover_house <- cover |> inner_join(
 
 cover_house |> glimpse()
 ```
+
+Let me see the number of `NA` values in each column of `cover_house`.
+
+```{r}
+#| label: counting-NAs-in-cover_house
+
+cover_house_na_counts <- cover_house |>
+  summarize(across(everything(), ~sum(is.na(.))))
+
+cover_house_na_counts |> glimpse()
+```
+
+We want to know at least the `election_type_cd` so we can match it to the according ballot record for a candidate in a given year (where one candidate can run for a primary, general and runoff election in a single year), so let's see if there's a way we can fix the NA values for `election_type_cd`.
+
+```{r}
+#| label: filling-election_type_cd
+
+cover_house |>
+  filter(is.na(electionTypeCd) == T) 
+```
+
+Before we export the data, I want to grab a couple useful columns from `data-processed/ballot-data-house.rds`, like the person's party for a given race, whether they ran unopposed, and the election name. 
+
+```{r}
+#| label: using-full-ballot-data-to-get-info-cols
+
+ballot_data <- read_rds('data-processed/ballot-data-house.rds')
+```
+
+Let's glimpse all the columns in `ballot_data`:
+
+```{r}
+#| label: glimpse-ballot_data
+
+ballot_data |> glimpse()
+```
+
+
+From this, let's create an `election_dt_yr` column and grab the only columns we're interested in adding to answer our analysis questions.
+
+```{r}
+#| label: selecting-cols-for-ballot_data
+
+ballot_data <- ballot_data |> 
+   mutate(election_dt_yr = year(election_dt)) |>
+   mutate(
+    election_dt_yr = case_when(
+      election_dt_yr == 2019 ~ 2020,
+      election_dt_yr == 2021 ~ 2022,
+      .default = election_dt_yr
+    )
+  ) |>
+  select(election_name, election_type_cd, election_dt_yr, filer_ident, political_party_cd, political_party_other_descr, unopposed_flag) 
+
+ballot_data |> glimpse()
+```
+Now let's join
 
 With `cover` now filtered for Texas House candidates who have run between 2016-2024, let's export this version of `cover` into `data-processed`. 
 
@@ -154,12 +211,12 @@ spacs_raw <- read_csv("data-cfs/spacs.csv")
 spacs_raw |> glimpse()
 ```
 
-Using `ballot_house`, let's filter `spacs_raw` to get only SPACs that support or assist a candidate that appears in its distinct list of `filer_ident`s. 
+Using `ballot_house_simp`, let's filter `spacs_raw` to get only SPACs that support or assist a candidate that appears in its distinct list of `filer_ident`s. 
 
 ```{r}
 #| label: filtering-and-selecting-spacs_raw
 
-house_ids <- ballot_house |> distinct(filer_ident) |> pull(filer_ident)
+house_ids <- ballot_house_simp |> distinct(filer_ident) |> pull(filer_ident)
 
 spacs <- spacs_raw |>
   filter(
@@ -174,12 +231,12 @@ spacs <- spacs_raw |>
 spacs |> glimpse()
 ```
 
-Let's now join `ballot_house` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
+Let's now join `ballot_house_simp` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
 
 ```{r}
-#| label: joining-ballot_house-with-spacs
+#| label: joining-ballot_house_simp-with-spacs
 
-spacs_for_house <- ballot_house |> inner_join(
+spacs_for_house <- ballot_house_simp |> inner_join(
   spacs,
   join_by(filer_ident == candidateFilerIdent)
 ) |> 

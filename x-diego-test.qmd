@@ -1,0 +1,17 @@
+---
+title: "x-diego-test"
+author: "Diego Torrealba"
+---
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+house_cands <- read_rds("data-processed/house-cover-2.rds")
+```
+
+```{r}
+house_cands |> glimpse()
+```
+

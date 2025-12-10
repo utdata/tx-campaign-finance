@@ -189,55 +189,7 @@ ballot_data_house_simplified |>
   filter()
 ```
 
-This shows that we should have 1035 rows in the end of our filtering, with each row corresponding to a year a candidate had run for Texas House. 
-
-Let's standardize the names of House candidates so that when we group, it collects all the related rows. 
-
-```{r}
-#| label: standardizing-house-cand-names-in-ballot_data_house_simplified
-#| message: FALSE
-
-ballot_data_house_simplified <- ballot_data_house_simplified |> 
-  distinct(election_year, filer_ident, filer_name_full, seek_office_district) |>
-  arrange(desc(election_year)) 
-
-# testing distinct discrepancies
-print(ballot_data_house_simplified |> nrow())
-
-filerIdent_and_name <- ballot_data_house_simplified |>
-  select(filer_ident, filer_name_full)
-
-filerIdent_and_name <- filerIdent_and_name |> 
-  group_by(filer_ident) |>
-  slice_head(n=1) |>
-  rename(filer_name_clean = filer_name_full)
-
-ballot_data_house_simplified <- ballot_data_house_simplified |> left_join(
-  filerIdent_and_name)
-
-ballot_data_house_simplified <- ballot_data_house_simplified |> 
-  select(-filer_name_full) |> 
-  relocate(filer_name_clean, .after = filer_ident) |> 
-  arrange(election_year)
-
-ballot_data_house_simplified |> glimpse()
-```
-
-To ensure we're getting one row for candidate per year they ran for Texas House, let's distinct the four columns of `ballot_data_house_simplified`.
-
-```{r}
-#| label: data_house_simplifieddistinct-ballot_
-
-# ensuring that we have the result we want
-ballot_data_house_simplified |>
-  count(election_year, filer_ident, name = 'count') |>
-  arrange(desc(count)) |>
-  head(10)
-
-ballot_data_house_simplified |> nrow()
-```
-
-Now, before we export, let's fix the fact that some rows have an `election_year` value that will not match to our joining logic when we join `ballot_data_house_simplified` to the cover sheet data using the election cycle. 
+Now let's fix the fact that some rows have an `election_year` value that will not match to our joining logic when we join `ballot_data_house_simplified` to the cover sheet data using the election cycle. 
 
 Let's first inspect these columns and get a list of their filer IDs to see the election year they have listed. 
 
@@ -287,12 +239,68 @@ ballot_data_house_simplified |>
   count(election_year, sort=T)
 ```
 
+Let's export this version of `ballot_data_house_simplified` so we can have the races that a candidate ran in a particular election cycle. 
+
+```{r}
+#| label: exporting-ballot_data_house_simplified
+
+ballot_data_house_simplified |> write_rds("data-processed/ballot-data-house-simplified.rds")
+```
+
+
+This shows that we should have 1035 rows in the end of our filtering, with each row corresponding to a year a candidate had run for Texas House. 
+
+Let's standardize the names of House candidates so that when we group, it collects all the related rows. 
+
+```{r}
+#| label: standardizing-house-cand-names-in-ballot_data_house_simplified
+#| message: FALSE
+
+ballot_data_house_election_cycle_distinct <- ballot_data_house_simplified |> 
+  distinct(election_year, filer_ident, filer_name_full, seek_office_district) |>
+  arrange(desc(election_year)) 
+
+# testing distinct discrepancies
+print(ballot_data_house_election_cycle_distinct |> nrow())
+
+# filerIdent_and_name <- ballot_data_house_simplified |>
+#   select(filer_ident, filer_name_full)
+# 
+# filerIdent_and_name <- filerIdent_and_name |> 
+#   group_by(filer_ident) |>
+#   slice_head(n=1) |>
+#   rename(filer_name_clean = filer_name_full)
+# 
+# ballot_data_house_simplified <- ballot_data_house_simplified |> left_join(
+#   filerIdent_and_name)
+# 
+# ballot_data_house_simplified <- ballot_data_house_simplified |> 
+#   select(-filer_name_full) |> 
+#   relocate(filer_name_clean, .after = filer_ident) |> 
+#   arrange(election_year)
+
+ballot_data_house_election_cycle_distinct |> glimpse()
+```
+
+Let's make sure that we are only getting one row per candidate per election cycle/election year. 
+
+```{r}
+#| label: data_house_simplifieddistinct-ballot_
+
+# ensuring that we have the result we want
+ballot_data_house_election_cycle_distinct |>
+  count(election_year, filer_ident, name = 'count') |>
+  arrange(desc(count)) |>
+  head(10)
+
+ballot_data_house_election_cycle_distinct |> nrow()
+```
 
 Finally, let's also export this simplified Texas House ballot data into an `.rds` file in `ballot_data_processed` to be used in other notebooks. 
 
 ```{r}
 #| label: exporting-ballot_data_house_simplified
 
-ballot_data_house_simplified |> write_rds("data-processed/ballot-data-house-simplified.rds")
+ballot_data_house_election_cycle_distinct |> write_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 ```
 
