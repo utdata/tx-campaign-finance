@@ -256,6 +256,9 @@ ballot_data <- ballot_data |>
     election_year,
     filer_ident,
     unopposed_flag
+  ) |>
+  mutate(
+    election_type_cd_ballot = election_type_cd
   )
 
 cover_house_copy <- cover_house_copy |> 
@@ -274,11 +277,18 @@ cover_house_copy <- cover_house_copy |> left_join(
     election_cycle == election_year,
     filerIdent == filer_ident,
     electionTypeCd == election_type_cd
-  ),
-  suffix = c("", "_ballot")
-) 
+  )
+) |> relocate(any_of(c('filer_name_full', 'election_name', 'election_dt', 'election_type_cd_ballot', 'unopposed_flag')), .after = filerName)
 
 cover_house_copy |> glimpse()
+```
+
+Now let's export this final version of `cover_house_copy` to be used in the analysis!
+
+```{r}
+#| label: exporting-cover_house_copy
+
+cover_house_copy |> write_rds("data-processed/house-cover-3")
 ```
 
 
