@@ -219,7 +219,7 @@ With `cover` now filtered for Texas House candidates who have run between 2016-2
 ```{r}
 #| label: exporting-cover-with-house-filter-applied
 
-cover_house |> write_rds("data-processed/house-cover-2.rds")
+cover_house |> write_rds("data-processed/house-cover.rds")
 ```
 
 Before moving on to SPACs, however, I also want to create a version of the cover sheet trying to include the columns that would drop a few rows. This will be used if we determine that the number of rows dropped are not statitically significant to the results we find from this version of the cover data. 
@@ -309,7 +309,7 @@ Now let's export this final version of `cover_house_copy` to be used in the anal
 ```{r}
 #| label: exporting-cover_house_copy
 
-cover_house_copy |> write_rds("data-processed/house-cover-3.rds")
+cover_house_copy |> write_rds("data-processed/house-cover-2.rds")
 ```
 
 
@@ -377,7 +377,7 @@ spacs_for_house <- ballot_house_simp |> inner_join(
   spacs,
   join_by(filer_ident == candidateFilerIdent)
 ) |> 
-  select(-c(spacFilerTypeCd, spacPositionCd, filer_name_full, seek_office_district)) |>
+  select(-c(spacFilerTypeCd, spacPositionCd)) |>
   rename(candidateFilerIdent = filer_ident)
 
 spacs_for_house |> glimpse()
@@ -407,4 +407,6 @@ Let's write this as an rds file to be used for analysis as well.
 
 cover_spacs |> write_rds('data-processed/house-spacs-cover.rds')
 ```
+
+## Combining `cover_house` and `cover_spacs`
 

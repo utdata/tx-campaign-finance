@@ -17,7 +17,7 @@ library(scales)
 
 ```{r}
 #| label: import-data
-house_cover <- read_rds("data-processed/house-cover-2.rds")
+house_cover <- read_rds("data-processed/house-cover.rds")
 ```
 
 ```{r}
@@ -261,7 +261,7 @@ Let's visualize these now.
 ```{r}
 ggplot(top_5_spending_districts, 
        aes(
-         x = fct_reorder(seek_office_district, desc(total_spending)),
+         x = fct_reorder(seek_office_district, total_spending),
          y = total_spending,
          fill = seek_office_district
        )) +
@@ -303,7 +303,7 @@ ggplot(most_exp_districts_per_cycle,
        )) +
   geom_col() + 
   labs(
-    title = "Most Expensive District\nPer Cycle",
+    title = "Most Expensive District Per Cycle",
     x = "Election Cycle",
     y = "Total Spent",
     fill = "District"
@@ -312,7 +312,13 @@ ggplot(most_exp_districts_per_cycle,
   theme_minimal()
 ```
 
-### Which party is spending more per candidate year over year?
+### Which party is spending more per candidate during each election cycle?
+
+- Do median and average spending for candidate for each election cycle. 
+
 ### Which candidate has spent the most/least in each election cycle?
 ### Which candidate has spent the most/least in their career in the Texas House?
 ### How does the median cost of an election compare to the number of candidates running in a single year?
+### Competitive Races - Correlation between competitive races and how much money is being spent
+
+- Get competitive races from Isabella Zeff's analysis. 
