@@ -203,7 +203,7 @@ cover_house <- cover_house |> left_join(
     election_cycle == election_year,
     filerIdent == filer_ident
   )
-) |> relocate(any_of(c('political_party_cd', 'political_party_other_descr')), .after=seek_office_district)
+) |> relocate(any_of(c('filer_name_full','political_party_cd', 'political_party_other_descr')), .after=seek_office_district)
 
 ```
 
@@ -222,16 +222,14 @@ With `cover` now filtered for Texas House candidates who have run between 2016-2
 cover_house |> write_rds("data-processed/house-cover-2.rds")
 ```
 
-
 Before moving on to SPACs, however, I also want to create a version of the cover sheet trying to include the columns that would drop a few rows. This will be used if we determine that the number of rows dropped are not statitically significant to the results we find from this version of the cover data. 
 
 As of right now, `cover_house` has:
 
-- 488 missing `electionDt` columns;
-- 445 missing `electionTypeCd` columns
+- 1192 missing `electionDt` columns;
+- 1105 missing `electionTypeCd` columns
 
 Since `electionTypeCd` has fewer missing columns than `electionDt`, let's try to use that column to join `cover_house_copy` with `ballot_data. 
-
 
 
 ```{r}
@@ -260,7 +258,9 @@ ballot_data <- ballot_data |>
   mutate(
     election_type_cd_ballot = election_type_cd
   )
+```
 
+```{r}
 cover_house_copy <- cover_house_copy |> 
   rename(electionDtOld = electionDt) |> 
   filter(is.na(electionTypeCd) == FALSE) 
@@ -280,8 +280,29 @@ cover_house_copy <- cover_house_copy |> left_join(
   )
 ) |> relocate(any_of(c('filer_name_full', 'election_name', 'election_dt', 'election_type_cd_ballot', 'unopposed_flag')), .after = filerName)
 
+```
+
+```{r}
+#| label: collapsing-election_type_cd_ballot-and-electionTypeCd
+
+cover_house_copy <- cover_house_copy |>
+  mutate(
+    election_type_cd = case_when(
+      is.na(election_type_cd_ballot) == TRUE & is.na(electionTypeCd) == FALSE ~ electionTypeCd,
+      is.na(election_type_cd_ballot) == FALSE & is.na(electionTypeCd) == TRUE ~ election_type_cd_ballot,
+      .default = election_type_cd_ballot
+    )
+  ) |>
+  relocate('election_type_cd', .after = 'election_dt') |>
+  select(-'electionTypeCd', -'election_type_cd_ballot')
+
 cover_house_copy |> glimpse()
 ```
+
+```{r}
+cover_house_copy |> count(election_type_cd, sort=T)
+```
+
 
 Now let's export this final version of `cover_house_copy` to be used in the analysis!
 
@@ -344,9 +365,8 @@ spacs |> count(candidateFilerIdent, sort=T)
 
 
 ```{r}
-spacs |> filter(candidateFilerIdent == '00082292')
+spacs |> filter(candidateFilerIdent == '00082292' | candidateFilerIdent == '00021186')
 ```
-
 
 Let's now join `ballot_house_simp` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
 

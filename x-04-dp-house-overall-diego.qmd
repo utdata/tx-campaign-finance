@@ -1,0 +1,156 @@
+---
+title: "x-04-dp-house-overall-diego"
+author: "Diego Torrealba"
+---
+
+## Load libraries and import data
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(plotly)
+library(scales)
+```
+
+
+```{r}
+#| label: import-data
+house_cover <- read_rds("data-processed/house-cover-2.rds")
+```
+
+
+```{r}
+#| label: look-at-house_cover
+house_cover |> glimpse()
+```
+## Looking at report codes
+
+```{r}
+#| label: checking-report-codes
+
+house_cover |> count(reportTypeCd1, reportTypeCd2, sort=T)
+```
+
+# Filter for `SEMIJAN`, `SEMIJUL`, `E30DAYBEF`, `E08DAYBEF`, `FINAL`, `RUNOFF`, `A15DAYAFT` 
+
+## Looking at total spending for the House
+
+```{r}
+#| label: total-house-spending
+
+total_house_spending <- house_cover |> 
+  group_by(election_cycle) |>
+  summarize(total_spending = sum(totalExpendAmount)) |>
+  arrange(election_cycle)
+
+total_house_spending |> glimpse()
+```
+
+```{r}
+#| label: total-spending-house-bar-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+bar_chart <- plot_ly(
+  data = total_house_spending, 
+  x = ~election_cycle,
+  y = ~total_spending, 
+  type = 'bar'
+) |>
+  layout(
+    title = 'Total House Spending Over Elections',
+    xaxis = list(title = 'Election Year'),
+    yaxis = list(title = 'Total Spending (in dollars)'),
+    hovermode = 'x unified'
+  ) 
+
+bar_chart
+
+```
+
+## Spending by party
+
+A look at the number of candidates and their spending by party, each year. 
+
+### Number of candidates
+
+```{r}
+#| label: cand-represen-party-year
+#| include: false
+
+party_year_data <- house_cover |>
+  group_by(election_cycle, political_party_cd, political_party_other_descr) |>
+  summarize(candidate_count = n(),  .groups = "drop") |>
+  mutate(
+    political_party_cd = if_else(political_party_cd == 'OTHER', political_party_other_descr, political_party_cd)
+  ) |>
+  select(-political_party_other_descr)
+```
+
+```{r}
+#| label: cand-representation-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+party_colors = c("DEM" = "deepskyblue3",
+                 "REP" = "red3",
+                 "LIB" = "gold2",
+                 "GRN" =  "green3",
+                 "IND" = 'purple3',
+                 "W-I" = "pink2")
+
+ggplot(party_year_data, aes(x = factor(election_cycle), y = candidate_count, fill = political_party_cd)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values = party_colors) + 
+  labs(
+    title = "Candidate Representation by Party and Year",
+    x = "Election Year",
+    y = 'Number of Candidates',
+    fill = "Party"
+  ) + 
+  theme_minimal()
+```
+
+### Expenditures
+
+```{r}
+#| label: total-expend-election-party
+#| include: false
+
+house_party <- house_cover |>
+  group_by(election_cycle, political_party_cd, political_party_other_descr) |>
+  summarize(total_expend = sum(totalExpendAmount)) |>
+  mutate(
+    political_party_cd = if_else(political_party_cd == 'OTHER', political_party_other_descr, political_party_cd)
+  ) |>
+  select(-political_party_other_descr)
+
+house_party |> glimpse()
+```
+
+```{r}
+#| label: parting-spending-trends-chart
+#| echo: false
+#| message: false
+#| warning: false
+
+ggplot(house_party, aes(x = election_cycle, y=total_expend, group = political_party_cd, color = political_party_cd)) + 
+  geom_line(size = 1) + # Line size
+  geom_point(size =2 ) + # Point size
+  labs(
+    title = "Total Expenditures by Election for Each Party",
+    x = "Election",
+    y = "Total Money Spent") +
+  scale_y_continuous(labels = scales::dollar) + # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + # x-axis labels
+  scale_color_manual(values = party_colors) + # Customize party colors
+  theme_minimal()+
+  theme(axis.text.x = element_text(angle = 45, hjust =1), # Rotate x-axis labels
+        legend.position = "right")
+```
+

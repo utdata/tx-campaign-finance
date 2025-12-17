@@ -1,0 +1,5 @@
+"election_name","election_type_cd","election_dt","filer_ident","filer_type_cd","seek_office_name","seek_office_cd","seek_office_place","seek_office_district","seek_office_county_cd","political_party_cd","political_party_other_descr","unopposed_flag","filer_name_last","filer_name_first","ballot_name_last","ballot_name_first"
+"Special Runoff Election House District 125","RUNOFF","2019-03-12","00083325","COH","State Representative","STATEREP",,"125",,"DEM",,"N","Lopez","Raynaldo T. ","Lopez","Raynaldo"
+"Special Runoff Election House District 145","RUNOFF","2019-03-05","00083199","COH","State Representative","STATEREP",,"145",,"DEM",,"N","Morales","Christina","Morales","Christina"
+"Special Runoff Election House District 145","RUNOFF","2019-03-05","00057417","COH","State Representative","STATEREP",,"145",,"DEM",,"N","Noriega","Melissa ","Noriega","Melissa"
+"Special Runoff Election House District 125","RUNOFF","2019-03-12","00083329","COH","State Representative","STATEREP",,"125",,"REP",,"N","Rangel","Freddie A. ","Rangel","Freddie"
