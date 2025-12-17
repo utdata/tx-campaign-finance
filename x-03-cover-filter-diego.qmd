@@ -410,3 +410,55 @@ cover_spacs |> write_rds('data-processed/house-spacs-cover.rds')
 
 ## Combining `cover_house` and `cover_spacs`
 
+Finally, let's create a table that has the relevant columns from `cover_house` and `cover_spacs` that will allow us to find totals from candidates and their respective SPAC(s). 
+
+Let's first select the columns we want from both tables. 
+
+```{r}
+#| label: selecting-cols-from-cover-COH-and_SPAC
+
+cover_house_selected <- cover_house |> select(
+  formTypeCd:reportTypeCd10,
+  dueDt:electionTypeDescr,
+  timelyCorrectionFlag,
+  filerPersentTypeCd,
+) 
+
+cover_house_selected |> glimpse()
+
+cover_spacs_selected <- cover_spacs |> select(
+  formTypeCd:reportTypeCd10,
+  dueDt: electionTypeDescr,
+  timelyCorrectionFlag,
+  filerPersentTypeCd:filerNameOrganization
+)
+
+cover_spacs_selected |> glimpse()
+```
+
+Let's confirm which columns are different between `cover_house_selected` and `cover_spacs_selected`.
+
+```{r}
+setdiff(cover_house_selected |> names(), cover_spacs_selected |> names())
+```
+Now let's combine these two tables that have been selected. 
+
+```{r}
+#| label: combining-house-COH-and-SPACS-data
+
+cover_combined <- bind_rows(cover_house_selected, cover_spacs_selected) |> 
+  relocate(
+    any_of(c("filerPersentTypeCd","filer_name_full","candidateFilerIdent", "spacFilerName", "spacCommitteeStatusCd", "filerNameOrganization")), .after = filerTypeCd
+    )
+
+cover_combined |> glimpse()
+```
+
+Now let's write the combined table to an RDS file. 
+
+```{r}
+#| label: writing-cover_combined-to-rds
+
+cover_combined |> write_rds("data-processed/cover-combined.rds")
+```
+
