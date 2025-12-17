@@ -15,28 +15,46 @@ library(plotly)
 library(scales)
 ```
 
-
 ```{r}
 #| label: import-data
 house_cover <- read_rds("data-processed/house-cover-2.rds")
 ```
 
-
 ```{r}
 #| label: look-at-house_cover
 house_cover |> glimpse()
 ```
-## Looking at report codes
+
+## Looking at report codes and filtering for ones we want
+
+Let's look at the report codes used in the `reportTypeCd#` columns.
 
 ```{r}
 #| label: checking-report-codes
 
-house_cover |> count(reportTypeCd1, reportTypeCd2, sort=T)
+house_cover |> count(reportTypeCd1, reportTypeCd2, reportTypeCd3, reportTypeCd4, sort=T)
 ```
 
-# Filter for `SEMIJAN`, `SEMIJUL`, `E30DAYBEF`, `E08DAYBEF`, `FINAL`, `RUNOFF`, `A15DAYAFT` 
+Let's now create a list of the report types we want, and filter for rows in the cover sheet that have these values in their `reportTypeCd#` columns.
+
+```{r}
+#| label: filtering-for-desired-reportTypeCds
+
+report_codes <- c('SEMIJAN', 'SEMIJUL', 'E30DAYBEF', 'E08DAYBEF', 'FINAL', 'RUNOFF', 'A15DAYAFT')
+
+house_cover <- house_cover |>
+  filter(
+    if_all(starts_with("reportTypeCd"), ~ .x %in% report_codes | is.na(.x))
+  ) 
+
+house_cover |> count(reportTypeCd1, reportTypeCd2, reportTypeCd3, reportTypeCd4, sort=T)
+```
+
+Now we are ready to start analyzing.
 
 ## Looking at total spending for the House
+
+**NOTE**: As of Dec. 16, these are totals without the joined SPAC data. This will be combined as soon as other bugs (i.e., representatives having multiple SPACs) are fixed.
 
 ```{r}
 #| label: total-house-spending
@@ -74,7 +92,7 @@ bar_chart
 
 ## Spending by party
 
-A look at the number of candidates and their spending by party, each year. 
+A look at the number of candidates and their spending by party, each year.
 
 ### Number of candidates
 
@@ -154,3 +172,147 @@ ggplot(house_party, aes(x = election_cycle, y=total_expend, group = political_pa
         legend.position = "right")
 ```
 
+## Additional questions
+
+Additional questions we can answer are:
+
+-   [Which districts are the most expensive?](#which-districts-are-the-most-expensive)
+-   [Which party is spending more per candidate year over year?](#which-party-is-spending-more-per-candidate-year-over-year)
+-   [Which candidate has spent the most/least in each election cycle?](#which-candidate-has-spent-the-mostleast-in-each-election-cycle)
+- [Which candidate has spent the most/least in their career as House representatives?](#which-candidate-has-spent-the-mostleast-in-their-career-in-the-texas-house)
+-   [How does the median cost of an election compare to the number of candidates running in a single year?](#how-does-the-median-cost-of-an-election-compare-to-the-number-of-candidates-running-in-a-single-year)
+
+### Which districts are the most expensive?
+
+We can actually first see the top-five districts that are the most sought after by House candidates. 
+
+```{r}
+top_5_sought_districts <- house_cover |> 
+  group_by(seek_office_district) |>
+  summarize(total_candidates = n(), .groups = "drop") |>
+  arrange(desc(total_candidates)) |>
+  head(5)
+
+top_5_sought_districts 
+  
+```
+
+We can also see the least sought-after districts by House candidates. 
+
+```{r}
+bottom_5_sought_districts <- house_cover |> 
+  group_by(seek_office_district) |>
+  summarize(total_candidates = n(), .groups = "drop") |>
+  arrange(total_candidates) |>
+  head(5)
+
+bottom_5_sought_districts
+```
+
+Now, let's see which districts candidates are spending the most for. 
+
+```{r}
+
+top_5_spending_districts <- house_cover |>
+  group_by(seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |>
+  arrange(desc(total_spending)) |>
+  head(5)
+
+top_5_spending_districts
+```
+
+```{r}
+bottom_5_spending_districts <- house_cover |>
+  group_by(seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |>
+  arrange(total_spending) |>
+  head(5)
+
+bottom_5_spending_districts
+```
+
+Let's also see which district spent the most in each election cycle.
+
+```{r}
+most_exp_districts_per_cycle <- house_cover |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |> 
+  slice_max(total_spending) |>
+  arrange(election_cycle)
+
+most_exp_districts_per_cycle
+```
+
+Similarly, we can also get the districts in each election cycle that had the least amount of money spent on them by candidates. 
+
+```{r}
+house_cover |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |> 
+  slice_min(total_spending) |>
+  arrange(election_cycle)
+```
+
+There are many districts in a given election cycle because many districts can have a tie for least spending by candidates (because they're $0). 
+
+Let's visualize these now. 
+
+```{r}
+ggplot(top_5_spending_districts, 
+       aes(
+         x = fct_reorder(seek_office_district, desc(total_spending)),
+         y = total_spending,
+         fill = seek_office_district
+       )) +
+  geom_col() +
+  labs(
+    title = "Texas House Districts Candidates\nSpent the Most On",
+    x = "District",
+    y = "Total spent by candidates"
+  ) +
+  scale_y_continuous(labels = scales::dollar) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+```{r}
+ggplot(bottom_5_spending_districts, 
+       aes(
+         x = fct_reorder(seek_office_district, total_spending),
+         y = total_spending,
+         fill = seek_office_district
+       )) +
+  geom_col() +
+  labs(
+    title = "Texas House Districts Candidates\nSpent the Least On",
+    x = "District",
+    y = "Total spent by candidates"
+  ) +
+  scale_y_continuous(labels = scales::dollar) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+```{r}
+ggplot(most_exp_districts_per_cycle,
+       aes(
+         x = factor(election_cycle),
+         y = total_spending,
+         fill = seek_office_district
+       )) +
+  geom_col() + 
+  labs(
+    title = "Most Expensive District\nPer Cycle",
+    x = "Election Cycle",
+    y = "Total Spent",
+    fill = "District"
+  ) + 
+  scale_y_continuous(labels = scales::dollar) +
+  theme_minimal()
+```
+
+### Which party is spending more per candidate year over year?
+### Which candidate has spent the most/least in each election cycle?
+### Which candidate has spent the most/least in their career in the Texas House?
+### How does the median cost of an election compare to the number of candidates running in a single year?
