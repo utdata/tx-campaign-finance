@@ -25,7 +25,6 @@ library(tidyverse)
 #| label: import-datasets
 
 cover_raw <- read_rds("data-processed/cover.rds")
-ballot_house_simp <- read_rds("data-processed/ballot-data-house-simplified.rds")
 ballot_house_election_cycle_distinct <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 ```
 
@@ -37,13 +36,7 @@ Let's inspect the tables.
 cover_raw |> glimpse()
 ```
 
-Now `ballot_house_simp`
-
-```{r}
-#| label: glimpse-ballot_house_simp
-
-ballot_house_simp |> glimpse()
-```
+Now `ballot_house_election_cycle_distinct`:
 
 ```{r}
 #| label: glimpse-ballot_house_election_cycle_distinct
@@ -181,19 +174,20 @@ cover_post2016 |> glimpse()
 
 This means that 123,875 rows of the cover data consist of data for 2016 and after. That is 32.82% of the cover data. 
 
-With the `election_cycle` in `cover_post2016`, we can now filter for House candidates if both `filer_ident` and `year` in `ballot_house_simp` match `filerIdent` and `election_cycle` in `cover` by inner joining on the condition. 
+With the `election_cycle` in `cover_post2016`, we can now filter for House candidates if both `filer_ident` and `election_year` in `ballot_house_election_cycle_distinct` match `filerIdent` and `election_cycle` in `cover_post2016` by inner joining on the condition. 
 
 ```{r}
 #| label: filtering-cover-for-house-cands
 
-cover_house <- cover |> inner_join(
-  ballot_house_simp,
+cover_house <- cover_post2016 |> inner_join(
+  ballot_house_election_cycle_distinct,
   join_by(
     filerIdent == filer_ident,
     election_cycle == election_year
   )
 ) |> 
-  relocate(any_of(c('filer_name_clean', 'seek_office_district')), .after=filerName)
+  relocate(any_of(c('filer_name_full', 'seek_office_district', 'political_party_cd')), .after=filerName) |>
+  select (-c(politicalPartyCd, politicalPartyOtherDescr)) # get rid of existing cover party columns that are inconsistent. 
 
 cover_house |> glimpse()
 ```
@@ -209,89 +203,7 @@ cover_house_na_counts <- cover_house |>
 cover_house_na_counts |> glimpse()
 ```
 
-<!-- We want to know at least the `election_type_cd` so we can match it to the according ballot record for a candidate in a given year (where one candidate can run for a primary, general and runoff election in a single year), so let's see if there's a way we can fix the NA values for `election_type_cd`. -->
-
-<!-- ```{r} -->
-<!-- #| label: filling-election_type_cd -->
-
-<!-- cover_house |> -->
-<!--   filter(is.na(electionTypeCd) == T)  -->
-<!-- ``` -->
-
-Before we export the data, I want to grab a couple useful columns from `data-processed/ballot-data-house-simplified.rds`, like the person's party for a given race, whether they ran unopposed, and the election name. 
-
-```{r}
-#| label: using-full-ballot-data-to-get-info-cols
-
-ballot_data <- read_rds("data-processed/ballot-data-house-simplified.rds")
-```
-
-Let's glimpse all the columns in `ballot_data`:
-
-```{r}
-#| label: glimpse-ballot_data
-
-ballot_data |> glimpse()
-```
-
-<!-- From this version of the ballot data, I am taking whether a candidate is the incumbent for an election cycle as well as the party they're running for.  -->
-
-<!-- ```{r} -->
-<!-- ballot_data |>  -->
-<!--   group_by(filer_ident, election_year) |> -->
-<!--   filter(!all(unopposed_flag == 'Y',  na.rm = TRUE), !all(unopposed_flag=="N")) |> -->
-<!--   ungroup() |> arrange(filer_ident, unopposed_flag) -->
-<!-- ``` -->
-
-For now, the only data I will also get from this table is the political party, as using other columns would need to rely on columns from the cover sheet that will result in us losing data. 
-
-Before doing that, however, let me drop the existing political party columns in `cover_house`.
-
-```{r}
-#| label: dropping-old-political-party-cols-in-cover_house
-
-cover_house <- cover_house |> select(
-  -politicalPartyCd,
-  -politicalPartyOtherDescr
-)
-```
-
-
-I also need to fix a input incosistency in the `political_party_other_descr` column before joining to make it work, since it marks down `"IND"` and `"Independent"`. 
-
-Now let's join
-
-```{r}
-#| label: distincting-ballot_data-and-joining-informational-columns-to-house-cover
-
-ballot_data <- ballot_data |> mutate(
-  political_party_other_descr = case_when(
-    political_party_other_descr == 'Independent' ~ 'IND',
-    political_party_other_descr == 'Write-in' ~ 'W-I',
-    .default = political_party_other_descr
-  )
-) 
-
-ballot_data_dist <- ballot_data |> distinct(election_year, filer_ident, political_party_cd, political_party_other_descr) 
-
-cover_house <- cover_house |> left_join(
-  ballot_data_dist,
-  join_by(
-    election_cycle == election_year,
-    filerIdent == filer_ident
-  )
-) |> relocate(any_of(c('filer_name_full','political_party_cd', 'political_party_other_descr')), .after=seek_office_district)
-
-```
-
-
-```{r}
-#| label: glimpse-new-cover_house
-
-cover_house |> glimpse()
-```
-
-With `cover` now filtered for Texas House candidates who have run between 2016-2024, let's export this version of `cover` into `data-processed`. 
+With `cover_house` now filtered for Texas House candidates who have run between 2016-2024, let's export this version of `cover_house` into `data-processed`. 
 
 ```{r}
 #| label: exporting-cover-with-house-filter-applied
@@ -299,95 +211,97 @@ With `cover` now filtered for Texas House candidates who have run between 2016-2
 cover_house |> write_rds("data-processed/house-cover.rds")
 ```
 
-Before moving on to SPACs, however, I also want to create a version of the cover sheet trying to include the columns that would drop a few rows. This will be used if we determine that the number of rows dropped are not statitically significant to the results we find from this version of the cover data. 
 
-As of right now, `cover_house` has:
+NOTE: This section was for my attempt to make a version of `house_cover` that has election type information (e.g., primary, general, runoff, etc.), but ran into some trouble since it's not filled in for all the rows of the cover data, nor did I have a way of designing an election type if the row's value for `electionTypeCd` was NA. I am commenting this out for now, but if we want to revisit, it will be here. 
 
-- 1192 missing `electionDt` columns;
-- 1105 missing `electionTypeCd` columns
+<!-- Before moving on to SPACs, however, I also want to create a version of the cover sheet trying to include the columns that would drop a few rows. This will be used if we determine that the number of rows dropped are not statitically significant to the results we find from this version of the cover data.  -->
 
-Since `electionTypeCd` has fewer missing columns than `electionDt`, let's try to use that column to join `cover_house_copy` with `ballot_data. 
+<!-- As of right now, `cover_house` has: -->
+
+<!-- - 1192 missing `electionDt` columns; -->
+<!-- - 1105 missing `electionTypeCd` columns -->
+
+<!-- Since `electionTypeCd` has fewer missing columns than `electionDt`, let's try to use that column to join `cover_house_copy` with `ballot_data.  -->
+
+<!-- ```{r} -->
+<!-- cover_house_copy <- cover_house -->
+
+<!-- ballot_data |> count(election_type_cd, sort=T) |> print() -->
+<!-- cover_house_copy |> count(electionTypeCd, sort=T) |> print() -->
+<!-- ``` -->
+
+<!-- As we can see, `ballot_data` has only the values `PRIMARY`, `GENERAL` and `RUNOFF`, while `cover_house_copy` has `PRIMARY`, `GENERAL`, `NA`, `RUNOFF`, `SPECIAL` and `OTHER`.  -->
+
+<!-- Since I do not want to get rid of these columns altogether, I'll rename the existing `electionDt` column from `cover_house_copy`, remove the rows where `electionTypeCd` is `NA`.  -->
+
+<!-- ```{r} -->
+<!-- #| label: renaming-col-in-cover_house_copy-and-filtering-for-election-type -->
+
+<!-- ballot_data <- ballot_data |> -->
+<!--   select( -->
+<!--     election_name, -->
+<!--     election_type_cd, -->
+<!--     election_dt, -->
+<!--     election_year, -->
+<!--     filer_ident, -->
+<!--     unopposed_flag -->
+<!--   ) |> -->
+<!--   mutate( -->
+<!--     election_type_cd_ballot = election_type_cd -->
+<!--   ) -->
+<!-- ``` -->
+
+<!-- ```{r} -->
+<!-- cover_house_copy <- cover_house_copy |>  -->
+<!--   rename(electionDtOld = electionDt) |>  -->
+<!--   filter(is.na(electionTypeCd) == FALSE)  -->
+<!-- ``` -->
+
+<!-- Now let's left join `cover_house_copy` with `ballot_data` and get all the new columns we can use to answer questions.  -->
+
+<!-- ```{r} -->
+<!-- #| label: joining-cover_house_copy-with-ballot-data -->
+
+<!-- cover_house_copy <- cover_house_copy |> left_join( -->
+<!--   ballot_data, -->
+<!--   join_by( -->
+<!--     election_cycle == election_year, -->
+<!--     filerIdent == filer_ident, -->
+<!--     electionTypeCd == election_type_cd -->
+<!--   ) -->
+<!-- ) |> relocate(any_of(c('filer_name_full', 'election_name', 'election_dt', 'election_type_cd_ballot', 'unopposed_flag')), .after = filerName) -->
+
+<!-- ``` -->
+
+<!-- ```{r} -->
+<!-- #| label: collapsing-election_type_cd_ballot-and-electionTypeCd -->
+
+<!-- cover_house_copy <- cover_house_copy |> -->
+<!--   mutate( -->
+<!--     election_type_cd = case_when( -->
+<!--       is.na(election_type_cd_ballot) == TRUE & is.na(electionTypeCd) == FALSE ~ electionTypeCd, -->
+<!--       is.na(election_type_cd_ballot) == FALSE & is.na(electionTypeCd) == TRUE ~ election_type_cd_ballot, -->
+<!--       .default = election_type_cd_ballot -->
+<!--     ) -->
+<!--   ) |> -->
+<!--   relocate('election_type_cd', .after = 'election_dt') |> -->
+<!--   select(-'electionTypeCd', -'election_type_cd_ballot') -->
+
+<!-- cover_house_copy |> glimpse() -->
+<!-- ``` -->
+
+<!-- ```{r} -->
+<!-- cover_house_copy |> count(election_type_cd, sort=T) -->
+<!-- ``` -->
 
 
-```{r}
-cover_house_copy <- cover_house
+<!-- Now let's export this final version of `cover_house_copy` to be used in the analysis! -->
 
-ballot_data |> count(election_type_cd, sort=T) |> print()
-cover_house_copy |> count(electionTypeCd, sort=T) |> print()
-```
+<!-- ```{r} -->
+<!-- #| label: exporting-cover_house_copy -->
 
-As we can see, `ballot_data` has only the values `PRIMARY`, `GENERAL` and `RUNOFF`, while `cover_house_copy` has `PRIMARY`, `GENERAL`, `NA`, `RUNOFF`, `SPECIAL` and `OTHER`. 
-
-Since I do not want to get rid of these columns altogether, I'll rename the existing `electionDt` column from `cover_house_copy`, remove the rows where `electionTypeCd` is `NA`. 
-
-```{r}
-#| label: renaming-col-in-cover_house_copy-and-filtering-for-election-type
-
-ballot_data <- ballot_data |>
-  select(
-    election_name,
-    election_type_cd,
-    election_dt,
-    election_year,
-    filer_ident,
-    unopposed_flag
-  ) |>
-  mutate(
-    election_type_cd_ballot = election_type_cd
-  )
-```
-
-```{r}
-cover_house_copy <- cover_house_copy |> 
-  rename(electionDtOld = electionDt) |> 
-  filter(is.na(electionTypeCd) == FALSE) 
-```
-
-Now let's left join `cover_house_copy` with `ballot_data` and get all the new columns we can use to answer questions. 
-
-```{r}
-#| label: joining-cover_house_copy-with-ballot-data
-
-cover_house_copy <- cover_house_copy |> left_join(
-  ballot_data,
-  join_by(
-    election_cycle == election_year,
-    filerIdent == filer_ident,
-    electionTypeCd == election_type_cd
-  )
-) |> relocate(any_of(c('filer_name_full', 'election_name', 'election_dt', 'election_type_cd_ballot', 'unopposed_flag')), .after = filerName)
-
-```
-
-```{r}
-#| label: collapsing-election_type_cd_ballot-and-electionTypeCd
-
-cover_house_copy <- cover_house_copy |>
-  mutate(
-    election_type_cd = case_when(
-      is.na(election_type_cd_ballot) == TRUE & is.na(electionTypeCd) == FALSE ~ electionTypeCd,
-      is.na(election_type_cd_ballot) == FALSE & is.na(electionTypeCd) == TRUE ~ election_type_cd_ballot,
-      .default = election_type_cd_ballot
-    )
-  ) |>
-  relocate('election_type_cd', .after = 'election_dt') |>
-  select(-'electionTypeCd', -'election_type_cd_ballot')
-
-cover_house_copy |> glimpse()
-```
-
-```{r}
-cover_house_copy |> count(election_type_cd, sort=T)
-```
-
-
-Now let's export this final version of `cover_house_copy` to be used in the analysis!
-
-```{r}
-#| label: exporting-cover_house_copy
-
-cover_house_copy |> write_rds("data-processed/house-cover-2.rds")
-```
+<!-- cover_house_copy |> write_rds("data-processed/house-cover-2.rds") -->
+<!-- ``` -->
 
 
 ## Filtering cover for SPACs related to Texas House candidates
