@@ -24,16 +24,17 @@ library(tidyverse)
 ```{r}
 #| label: import-datasets
 
-cover <- read_rds("data-processed/cover.rds")
-ballot_house_simp <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
+cover_raw <- read_rds("data-processed/cover.rds")
+ballot_house_simp <- read_rds("data-processed/ballot-data-house-simplified.rds")
+ballot_house_election_cycle_distinct <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 ```
 
-Let's inspect both tables.
+Let's inspect the tables.
 
 ```{r}
 #| label: glimpse-cover
 
-cover |> glimpse()
+cover_raw |> glimpse()
 ```
 
 Now `ballot_house_simp`
@@ -44,16 +45,22 @@ Now `ballot_house_simp`
 ballot_house_simp |> glimpse()
 ```
 
+```{r}
+#| label: glimpse-ballot_house_election_cycle_distinct
+
+ballot_house_election_cycle_distinct |> glimpse()
+```
+
 ## Filling `NA` monetary amounts
 
-From our in-person meeting with the Texas Ethics Commission on 2025-10-31, we were told that `NA` values for the `cover` columns associated with monetary amounts could be replaced with `0`. 
+From our in-person meeting with the Texas Ethics Commission on 2025-10-31, we were told that `NA` values for the `cover_raw` columns associated with monetary amounts could be replaced with `0`. 
 
-Let's do this so that we don't work with `NA` values and our analysis will include every row in `cover` that's associated with a particular candidate. 
+Let's do this so that we don't work with `NA` values and our analysis will include every row in `cover_raw` that's associated with a particular candidate. 
 
 ```{r}
 #| label: filling-cover-amounts-with-na
 
-cover <- cover |> mutate(
+cover_raw <- cover_raw |> mutate(
   across(ends_with("Amount"), ~ replace_na(.x, 0))
 )
 ```
@@ -63,7 +70,7 @@ Let's ensure this worked.
 ```{r}
 #| label: glimpse-cover-with-filled-amounts
 
-cover |>
+cover_raw |>
   select(ends_with("Amount")) |> 
   slice_sample(n = 10)
 ```
@@ -88,23 +95,93 @@ I will then use `relocate()` to move the newly joined columns to be after the la
 
 Rows whose values fall out of these election cycle ranges will have `NA`s for the three joined columns. 
 
+
+Let's first see how well `cover_raw` joins with `election_cycles`, as the join criteria relies on `cover_raw`'s `periodStartDt` and `periodEndDt` columns to fall within our targeted election cycles. 
+
+```{r}
+#| label: testing-election_cycles-join-with-cover_raw
+
+cover_raw |>
+  mutate(row_id = row_number()) |>
+  left_join(
+    election_cycles,
+    join_by(
+      periodStartDt >= cycle_start,
+      periodEndDt <= cycle_end
+    )
+  ) |>
+  count(row_id) |>
+  filter(n>1)
+```
+
+Let's inspect these specific row indices with `slice()`
+
+```{r}
+#| label: inspecting-incorrect-rows-from-cover_raw
+cover_raw |> slice(163981, 226016)
+```
+
+These rows should be fixed since their `periodStartDt` values fall within the election cycle ranges. 
+
+```{r}
+#| label: fixing-incorrect-rows-from-cover_raw
+
+cover <- cover_raw |>
+  mutate(
+    periodStartDt = case_when(
+      receivedDt == ymd("2001-11-28") & filerIdent == "00051157" & periodStartDt == ymd("2031-01-01") ~ ymd("2001-01-01"),
+      receivedDt == ymd("2012-05-21") & filerIdent == "00067878" & periodStartDt == ymd("2019-04-20") ~ ymd("2012-04-20"),
+      .default = periodStartDt
+    )
+  ) 
+
+cover |> slice(163981, 226016)
+```
+
+Now let's see if our test returns any rows that challenge the join criteria. 
+
+```{r}
+#| label: testing-election_cycles-join-with-cover_raw-2
+
+cover |>
+  mutate(row_id = row_number()) |>
+  left_join(
+    election_cycles,
+    join_by(
+      periodStartDt >= cycle_start,
+      periodEndDt <= cycle_end
+    )
+  ) |>
+  count(row_id) |>
+  filter(n>1)
+```
+
+With that fixed, let's join `cover` with `election_cycles`, see if they have the same number of rows before and after joining, and filter for rows that have a matched election cycle, meaning it is greater than or equal to 2016. 
+
 ```{r}
 #| label: joining-election_cycle-to-cover
 
-cover <- cover |> left_join(
+cover_w_election_cycles <- cover |> left_join(
   election_cycles,
   join_by(
     periodStartDt >= cycle_start,
     periodEndDt <= cycle_end
   ) 
-) |>
+) 
+
+cover |> nrow()
+cover_w_election_cycles |> nrow()
+
+cover_post2016 <- cover_w_election_cycles |>
   relocate(any_of(c("election_cycle", "cycle_start", "cycle_end")), .after = periodEndDt) |>
   filter(is.na(election_cycle) == F)
 
-cover |> glimpse()
+cover_post2016 |> glimpse()
 ```
 
-With the `election_cycle` in `cover`, we can now filter for House candidates if both `filer_ident` and `year` in `ballot_house_simp` match `filerIdent` and `election_cycle` in `cover` by inner joining on the condition. 
+This means that 123,875 rows of the cover data consist of data for 2016 and after. That is 32.82% of the cover data. 
+
+With the `election_cycle` in `cover_post2016`, we can now filter for House candidates if both `filer_ident` and `year` in `ballot_house_simp` match `filerIdent` and `election_cycle` in `cover` by inner joining on the condition. 
 
 ```{r}
 #| label: filtering-cover-for-house-cands

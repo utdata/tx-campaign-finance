@@ -248,25 +248,55 @@ ballot_data_house_simplified_fixed_election_yr |>
   count(election_year, sort=T)
 ```
 
-Let's export this version of `ballot_data_house_simplified_fixed_election_yr` so we can have the races that a candidate ran in a particular election cycle. 
+Lastly, I also want to collapse `political_party_cd` and `political_party_other_descr` into one `political_party_cd` column. This will allow us to more easily filter or group the data when we do our analysis. 
+
+But before I can do that, I need to fix inconsistencies in the `political_party_other_descr` column. 
+
+```{r}
+#| label: collapsing-political-party-cd-columns-in-ballot_data_house_simplified_fixed_election_yr
+
+ballot_data_house_simplified_fixed_poliCd <- ballot_data_house_simplified_fixed_election_yr |> 
+  # fixing political_party_other_descr
+  mutate(
+  political_party_other_descr = case_when(
+    political_party_other_descr == 'Independent' ~ 'IND',
+    political_party_other_descr == 'Write-in' ~ 'W-I',
+    .default = political_party_other_descr
+  )
+) |> # collapsing political_party_cd
+  mutate(
+    political_party_cd = case_when(
+      is.na(political_party_other_descr) == TRUE & is.na(political_party_cd) == FALSE ~ political_party_cd,
+      political_party_cd == "OTHER" & is.na(political_party_other_descr) == FALSE ~ political_party_other_descr,
+      .default = political_party_cd
+    )
+  )
+  
+ballot_data_house_simplified_fixed_poliCd |> count(political_party_cd, sort=T)
+```
+
+Let's export this version of `ballot_data_house_simplified_fixed_poliCd` so we can have the races that a candidate ran in a particular election cycle. 
 
 ```{r}
 #| label: exporting-ballot_data_house_simplified
 
-ballot_data_house_simplified_fixed_election_yr |> write_rds("data-processed/ballot-data-house-simplified.rds")
+ballot_data_house_simplified_fixed_poliCd |> write_rds("data-processed/ballot-data-house-simplified.rds")
 ```
 
+```{r}
+#| label: counting-rows-in-ballot_data_house_simplified_fixed_poliCd
 
-This shows that we should have 1035 rows in the end of our filtering, with each row corresponding to a year a candidate had run for Texas House. 
+ballot_data_house_simplified_fixed_poliCd |> nrow()
+```
 
-Let's standardize the names of House candidates so that when we group, it collects all the related rows. 
+Let's find the unique combination of rows for each year a candidate ran, according to the ballot data.
 
 ```{r}
 #| label: standardizing-house-cand-names-in-ballot_data_house_simplified
 #| message: FALSE
 
-ballot_data_house_election_cycle_distinct <- ballot_data_house_simplified_fixed_election_yr |> 
-  distinct(election_year, filer_ident, filer_name_full, seek_office_district) |>
+ballot_data_house_election_cycle_distinct <- ballot_data_house_simplified_fixed_poliCd |> 
+  distinct(election_year, filer_ident, filer_name_full, seek_office_district, political_party_cd) |>
   arrange(desc(election_year)) 
 
 # testing distinct discrepancies
@@ -290,11 +320,12 @@ print(ballot_data_house_election_cycle_distinct |> nrow())
 
 ballot_data_house_election_cycle_distinct |> glimpse()
 ```
+This shows that we should have 1918 rows in the end of our filtering, with each row corresponding to a year a candidate had run for Texas House. 
 
 Let's make sure that we are only getting one row per candidate per election cycle/election year. 
 
 ```{r}
-#| label: data_house_simplifieddistinct-ballot_
+#| label: data_house_simplified-distinct-ballot-check
 
 # ensuring that we have the result we want
 ballot_data_house_election_cycle_distinct |>
