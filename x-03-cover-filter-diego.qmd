@@ -177,7 +177,7 @@ This means that 123,875 rows of the cover data consist of data for 2016 and afte
 With the `election_cycle` in `cover_post2016`, we can now filter for House candidates if both `filer_ident` and `election_year` in `ballot_house_election_cycle_distinct` match `filerIdent` and `election_cycle` in `cover_post2016` by inner joining on the condition. 
 
 ```{r}
-#| label: filtering-cover-for-house-cands
+#| label: filtering-cover_post2016-for-house-cands
 
 cover_house <- cover_post2016 |> inner_join(
   ballot_house_election_cycle_distinct,
@@ -303,7 +303,6 @@ NOTE: This section was for my attempt to make a version of `house_cover` that ha
 <!-- cover_house_copy |> write_rds("data-processed/house-cover-2.rds") -->
 <!-- ``` -->
 
-
 ## Filtering cover for SPACs related to Texas House candidates
 
 It's important to note that individual SPACs (Special-Purpose Political Action Committees) are separate entities reported on `cover.csv`. This means that we need to figure out which SPAC(s) are related (either SUPPORT or ASSIST) to a candidate we're tracking for Texas House and filter their filings to include those that fall within the same election cycles used to categorize the candidates. 
@@ -330,12 +329,12 @@ spacs_raw |> glimpse()
 ```
 
 
-Using `ballot_house_simp`, let's filter `spacs_raw` to get only SPACs that support or assist a candidate that appears in its distinct list of `filer_ident`s. 
+Using `ballot_house_election_cycle_distinct`, let's filter `spacs_raw` to get only SPACs that support or assist a candidate that appears in its distinct list of `filer_ident`s. 
 
 ```{r}
 #| label: filtering-and-selecting-spacs_raw
 
-house_ids <- ballot_house_simp |> distinct(filer_ident) |> pull(filer_ident)
+house_ids <- ballot_house_election_cycle_distinct |> distinct(filer_ident) |> pull(filer_ident)
 
 spacs <- spacs_raw |>
   filter(
@@ -359,34 +358,34 @@ spacs |> count(candidateFilerIdent, sort=T)
 spacs |> filter(candidateFilerIdent == '00082292' | candidateFilerIdent == '00021186')
 ```
 
-Let's now join `ballot_house_simp` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
+Let's now join `ballot_house_election_cycle_distinct` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
 
 ```{r}
 #| label: joining-ballot_house_simp-with-spacs
 
-spacs_for_house <- ballot_house_simp |> inner_join(
+spacs_for_house <- ballot_house_election_cycle_distinct |> inner_join(
   spacs,
   join_by(filer_ident == candidateFilerIdent)
 ) |> 
   select(-c(spacFilerTypeCd, spacPositionCd)) |>
   rename(candidateFilerIdent = filer_ident)
 
-spacs_for_house |> glimpse()
+spacs_for_house |> glimpse() 
 
 ```
 
-With `spacs_for_house`, we can filter `cover` to include SPACs related to Texas House candidates only for the election cycles they ran for Texas House.
+With `spacs_for_house`, we can filter `cover_post2016` to include SPACs related to Texas House candidates only for the election cycles they ran for Texas House.
 
 ```{r}
 #| label: filter-cover-for-house-spacs
 
-cover_spacs <- cover |> inner_join(
+cover_spacs <- cover_post2016 |> inner_join(
   spacs_for_house,
   join_by(
     filerIdent == spacFilerIdent,
     election_cycle == election_year
   )
-) |> relocate(any_of(c('candidateFilerIdent', 'spacFilerIdent', 'spacFilerName', 'spacCommitteeStatusCd')), .after=filerName)
+) |> relocate(any_of(c('spacFilerIdent', 'spacFilerName', 'spacCommitteeStatusCd', 'candidateFilerIdent', 'filer_name_full', 'seek_office_district', 'political_party_cd')), .after=filerName)
 
 cover_spacs |> glimpse()
 ```
