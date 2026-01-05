@@ -74,19 +74,20 @@ ballot_data_raw <- map_dfr(ballot_csvs,
 ballot_data_raw |> glimpse()
 ```
 
+Let's first see if there are any inconsistencies in `ballot_data_raw` when it comes to State Representatives and the districts they're seeking office for.
+
 ```{r}
+#| label: finding-inconsistencies-in-ballot-data-for-state-rep-districts
 ballot_data_raw |>
   filter(seek_office_cd == 'STATEREP', is.na(seek_office_district) == TRUE)
 ```
-
-
 
 As a preliminary analysis, let's see how many rows belong to each election.
 
 ```{r}
 #| label: counting-election-names
 
-ballot_data_raw |> count(election_name, name = 'count') |> arrange(desc(count)) 
+ballot_data_raw |> count(election_name, name = 'count', sort=TRUE) 
 ```
 
 ## Cleaning ballot data
@@ -96,13 +97,13 @@ Before filtering for Texas House candidates, let's clean the data a bit to parse
 Let's first parse `election_dt`
 
 ```{r}
-#| label: parse-election-dt-column
+#| label: parse-election-dt-column-and-convert-district-to-int
 
-ballot_data_raw <- ballot_data_raw |> mutate(
+ballot_data_dt_fixed <- ballot_data_raw |> mutate(
   election_dt = ymd(election_dt)
 ) 
 
-ballot_data_raw |> glimpse()
+ballot_data_dt_fixed |> glimpse()
 ```
 
 Now, let's pad the `filer_ident` column with `"000"` if it's not present in the existing `filer_ident` string. 
@@ -112,21 +113,21 @@ NOTE: This doesn't protect us from an original `filer_ident` being longer than f
 ```{r}
 #| label: padding-filer-ident-string
 
-ballot_data_raw <- ballot_data_raw |> mutate(
+ballot_data_padded <- ballot_data_dt_fixed |> mutate(
   filer_ident = case_when(
     str_detect(filer_ident, "000") == FALSE ~ paste0("000", filer_ident),
     str_detect(filer_ident, "000") == TRUE ~ filer_ident)
 )
 
-ballot_data_raw |> select(filer_ident) |> head(10)
+ballot_data_padded |> select(filer_ident) |> head(10)
 ```
 
 I need to mutate one row for State Representative that has a missing district column. I am using multiple conditions in `if_else` to ensure I am only changing that one row, leaving the rest of the `seek_office_district` values as is. 
 
 ```{r}
-#| label: convert-seek_office_district-to-int
+#| label: fixing-misentered-seek-district-data
 
-ballot_data_full <- ballot_data_raw |> 
+ballot_data_full <- ballot_data_padded |> 
   mutate(
     seek_office_district = if_else(election_name == 'House District 118' & election_dt == ymd("2016-01-26") & (filer_ident == "00080143" | filer_ident == "00058435"), "118", seek_office_district)
   )
@@ -135,6 +136,8 @@ ballot_data_full <- ballot_data_raw |>
 ballot_data_full |>
   filter(election_name == 'House District 118' & election_dt == ymd("2016-01-26") & (filer_ident == "00080143" | filer_ident == "00058435"))
 ```
+
+I am choosing to not convert `seek_office_district` to a numeric column yet because some rows have an alphanumerical value for that field, e.g., `2nd - 25` and `1A`. 
 
 At this point, the data still includes all the ballot information for all elections and offices. Let's export this as an `.rds` file in case it's needed in the future. 
 
@@ -151,16 +154,22 @@ For the scope of this project, let's now filter `ballot_data_full` to include ro
 
 To do this, we can simply filter for `seek_office_cd == 'STATEREP'`. 
 
+While we're doing this, we can also convert the `seek_office_district` column to numeric, as all the alphanumerical values that would have lead to errors earlier will be filtered out. 
+
 
 ```{r}
-#| label: filtering-ballot-data-to-house-cands
+#| label: filtering-ballot-data-to-house-cands-and-converting-district-sought-datatype
 
 ballot_data_house <- ballot_data_full |> 
   filter(
     seek_office_cd == 'STATEREP'
+  ) |>
+  mutate(
+    seek_office_district = as.numeric(seek_office_district)
   )
 
 ballot_data_house |> count(seek_office_name)
+ballot_data_house |> glimpse()
 ```
 
 Now let's export it this filtered ballot data to `ballot-data-house.rds` in the `ballot-data-processed` folder. 
@@ -195,8 +204,7 @@ Let's see how many elections a person ran for a given year. This will also tell 
 #| label: finding-the-number-of-distinct-rows-in-ballot_data_house_simplfieid
 
 ballot_data_house_simplified |>
-  count(election_year, filer_ident, filer_name_full, sort=T) |>
-  filter()
+  count(election_year, filer_ident, filer_name_full, sort=T) 
 ```
 
 Now let's fix the fact that some rows have an `election_year` value that will not match to our joining logic when we join `ballot_data_house_simplified` to the cover sheet data using the election cycle. 
@@ -225,7 +233,7 @@ Let's now mutate these rows in `ballot_data_house_simplified` to avoid joining e
 ```{r}
 #| label: fixing-uneven-year-columns-in_ballot_data_house_simplified
 
-ballot_data_house_simplified <- ballot_data_house_simplified |>
+ballot_data_house_simplified_fixed_election_yr <- ballot_data_house_simplified |>
   mutate(
     election_year = case_when(
       election_year == 2019 ~ 2020,
@@ -236,16 +244,16 @@ ballot_data_house_simplified <- ballot_data_house_simplified |>
 
 # ensuring we have even election_year now.
 
-ballot_data_house_simplified |>
+ballot_data_house_simplified_fixed_election_yr |>
   count(election_year, sort=T)
 ```
 
-Let's export this version of `ballot_data_house_simplified` so we can have the races that a candidate ran in a particular election cycle. 
+Let's export this version of `ballot_data_house_simplified_fixed_election_yr` so we can have the races that a candidate ran in a particular election cycle. 
 
 ```{r}
 #| label: exporting-ballot_data_house_simplified
 
-ballot_data_house_simplified |> write_rds("data-processed/ballot-data-house-simplified.rds")
+ballot_data_house_simplified_fixed_election_yr |> write_rds("data-processed/ballot-data-house-simplified.rds")
 ```
 
 
@@ -257,7 +265,7 @@ Let's standardize the names of House candidates so that when we group, it collec
 #| label: standardizing-house-cand-names-in-ballot_data_house_simplified
 #| message: FALSE
 
-ballot_data_house_election_cycle_distinct <- ballot_data_house_simplified |> 
+ballot_data_house_election_cycle_distinct <- ballot_data_house_simplified_fixed_election_yr |> 
   distinct(election_year, filer_ident, filer_name_full, seek_office_district) |>
   arrange(desc(election_year)) 
 
@@ -290,8 +298,7 @@ Let's make sure that we are only getting one row per candidate per election cycl
 
 # ensuring that we have the result we want
 ballot_data_house_election_cycle_distinct |>
-  count(election_year, filer_ident, name = 'count') |>
-  arrange(desc(count)) |>
+  count(election_year, filer_ident, sort=TRUE) |>
   head(10)
 
 ballot_data_house_election_cycle_distinct |> nrow()
