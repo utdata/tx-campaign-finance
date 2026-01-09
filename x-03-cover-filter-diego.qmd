@@ -429,7 +429,10 @@ cover_spacs_selected |> glimpse()
 Let's confirm which columns are different between `cover_house_selected` and `cover_spacs_selected`.
 
 ```{r}
-setdiff(cover_house_selected |> names(), cover_spacs_selected |> names())
+setdiff(
+  c(names(cover_spacs_selected)),
+  c(names(cover_house_selected))
+)
 ```
 Now let's combine these two tables that have been selected. 
 
@@ -444,11 +447,123 @@ cover_combined <- bind_rows(cover_house_selected, cover_spacs_selected) |>
 cover_combined |> glimpse()
 ```
 
-Now let's write the combined table to an RDS file. 
+## Looking at report codes and filtering for ones we want
+
+Let's look at the report codes used in the `reportTypeCd#` columns.
+
+```{r}
+#| label: checking-report-codes
+
+cover_combined |> count(pick(starts_with("reportTypeCd")), sort=T)
+```
+
+Let's now create a list of the report types we want, and filter for rows in the cover sheet that have these values in their `reportTypeCd#` columns.
+
+Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data.
+
+```{r}
+#| label: filtering-for-desired-reportTypeCds
+
+report_codes <- c('SEMIJAN', 'SEMIJUL', 'E30DAYBEF', 'E08DAYBEF', 'FINAL', 'RUNOFF', 'A15DAYAFT')
+
+cover_combined_sel_report_codes <- cover_combined |>
+  filter(
+    if_all(starts_with("reportTypeCd"), ~ .x %in% report_codes | is.na(.x))
+  ) |>
+  select(
+    -c(reportTypeCd5:reportTypeCd10)
+  )
+
+cover_combined_sel_report_codes |> count(pick(starts_with("reportTypeCd")), sort=T)
+```
+
+## Copying information from COHs to SPACs and vice versa
+
+Finally, we should also copy some details from the `COH` rows to the `SPAC` rows so that we can analyze their expenditures together for our different questions.
+
+I am primarily concerned with copying over the information from the following columns: `political_party_cd`, `seek_office_district`
+
+```{r}
+#| label: getting-cand-and-spacs-data-to-copy-over
+
+cands <- cover_combined_sel_report_codes |> 
+  filter(filerTypeCd!="SPAC") |>
+  rename(
+    filer_ident_cand = filerIdent,
+    political_party_cd_cand = political_party_cd,
+    seek_office_district_cand = seek_office_district,
+    election_cycle_cand = election_cycle
+  ) |>
+  select(filer_ident_cand, election_cycle_cand, political_party_cd_cand, seek_office_district_cand) |> distinct()
+
+cands |> glimpse()
+
+spacs <- cover_combined_sel_report_codes |> 
+  filter(filerTypeCd=="SPAC") |>
+    rename(
+      filer_ident_spac = filerIdent,
+      election_cycle_spac = election_cycle
+    ) |>
+    select(filer_ident_spac, election_cycle_spac, candidateFilerIdent) |> distinct() 
+
+spacs |> glimpse()
+```
+
+Now let's join SPAC rows with `cands` to copy over information from the candidate in a given election cycle and candidate-related rows with `spacs` to get the id of the SPAC a candidate is associated with for a given election cycle. 
+
+```{r}
+#| label: adding-cand-columns-to-spac-rows-and-vice-versa
+
+cover_combined_spac_filled <- cover_combined_sel_report_codes |> left_join(
+  cands,
+  join_by(
+    candidateFilerIdent == filer_ident_cand, # joining on spac's candidateFilerIdent
+    election_cycle == election_cycle_cand
+  )
+) |>
+  mutate(
+    seek_office_district = if_else(is.na(seek_office_district)==TRUE & is.na(seek_office_district_cand)==FALSE,
+                                    seek_office_district_cand, 
+                                    seek_office_district),
+    political_party_cd = if_else(is.na(political_party_cd)==TRUE & is.na(political_party_cd_cand)==FALSE,
+                                 political_party_cd_cand,
+                                 political_party_cd)
+  ) |>
+  select(-c(political_party_cd_cand, seek_office_district_cand)) 
+
+cover_combined_coh_filled <- cover_combined_spac_filled |> left_join(
+  spacs,
+  join_by(
+    election_cycle == election_cycle_spac,
+    filerIdent == candidateFilerIdent
+  )
+) 
+
+cover_combined_coh_filled |> glimpse()
+```
+
+Finally, let's create a `filer_ident_cand` column that allows us to target all the COH and SPAC related rows for a candidate. 
+
+```{r}
+#| label: creating-a-universal-candidate-column
+
+cover_combined_final <- cover_combined_coh_filled |> 
+  mutate(
+    filer_ident_cand = case_when(
+      filerTypeCd != "SPAC" & is.na(candidateFilerIdent) ~ filerIdent,
+      filerTypeCd == "SPAC" & !is.na(candidateFilerIdent) ~ candidateFilerIdent,
+      .default = NA
+    )
+  )
+
+cover_combined_final |> glimpse()
+```
+
+Now let's write the final combined table to an RDS file to be analyzed. 
 
 ```{r}
 #| label: writing-cover_combined-to-rds
 
-cover_combined |> write_rds("data-processed/cover-combined.rds")
+cover_combined_final |> write_rds("data-processed/cover-combined.rds")
 ```
 

@@ -25,134 +25,15 @@ house_cover <- read_rds("data-processed/cover-combined.rds")
 house_cover |> glimpse()
 ```
 
-## Looking at report codes and filtering for ones we want
-
-Let's look at the report codes used in the `reportTypeCd#` columns.
+Changing the datatype for `seek_office_district`; can change back if needed. 
 
 ```{r}
-#| label: checking-report-codes
-
-house_cover |> count(pick(starts_with("reportTypeCd")), sort=T)
-```
-
-Let's now create a list of the report types we want, and filter for rows in the cover sheet that have these values in their `reportTypeCd#` columns.
-
-Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data.
-
-```{r}
-#| label: filtering-for-desired-reportTypeCds
-
-report_codes <- c('SEMIJAN', 'SEMIJUL', 'E30DAYBEF', 'E08DAYBEF', 'FINAL', 'RUNOFF', 'A15DAYAFT')
-
 house_cover <- house_cover |>
-  filter(
-    if_all(starts_with("reportTypeCd"), ~ .x %in% report_codes | is.na(.x))
-  ) |>
-  select(
-    -c(reportTypeCd5:reportTypeCd10)
-  )
-
-house_cover |> count(pick(starts_with("reportTypeCd")), sort=T)
-```
-
-Let's also collapse `political_party_cd` and `political_party_other_descr` into one column.
-
-```{r}
-#| label: collapsing-political-party-col-values
-
-house_cover <- house_cover |> mutate(
-  political_party_cd = if_else(political_party_cd == 'OTHER', political_party_other_descr, political_party_cd)
-) |> 
-  select(-political_party_other_descr) 
-
-house_cover |> count(political_party_cd, sort=T)
-```
-
-Finally, we should also copy some details from the `COH` rows to the `SPAC` rows so that we can analyze their expenditures together for our different questions.
-
-I am primarily concerned with copying over the information from the following columns: `political_party_cd`, `seek_office_district`
-
-```{r}
-house_cover |> filter(!is.na(spacFilerName)) |> head(5)
-```
-
-I'll match these values if the `election_cycle` and filer IDs match between rows.
-
-```{r}
-#| label: filling-data-for-spacs-from-candidates
-
-house_cover
-
-cands <- house_cover |> 
-  filter(filerTypeCd!="SPAC") |>
-  rename(
-    filer_ident_cand = filerIdent,
-    political_party_cd_cand = political_party_cd,
-    seek_office_district_cand = seek_office_district,
-    election_cycle_cand = election_cycle
-  ) |>
-  select(filer_ident_cand, election_cycle_cand, political_party_cd_cand, seek_office_district_cand) |> distinct() 
-
-cands
-spacs <- house_cover |>
-  filter(filerTypeCd=="SPAC") |>
-    rename(
-      filer_ident_spac = filerIdent,
-      election_cycle_spac = election_cycle
-    ) |>
-    select(filer_ident_spac, election_cycle_spac, candidateFilerIdent) |> distinct() 
-
-spacs
-```
-
-```{r}
-#| label: adding-cand-column-values-to-spac-rows-and-vice-versa
-
-house_cover <- house_cover |> left_join(
-  cands,
-  join_by(
-    candidateFilerIdent == filer_ident_cand,
-    election_cycle == election_cycle_cand
-  )
-) |>
-  mutate(
-    seek_office_district = if_else(is.na(seek_office_district)==TRUE & is.na(seek_office_district_cand)==FALSE,
-                                    seek_office_district_cand, 
-                                    seek_office_district),
-    political_party_cd = if_else(is.na(political_party_cd)==TRUE & is.na(political_party_cd_cand)==FALSE,
-                                 political_party_cd_cand,
-                                 political_party_cd)
-  ) |>
-  select(-c(political_party_cd_cand, seek_office_district_cand)) 
-
-house_cover <- house_cover |> left_join(
-  spacs,
-  join_by(
-    election_cycle == election_cycle_spac,
-    filerIdent == candidateFilerIdent
-  )
-) 
-house_cover |> filter(
-  is.na(filer_ident_spac) == F
-)
-
-```
-
-```{r}
-#| label: creating-a-universal-candidate-column
-
-house_cover <- house_cover |> mutate(
-  filer_ident_cand = case_when(
-    filerTypeCd != "SPAC" & is.na(candidateFilerIdent) ~ filerIdent,
-    filerTypeCd == "SPAC" & !is.na(candidateFilerIdent) ~ candidateFilerIdent,
-    .default = NA
-  )
+mutate(
+  seek_office_district = as.character(seek_office_district)
 )
 ```
 
-# `{r} # spacs_w_cands <- house_cover |> distinct(filer_ident_spac) |> filter(is.na(filer_ident_spac)==F) |> pull(filer_ident_spac) # spac_codes <- c("SPAC", "CORPAC", "PACDR") #  # house_cover |> filter(filerIdent == "00080041") #`
-
-Now we are ready to start analyzing.
 
 ## Looking at total spending for the House
 
@@ -202,8 +83,13 @@ A look at the number of candidates and their spending by party, each year.
 #| label: cand-represen-party-year
 #| include: false
 
+cands_ids <- house_cover |> 
+  filter(filerTypeCd != "SPAC") |>
+  distinct(filerIdent) |>
+  pull(filerIdent)
+
 party_year_data <- house_cover |>
-  filter(filerIdent %in% cands$filer_ident_cand) |>
+  filter(filerIdent %in% cands_ids) |>
   group_by(election_cycle, political_party_cd) |>
   summarize(candidate_count = n_distinct(filerIdent),  .groups = "drop") 
 
@@ -369,7 +255,7 @@ house_cover |>
   group_by(election_cycle, seek_office_district) |>
   summarize(total_spending = sum(totalExpendAmount)) |> 
   slice_min(total_spending) |>
-  arrange(election_cycle)
+  arrange(election_cycle) 
 ```
 
 There are many districts in a given election cycle because many districts can have a tie for least spending by candidates (because they're \$0).
