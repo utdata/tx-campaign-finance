@@ -319,8 +319,10 @@ print(ballot_data_house_election_cycle_distinct |> nrow())
 #   arrange(election_year)
 
 ballot_data_house_election_cycle_distinct |> glimpse()
+
+ballot_row_number <- ballot_data_house_election_cycle_distinct |> nrow()
 ```
-This shows that we should have 1918 rows in the end of our filtering, with each row corresponding to a year a candidate had run for Texas House. 
+This shows that we should have `r ballot_row_number` rows in the end of our filtering, with each row corresponding to a year a candidate had run for Texas House. 
 
 Let's make sure that we are only getting one row per candidate per election cycle/election year. 
 

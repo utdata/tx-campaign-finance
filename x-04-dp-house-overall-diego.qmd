@@ -25,16 +25,6 @@ house_cover <- read_rds("data-processed/cover-combined.rds")
 house_cover |> glimpse()
 ```
 
-Changing the datatype for `seek_office_district`; can change back if needed. 
-
-```{r}
-house_cover <- house_cover |>
-mutate(
-  seek_office_district = as.character(seek_office_district)
-)
-```
-
-
 ## Looking at total spending for the House
 
 ```{r}
@@ -488,25 +478,6 @@ ggplot(party_cycle_avgmed_spending, aes(x = election_cycle, y=avg_spending_per_c
 
 ### Which candidate has spent the most/least in each election cycle? {#which-candidate-has-spent-the-mostleast-in-each-election-cycle}
 
-```{r}
-#| label: adding-candidate-name-to-spacs
-
-cand_names <- house_cover |> 
-  filter(filerTypeCd != "SPAC") |> 
-  distinct(filerIdent, filer_name_full) |>
-  rename(filer_name_fix = filer_name_full)
-
-cand_names
-
-house_cover <- house_cover |> left_join(
-  cand_names,
-  join_by(
-    filer_ident_cand == filerIdent
-  )
-)
-
-```
-
 ### Top spenders across all years
 
 ```{r}
@@ -906,6 +877,8 @@ create_comp_races_list <- function(comp_races) {
   return(medians_list)
 }
 ```
+
+
 ```{r}
 medians_list <- create_comp_races_list(competitive_races)
 

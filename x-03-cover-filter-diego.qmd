@@ -211,98 +211,6 @@ With `cover_house` now filtered for Texas House candidates who have run between 
 cover_house |> write_rds("data-processed/house-cover.rds")
 ```
 
-
-NOTE: This section was for my attempt to make a version of `house_cover` that has election type information (e.g., primary, general, runoff, etc.), but ran into some trouble since it's not filled in for all the rows of the cover data, nor did I have a way of designing an election type if the row's value for `electionTypeCd` was NA. I am commenting this out for now, but if we want to revisit, it will be here. 
-
-<!-- Before moving on to SPACs, however, I also want to create a version of the cover sheet trying to include the columns that would drop a few rows. This will be used if we determine that the number of rows dropped are not statitically significant to the results we find from this version of the cover data.  -->
-
-<!-- As of right now, `cover_house` has: -->
-
-<!-- - 1192 missing `electionDt` columns; -->
-<!-- - 1105 missing `electionTypeCd` columns -->
-
-<!-- Since `electionTypeCd` has fewer missing columns than `electionDt`, let's try to use that column to join `cover_house_copy` with `ballot_data.  -->
-
-<!-- ```{r} -->
-<!-- cover_house_copy <- cover_house -->
-
-<!-- ballot_data |> count(election_type_cd, sort=T) |> print() -->
-<!-- cover_house_copy |> count(electionTypeCd, sort=T) |> print() -->
-<!-- ``` -->
-
-<!-- As we can see, `ballot_data` has only the values `PRIMARY`, `GENERAL` and `RUNOFF`, while `cover_house_copy` has `PRIMARY`, `GENERAL`, `NA`, `RUNOFF`, `SPECIAL` and `OTHER`.  -->
-
-<!-- Since I do not want to get rid of these columns altogether, I'll rename the existing `electionDt` column from `cover_house_copy`, remove the rows where `electionTypeCd` is `NA`.  -->
-
-<!-- ```{r} -->
-<!-- #| label: renaming-col-in-cover_house_copy-and-filtering-for-election-type -->
-
-<!-- ballot_data <- ballot_data |> -->
-<!--   select( -->
-<!--     election_name, -->
-<!--     election_type_cd, -->
-<!--     election_dt, -->
-<!--     election_year, -->
-<!--     filer_ident, -->
-<!--     unopposed_flag -->
-<!--   ) |> -->
-<!--   mutate( -->
-<!--     election_type_cd_ballot = election_type_cd -->
-<!--   ) -->
-<!-- ``` -->
-
-<!-- ```{r} -->
-<!-- cover_house_copy <- cover_house_copy |>  -->
-<!--   rename(electionDtOld = electionDt) |>  -->
-<!--   filter(is.na(electionTypeCd) == FALSE)  -->
-<!-- ``` -->
-
-<!-- Now let's left join `cover_house_copy` with `ballot_data` and get all the new columns we can use to answer questions.  -->
-
-<!-- ```{r} -->
-<!-- #| label: joining-cover_house_copy-with-ballot-data -->
-
-<!-- cover_house_copy <- cover_house_copy |> left_join( -->
-<!--   ballot_data, -->
-<!--   join_by( -->
-<!--     election_cycle == election_year, -->
-<!--     filerIdent == filer_ident, -->
-<!--     electionTypeCd == election_type_cd -->
-<!--   ) -->
-<!-- ) |> relocate(any_of(c('filer_name_full', 'election_name', 'election_dt', 'election_type_cd_ballot', 'unopposed_flag')), .after = filerName) -->
-
-<!-- ``` -->
-
-<!-- ```{r} -->
-<!-- #| label: collapsing-election_type_cd_ballot-and-electionTypeCd -->
-
-<!-- cover_house_copy <- cover_house_copy |> -->
-<!--   mutate( -->
-<!--     election_type_cd = case_when( -->
-<!--       is.na(election_type_cd_ballot) == TRUE & is.na(electionTypeCd) == FALSE ~ electionTypeCd, -->
-<!--       is.na(election_type_cd_ballot) == FALSE & is.na(electionTypeCd) == TRUE ~ election_type_cd_ballot, -->
-<!--       .default = election_type_cd_ballot -->
-<!--     ) -->
-<!--   ) |> -->
-<!--   relocate('election_type_cd', .after = 'election_dt') |> -->
-<!--   select(-'electionTypeCd', -'election_type_cd_ballot') -->
-
-<!-- cover_house_copy |> glimpse() -->
-<!-- ``` -->
-
-<!-- ```{r} -->
-<!-- cover_house_copy |> count(election_type_cd, sort=T) -->
-<!-- ``` -->
-
-
-<!-- Now let's export this final version of `cover_house_copy` to be used in the analysis! -->
-
-<!-- ```{r} -->
-<!-- #| label: exporting-cover_house_copy -->
-
-<!-- cover_house_copy |> write_rds("data-processed/house-cover-2.rds") -->
-<!-- ``` -->
-
 ## Filtering cover for SPACs related to Texas House candidates
 
 It's important to note that individual SPACs (Special-Purpose Political Action Committees) are separate entities reported on `cover.csv`. This means that we need to figure out which SPAC(s) are related (either SUPPORT or ASSIST) to a candidate we're tracking for Texas House and filter their filings to include those that fall within the same election cycles used to categorize the candidates. 
@@ -434,6 +342,7 @@ setdiff(
   c(names(cover_house_selected))
 )
 ```
+
 Now let's combine these two tables that have been selected. 
 
 ```{r}
@@ -459,12 +368,14 @@ cover_combined |> count(pick(starts_with("reportTypeCd")), sort=T)
 
 Let's now create a list of the report types we want, and filter for rows in the cover sheet that have these values in their `reportTypeCd#` columns.
 
+For context, we received this list of report type codes from Jessie Haug from the Texas Ethics Commission on Jan. 14, 2026, after we asked what codes we should use to get the best estimate of a House candidate's expenditures. By filtering for these report codes, we could be potentially removing some reports by candidates, meaning the monetary sums we see in the analysis are estimates. 
+
 Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data.
 
 ```{r}
 #| label: filtering-for-desired-reportTypeCds
 
-report_codes <- c('SEMIJAN', 'SEMIJUL', 'E30DAYBEF', 'E08DAYBEF', 'FINAL', 'RUNOFF', 'A15DAYAFT')
+report_codes <- c('SEMIJAN', 'SEMIJUL', 'E30DAYBEF', 'E08DAYBEF', "RUNOFF", "A15DAYAFT", "500EXCEED", "FINAL")
 
 cover_combined_sel_report_codes <- cover_combined |>
   filter(
@@ -542,7 +453,7 @@ cover_combined_coh_filled <- cover_combined_spac_filled |> left_join(
 cover_combined_coh_filled |> glimpse()
 ```
 
-Finally, let's create a `filer_ident_cand` column that allows us to target all the COH and SPAC related rows for a candidate. 
+Let's create a `filer_ident_cand` column that allows us to target all the COH and SPAC related rows for a candidate. 
 
 ```{r}
 #| label: creating-a-universal-candidate-column
@@ -559,11 +470,35 @@ cover_combined_final <- cover_combined_coh_filled |>
 cover_combined_final |> glimpse()
 ```
 
-Now let's write the final combined table to an RDS file to be analyzed. 
+Finally, let's create a `filer_name_fix` column so that both COH and SPAC rows have their associated candidate's name to allow for consistent grouping. I will also be making `seek_office_district` a character instead of a integer. 
+
+```{r}
+#| label: adding-candidate-name-to-spacs-and-changing-seek_office_district
+
+cand_names <- cover_combined_final |>
+  filter(filerTypeCd != "SPAC") |>
+  distinct(filerIdent, filer_name_full) |>
+  rename(filer_name_fix = filer_name_full)
+
+cand_names
+
+cover_combined_final_2 <- cover_combined_final |> left_join(
+  cand_names,
+  join_by(
+    filer_ident_cand == filerIdent
+  )
+) |>
+  mutate(
+    seek_office_district = as.character(seek_office_district)
+  )
+
+cover_combined_final_2 |> glimpse()
+```
+
+Now let's write the final combined table to an RDS file to be analyzed.
 
 ```{r}
 #| label: writing-cover_combined-to-rds
 
-cover_combined_final |> write_rds("data-processed/cover-combined.rds")
+cover_combined_final_2 |> write_rds("data-processed/cover-combined.rds")
 ```
-
