@@ -15,29 +15,34 @@ library(plotly)
 library(scales)
 ```
 
+Let's import `cover_combined.rds` into the `house_cover` object.
+
 ```{r}
 #| label: import-data
 house_cover <- read_rds("data-processed/cover-combined.rds")
 ```
+
+And let's inspect the imported tibble.
 
 ```{r}
 #| label: look-at-house_cover
 house_cover |> glimpse()
 ```
 
+Now we can begin our analysis.
+
 ## Looking at total spending for the House
 
 ```{r}
 #| label: total-house-spending
-
-spac_codes <- c("SPAC", "CORPAC", "PACDR")
+#| include: false
 
 total_house_spending <- house_cover |> 
   group_by(election_cycle) |>
   summarize(total_spending = sum(totalExpendAmount)) |>
   arrange(election_cycle)
 
-total_house_spending |> glimpse()
+total_house_spending |>glimpse()
 ```
 
 ```{r}
@@ -149,13 +154,14 @@ ggplot(house_party, aes(x = election_cycle, y=total_expend, group = political_pa
 
 Additional questions we can answer are:
 
+-   [Which districts have had the most candidates run for office?](#which-candidates-have-had-the-most-candidates-run-for-office)
 -   [Which districts are the most expensive?](#which-districts-are-the-most-expensive)
 -   [Which party is spending more per candidate year over year?](#which-party-is-spending-more-per-candidate-year-over-year)
 -   [Which candidate has spent the most/least in each election cycle?](#which-candidate-has-spent-the-mostleast-in-each-election-cycle)
 -   [Which candidate has spent the most/least in their career as House representatives?](#which-candidate-has-spent-the-mostleast-in-their-career-in-the-texas-house)
 -   [How does the median cost of an election compare to the number of candidates running in a single year?](#how-does-the-median-cost-of-an-election-compare-to-the-number-of-candidates-running-in-a-single-year)
 
-### Which districts are the most expensive? {#which-districts-are-the-most-expensive}
+### Which districts have had the most candidates run for office? {#which-candidates-have-had-the-most-candidates-run-for-office}
 
 We can actually first see the top-five districts that are the most sought after by House candidates.
 
@@ -166,7 +172,7 @@ top_5_sought_districts <- house_cover |>
   group_by(seek_office_district) |>
   summarize(total_candidates = n_distinct(filer_ident_cand), .groups = "drop") |>
   arrange(desc(total_candidates)) |>
-  head(5)
+  head(10)
 
 top_5_sought_districts 
   
@@ -175,19 +181,24 @@ top_5_sought_districts
 We can also see the least sought-after districts by House candidates.
 
 ```{r}
+#| label: creating-bottom-5-sought-districts
+
 bottom_5_sought_districts <- house_cover |>
   group_by(seek_office_district) |>
   summarize(total_candidates = n_distinct(filer_ident_cand), .groups = "drop") |>
   arrange(total_candidates) |>
-  head(5)
+  head(10)
 
 bottom_5_sought_districts
 ```
+
+### Which districts are the most expensive? {#which-districts-are-the-most-expensive}
 
 Now, let's see which districts candidates are spending the most for.
 
 ```{r}
 #| label: finding-top5-spending-districts-overall
+#| include: false
 
 top_5_spending_districts <- house_cover |>
   group_by(seek_office_district) |>
@@ -197,60 +208,6 @@ top_5_spending_districts <- house_cover |>
 
 top_5_spending_districts
 ```
-
-Let's also make a time-series line graph that has the yearly expenditures for these top-five districts we found above.
-
-```{r}
-#| label: creating-time-series-data-for-top5-spending-districts
-
-target_districts <- unique(top_5_spending_districts$seek_office_district)
-
-top_5_districts_ts <- house_cover |> 
-  filter(seek_office_district %in% target_districts) |>
-  group_by(election_cycle, seek_office_district) |>
-  summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
-  arrange(election_cycle, desc(total_expend))
-
-top_5_districts_ts 
-```
-
-```{r}
-bottom_5_spending_districts <- house_cover |>
-  group_by(seek_office_district) |>
-  summarize(total_spending = sum(totalExpendAmount)) |>
-  arrange(total_spending) |>
-  head(5)
-
-bottom_5_spending_districts
-```
-
-Let's also see which district spent the most in each election cycle.
-
-```{r}
-#| label: getting-most-expensive-district-per-cycle
-
-most_exp_districts_per_cycle <- house_cover |>
-  group_by(election_cycle, seek_office_district) |>
-  summarize(total_spending = sum(totalExpendAmount)) |> 
-  slice_max(total_spending) |>
-  arrange(election_cycle)
-
-most_exp_districts_per_cycle
-```
-
-Similarly, we can also get the districts in each election cycle that had the least amount of money spent on them by candidates.
-
-```{r}
-house_cover |>
-  group_by(election_cycle, seek_office_district) |>
-  summarize(total_spending = sum(totalExpendAmount)) |> 
-  slice_min(total_spending) |>
-  arrange(election_cycle) 
-```
-
-There are many districts in a given election cycle because many districts can have a tie for least spending by candidates (because they're \$0).
-
-Let's visualize these now.
 
 ```{r}
 #| label: bar-graph-of-top5-spending-districts
@@ -270,6 +227,23 @@ ggplot(top_5_spending_districts,
   scale_x_continuous(labels = scales::dollar) +
   theme_minimal() +
   theme(legend.position = "none")
+```
+
+Let's also make a time-series line graph that has the yearly expenditures for these top-five districts we found above.
+
+```{r}
+#| label: creating-time-series-data-for-top5-spending-districts
+#| include: false
+
+target_districts <- unique(top_5_spending_districts$seek_office_district)
+
+top_5_districts_ts <- house_cover |> 
+  filter(seek_office_district %in% target_districts) |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend))
+
+top_5_districts_ts 
 ```
 
 ```{r}
@@ -302,6 +276,18 @@ plot_ly(
     )
 ```
 
+### Which districts are spending the least?
+
+```{r}
+bottom_5_spending_districts <- house_cover |>
+  group_by(seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |>
+  arrange(total_spending) |>
+  head(5)
+
+bottom_5_spending_districts
+```
+
 ```{r}
 #| label: mapping-districts-candidates-spent-least-in
 
@@ -320,6 +306,21 @@ ggplot(bottom_5_spending_districts,
   scale_x_continuous(labels = scales::dollar) +
   theme_minimal() +
   theme(legend.position = "none")
+```
+
+### Which district spent the most in each election cycle? 
+
+```{r}
+#| label: getting-most-expensive-district-per-cycle
+#| include: false
+
+most_exp_districts_per_cycle <- house_cover |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |> 
+  slice_max(total_spending) |>
+  arrange(election_cycle)
+
+most_exp_districts_per_cycle
 ```
 
 ```{r}
@@ -341,6 +342,20 @@ ggplot(most_exp_districts_per_cycle,
   scale_x_continuous(labels = scales::dollar) +
   theme_minimal()
 ```
+
+Similarly, we can also get the districts in each election cycle that had the least amount of money spent on them by candidates.
+
+```{r}
+#| label: district-that-spent-the-least-in-each-election-cycle
+
+house_cover |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |> 
+  slice_min(total_spending) |>
+  arrange(election_cycle) 
+```
+
+There are many districts in a given election cycle because many districts can have a tie for least spending by candidates (because they're \$0).
 
 ### Top districts each year
 
@@ -414,10 +429,9 @@ top_district_pages[["Election2024"]]
 
 ### Which party is spending more per candidate during each election cycle?
 
--   Do median and average spending for candidate for each election cycle.
-
 ```{r}
 #| label: getting-median-and-avg-spending-for-candidates-for-each-election-cycle
+#| include: false
 
 party_cycle_avgmed_spending <- house_cover |>
   group_by(election_cycle, political_party_cd, filer_ident_cand) |> 
@@ -476,7 +490,7 @@ ggplot(party_cycle_avgmed_spending, aes(x = election_cycle, y=avg_spending_per_c
         legend.position = "right")
 ```
 
-### Which candidate has spent the most/least in each election cycle? {#which-candidate-has-spent-the-mostleast-in-each-election-cycle}
+### Which candidate has spent the most/least in their careers and in each election cycle? {#which-candidate-has-spent-the-mostleast-in-each-election-cycle}
 
 ### Top spenders across all years
 
@@ -485,18 +499,19 @@ ggplot(party_cycle_avgmed_spending, aes(x = election_cycle, y=avg_spending_per_c
 #| echo: false
 #| message: false
 #| warning: false
+#| include: false
 
-# total spending per candidate per year
+# # total spending per candidate per year
 cand_year_spending <- house_cover |>
-  group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
-  summarize(yearly_total = sum(totalExpendAmount),
-            .groups = "drop")
+   group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
+   summarize(yearly_total = sum(totalExpendAmount),
+             .groups = "drop")
 
-# each candidate's highest-spending year
+# # each candidate's highest-spending year
 max_year_per_cand <- cand_year_spending |>
-  group_by(filer_ident_cand, filer_name_fix) |>
-  slice_max(order_by = yearly_total, n = 1) |>
-  select(filer_name_fix, election_cycle)
+   group_by(filer_ident_cand, filer_name_fix) |>
+   slice_max(order_by = yearly_total, n = 1) |>
+   select(filer_name_fix, election_cycle)
 
 # total spending across all years per candidate
 top_10_overall <- house_cover |>
@@ -509,7 +524,7 @@ top_10_overall <- house_cover |>
 top_10_overall <- top_10_overall |>
   left_join(max_year_per_cand,
             by = "filer_name_fix") |>
-  mutate(label = paste0(filer_name_fix, " (", election_cycle, ")"))
+  mutate(label = paste0(filer_name_fix, " "))
 
 top_10_overall
 ```
@@ -537,183 +552,13 @@ plot_ly(
   )
 ```
 
-### Top candidates each year
-
-```{r}
-#| label: top-spending-primary-processed
-##| include: false
-
-house_sep_bar_charts <- house_cover |>
-  group_by(election_cycle, filer_ident_cand, filer_name_fix, seek_office_district) |>
-  summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
-  arrange(election_cycle, desc(total_expend))
-
-house_sep_bar_charts
-```
-
-```{r}
-#| label: top-cand-spending-function
-##| include: false
-
-create_top_candidate_chart <- function(year_data, year_label) {
-  top_10 <- year_data |>
-    arrange(desc(total_expend)) |>
-    head(10)
-  
-  plot_ly(
-    data = top_10,
-    x = ~total_expend,
-    y = ~reorder(filer_name_fix, total_expend),
-    color = ~seek_office_district,
-    type = "bar",
-    orientation = "h",
-    hovertemplate = ~paste(
-      "District: ", seek_office_district,
-      "<br>Total Spending: $", total_expend,
-      "<br>Candidate: ", filer_name_fix,
-      "<extra></extra>"
-    ),
-    hoverinfo = "none"
-  ) |>
-    layout(
-      title = paste("Top 10 Candidate Spending in Election", year_label),
-      xaxis = list(title = "Total Spending (in dollars)"),
-      yaxis = list(title = "Candidate", categoryorder = "total ascending"),
-      height = 500,
-      width = 800
-    )
-}
-```
-
-```{r}
-#| label: top-cand-spending-paged
-#| echo: false
-#| message: false
-#| warning: false
-
-# split the dataset into a list by election year
-election_years <- unique(house_sep_bar_charts$election_cycle)
-election_plots <- list()
-
-for (yr in election_years) {
-  year_data <- house_sep_bar_charts |> filter(election_cycle == yr)
-  election_plots[[paste0("Election ", yr)]] <- create_top_candidate_chart(year_data, yr)
-}
-```
-
-```{r}
-#| label: top-cand-spending-rendered
-#| echo: false
-#| message: false
-#| warning: false
-
-election_plots[["Election 2016"]]
-cat("\n\n---\n\n")
-election_plots[["Election 2018"]]
-cat("\n\n---\n\n")
-election_plots[["Election 2020"]]
-cat("\n\n---\n\n")
-election_plots[["Election 2022"]]
-cat("\n\n---\n\n")
-election_plots[["Election 2024"]]
-
-```
-
-```{r}
-#| label: overall-cand-most-by-election-cycle-chart-prep
-
-cand_most_by_election_cycle <- house_cover |> 
-  group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
-  summarize(total_spending = sum(totalExpendAmount), .groups = "drop") |>
-  group_by(election_cycle) |>
-  slice_max(total_spending) |>
-  mutate(candidate = paste0(filer_name_fix, " (", election_cycle, ")"))
-
-cand_most_by_election_cycle
-```
-
-```{r}
-cand_least_by_election_cycle <- house_cover |> 
-  group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
-  summarize(cand_total_spending = sum(totalExpendAmount), .groups = "drop") |>
-  group_by(election_cycle) |>
-  slice_min(cand_total_spending)
-
-cand_least_by_election_cycle
-```
-
-```{r}
-#| label: overall-cand-most-by-election-cycle-chart
-
-plot_ly(
-    data = cand_most_by_election_cycle,
-    x = ~total_spending,
-    y = ~reorder(candidate, total_spending),
-    type = "bar",
-    orientation = "h",
-    hovertemplate = ~paste(
-      "<br>Total Spending: $", total_spending,
-      "<br>Candidate: ", candidate,
-      "<extra></extra>"
-    ),
-    hoverinfo = "none"
-  ) |>
-    layout(
-      title = paste("Top Spending Candidate For Each Election Cycle"),
-      xaxis = list(title = "Total Spending (in dollars)"),
-      yaxis = list(title = "Candidate", categoryorder = "total ascending")
-    )
-```
-
-### Which candidate has spent the most/least in their career in the Texas House? {#which-candidate-has-spent-the-mostleast-in-their-career-in-the-texas-house}
-
-```{r}
-#| label: getting-top-spending-in-all-career
-top_10_career_spenders <- house_cover |>
-  group_by(filer_ident_cand, filer_name_fix) |>
-  summarize(total_spending = sum(totalExpendAmount), .groups="drop") |>
-  arrange(desc(total_spending)) |>
-  head(10)
-
-top_10_career_spenders
-```
-
-```{r}
-house_cover |>
-  group_by(filer_ident_cand, filer_name_fix) |>
-  summarize(cand_total_spending = sum(totalExpendAmount), .groups="drop") |>
-  arrange(cand_total_spending) |>
-  filter(cand_total_spending <= 5)
-```
-
-```{r}
-#| label: top-spending-candidates-in-all-career
-
-plot_ly(
-    data = top_10_career_spenders,
-    x = ~total_spending,
-    y = ~reorder(filer_name_fix, total_spending),
-    type = "bar",
-    orientation = "h",
-    hovertemplate = ~paste(
-      "<br>Total Spending: $", total_spending,
-      "<br>Candidate: ", filer_name_fix,
-      "<extra></extra>"
-    ),
-    hoverinfo = "none"
-  ) |>
-    layout(
-      title = paste("Top 10 Spending Candidates in Entire Career"),
-      xaxis = list(title = "Total Spending (in dollars)"),
-      yaxis = list(title = "Candidate", categoryorder = "total ascending")
-    )
-```
+### Time series of top-10 spenders across all years
 
 Time series of top 10 spenders
 
 ```{r}
 #| label: create-top10-spenders-time-series
-top_10_career_spenders_ids <- top_10_career_spenders |>
+top_10_career_spenders_ids <- top_10_overall |>
   pull(filer_ident_cand)
 
 top_10_spenders_ts <- house_cover |> filter(filer_ident_cand %in% top_10_career_spenders_ids) |>
@@ -751,10 +596,155 @@ plot_ly(
     )
 ```
 
+### Top candidates each election cycle
+
+```{r}
+#| label: top-spending-primary-processed
+#| include: false
+
+house_sep_bar_charts <- house_cover |>
+  group_by(election_cycle, filer_ident_cand, filer_name_fix, seek_office_district) |>
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend))
+
+house_sep_bar_charts
+```
+
+```{r}
+#| label: top-cand-spending-function
+#| include: false
+
+create_top_candidate_chart <- function(year_data, year_label) {
+  top_10 <- year_data |>
+    arrange(desc(total_expend)) |>
+    head(10)
+  
+  plot_ly(
+    data = top_10,
+    x = ~total_expend,
+    y = ~reorder(filer_name_fix, total_expend),
+    color = ~seek_office_district,
+    type = "bar",
+    orientation = "h",
+    hovertemplate = ~paste(
+      "District: ", seek_office_district,
+      "<br>Total Spending: $", total_expend,
+      "<br>Candidate: ", filer_name_fix,
+      "<extra></extra>"
+    ),
+    hoverinfo = "none"
+  ) |>
+    layout(
+      title = paste("Top 10 Candidate Spending in Election", year_label),
+      xaxis = list(title = "Total Spending (in dollars)"),
+      yaxis = list(title = "Candidate", categoryorder = "total ascending"),
+      height = 500,
+      width = 800
+    )
+}
+```
+
+```{r}
+#| label: top-cand-spending-paged
+#| echo: false
+#| message: false
+#| warning: false
+#| include: false
+
+# split the dataset into a list by election year
+election_years <- unique(house_sep_bar_charts$election_cycle)
+election_plots <- list()
+
+for (yr in election_years) {
+  year_data <- house_sep_bar_charts |> filter(election_cycle == yr)
+  election_plots[[paste0("Election ", yr)]] <- create_top_candidate_chart(year_data, yr)
+}
+```
+
+```{r}
+#| label: top-cand-spending-rendered
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots[["Election 2016"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2018"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2020"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2022"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2024"]]
+
+```
+
+### Top candidate for each election cycle
+```{r}
+#| label: overall-cand-most-by-election-cycle-chart-prep
+#| include: false
+
+cand_most_by_election_cycle <- house_cover |> 
+  group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
+  summarize(total_spending = sum(totalExpendAmount), .groups = "drop") |>
+  group_by(election_cycle) |>
+  slice_max(total_spending) |>
+  mutate(candidate = paste0(filer_name_fix, " (", election_cycle, ")"))
+
+cand_most_by_election_cycle
+```
+
+```{r}
+#| label: overall_cand_lead_by_election_cycle
+#| include: false
+
+cand_least_by_election_cycle <- house_cover |> 
+  group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
+  summarize(cand_total_spending = sum(totalExpendAmount), .groups = "drop") |>
+  group_by(election_cycle) |>
+  slice_min(cand_total_spending)
+
+cand_least_by_election_cycle
+```
+
+```{r}
+#| label: overall-cand-most-by-election-cycle-chart
+
+plot_ly(
+    data = cand_most_by_election_cycle,
+    x = ~total_spending,
+    y = ~reorder(candidate, total_spending),
+    type = "bar",
+    orientation = "h",
+    hovertemplate = ~paste(
+      "<br>Total Spending: $", total_spending,
+      "<br>Candidate: ", candidate,
+      "<extra></extra>"
+    ),
+    hoverinfo = "none"
+  ) |>
+    layout(
+      title = paste("Top Spending Candidate For Each Election Cycle"),
+      xaxis = list(title = "Total Spending (in dollars)"),
+      yaxis = list(title = "Candidate", categoryorder = "total ascending")
+    )
+```
+
+### Which candidate has spent the least in their career in the Texas House? {#which-candidate-has-spent-the-least-in-their-career-in-the-texas-house}
+
+```{r}
+house_cover |>
+  group_by(filer_ident_cand, filer_name_fix) |>
+  summarize(cand_total_spending = sum(totalExpendAmount), .groups="drop") |>
+  arrange(cand_total_spending) |>
+  filter(cand_total_spending <= 5)
+```
+
 ### How does the median cost of an election compare to the number of candidates running in a single year? {#how-does-the-median-cost-of-an-election-compare-to-the-number-of-candidates-running-in-a-single-year}
 
 ```{r}
 #| label: creating-data-for-median-cost-to-number-of-candidates-graph
+#| include: false
 cand_counts <- house_cover |>
   group_by(election_cycle) |>
   summarize( total_cands = n_distinct(filer_ident_cand)
@@ -790,13 +780,13 @@ ggplot(election_cycle_total_cands_median_cost,
              color = "black"
              ) + 
   scale_size_continuous(name = "Number of Candidates",
-                        breaks = seq(340, 420, 20),
-                        limits = c(340, 420),
+                        breaks = seq(300, 420, 20),
+                        limits = c(300, 420),
                         guide = "legend") +
   scale_fill_viridis_c(direction = -1,
                        name = "Number of Candidates",
-                       breaks = seq(340, 420, 20),
-                       limits = c(340, 420),
+                       breaks = seq(300, 420, 20),
+                       limits = c(300, 420),
                        guide = "legend") +
   labs(
     title = "Median Cost Per Election With Total Count of Candidates",
@@ -811,7 +801,7 @@ ggplot(election_cycle_total_cands_median_cost,
 
 -   Get competitive races from Isabella Zeff's analysis.
 
-Making it a function: 
+Making it a function:
 
 ```{r}
 competitive_races <- read_csv("data-competitive-races/02-reps-margins.csv")
@@ -878,7 +868,6 @@ create_comp_races_list <- function(comp_races) {
 }
 ```
 
-
 ```{r}
 medians_list <- create_comp_races_list(competitive_races)
 
@@ -929,7 +918,6 @@ plot_list <- create_medians_single_plot(medians_list)
 plot_list
 ```
 
-
 ```{r}
 ggplot(medians_all, aes(
   x = year,
@@ -949,4 +937,3 @@ ggplot(medians_all, aes(
     color = "Margin"
       )
 ```
-
