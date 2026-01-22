@@ -1,0 +1,512 @@
+type = "bar",
+orientation = "h",
+hovertemplate = ~paste(
+"District: ", seek_office_district,
+"<br>Total Spending: $", total_expend,
+"<br>Candidate: ", filer_name_fix,
+"<extra></extra>"
+),
+hoverinfo = "none"
+) |>
+layout(
+title = paste("Top 10 Candidate Spending in Election", year_label),
+xaxis = list(title = "Total Spending (in dollars)"),
+yaxis = list(title = "Candidate", categoryorder = "total ascending"),
+height = 500,
+width = 800
+)
+}
+#| label: top-spending-primary-processed
+#| include: false
+house_sep_bar_charts <- house_cover |>
+group_by(election_cycle, filer_ident_cand, filer_name_fix, seek_office_district) |>
+summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
+arrange(election_cycle, desc(total_expend))
+house_sep_bar_charts
+#| label: top-cand-spending-function
+##| include: false
+create_top_candidate_chart <- function(year_data, year_label) {
+top_10 <- year_data |>
+arrange(desc(total_expend)) |>
+head(10)
+plot_ly(
+data = top_10,
+x = ~total_expend,
+y = ~reorder(filer_name_fix, total_expend),
+color = ~seek_office_district,
+type = "bar",
+orientation = "h",
+hovertemplate = ~paste(
+"District: ", seek_office_district,
+"<br>Total Spending: $", total_expend,
+"<br>Candidate: ", filer_name_fix,
+"<extra></extra>"
+),
+hoverinfo = "none"
+) |>
+layout(
+title = paste("Top 10 Candidate Spending in Election", year_label),
+xaxis = list(title = "Total Spending (in dollars)"),
+yaxis = list(title = "Candidate", categoryorder = "total ascending"),
+height = 500,
+width = 800
+)
+}
+#| label: top-cand-spending-paged
+#| echo: false
+#| message: false
+#| warning: false
+# split the dataset into a list by election year
+election_years <- unique(house_sep_bar_charts$election_cycle)
+election_plots <- list()
+for (yr in election_years) {
+year_data <- house_sep_bar_charts |> filter(election_cycle == yr)
+election_plots[[paste0("Election ", yr)]] <- create_top_candidate_chart(year_data, yr)
+}
+#| label: top-cand-spending-rendered
+#| echo: false
+#| message: false
+#| warning: false
+election_plots[["Election 2016"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2018"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2020"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2022"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2024"]]
+#| label: top-cand-spending-paged
+#| echo: false
+#| message: false
+#| warning: false
+#| include: false
+# split the dataset into a list by election year
+election_years <- unique(house_sep_bar_charts$election_cycle)
+election_plots <- list()
+for (yr in election_years) {
+year_data <- house_sep_bar_charts |> filter(election_cycle == yr)
+election_plots[[paste0("Election ", yr)]] <- create_top_candidate_chart(year_data, yr)
+}
+#| label: top-cand-spending-rendered
+#| echo: false
+#| message: false
+#| warning: false
+election_plots[["Election 2016"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2018"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2020"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2022"]]
+cat("\n\n---\n\n")
+election_plots[["Election 2024"]]
+#| label: overall-cand-most-by-election-cycle-chart-prep
+cand_most_by_election_cycle <- house_cover |>
+group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
+summarize(total_spending = sum(totalExpendAmount), .groups = "drop") |>
+group_by(election_cycle) |>
+slice_max(total_spending) |>
+mutate(candidate = paste0(filer_name_fix, " (", election_cycle, ")"))
+cand_most_by_election_cycle
+cand_least_by_election_cycle <- house_cover |>
+group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
+summarize(cand_total_spending = sum(totalExpendAmount), .groups = "drop") |>
+group_by(election_cycle) |>
+slice_min(cand_total_spending)
+cand_least_by_election_cycle
+#| label: overall-cand-most-by-election-cycle-chart
+plot_ly(
+data = cand_most_by_election_cycle,
+x = ~total_spending,
+y = ~reorder(candidate, total_spending),
+type = "bar",
+orientation = "h",
+hovertemplate = ~paste(
+"<br>Total Spending: $", total_spending,
+"<br>Candidate: ", candidate,
+"<extra></extra>"
+),
+hoverinfo = "none"
+) |>
+layout(
+title = paste("Top Spending Candidate For Each Election Cycle"),
+xaxis = list(title = "Total Spending (in dollars)"),
+yaxis = list(title = "Candidate", categoryorder = "total ascending")
+)
+#| label: overall-cand-most-by-election-cycle-chart-prep
+#| include: false
+cand_most_by_election_cycle <- house_cover |>
+group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
+summarize(total_spending = sum(totalExpendAmount), .groups = "drop") |>
+group_by(election_cycle) |>
+slice_max(total_spending) |>
+mutate(candidate = paste0(filer_name_fix, " (", election_cycle, ")"))
+cand_most_by_election_cycle
+#| label: overall_cand_lead_by_election_cycle
+#| include: false
+cand_least_by_election_cycle <- house_cover |>
+group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
+summarize(cand_total_spending = sum(totalExpendAmount), .groups = "drop") |>
+group_by(election_cycle) |>
+slice_min(cand_total_spending)
+cand_least_by_election_cycle
+#| label: getting-top-spending-in-all-career
+top_10_career_spenders <- house_cover |>
+group_by(filer_ident_cand, filer_name_fix) |>
+summarize(total_spending = sum(totalExpendAmount), .groups="drop") |>
+arrange(desc(total_spending)) |>
+head(10)
+top_10_career_spenders
+house_cover |>
+group_by(filer_ident_cand, filer_name_fix) |>
+summarize(cand_total_spending = sum(totalExpendAmount), .groups="drop") |>
+arrange(cand_total_spending) |>
+filter(cand_total_spending <= 5)
+#| label: top-spending-candidates-in-all-career
+plot_ly(
+data = top_10_career_spenders,
+x = ~total_spending,
+y = ~reorder(filer_name_fix, total_spending),
+type = "bar",
+orientation = "h",
+hovertemplate = ~paste(
+"<br>Total Spending: $", total_spending,
+"<br>Candidate: ", filer_name_fix,
+"<extra></extra>"
+),
+hoverinfo = "none"
+) |>
+layout(
+title = paste("Top 10 Spending Candidates in Entire Career"),
+xaxis = list(title = "Total Spending (in dollars)"),
+yaxis = list(title = "Candidate", categoryorder = "total ascending")
+)
+#| label: create-top10-spenders-time-series
+top_10_career_spenders_ids <- top_10_overall |>
+pull(filer_ident_cand)
+top_10_spenders_ts <- house_cover |> filter(filer_ident_cand %in% top_10_career_spenders_ids) |>
+group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
+summarize(total_spending = sum(totalExpendAmount), .groups="drop") |>
+arrange(election_cycle, desc(total_spending))
+top_10_spenders_ts
+#| label: top10-spenders-time-series-chart
+plot_ly(
+data = top_10_spenders_ts,
+x = ~election_cycle,
+y = ~total_spending,
+color = ~filer_name_fix,
+type = "scatter",
+mode = "lines+markers",
+orientation = "h",
+hovertemplate = ~paste(
+"<br>Total Spending: $", total_spending,
+"<br>Candidate: ", filer_name_fix,
+"<br>Election Year: ", election_cycle,
+"<extra></extra>"
+),
+hoverinfo = "none"
+) |>
+layout(
+title = paste("Top 10 Spending Candidates Since 2016"),
+xaxis = list(title = "Candidate", categoryorder = "total ascending"),
+yaxis = list(title = "Total Spending (in dollars)",
+rangebreaks = list(list(bounds= c(2016, 2018, 2020, 2022, 2024))))
+)
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=21,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(340, 420, 20),
+limits = c(340, 420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(340, 420, 20),
+limits = c(340, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: creating-data-for-median-cost-to-number-of-candidates-graph
+#| include: false
+cand_counts <- house_cover |>
+group_by(election_cycle) |>
+summarize( total_cands = n_distinct(filer_ident_cand)
+) |>
+arrange(election_cycle)
+election_cycle_median_expend <- house_cover |>
+group_by(election_cycle, filer_ident_cand) |>
+summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
+arrange(election_cycle) |>
+group_by(election_cycle) |>
+summarize(median_expend = median(total_expend)) |>
+arrange(election_cycle)
+election_cycle_total_cands_median_cost <- cand_counts |> left_join(election_cycle_median_expend,
+by="election_cycle")
+election_cycle_total_cands_median_cost
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=21,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(0, 340, 420, 20),
+limits = c(0, 340, 420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(0, 340, 420, 20),
+limits = c(0, 340, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=21,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(0, 340, 420, 20),
+limits = c(0,  420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(0, 340, 420, 20),
+limits = c(0, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=21,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(0, 340, 420, 20),
+limits = c(0,  420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(0,  420, 20),
+limits = c(0, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=21,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(0, 420, 20),
+limits = c(0,  420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(0,  420, 20),
+limits = c(0, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=21,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=1,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=21,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=25,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()
+#| label: median-cost-to-number-of-candidates-graph
+ggplot(election_cycle_total_cands_median_cost,
+aes(
+x = election_cycle,
+y = median_expend
+)) +
+geom_line() +
+geom_point(aes(size = total_cands,
+fill = total_cands),
+shape=21,
+color = "black"
+) +
+scale_size_continuous(name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+scale_fill_viridis_c(direction = -1,
+name = "Number of Candidates",
+breaks = seq(300, 420, 20),
+limits = c(300, 420),
+guide = "legend") +
+labs(
+title = "Median Cost Per Election With Total Count of Candidates",
+y = "Median Total Expenditures (in dollars)",
+x = "Election Cycle"
+) +
+scale_y_continuous(labels = scales::dollar) +
+theme_minimal()

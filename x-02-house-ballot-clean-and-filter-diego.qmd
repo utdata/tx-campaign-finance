@@ -3,7 +3,7 @@ title: "x-02-house-clean-and-filter-diego"
 author: Diego Torrealba
 ---
 
-Using ballot information received from the Texas Ethics Commission from 2016 to 2024, we will create a list of all the Texas House candidates who have filed for a race in order to find their related data in the Texas campaign finance database. 
+Using ballot information from 2016 to 2024 received from the Texas Ethics Commission on Dec. 11, 2025, we will create a list of all the Texas House candidates who have filed for a race in order to find their related data in the Texas campaign finance database. 
 
 The raw data we received from the Texas Ethics Commission is in `ballot-data`, and the goal of this notebook is to join them all and filter for the races that we are interested in for the Texas House. 
 
@@ -49,23 +49,6 @@ ballot_csvs <- list.files(path = "data-ballot", pattern = "\\.csv$", full.names 
 
 ballot_col_dtypes <- cols(
   .default = col_character()
-  # election_name = col_character(),
-  # election_type_cd = col_character(),
-  # election_dt = col_character(),
-  # filer_ident = col_character(),
-  # filer_type_cd = col_character(),
-  # seek_office_name = col_character(),
-  # seek_office_cd = col_character(),
-  # seek_office_place = col_character(),
-  # seek_office_district = col_character(),
-  # political_party_cd = col_character(),
-  # seek_office_county_cd = col_character(),
-  # political_party_other_descr = col_character(),
-  # unopposed_flag = col_character(),
-  # filer_name_last = col_character(),
-  # filer_name_first = col_character(),
-  # ballot_name_last = col_character(),
-  # ballot_name_first = col_character()
 )
 
 ballot_data_raw <- map_dfr(ballot_csvs,
@@ -78,6 +61,7 @@ Let's first see if there are any inconsistencies in `ballot_data_raw` when it co
 
 ```{r}
 #| label: finding-inconsistencies-in-ballot-data-for-state-rep-districts
+
 ballot_data_raw |>
   filter(seek_office_cd == 'STATEREP', is.na(seek_office_district) == TRUE)
 ```
@@ -145,7 +129,6 @@ At this point, the data still includes all the ballot information for all electi
 #| label: exporting-ballot-data-all-to-rds
 
 ballot_data_full |> write_rds("data-processed/ballot-data-full.rds")
-
 ```
 
 ## Filtering for house candidates
@@ -155,7 +138,6 @@ For the scope of this project, let's now filter `ballot_data_full` to include ro
 To do this, we can simply filter for `seek_office_cd == 'STATEREP'`. 
 
 While we're doing this, we can also convert the `seek_office_district` column to numeric, as all the alphanumerical values that would have lead to errors earlier will be filtered out. 
-
 
 ```{r}
 #| label: filtering-ballot-data-to-house-cands-and-converting-district-sought-datatype
@@ -301,22 +283,6 @@ ballot_data_house_election_cycle_distinct <- ballot_data_house_simplified_fixed_
 
 # testing distinct discrepancies
 print(ballot_data_house_election_cycle_distinct |> nrow())
-
-# filerIdent_and_name <- ballot_data_house_simplified |>
-#   select(filer_ident, filer_name_full)
-# 
-# filerIdent_and_name <- filerIdent_and_name |> 
-#   group_by(filer_ident) |>
-#   slice_head(n=1) |>
-#   rename(filer_name_clean = filer_name_full)
-# 
-# ballot_data_house_simplified <- ballot_data_house_simplified |> left_join(
-#   filerIdent_and_name)
-# 
-# ballot_data_house_simplified <- ballot_data_house_simplified |> 
-#   select(-filer_name_full) |> 
-#   relocate(filer_name_clean, .after = filer_ident) |> 
-#   arrange(election_year)
 
 ballot_data_house_election_cycle_distinct |> glimpse()
 
