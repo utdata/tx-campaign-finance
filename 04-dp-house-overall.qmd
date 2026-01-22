@@ -1,5 +1,5 @@
 ---
-title: "x-04-dp-house-overall-diego"
+title: "04-dp-house-overall"
 author: "Diego Torrealba"
 ---
 

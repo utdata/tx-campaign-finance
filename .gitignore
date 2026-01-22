@@ -11,6 +11,8 @@ data-processed/
 #parquet files
 data-cfs-parquet/
 
+# don't save rendered files
+_site
 
 ### macOS ###
 # General

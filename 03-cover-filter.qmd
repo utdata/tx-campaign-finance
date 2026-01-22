@@ -1,5 +1,5 @@
 ---
-title: "x-03-cover-filter-diego"
+title: "03-cover-filter"
 author: Diego Torrealba
 ---
 
