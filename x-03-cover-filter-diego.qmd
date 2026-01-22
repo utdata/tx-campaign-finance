@@ -7,7 +7,7 @@ author: Diego Torrealba
 
 - Import cleaned `cover.rds` and `ballot-data-house-election-cycle-distinct.rds`
 - Filter `cover.rds` for candidates that appear in `ballot-data-house-election-cycle-distinct.rds`
-- Create tables for candidates, their associated SPAC if applicable, and their total amounts
+- Create a table with candidates, their associated SPACs if applicable, and their respective total amounts to be used in data exploration.
 
 ## Import libraries
 
@@ -87,7 +87,6 @@ Now let's left join `cover` with `election_cycles`, using the `periodStartDt` an
 I will then use `relocate()` to move the newly joined columns to be after the last `*Dt` column in `cover`, which is `periodEndDt`. 
 
 Rows whose values fall out of these election cycle ranges will have `NA`s for the three joined columns. 
-
 
 Let's first see how well `cover_raw` joins with `election_cycles`, as the join criteria relies on `cover_raw`'s `periodStartDt` and `periodEndDt` columns to fall within our targeted election cycles. 
 
@@ -236,7 +235,6 @@ spacs_raw <- read_csv("data-cfs/spacs.csv")
 spacs_raw |> glimpse()
 ```
 
-
 Using `ballot_house_election_cycle_distinct`, let's filter `spacs_raw` to get only SPACs that support or assist a candidate that appears in its distinct list of `filer_ident`s. 
 
 ```{r}
@@ -257,14 +255,22 @@ spacs <- spacs_raw |>
 spacs |> glimpse()
 ```
 
+Let's see whether a candidate has only one SPAC listed.
+
 ```{r}
+#| label: counting-candidate-spacs
+
 spacs |> count(candidateFilerIdent, sort=T)
 ```
 
 
 ```{r}
+#| label: inspecting-candidates-with-multiple-spacs
+
 spacs |> filter(candidateFilerIdent == '00082292' | candidateFilerIdent == '00021186')
 ```
+
+These rows can remain unchanged, as we will want to total the sums of all SPACs that belong to a candidate, so it's OK for one of these candidates' SPACs to not have spent any money while their other one did. 
 
 Let's now join `ballot_house_election_cycle_distinct` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
 
