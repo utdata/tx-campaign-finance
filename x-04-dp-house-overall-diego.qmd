@@ -152,16 +152,7 @@ ggplot(house_party, aes(x = election_cycle, y=total_expend, group = political_pa
 
 ## Additional questions
 
-Additional questions we can answer are:
-
--   [Which districts have had the most candidates run for office?](#which-candidates-have-had-the-most-candidates-run-for-office)
--   [Which districts are the most expensive?](#which-districts-are-the-most-expensive)
--   [Which party is spending more per candidate year over year?](#which-party-is-spending-more-per-candidate-year-over-year)
--   [Which candidate has spent the most/least in each election cycle?](#which-candidate-has-spent-the-mostleast-in-each-election-cycle)
--   [Which candidate has spent the most/least in their career as House representatives?](#which-candidate-has-spent-the-mostleast-in-their-career-in-the-texas-house)
--   [How does the median cost of an election compare to the number of candidates running in a single year?](#how-does-the-median-cost-of-an-election-compare-to-the-number-of-candidates-running-in-a-single-year)
-
-### Which districts have had the most candidates run for office? {#which-candidates-have-had-the-most-candidates-run-for-office}
+### Which districts have had the most candidates run for office? 
 
 We can actually first see the top-five districts that are the most sought after by House candidates.
 
@@ -192,7 +183,7 @@ bottom_5_sought_districts <- house_cover |>
 bottom_5_sought_districts
 ```
 
-### Which districts are the most expensive? {#which-districts-are-the-most-expensive}
+### Which districts are the most expensive?
 
 Now, let's see which districts candidates are spending the most for.
 
@@ -355,8 +346,6 @@ house_cover |>
   arrange(election_cycle) 
 ```
 
-There are many districts in a given election cycle because many districts can have a tie for least spending by candidates (because they're \$0).
-
 ### Top districts each year
 
 ```{r}
@@ -490,8 +479,6 @@ ggplot(party_cycle_avgmed_spending, aes(x = election_cycle, y=avg_spending_per_c
         legend.position = "right")
 ```
 
-### Which candidate has spent the most/least in their careers and in each election cycle? {#which-candidate-has-spent-the-mostleast-in-each-election-cycle}
-
 ### Top spenders across all years
 
 ```{r}
@@ -558,6 +545,8 @@ Time series of top 10 spenders
 
 ```{r}
 #| label: create-top10-spenders-time-series
+#| include: false
+
 top_10_career_spenders_ids <- top_10_overall |>
   pull(filer_ident_cand)
 
@@ -571,6 +560,7 @@ top_10_spenders_ts
 
 ```{r}
 #| label: top10-spenders-time-series-chart
+#| warning: false
 
 plot_ly(
     data = top_10_spenders_ts,
@@ -680,6 +670,7 @@ election_plots[["Election 2024"]]
 ```
 
 ### Top candidate for each election cycle
+
 ```{r}
 #| label: overall-cand-most-by-election-cycle-chart-prep
 #| include: false
@@ -730,7 +721,7 @@ plot_ly(
     )
 ```
 
-### Which candidate has spent the least in their career in the Texas House? {#which-candidate-has-spent-the-least-in-their-career-in-the-texas-house}
+### Which candidate has spent the least in their career in the Texas House? 
 
 ```{r}
 house_cover |>
@@ -740,7 +731,7 @@ house_cover |>
   filter(cand_total_spending <= 5)
 ```
 
-### How does the median cost of an election compare to the number of candidates running in a single year? {#how-does-the-median-cost-of-an-election-compare-to-the-number-of-candidates-running-in-a-single-year}
+### How does the median cost of an election compare to the number of candidates running in a single year? 
 
 ```{r}
 #| label: creating-data-for-median-cost-to-number-of-candidates-graph
@@ -795,145 +786,4 @@ ggplot(election_cycle_total_cands_median_cost,
   ) + 
   scale_y_continuous(labels = scales::dollar) + 
   theme_minimal()
-```
-
-### Competitive Races - Correlation between competitive races and how much money is being spent
-
--   Get competitive races from Isabella Zeff's analysis.
-
-Making it a function:
-
-```{r}
-competitive_races <- read_csv("data-competitive-races/02-reps-margins.csv")
-
-create_comp_races_list <- function(comp_races) {
-
-  ten_percenters <- comp_races |>
-    select(year, election, district, winner, runner_up, winning_margin) |>
-    filter(
-      year >= 2016 & winning_margin <= 10
-    ) 
-  
-  five_percenters <-  comp_races |>
-    select(year, election, district, winner, runner_up, winning_margin) |>
-    filter(
-      year >= 2016 & winning_margin <= 5
-    ) 
-  
-  years <- unique(ten_percenters$year)
-  
-  medians_list <- list()
-  
-  for (yr in years) {
-    
-    ten_percenters_yr <- ten_percenters |> 
-      filter(year==yr) |> pull(district)
-    five_percenters_yr <- five_percenters |>
-      filter(year==yr) |> pull(district)
-    
-    expends_yr <- house_cover |>
-      filter(election_cycle == yr) |>
-      group_by(election_cycle, filer_name_fix, seek_office_district, filer_ident_cand) |>
-      summarize("candidate_total_expends" = sum(totalExpendAmount), .groups="drop")
-    
-    medians_yr <- bind_rows(
-      expends_yr |>
-        ungroup() |>
-        summarize(
-          margin_group = "All Races",
-          median_exp = median(candidate_total_expends, na.rm = TRUE)
-        ),
-      expends_yr |> 
-        filter(seek_office_district %in% ten_percenters_yr) |> 
-        ungroup() |>
-        summarize(
-            margin_group = "<=10% Margin",
-            median_exp = median(candidate_total_expends, na.rm = TRUE)
-            ),
-      expends_yr |>
-        filter(seek_office_district %in% five_percenters_yr) |>
-        ungroup() |>
-        summarize(
-          margin_group = "<=5% Margin",
-          median_exp = median(candidate_total_expends, na.rm=TRUE)
-            )
-    ) |>
-      mutate(year = yr)
-    
-    year_str <- as.character(yr)
-    medians_list[[year_str]] <- medians_yr
-  }
-  
-  return(medians_list)
-}
-```
-
-```{r}
-medians_list <- create_comp_races_list(competitive_races)
-
-medians_all <- tibble()
-
-for (yr in names(medians_list)) {
-  medians_all <- medians_all |> bind_rows(medians_list[[yr]])
-}
-
-medians_all <- medians_all |> filter(is.na(median_exp) == FALSE)
-
-medians_all
-```
-
-```{r}
-create_medians_single_plot <- function(median_list) {
-  plot_list <- list()
-  
-  for (yr in names(median_list)) {
-    
-    yr_data <- median_list[[yr]]
-    
-    plot <- ggplot(yr_data, aes(
-      x = margin_group,
-      y = median_exp
-    )) +
-      geom_col(aes(fill = margin_group)) +
-      scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + 
-      labs(
-        title = paste0("Median Expenditure for House Candidates in ", yr),
-        x = "Margin Group",
-        y = "Median Expenditure",
-        caption = "Created by the Media Innovation Group at UT Austin",
-        fill = "Margin"
-      )
-    
-    plot <- plot |> ggplotly() 
-    
-    plot_list[[yr]] <- plot
-  }
-  
-  return(plot_list)
-}
-```
-
-```{r}
-plot_list <- create_medians_single_plot(medians_list)
-plot_list
-```
-
-```{r}
-ggplot(medians_all, aes(
-  x = year,
-  y= median_exp,
-  color = margin_group,
-  group = margin_group
-)) + 
-  geom_point(aes(color = margin_group)) + 
-  geom_line(aes(color=margin_group)) + 
-  scale_y_continuous(label = label_dollar(scale_cut = cut_long_scale())) + 
-  labs(
-    title = "Median Expenditures for House races between 2016 and 2024",
-    subtitle = str_wrap("something else will go here"),
-    x = "Margin Group",
-    y = "Median Expenditure",
-    caption = "Created by the Media Innovation Group at UT Austin",
-    color = "Margin"
-      )
 ```

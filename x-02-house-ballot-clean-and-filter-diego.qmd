@@ -306,7 +306,7 @@ ballot_data_house_election_cycle_distinct |> nrow()
 Finally, let's also export this simplified Texas House ballot data into an `.rds` file in `ballot_data_processed` to be used in other notebooks. 
 
 ```{r}
-#| label: exporting-ballot_data_house_simplified
+#| label: exporting-ballot_data_house_election_cycle_distinct
 
 ballot_data_house_election_cycle_distinct |> write_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 ```
