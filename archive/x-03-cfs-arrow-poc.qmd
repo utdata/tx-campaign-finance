@@ -1,0 +1,595 @@
+---
+title: "Arrow POC 3"
+author: "Diego Torrealba"
+---
+
+## Goals
+
+- The goal of this notebook is to find a systematic way of using the partitioned parquet files created in Arrow POC 2 to effectively search and query Texas Campaign Finance data.
+
+## Libraries
+
+```{r}
+#| label: setup
+#| warning: false
+#| message: false
+
+library(arrow)
+library(tidyverse)
+```
+
+## Import data
+
+In Arrow POC 2, we created partitioned parquet files in `data-cfs-parquet`. Each folder in `data-cfs-parquet` corresponds to the record name listed in `data-cfs/CFS-ReadMe.txt`. The number of parquet files in each folder ranges from only one to 332 files.
+
+The parquet files in each folder have the structure of: `part-#.parquet`, and each file contains 10,000 rows of their record name type.
+
+Using [R Apache Arrow library](https://arrow.apache.org/docs/r/), I can create larger-than-memory tables that can access these partitioned files as if they were one.
+
+Let's create two functions---one that creates all of the tables using the folders in `data-cfs-parquet`, and another that takes a parameter to indicate which table one wants created into an arrow table.
+
+```{r}
+#| label: function-to-create-all-arrow-tables
+
+create_CFS_tables <- function() {
+  files <- list()
+  
+  path <- "data-cfs-parquet"
+  
+  folders <- dir(path)
+  
+  for (folder in folders) {
+    folder_name <- folder
+    new_path <- paste0(path, "/", folder)
+    
+    data_set <- open_dataset(
+      sources = new_path,
+      format = "parquet"
+    )
+    
+    files[[folder_name]] <- data_set
+  }
+  
+  names(files) <- folders
+  return(files)
+}
+
+```
+
+This singular table function takes the name that's listed in `CFS-ReadMe.txt` and returns that table if it's found.
+
+```{r}
+#| label: function-to-create-one-arrow-table
+
+create_CFS_table <- function(name) {
+  
+  path <- "data-cfs-parquet"
+  
+  if (!(name %in% dir(path))) {
+    return("invalid name")
+  }
+
+  path <- paste0(path, "/", name)
+
+  data_set <- open_dataset(
+    sources = path,
+    format = "parquet"
+  )
+
+  return(data_set)
+}
+
+```
+
+This uses the first function defined to create a variable with all the tables in the database.
+
+```{r}
+#| label: import-data-using-function
+CFS_db <- create_CFS_tables()
+```
+
+## Preliminary data exploration
+
+Let's explore each table in the database and note interesting findings that will help us answer our overall question: How much does it cost to run for Texas House, and how has it changed over time?
+
+```{r}
+#| label: print-names-of-db-tables
+
+names(CFS_db)
+```
+
+### AssetData
+
+```{r}
+#| label: assetdata-number-of-rows
+
+CFS_db$AssetData |> nrow()
+```
+
+```{r}
+#| label: assetdata-head
+
+CFS_db$AssetData |> head() |> collect()
+```
+
+```{r}
+#| label: assetdata-tail
+
+CFS_db$AssetData |> tail() |> collect()
+```
+
+Let's collect the unique list of `filerIdent` to be able to compare across different tables.
+
+I filtered using the following form codes, as they indicate a candidate/office holder, as per `CFS-Codes.txt`:
+
+-   `COHFR`: "Candidate/Officeholder Designation of Final Report"
+
+Then, we will get the distinct `filerTypeCd` to see if we have any `COH`, which means "Candidate/Officeholder".
+
+```{r}
+#| label: finding-filer-types-for-coh-final-reports
+
+CFS_db$AssetData |>
+  filter(formTypeCd == 'COHFR') |>
+  distinct(filerTypeCd) |>
+  collect()
+```
+
+What this tells us is that this table really only has data about `JCOH`, or "Judicial Candidate/Officeholder," which isn't the focus of this project.
+
+### CandidateData
+
+As per `CFS-ReadMe.txt`, this table should contain:
+
+> Candidate benefiting from a direct campaign expenditure. A direct campaign expenditure to benefit a candidate is not a political contribution to that candidate. Instead, a direct campaign expenditure is a campaign expenditure made on someone else's behalf and without the prior consent or approval of that person. A given `EXPN` record can have zero or more related `CAND` records. Any `CAND` records are written to the file immediately after their related `EXPN` record.
+
+Let's see if we can use this table as a way to get our House candidates that we can search in the other tables.
+
+```{r}
+#| label: counting-rows-in-candidatedata
+
+CFS_db$CandidateData |> nrow()
+```
+
+```{r}
+#| label: candidatedata-head
+
+CFS_db$CandidateData |> head() |> collect()
+```
+
+```{r}
+#| label: candidatedata-tail
+
+CFS_db$CandidateData |> tail() |> collect()
+```
+
+Let's see what information this table has referring to candidates seeking to be state representatives.
+
+```{r}
+#| label: candidatedata-finding-filer-codes-for-candidates-seeking-staterep
+
+CFS_db$CandidateData |>
+  filter(candidateSeekOfficeCd == 'STATEREP') |>
+  distinct(filerTypeCd) |>
+  collect()
+```
+
+Thus, the above list of filer codes shows the different entities that are making direct campaign contributions, NOT political contributions, to a candidate seeking to become a Texas state representative. Let's save their filerIdent codes to be used in ExpendData. 
+
+```{r}
+#| label: getting-unique-filerIdents-for-cand-donations-to-statereps
+
+cand_staterep_donors_filerIdent_list <- CFS_db$CandidateData |>
+  filter(candidateSeekOfficeCd == 'STATEREP')|>
+  distinct(filerIdent) |>
+  collect() |> 
+  pull(filerIdent) 
+
+```
+
+### ContributionData
+
+Let's look at the number of rows, head and tail of `ContributionData`. 
+
+```{r}
+#| label: contributiondata-number-of-rows
+
+CFS_db$ContributionData |> nrow()
+```
+
+That means there are 33,159,660 rows in the `ContributionData` arrow table. **This does NOT include special session and special pre-election reports**, as I removed those from being included in `02-cfs-arrow-poc`. 
+
+Let's look at the head of this large dataset. 
+
+```{r}
+#| label: contributiondata-head
+
+CFS_db$ContributionData |> head() |> collect()
+```
+
+Now the tail, which will take longer because of the amount of files available. 
+
+```{r}
+#| label: contributiondata-tail
+
+CFS_db$ContributionData |> tail() |> collect()
+```
+
+Let's look at the `schedFormTypeCd`s available and filter for those we don't wish to consider. 
+
+```{r}
+#| label: contributiondata-schedFormCodes
+
+CFS_db$ContributionData |> 
+  count(schedFormTypeCd, name = "Instances") |>
+  arrange(desc(Instances), schedFormTypeCd) |>
+  collect()
+```
+
+According to the tibble above, `A1` scheduled forms constitute over 94% of the 33 million rows in `ContributionData`. 
+
+
+
+This is interesting because this includes more than just schedule codes A/C, as described by `CFS-ReadMe.txt`. According to `CFS-Codes.txt`, the schedules listed above are: 
+
+<details open>
+<summary>Schedules A/C</summary>
+- `A`: N/A
+- `A1`: Monetary Political Contributions
+- `A2`: Non-Monetary (In-Kind) Political Contributions
+- `A2SS`: Non-Monetary (In-Kind) Political Contributions (Special Session)
+- `AJ1`: Monetary Political Contributions (Judicial)
+- `AL`: Non-Caucus Member Contributions
+- `AS1`: Monetary Contributions (Speaker)
+- `AS2`: In-Kind Contributions (Speaker)
+- `B`: Pledged Contributions (PLEDGE rather than CONTRIBUTION)
+- `B2`: N/A
+- `C1`: Monetary Contributions From Corporation Or Labor Organization
+- `C2`: Non-Monetary (In-Kind) Contributions From Corporation Or Labor Organization
+- `C3`: Monetary Support From Corporation Or Labor Organization
+- `C4`: Non-Monetary Support From Corporation Or Labor Organization
+- `F1`: Political Expenditures From Political Contributions (EXPENDITURE rather than CONTRIBUTION)
+- `K`: Interest, Credits, Gains, Refunds, And Contributions Returned to Filer (CREDIT rather than CONTRIBUTION)
+</details>
+
+Before eliminating the ones that do not appear in the guide at all, I'll filter out the schedules that I know won't help in figuring out what it costs to be a House Representative, namely:
+
+- `A2SS` - not considering special sessions
+- `AJ1` - not considering judicial positions
+- `B` - considering contributions, not pledges. - `F1` - don't want expenditures in contributions
+- `K` - don't want credits in contributions. 
+
+```{r}
+#| label: filtering-out-unneeded-schedules-from-contributiondata
+
+CFS_db$ContributionData <- CFS_db$ContributionData |>
+  filter(!(schedFormTypeCd %in% c('A2SS', 'AJ1', 'B', 'F1', 'K'))) |> 
+  compute()
+```
+
+With those removed, let's inspect the schedule form codes that do not appear in `CFS-Codes.txt`. According to the histogram:
+
+- Five hundred twelve rows use `A`
+- Two rows use `B2`. 
+
+Let's first inspect the two rows with `B2`. 
+
+```{r}
+#| label: contributiondata-ispecting-b2-rows
+
+CFS_db$ContributionData |>
+  filter(schedFormTypeCd == 'B2') |>
+  collect()
+```
+
+According to the `contributionDescr` column of these two rows, these rows refer to pledges rahther than actual contributions, so they should've been marked as `B` rather than `B2`. This means, similar to `B`, we'll remove it from `ContributionData`. 
+
+Before that, let's inspect the 512 rows that are marked with `A`. 
+
+```{r}
+#| label: contributiondata-inspecting-a-rows
+
+CFS_db$ContributionData |>
+  filter(schedFormTypeCd == 'A') |>
+  count(filerName) |>
+  collect()
+```
+
+The above code chunk shows that these `A` rows are inputted incorrectly by a singular filer: Battleground Texas. 
+
+Of the codes, these ought to belong to `A1`, as they're monetary political contributions from a general-purpose PAC. 
+
+With this knowledge, let's remove the two rows with `B2` and fix these `A` rows to be `A1`: 
+
+```{r}
+#| label: contributiondata-removing-b2-and-fixing-a
+
+CFS_db$ContributionData <- CFS_db$ContributionData |>
+  filter(!(schedFormTypeCd == 'B2')) |>
+  mutate(
+    schedFormTypeCd = case_when(
+      schedFormTypeCd == 'A' ~ 'A1',
+      TRUE ~ schedFormTypeCd
+    )
+  ) |>
+  compute()
+
+CFS_db$ContributionData |>
+  filter(filerName == 'Battleground Texas') |>
+  count(schedFormTypeCd) |>
+  collect()
+```
+
+With those fixes, now I'll filter the contributions data to include the entities that we wish to track. 
+
+```{r}
+#| label: finding-different-filers-in-contributiondata
+CFS_db$ContributionData |>
+  count(filerTypeCd) |>
+  arrange(desc(n), filerTypeCd) |>
+  collect()
+```
+
+```{r}
+CFS_db$ContributionData |>
+  filter(filerTypeCd %in% c('MPAC', 'GPAC')) |>
+  count(filerName) |>
+  arrange(desc(n), filerName) |>
+  collect() 
+```
+
+This means that 77.75% of the rows in `ContributionData` consist of contributions from **general-purpose committees**.
+
+
+
+Let's move on to `ExpendData`, as that is what we are mainly concerned with. 
+
+### ExpendData
+
+As per `CFS-ReadMe.txt`, `ExpendData` contains schedules F/G/H/I. The current script in `02-cfs-arrow-poc.qmd` does not include `expn_t.csv`, which contains expenditures from special pre-election reports. 
+
+<details open>
+<summary>Schedule Codes F/G/H/I</summary>
+- `F1`: Political Expenditures From Political Contributions
+- `F2`: Unpaid Incurred Obligations
+- `F3`: Purchase of Investments From Political Contributions
+- `F4`: Expenditures Made by Credit Card
+- `FL`: Legislative Caucus Expenditures
+- `FS`: Expenditures (Speaker)
+- `G`: Political Expenditures From Personal Funds
+- `H`: Payment From Political Contributions To The Business of a C/OH
+- `I`: Non-Political Expenditures From Political Contributions
+</details>
+
+```{r}
+#| label: expenddata-number-of-rows
+
+CFS_db$ExpendData |> nrow() 
+```
+
+```{r}
+#| label: expenddata-head
+
+CFS_db$ExpendData |> head() |> collect()
+```
+
+
+```{r}
+#| label: expendata-tail
+
+CFS_db$ExpendData |> tail() |> collect()
+```
+
+
+```{r}
+#| label: expenddata-schedFormTypeCds-histogram
+
+CFS_db$ExpendData |>
+  count(schedFormTypeCd, name="count") |>
+  arrange(desc(count)) |>
+  collect()
+```
+
+
+```{r}
+#| label: expendata-filerTypeCd-histogram
+
+CFS_db$ExpendData |> 
+  count(filerTypeCd, name='count') |>
+  arrange(desc(count)) |>
+  collect()
+
+```
+
+```{r}
+#| label: expendata-expendCatCd-histogram
+
+CFS_db$ExpendData |>
+  count(expendCatCd, name="count") |>
+  arrange(desc(count)) |>
+  collect()
+```
+
+```{r}
+CFS_db$ExpendData |>
+  filter(payeePersentTypeCd == 'INDIVIDUAL', expendDescr == 'Campaign Contribution') |>
+  count(filerName) |>
+  arrange(desc(n)) |>
+  collect()
+```
+
+## Converting dates in database
+
+Now that we've explored the data, let's convert the date columns in the database so that we can filter them to the years we're interested in, i.e., 2012-now. 
+
+First we need to fix some values in the table that were entered wrong. 
+```{r}
+#| label: fixing-entry-mistakes-for-parsing
+CFS_db$CoverSheet1Data <- CFS_db$CoverSheet1Data |>
+  mutate(
+    filedDt = if_else(reportInfoIdent == 176298, '20010706', filedDt)
+  ) |>
+  compute()
+```
+
+
+Let's create a function that:
+
+1. Gets the names of each table in the database
+2. Collects the columns in the table that end with "-DB"
+3. Converts those columns to Date datatypes using lubridate
+4. Merges those columns back to the existing table
+5. Resaves the table with the fixed dates. 
+
+
+```{r}
+#| label: creating-a-safe-parse-date-function
+
+parse_ymd <- function(context, string) {
+  return(parse_date(
+    as.character(string),
+    format = "%Y%m%d",
+    na = c("", " ", "NA", "N/A", "NULL", "0", "00000000"),
+    trim_ws = TRUE
+  ))
+}
+
+register_scalar_function(
+  name = 'parse_ymd',
+  fun = ymd,
+  in_type = utf8(),
+  out_type = date32(),
+  auto_convert = TRUE
+)
+```
+
+
+```{r}
+CFS_db |> names()
+```
+
+
+
+
+```{r}
+#| label: function-to-convert-date-cols-in-db
+
+convert_db_dates <- function(db) {
+  table_names <- names(db)
+  for (table_name in table_names) {
+    table <- db[[table_name]]
+    
+    original_schema <- names(table)
+    
+    dt_cols <- names(table) |> str_subset("Dt$")
+    
+    if (length(dt_cols) == 0) next
+    
+    df <- table |> collect()
+    
+    df <- df |>
+      mutate(across(all_of(dt_cols), ~ ymd(.)))
+    
+    db[[table_name]] <- df |>
+      select(all_of(original_schema)) |>
+      arrow_table()
+  }
+  db
+}
+```
+
+```{r}
+CFS_db_converted <- convert_db_dates(CFS_db)
+```
+
+```{r}
+CFS_db$ExpendData |> names() |> str_subset("Dt$")
+```
+
+
+```{r}
+sample <- CFS_db$ExpendData |>
+  select(expendInfoId, receivedDt) |>
+  slice_sample(n=10) |>
+  collect() 
+
+sample_ids <- c(sample$expendInfoId)
+
+sample
+```
+
+```{r}
+CFS_db_converted$ExpendData |>
+  filter(expendInfoId %in% sample_ids) |>
+  select(expendInfoId, receivedDt) |>
+  collect()
+```
+
+
+
+```{r}
+CFS_db_converted$ContributionData |> 
+  count(is.na(contributionDt)) |>
+  collect()
+```
+
+```{r}
+CFS_db$ContributionData |>
+  count(is.na(contributionDt)) |>
+  collect()
+```
+
+
+```{r}
+CFS_db$CoverSheet1Data |>
+  filter(!str_detect(periodEndDt, "^[0-9]{8}$") | is.na(periodEndDt)) |>
+  select(reportInfoIdent, periodStartDt, periodEndDt) |>
+  collect()
+  
+```
+
+
+
+```{r}
+CFS_db$CoverSheet1Data |>
+  filter(is.na(filedDt) == TRUE) |>
+  collect()
+```
+
+```{r}
+CFS_db_converted$CoverSheet1Data |>
+  filter(is.na(filedDt) == TRUE) |>
+  collect()
+```
+
+```{r}
+CFS_db_converted$CoverSheet1Data |>
+  filter(reportInfoIdent == 176298) |>
+  collect()
+```
+
+```{r}
+CFS_db$CoverSheet1Data |>
+  filter(reportInfoIdent == 176298) |>
+  collect()
+```
+
+```{r}
+CFS_db$SpacData |>
+  count(candidateEffStartDt) |>
+  collect()
+```
+
+
+```{r}
+CFS_db_converted$SpacData |> names()
+```
+
+```{r}
+CFS_db_converted$SpacData |>
+  filter(is.na(ctaSeekOfficeCd) == TRUE) |>
+  collect()
+```
+
+
+CFS_db

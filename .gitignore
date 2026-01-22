@@ -8,6 +8,12 @@ data-cfs/*.csv
 data-processed/
 !data-processed/.gitkeep
 
+#parquet files
+data-cfs-parquet/
+
+# don't save rendered files
+_site
+
 ### macOS ###
 # General
 .DS_Store

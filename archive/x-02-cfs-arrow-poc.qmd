@@ -1,0 +1,738 @@
+---
+title: "Arrow POC 2"
+author: "Diego Torrealba"
+---
+
+## Goals
+
+- Use the Arrow library to make Parquet files from the Texas Campaign Finance database. 
+
+## Libraries
+
+```{r}
+#| label: setup
+#| warning: false
+#| message: false
+
+library(arrow)
+library(tidyverse)
+```
+
+## Define schemas for each major table in database
+
+To use `arrow::open_dataset()`, I need to create a schema for each of the different tables that will be turned into partitioned parquet files. 
+
+The function defined below, `parse_cfs_readme()`, will take the path to the `CFS-ReadMe.txt` file included in the ZIP of CSVs from TEC and return a list of lists of the different schemas it defines. 
+
+However, extra care must be given to the records that have an `Array` aspect to one of its fields, meaning there are more columns in the CSV than listed in `CFS-ReadMe.txt` for direct parsing. The files that have an `Array` aspect as of Sept. 4, 2025, are:
+
+- `CoverSheet1Data`
+  - There can be up to 10 `reportTypeCd`s for a single row. So it needs to create `reportTypeCd1` though `reportTypeCd10` and assign them all to `utf8()`. 
+- `CoverSheet1Data`
+- `DebtData`
+- `LoanData`
+
+```{r}
+#| label: creating-parse-cfs-readme-function
+
+parse_cfs_readme <- function(path) {
+  raw_txt_list <- read_lines(path)
+  # get indices for start of each record layout
+  txt_filtered_idx <- grep("Record Name:", raw_txt_list)
+  if (length(txt_filtered_idx) == 0) return(NULL)
+  
+  recordNames <- list()
+  
+  # creates a list of the record names extracted using regex
+  for (index in txt_filtered_idx) {
+    recordName <- sub(".*Record Name:\\s*([A-Za-z0-9_]+).*", "\\1", raw_txt_list[index])
+    recordNames <- append(recordNames, recordName)
+  }
+  
+  blocks_n <- length(txt_filtered_idx)
+  
+  # creates a list to be the same length as the number of record layouts
+  blocks <- vector("list", blocks_n)
+  
+  # extract each record layout block based on start of each record layout
+  for (i in seq_len(blocks_n)) {
+    begin <- txt_filtered_idx[i]
+    
+    # uses the next index in the list, or end of document if the last index 
+    end <- if (i < blocks_n) txt_filtered_idx[i + 1] - 1 else length(raw_txt_list)
+    blocks[[i]] <- raw_txt_list[begin:end]
+  }
+  
+  names(blocks) <- recordNames
+  
+  parseType <- function(type_str) {
+    # uses a switch functionality similar to JS based on the mapping described in `x-01-cfs-arrow-poc.qmd`
+    return(switch(type_str,
+                  String = utf8(),
+                  Long = int64(),
+                  Date = utf8(),
+                  BigDecimal = float64(),
+                  utf8())
+           )
+  }
+  
+  parseFields <- function(block) {
+    # Get to start of column fields
+    header_idx <- grep("^\\s*#\\s+Field Name\\s+Type\\s+Mask\\s+Start\\s+Len\\s+Description\\s*$", block)
+    fields <- block[(header_idx + 2L):(length(block) - 2L)]
+    
+    # Normal handling if there are no arrays
+    if (length(grep("Array", block))==0) {
+      
+      # field number, field name, type
+      field_matrix <- str_match(fields, "^\\s*(\\d+)\\s+([A-Za-z0-9_]+)\\s+([^\\s]+)")
+      
+      # remove NA rows (from extra spacing in document for description)
+      field_matrix <- field_matrix[!is.na(field_matrix[,1]) ,, drop = FALSE]
+      
+      # create a list for each field row using fourth column for type
+      type_list <- lapply(seq_len(nrow(field_matrix)), function(i) {
+        parseType(field_matrix[i, 4])
+        })
+      
+      # name each type after its respective field
+      names(type_list) <- field_matrix[, 3]
+      return(schema(type_list))
+    }
+    
+  }
+
+  # get fields for each block  
+ rec_fields_list <- lapply(seq_along(blocks), function(i) {
+   block <- blocks[[i]]
+   rec_name <- recordNames[[i]]
+   
+   if (rec_name == 'CoverSheet1Data') {
+     field_list <- schema(
+      recordType = utf8(),
+      formTypeCd = utf8(),
+      reportInfoIdent = int64(),
+      receivedDt = utf8(),
+      infoOnlyFlag = utf8(),
+      filerIdent = utf8(),
+      filerTypeCd = utf8(),
+      filerName = utf8(),
+      reportTypeCd1 = utf8(),
+      reportTypeCd2 = utf8(),
+      reportTypeCd3 = utf8(),
+      reportTypeCd4 = utf8(),
+      reportTypeCd5 = utf8(),
+      reportTypeCd6 = utf8(),
+      reportTypeCd7 = utf8(),
+      reportTypeCd8 = utf8(),
+      reportTypeCd9 = utf8(),
+      reportTypeCd10 = utf8(),
+      sourceCategoryCd = utf8(),
+      dueDt = utf8(),
+      filedDt = utf8(),
+      periodStartDt = utf8(),
+      periodEndDt = utf8(),
+      unitemizedContribAmount = float64(),
+      totalContribAmount = float64(),
+      unitemizedExpendAmount = float64(),
+      totalExpendAmount = float64(),
+      loanBalanceAmount = float64(),
+      contribsMaintainedAmount = float64(),
+      unitemizedPledgeAmount = float64(),
+      unitemizedLoanAmount = float64(),
+      totalInterestEarnedAmount = float64(),
+      electionDt = utf8(),
+      electionTypeCd = utf8(),
+      electionTypeDescr = utf8(),
+      noActivityFlag = utf8(),
+      politicalPartyCd = utf8(),
+      politicalDivisionCd = utf8(),
+      politicalPartyOtherDescr = utf8(),
+      politicalPartyCountyCd = utf8(),
+      timelyCorrectionFlag = utf8(),
+      semiannualCheckboxFlag = utf8(),
+      highContribThreshholdCd = utf8(),
+      softwareRelease = utf8(),
+      internetVisibleFlag = utf8(),
+      signerPrintedName = utf8(),
+      addrChangeFilerFlag = utf8(),
+      addrChangeTreasFlag = utf8(),
+      addrChangeChairFlag = utf8(),
+      filerPersentTypeCd = utf8(), 
+      filerNameOrganization = utf8(),
+      filerNameLast = utf8(),
+      filerNameSuffixCd = utf8(),
+      filerNameFirst = utf8(),
+      filerNamePrefixCd = utf8(),
+      filerNameShort = utf8(),
+      filerStreetAddr1 = utf8(),
+      filerStreetAddr2 = utf8(),
+      filerStreetCity = utf8(),
+      filerStreetStateCd = utf8(),
+      filerStreetCountyCd = utf8(),
+      filerStreetCountryCd = utf8(),
+      filerStreetPostalCode = utf8(),
+      filerStreetRegion = utf8(),
+      filerHoldOfficeCd = utf8(), 
+      filerHoldOfficeDistrict = utf8(),
+      filerHoldOfficePlace = utf8(),
+      filerHoldOfficeDescr = utf8(),
+      filerHoldOfficeCountyCd = utf8(),
+      filerHoldOfficeCountyDescr = utf8(),
+      filerSeekOfficeCd = utf8(),
+      filerSeekOfficeDistrict = utf8(),
+      filerSeekOfficePlace = utf8(),
+      filerSeekOfficeDescr = utf8(),
+      filerSeekOfficeCountyCd = utf8(),
+      filerSeekOfficeCountyDescr = utf8(),
+      treasPersentTypeCd = utf8(),
+      treasNameOrganization = utf8(),
+      treasNameLast = utf8(),
+      treasNameSuffixCd = utf8(),
+      treasNameFirst = utf8(),
+      treasNamePrefixCd = utf8(),
+      treasNameShort = utf8(),
+      treasStreetAddr1 = utf8(),
+      treasStreetAddr2 = utf8(),
+      treasStreetCity = utf8(),
+      tresaStreetStateCd = utf8(),
+      treasStreetCountyCd = utf8(),
+      treasStreetCountryCd = utf8(),
+      treasStreetPostalCode = utf8(),
+      treasStreetRegion = utf8(),
+      treasMailingAddr1 = utf8(),
+      treasMailingAddr2 = utf8(),
+      treasMailingCity = utf8(),
+      treasMailingStateCd = utf8(),
+      treasMailingCountyCd = utf8(),
+      treasMailingCountryCd = utf8(),
+      treasMailingPostalCode = utf8(),
+      treasMailingRegion = utf8(),
+      treasPrimaryUsaPhoneFlag = utf8(),
+      treasPrimaryPhoneNumber = utf8(),
+      treasPrimaryPhoneExt = utf8(),
+      chairPersentTypeCd = utf8(),
+      chairNameOrganization = utf8(),
+      chairNameLast = utf8(),
+      chairNameSuffixCd = utf8(),
+      chairNameFirst = utf8(),
+      chairNamePrefixCd = utf8(),
+      chairNameShort = utf8(),
+      chairStreetAddr1 = utf8(),
+      chairStreetAddr2 = utf8(),
+      chairStreetCity = utf8(),
+      chairStreetStateCd = utf8(),
+      chairStreetCountyCd = utf8(),
+      chairStreetCountryCd = utf8(),
+      chairStreetPostalCode = utf8(),
+      chairStreetRegion = utf8(),
+      chairMailingAddr1 = utf8(),
+      chairMailingAddr2 = utf8(),
+      chairMailingCity = utf8(),
+      chairMailingStateCd = utf8(),
+      chairMailingCountyCd = utf8(),
+      chairMailingCountryCd = utf8(),
+      chairMailingPostalCode = utf8(),
+      chairMailingRegion = utf8(),
+      chairPrimaryUsaPhoneFlag = utf8(),
+      chairPrimaryPhoneNumber = utf8(),
+      chairPrimaryPhoneExt = utf8()
+     )
+     return(field_list)
+   }
+   
+   else if (rec_name == 'DebtData') {
+     field_list <- schema(
+       recordType = utf8(),
+       formTypeCd = utf8(),
+       schedFormTypeCd = utf8(),
+       reportInfoIdent = int64(),
+       receivedDt = utf8(),
+       infoOnlyFlag = utf8(),
+       filerIdent = utf8(),
+       filerTypeCd = utf8(),
+       filerName = utf8(),
+       loanInfoId = int64(),
+       loanGuaranteedFlag = utf8(),
+       lenderPersentTypeCd = utf8(),
+       lenderNameOrganization = utf8(),
+       lenderNameLast = utf8(),
+       lenderNameSuffixCd = utf8(),
+       lenderNameFirst = utf8(),
+       lenderNamePrefixCd = utf8(),
+       lenderNameShort = utf8(),
+       lenderStreetCity = utf8(),
+       lenderStreetStateCd = utf8(),
+       lenderStreetCountyCd = utf8(),
+       lenderStreetCountryCd = utf8(),
+       lenderStreetPostalCode = utf8(),
+       lenderStreetRegion = utf8(),
+       
+       guarantorPersentTypeCd1 = utf8(),
+       guarantorNameOrganization1	= utf8(),
+       guarantorNameLast1	= utf8(),
+       guarantorNameSuffixCd1	= utf8(),
+       guarantorNameFirst1 = utf8(),
+       guarantorNamePrefixCd1	= utf8(),
+       guarantorNameShort1 = utf8(),
+       guarantorStreetCity1	= utf8(),
+       guarantorStreetStateCd1 = utf8(),
+       guarantorStreetCountyCd1 = utf8(),
+       guarantorStreetCountryCd1 = utf8(),
+       guarantorStreetPostalCode1 = utf8(),
+       guarantorStreetRegion1 = utf8(),
+       
+       guarantorPersentTypeCd2 = utf8(),
+       guarantorNameOrganization2	= utf8(),
+       guarantorNameLast2	= utf8(),
+       guarantorNameSuffixCd2	= utf8(),
+       guarantorNameFirst2 = utf8(),
+       guarantorNamePrefixCd2	= utf8(),
+       guarantorNameShort2 = utf8(),
+       guarantorStreetCity2	= utf8(),
+       guarantorStreetStateCd2 = utf8(),
+       guarantorStreetCountyCd2 = utf8(),
+       guarantorStreetCountryCd2 = utf8(),
+       guarantorStreetPostalCode2 = utf8(),
+       guarantorStreetRegion2 = utf8(),
+       
+       guarantorPersentTypeCd3 = utf8(),
+       guarantorNameOrganization3	= utf8(),
+       guarantorNameLast3	= utf8(),
+       guarantorNameSuffixCd3	= utf8(),
+       guarantorNameFirst3 = utf8(),
+       guarantorNamePrefixCd3	= utf8(),
+       guarantorNameShort3 = utf8(),
+       guarantorStreetCity3	= utf8(),
+       guarantorStreetStateCd3 = utf8(),
+       guarantorStreetCountyCd3 = utf8(),
+       guarantorStreetCountryCd3 = utf8(),
+       guarantorStreetPostalCode3 = utf8(),
+       guarantorStreetRegion3 = utf8(),
+       
+       guarantorPersentTypeCd4 = utf8(),
+       guarantorNameOrganization4	= utf8(),
+       guarantorNameLast4	= utf8(),
+       guarantorNameSuffixCd4	= utf8(),
+       guarantorNameFirst4 = utf8(),
+       guarantorNamePrefixCd4	= utf8(),
+       guarantorNameShort4 = utf8(),
+       guarantorStreetCity4	= utf8(),
+       guarantorStreetStateCd4 = utf8(),
+       guarantorStreetCountyCd4 = utf8(),
+       guarantorStreetCountryCd4 = utf8(),
+       guarantorStreetPostalCode4 = utf8(),
+       guarantorStreetRegion4 = utf8(),
+       
+       guarantorPersentTypeCd5 = utf8(),
+       guarantorNameOrganization5	= utf8(),
+       guarantorNameLast5	= utf8(),
+       guarantorNameSuffixCd5	= utf8(),
+       guarantorNameFirst5 = utf8(),
+       guarantorNamePrefixCd5	= utf8(),
+       guarantorNameShort5 = utf8(),
+       guarantorStreetCity5	= utf8(),
+       guarantorStreetStateCd5 = utf8(),
+       guarantorStreetCountyCd5 = utf8(),
+       guarantorStreetCountryCd5 = utf8(),
+       guarantorStreetPostalCode5 = utf8(),
+       guarantorStreetRegion5 = utf8()
+     )
+     return(field_list)
+   }
+   else if (rec_name == 'LoanData') {
+     field_list <- schema(
+       recordType = utf8(),
+       formTypeCd = utf8(),
+       schedFormTypeCd = utf8(),
+       reportInfoIdent = int64(),
+       receivedDt = utf8(),
+       infoOnlyFlag = utf8(),
+       filerIdent = utf8(),
+       filerTypeCd = utf8(),
+       filerName = utf8(),
+       loanInfoId = int64(),
+       loanDt = utf8(),
+       loanAmount = float64(),
+       loanDescr = utf8(),
+       interestRate = utf8(),
+       maturityDt = utf8(),
+       collateralFlag = utf8(),
+       collateralDescr = utf8(),
+       loanStatusCd = utf8(),
+       paymentMadeFlag = utf8(),
+       paymentAmount = float64(),
+       paymentSource = utf8(),
+       loanGuaranteedFlag = utf8(),
+       financialInstitutionFlag = utf8(),
+       loanGuaranteeAmount = float64(),
+       lenderPersentTypeCd = utf8(),
+       lenderNameOrganization = utf8(),
+       lenderNameLast = utf8(),
+       lenderNameSuffixCd = utf8(),
+       lenderNameFirst = utf8(),
+       lenderNamePrefixCd = utf8(),
+       lenderNameShort = utf8(),
+       lenderStreetCity = utf8(),
+       lenderStreetStateCd = utf8(),
+       lenderStreetCountyCd = utf8(),
+       lenderStreetCountryCd = utf8(),
+       lenderStreetPostalCode = utf8(),
+       lenderStreetRegion = utf8(),
+       lenderEmployer = utf8(),
+       lenderOccupation = utf8(),
+       lenderJobTitle = utf8(),
+       lenderPacFein = utf8(),
+       lenderOosPacFlag = utf8(),
+       lenderLawFirmName = utf8(),
+       lenderSpouseLawFirmName = utf8(),
+       lenderParent1LawFirmName = utf8(),
+       lenderParent2LawFirmName = utf8(),
+       
+       guarantorPersentTypeCd1 = utf8(),
+       guarantorNameOrganization1 = utf8(),
+       guarantorNameLast1 = utf8(),
+       guarantorNameSuffixCd1 = utf8(),
+       guarantorNameFirst1 = utf8(),
+       guarantorNamePrefixCd1 = utf8(),
+       guarantorNameShort1 = utf8(),
+       guarantorStreetCity1 = utf8(),
+       guarantorStreetStateCd1 = utf8(),
+       guarantorStreetCountyCd1 = utf8(),
+       guarantorStreetCountryCd1 = utf8(),
+       guarantorStreetPostalCode1 = utf8(),
+       guarantorStreetRegion1 = utf8(),
+       guarantorEmployer1 = utf8(),
+       guarantorOccupation1 = utf8(), 
+       guarantorJobTitle1 = utf8(),
+       guarantorLawFirmName1 = utf8(),
+       guarantorSpouseLawFirmName1 = utf8(),
+       guarantorParent1LawFirmName1 = utf8(),
+       guarantorParent2LawFirmName1 = utf8(),
+       
+       guarantorPersentTypeCd2 = utf8(),
+       guarantorNameOrganization2 = utf8(),
+       guarantorNameLast2 = utf8(),
+       guarantorNameSuffixCd2 = utf8(),
+       guarantorNameFirst2 = utf8(),
+       guarantorNamePrefixCd2 = utf8(),
+       guarantorNameShort2 = utf8(),
+       guarantorStreetCity2 = utf8(),
+       guarantorStreetStateCd2 = utf8(),
+       guarantorStreetCountyCd2 = utf8(),
+       guarantorStreetCountryCd2 = utf8(),
+       guarantorStreetPostalCode2 = utf8(),
+       guarantorStreetRegion2 = utf8(),
+       guarantorEmployer2 = utf8(),
+       guarantorOccupation2 = utf8(), 
+       guarantorJobTitle2 = utf8(),
+       guarantorLawFirmName2 = utf8(),
+       guarantorSpouseLawFirmName2 = utf8(),
+       guarantorParent1LawFirmName2 = utf8(),
+       guarantorParent2LawFirmName2 = utf8(),
+       
+       guarantorPersentTypeCd3 = utf8(),
+       guarantorNameOrganization3 = utf8(),
+       guarantorNameLast3 = utf8(),
+       guarantorNameSuffixCd3 = utf8(),
+       guarantorNameFirst3 = utf8(),
+       guarantorNamePrefixCd3 = utf8(),
+       guarantorNameShort3 = utf8(),
+       guarantorStreetCity3 = utf8(),
+       guarantorStreetStateCd3 = utf8(),
+       guarantorStreetCountyCd3 = utf8(),
+       guarantorStreetCountryCd3 = utf8(),
+       guarantorStreetPostalCode3 = utf8(),
+       guarantorStreetRegion3 = utf8(),
+       guarantorEmployer3 = utf8(),
+       guarantorOccupation3 = utf8(), 
+       guarantorJobTitle3 = utf8(),
+       guarantorLawFirmName3 = utf8(),
+       guarantorSpouseLawFirmName3 = utf8(),
+       guarantorParent1LawFirmName3 = utf8(),
+       guarantorParent2LawFirmName3 = utf8(),
+       
+       guarantorPersentTypeCd4 = utf8(),
+       guarantorNameOrganization4 = utf8(),
+       guarantorNameLast4 = utf8(),
+       guarantorNameSuffixCd4 = utf8(),
+       guarantorNameFirst4 = utf8(),
+       guarantorNamePrefixCd4 = utf8(),
+       guarantorNameShort4 = utf8(),
+       guarantorStreetCity4 = utf8(),
+       guarantorStreetStateCd4 = utf8(),
+       guarantorStreetCountyCd4 = utf8(),
+       guarantorStreetCountryCd4 = utf8(),
+       guarantorStreetPostalCode4 = utf8(),
+       guarantorStreetRegion4 = utf8(),
+       guarantorEmployer4 = utf8(),
+       guarantorOccupation4 = utf8(), 
+       guarantorJobTitle4 = utf8(),
+       guarantorLawFirmName4 = utf8(),
+       guarantorSpouseLawFirmName4 = utf8(),
+       guarantorParent1LawFirmName4 = utf8(),
+       guarantorParent2LawFirmName4 = utf8(),
+       
+       guarantorPersentTypeCd5 = utf8(),
+       guarantorNameOrganization5 = utf8(),
+       guarantorNameLast5 = utf8(),
+       guarantorNameSuffixCd5 = utf8(),
+       guarantorNameFirst5 = utf8(),
+       guarantorNamePrefixCd5 = utf8(),
+       guarantorNameShort5 = utf8(),
+       guarantorStreetCity5 = utf8(),
+       guarantorStreetStateCd5 = utf8(),
+       guarantorStreetCountyCd5 = utf8(),
+       guarantorStreetCountryCd5 = utf8(),
+       guarantorStreetPostalCode5 = utf8(),
+       guarantorStreetRegion5 = utf8(),
+       guarantorEmployer5 = utf8(),
+       guarantorOccupation5 = utf8(), 
+       guarantorJobTitle5 = utf8(),
+       guarantorLawFirmName5 = utf8(),
+       guarantorSpouseLawFirmName5 = utf8(),
+       guarantorParent1LawFirmName5 = utf8(),
+       guarantorParent2LawFirmName5 = utf8(),
+     )
+     return(field_list)
+   }
+   else {
+     parseFields(block)
+   }
+ })
+ 
+ # name each list of fields after the record name
+ names(rec_fields_list) <- recordNames
+ 
+ return(rec_fields_list)
+ 
+}
+
+parsed_cfs_readme <- parse_cfs_readme("data-cfs/CFS-ReadMe.txt")
+```
+
+We also need to create a function that outputs a list of the files that each schema belongs to. This will also be done according to the `CFS-ReadMe.txt`.
+
+`get_cfs_file_names()` takes the path to the directory containing the CSVs and a list of the record names to create a new list with the files that belong to each record name.
+
+```{r}
+#| label: creating-list-of-file-names-for-each-record
+
+get_cfs_file_names <- function(path, record_names) {
+  
+  fileNames <- list()
+  
+  for (record_name in record_names) {
+    
+    if (record_name == "AssetData") {
+      fileNames[[record_name]] <- c(paste0(path, "/assets.csv"))
+    }
+    else if (record_name == 'CandidateData') {
+      fileNames[[record_name]] <- c(paste0(path, '/cand.csv'))
+    }
+    else if (record_name == 'ContributionData') {
+      contrib_reg_files <- list.files(path = path, pattern = "contribs_", full.names = T)
+      
+   # contrib_reg_files <- c(contrib_reg_files, c(paste0(path, "/cont_ss.csv") ,paste0(path, "/cont_t.csv") 
+                                                #,paste0(path, "/returns.csv")
+                                            #    ))
+      
+      fileNames[[record_name]] <- contrib_reg_files
+    }
+    else if (record_name == 'CoverSheet1Data') {
+      fileNames[[record_name]] <- list.files(path = path, pattern = "cover", full.names = T)
+    }
+    
+    else if (record_name == 'CoverSheet2Data') {
+      fileNames[[record_name]] <- c(paste0(path, '/notices.csv'))
+    }
+    
+    else if (record_name == 'CoverSheet3Data') {
+      fileNames[[record_name]] <- c(paste0(path, '/purpose.csv'))
+    }
+    
+    else if (record_name == 'CreditData') {
+      fileNames[[record_name]] <- c(paste0(path, '/credits.csv'))
+    }
+    
+    else if (record_name == 'DebtData') {
+      fileNames[[record_name]] <- c(paste0(path, '/debts.csv'))
+    }
+    
+    else if (record_name == 'ExpendData') {
+      expend_reg_files <- list.files(path = path, pattern = 'expend_', full.names=T)
+      
+    #  expend_reg_files <- c(expend_reg_files, c(paste0(path, '/expn_t.csv')))
+      
+      fileNames[[record_name]] <- expend_reg_files
+    }
+    
+    else if (record_name == 'ExpendCategory') {
+      fileNames[[record_name]] <- c(paste0(path, '/expn_catg.csv'))
+    }
+    
+    else if (record_name == 'FilerData') {
+      fileNames[[record_name]] <- c(paste0(path, '/filers.csv'))
+    }
+    
+    else if (record_name == 'FinalData') {
+      fileNames[[record_name]] <- c(paste0(path, '/finals.csv'))
+    }
+    
+    else if (record_name == 'LoanData') {
+      fileNames[[record_name]] <- c(paste0(path, '/loans.csv'))
+    }
+    
+    else if (record_name == 'PledgeData') {
+      fileNames[[record_name]] <- c(paste0(path, '/pledges.csv'), paste0(path, '/pldg_ss.csv'), paste0(path, '/pldg_t.csv'))
+    }
+    
+    else if (record_name == 'SpacData') {
+      fileNames[[record_name]] <- c(paste0(path, '/spacs.csv'))
+    }
+    
+    else if (record_name == 'TravelData') {
+      fileNames[[record_name]] <- c(paste0(path, '/travel.csv'))
+    }
+  }
+  
+  return(fileNames)
+}
+
+parsed_cfs_file_names <- get_cfs_file_names('data-cfs', names(parsed_cfs_readme))
+
+```
+
+Let's look at the fields for each record. 
+
+```{r}
+#| label: print-each-record-with-its-fields
+#| output: FALSE
+
+for (record_name in names(parsed_cfs_readme)) {
+  message("Record:", record_name, "\n")
+  record_fields <- parsed_cfs_readme[[record_name]]
+  
+  for (field_name in names(record_fields)) {
+    message("\tField:", field_name, " || Type:", record_fields[[field_name]]$type$ToString(), '\n')
+  }
+}
+```
+
+With the schemas created, we can begin to create the different Arrow datasets based on where the data is sitting. 
+
+The important variables we created that have most of the information are:
+- `parsed_cfs_file_names` <- contains the files for each record type.
+- `parsed_cfs_readme` <- contains the fields and their data types for each record type. 
+
+
+```{r}
+#| label: creating-arrow-tables-using-files-and-schemas
+
+cfs_arrow_dataframes <- list()
+
+for (record_name in names(parsed_cfs_file_names)) {
+  schema <- parsed_cfs_readme[[record_name]]
+  files <- parsed_cfs_file_names[[record_name]]
+  
+  # if (record_name == "ContributionData") {
+  #   broken_file <- grep("contribs_59.csv", files, value=TRUE)
+  #   normal_files <- setdiff(files, broken_file)
+  #   
+  #   contribs_ds_normal <- open_csv_dataset(
+  #     sources = normal_files,
+  #     schema = schema,
+  #     read_options = csv_read_options(
+  #       skip_rows = 1,
+  #       column_names = names(schema)
+  #     ),
+  #     parse_options = csv_parse_options(
+  #       quote_char = '"',
+  #       double_quote = TRUE,
+  #       newlines_in_values = TRUE
+  #     )
+  #   )
+  #   
+  #   prev_schema_list <- lapply(schema$fields, function(field) field$type)
+  #   names(prev_schema_list) <- names(schema)
+  #   broken_schema <- schema(c(list(extra_col = utf8()), prev_schema_list))
+  #   
+  #   contribs_ds_weird <- open_csv_dataset(
+  #     sources = broken_file,
+  #     schema = broken_schema,
+  #     read_options = csv_read_options(
+  #       skip_rows = 1,
+  #       column_names = names(broken_schema)
+  #     ),
+  #     parse_options = csv_parse_options(
+  #       quote_char = '"',
+  #       double_quote = TRUE,
+  #       newlines_in_values = TRUE
+  #     )
+  #   ) |>
+  #     select(all_of(names(schema))) 
+  #   
+  #   cfs_arrow_dataframes[[record_name]] <- union_all(contribs_ds_normal, contribs_ds_weird) # |> compute()
+  # } else {
+  #   cfs_arrow_dataframes[[record_name]] <- open_csv_dataset(
+  #     sources = files,
+  #     schema = schema,
+  #     read_options = csv_read_options(
+  #       skip_rows = 1,
+  #       column_names = names(schema)
+  #     ),
+  #     parse_options = csv_parse_options(
+  #       quote_char = '"',
+  #       double_quote = TRUE,
+  #       newlines_in_values = TRUE
+  #     )
+  #   )
+  # }
+  
+  cfs_arrow_dataframes[[record_name]] <- open_csv_dataset(
+      sources = files,
+      schema = schema,
+      read_options = csv_read_options(
+        skip_rows = 1,
+        column_names = names(schema)
+      ),
+      parse_options = csv_parse_options(
+        quote_char = '"',
+        double_quote = TRUE,
+        newlines_in_values = TRUE
+      )
+    )
+}
+
+```
+
+
+```{r}
+#| label: testing-contribution-congregated-table
+cfs_arrow_dataframes[['ContributionData']] 
+```
+
+
+With the arrow tables created, we can now output these records as a partitioned Parquet datasets. 
+
+
+```{r}
+#| label: outputting-arrow-csv-tables-to-parquet-files
+#| output: FALSE
+
+target_dir <- "data-cfs-parquet"
+dir.create(target_dir, showWarnings = FALSE)
+
+lapply(names(cfs_arrow_dataframes), function(frame_name) {
+  dataframe <- cfs_arrow_dataframes[[frame_name]]
+  dataframe <- dplyr::ungroup(dataframe)
+  dataframe_dir <- file.path(target_dir, frame_name)
+  write_dataset(dataframe, 
+                dataframe_dir, 
+                format="parquet", 
+                existing_data_behavior = "overwrite",
+                max_rows_per_file = 100000)
+})
+```
+
+Now our partitioned files for the Texas Campaign Finance data are in `data-cfs-parquet`. 

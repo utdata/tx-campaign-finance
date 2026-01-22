@@ -1,0 +1,510 @@
+---
+title: "03-cover-filter"
+author: Diego Torrealba
+---
+
+## Goals
+
+- Import cleaned `cover.rds` and `ballot-data-house-election-cycle-distinct.rds`
+- Filter `cover.rds` for candidates that appear in `ballot-data-house-election-cycle-distinct.rds`
+- Create a table with candidates, their associated SPACs if applicable, and their respective total amounts to be used in data exploration.
+
+## Import libraries
+
+```{r}
+#| label: setup
+#| message: FALSE
+#| warning: FALSE
+
+library(tidyverse)
+```
+
+## Import data
+
+```{r}
+#| label: import-datasets
+
+cover_raw <- read_rds("data-processed/cover.rds")
+ballot_house_election_cycle_distinct <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
+```
+
+Let's inspect the tables.
+
+```{r}
+#| label: glimpse-cover
+
+cover_raw |> glimpse()
+```
+
+Now `ballot_house_election_cycle_distinct`:
+
+```{r}
+#| label: glimpse-ballot_house_election_cycle_distinct
+
+ballot_house_election_cycle_distinct |> glimpse()
+```
+
+## Filling `NA` monetary amounts
+
+From our in-person meeting with the Texas Ethics Commission on 2025-10-31, we were told that `NA` values for the `cover_raw` columns associated with monetary amounts could be replaced with `0`. 
+
+Let's do this so that we don't work with `NA` values and our analysis will include every row in `cover_raw` that's associated with a particular candidate. 
+
+```{r}
+#| label: filling-cover-amounts-with-na
+
+cover_raw <- cover_raw |> mutate(
+  across(ends_with("Amount"), ~ replace_na(.x, 0))
+)
+```
+
+Let's ensure this worked.
+
+```{r}
+#| label: glimpse-cover-with-filled-amounts
+
+cover_raw |>
+  select(ends_with("Amount")) |> 
+  slice_sample(n = 10)
+```
+
+## Mutating cover to add election cycle 
+
+To help in ensuring we are getting candidates only for when they run for House between the periods 2016-2024, let's import a Google Sheets document that has the dates we are currently using to group the election cycles. 
+
+```{r}
+#| label: importing-election-cycles
+#| message: FALSE
+#| warning: FALSE
+
+election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&single=true&output=csv")
+
+election_cycles |> glimpse()
+```
+
+Now let's left join `cover` with `election_cycles`, using the `periodStartDt` and `periodEndDt` columns of `cover` to ensure they fall between the `cycle_start` and `cycle_end` for a particular election cycle. 
+
+I will then use `relocate()` to move the newly joined columns to be after the last `*Dt` column in `cover`, which is `periodEndDt`. 
+
+Rows whose values fall out of these election cycle ranges will have `NA`s for the three joined columns. 
+
+Let's first see how well `cover_raw` joins with `election_cycles`, as the join criteria relies on `cover_raw`'s `periodStartDt` and `periodEndDt` columns to fall within our targeted election cycles. 
+
+```{r}
+#| label: testing-election_cycles-join-with-cover_raw
+
+cover_raw |>
+  mutate(row_id = row_number()) |>
+  left_join(
+    election_cycles,
+    join_by(
+      periodStartDt >= cycle_start,
+      periodEndDt <= cycle_end
+    )
+  ) |>
+  count(row_id) |>
+  filter(n>1)
+```
+
+Let's inspect these specific row indices with `slice()`
+
+```{r}
+#| label: inspecting-incorrect-rows-from-cover_raw
+cover_raw |> slice(163981, 226016)
+```
+
+These rows should be fixed since their `periodStartDt` values fall within the election cycle ranges. 
+
+```{r}
+#| label: fixing-incorrect-rows-from-cover_raw
+
+cover <- cover_raw |>
+  mutate(
+    periodStartDt = case_when(
+      receivedDt == ymd("2001-11-28") & filerIdent == "00051157" & periodStartDt == ymd("2031-01-01") ~ ymd("2001-01-01"),
+      receivedDt == ymd("2012-05-21") & filerIdent == "00067878" & periodStartDt == ymd("2019-04-20") ~ ymd("2012-04-20"),
+      .default = periodStartDt
+    )
+  ) 
+
+cover |> slice(163981, 226016)
+```
+
+Now let's see if our test returns any rows that challenge the join criteria. 
+
+```{r}
+#| label: testing-election_cycles-join-with-cover_raw-2
+
+cover |>
+  mutate(row_id = row_number()) |>
+  left_join(
+    election_cycles,
+    join_by(
+      periodStartDt >= cycle_start,
+      periodEndDt <= cycle_end
+    )
+  ) |>
+  count(row_id) |>
+  filter(n>1)
+```
+
+With that fixed, let's join `cover` with `election_cycles`, see if they have the same number of rows before and after joining, and filter for rows that have a matched election cycle, meaning it is greater than or equal to 2016. 
+
+```{r}
+#| label: joining-election_cycle-to-cover
+
+cover_w_election_cycles <- cover |> left_join(
+  election_cycles,
+  join_by(
+    periodStartDt >= cycle_start,
+    periodEndDt <= cycle_end
+  ) 
+) 
+
+cover |> nrow()
+cover_w_election_cycles |> nrow()
+
+cover_post2016 <- cover_w_election_cycles |>
+  relocate(any_of(c("election_cycle", "cycle_start", "cycle_end")), .after = periodEndDt) |>
+  filter(is.na(election_cycle) == F)
+
+cover_post2016 |> glimpse()
+```
+
+This means that 123,875 rows of the cover data consist of data for 2016 and after. That is 32.82% of the cover data. 
+
+With the `election_cycle` in `cover_post2016`, we can now filter for House candidates if both `filer_ident` and `election_year` in `ballot_house_election_cycle_distinct` match `filerIdent` and `election_cycle` in `cover_post2016` by inner joining on the condition. 
+
+```{r}
+#| label: filtering-cover_post2016-for-house-cands
+
+cover_house <- cover_post2016 |> inner_join(
+  ballot_house_election_cycle_distinct,
+  join_by(
+    filerIdent == filer_ident,
+    election_cycle == election_year
+  )
+) |> 
+  relocate(any_of(c('filer_name_full', 'seek_office_district', 'political_party_cd')), .after=filerName) |>
+  select (-c(politicalPartyCd, politicalPartyOtherDescr)) # get rid of existing cover party columns that are inconsistent. 
+
+cover_house |> glimpse()
+```
+
+Let me see the number of `NA` values in each column of `cover_house`.
+
+```{r}
+#| label: counting-NAs-in-cover_house
+
+cover_house_na_counts <- cover_house |>
+  summarize(across(everything(), ~sum(is.na(.))))
+
+cover_house_na_counts |> glimpse()
+```
+
+With `cover_house` now filtered for Texas House candidates who have run between 2016-2024, let's export this version of `cover_house` into `data-processed`. 
+
+```{r}
+#| label: exporting-cover-with-house-filter-applied
+
+cover_house |> write_rds("data-processed/house-cover.rds")
+```
+
+## Filtering cover for SPACs related to Texas House candidates
+
+It's important to note that individual SPACs (Special-Purpose Political Action Committees) are separate entities reported on `cover.csv`. This means that we need to figure out which SPAC(s) are related (either SUPPORT or ASSIST) to a candidate we're tracking for Texas House and filter their filings to include those that fall within the same election cycles used to categorize the candidates. 
+
+In the downloaded Texas Ethics Commission data, there exists a `spacs.csv`, which acts as a bridge to figure out which SPACs are related to a specific candidate by filer ID. The following columns from `spacs.csv` will be particularly helpful for this analysis:
+
+- `spacFilerIdent`: Filer ID for the listed SPAC
+- `spacFilerTypeCd`: Used to filter for only `SPAC`, as `JSPC`, `SCPC` and `GPAC` rows are also present. 
+- `spacFilerName`: Name of SPAC
+- `spacCommitteeStatusCd`: Not particularly helpful, but allows us to see whether a listed SPAC is still operational. 
+- `spacPositionCd`: Used to filter for only `SUPPORT` or `ASSIST`, ignoring `OPPOSE` and `UNKOWN`. 
+- `candidateFilerIdent`: The filer ID of the candidate that the SPAC is associated with. 
+
+Let's first read the `spacs.csv` file, perform the filtering and select only the columns we want. 
+
+```{r}
+#| label: importing-spacs-csv
+#| message: FALSE
+#| warning: FALSE
+
+spacs_raw <- read_csv("data-cfs/spacs.csv")
+
+spacs_raw |> glimpse()
+```
+
+Using `ballot_house_election_cycle_distinct`, let's filter `spacs_raw` to get only SPACs that support or assist a candidate that appears in its distinct list of `filer_ident`s. 
+
+```{r}
+#| label: filtering-and-selecting-spacs_raw
+
+house_ids <- ballot_house_election_cycle_distinct |> distinct(filer_ident) |> pull(filer_ident)
+
+spacs <- spacs_raw |>
+  filter(
+    spacFilerTypeCd == 'SPAC',
+    spacPositionCd == 'SUPPORT' | spacPositionCd == 'ASSIST',
+    candidateFilerIdent %in% house_ids
+  ) |>
+  select(
+        spacFilerIdent, spacFilerTypeCd, spacFilerName, spacCommitteeStatusCd, spacPositionCd, candidateFilerIdent
+  )
+
+spacs |> glimpse()
+```
+
+Let's see whether a candidate has only one SPAC listed.
+
+```{r}
+#| label: counting-candidate-spacs
+
+spacs |> count(candidateFilerIdent, sort=T)
+```
+
+
+```{r}
+#| label: inspecting-candidates-with-multiple-spacs
+
+spacs |> filter(candidateFilerIdent == '00082292' | candidateFilerIdent == '00021186')
+```
+
+These rows can remain unchanged, as we will want to total the sums of all SPACs that belong to a candidate, so it's OK for one of these candidates' SPACs to not have spent any money while their other one did. 
+
+Let's now join `ballot_house_election_cycle_distinct` with `spacs` to get the names of the candidates and the years they ran associated with each PAC for Texas House. 
+
+```{r}
+#| label: joining-ballot_house_simp-with-spacs
+
+spacs_for_house <- ballot_house_election_cycle_distinct |> inner_join(
+  spacs,
+  join_by(filer_ident == candidateFilerIdent)
+) |> 
+  select(-c(spacFilerTypeCd, spacPositionCd)) |>
+  rename(candidateFilerIdent = filer_ident)
+
+spacs_for_house |> glimpse() 
+
+```
+
+With `spacs_for_house`, we can filter `cover_post2016` to include SPACs related to Texas House candidates only for the election cycles they ran for Texas House.
+
+```{r}
+#| label: filter-cover-for-house-spacs
+
+cover_spacs <- cover_post2016 |> inner_join(
+  spacs_for_house,
+  join_by(
+    filerIdent == spacFilerIdent,
+    election_cycle == election_year
+  )
+) |> relocate(any_of(c('spacFilerIdent', 'spacFilerName', 'spacCommitteeStatusCd', 'candidateFilerIdent', 'filer_name_full', 'seek_office_district', 'political_party_cd')), .after=filerName)
+
+cover_spacs |> glimpse()
+```
+
+Let's write this as an rds file to be used for analysis as well. 
+
+```{r}
+#| label: exporting-cover_spacs-to-rds
+
+cover_spacs |> write_rds('data-processed/house-spacs-cover.rds')
+```
+
+## Combining `cover_house` and `cover_spacs`
+
+Finally, let's create a table that has the relevant columns from `cover_house` and `cover_spacs` that will allow us to find totals from candidates and their respective SPAC(s). 
+
+Let's first select the columns we want from both tables. 
+
+```{r}
+#| label: selecting-cols-from-cover-COH-and_SPAC
+
+cover_house_selected <- cover_house |> select(
+  formTypeCd:reportTypeCd10,
+  dueDt:electionTypeDescr,
+  timelyCorrectionFlag,
+  filerPersentTypeCd,
+) 
+
+cover_house_selected |> glimpse()
+
+cover_spacs_selected <- cover_spacs |> select(
+  formTypeCd:reportTypeCd10,
+  dueDt: electionTypeDescr,
+  timelyCorrectionFlag,
+  filerPersentTypeCd:filerNameOrganization
+)
+
+cover_spacs_selected |> glimpse()
+```
+
+Let's confirm which columns are different between `cover_house_selected` and `cover_spacs_selected`.
+
+```{r}
+setdiff(
+  c(names(cover_spacs_selected)),
+  c(names(cover_house_selected))
+)
+```
+
+Now let's combine these two tables that have been selected. 
+
+```{r}
+#| label: combining-house-COH-and-SPACS-data
+
+cover_combined <- bind_rows(cover_house_selected, cover_spacs_selected) |> 
+  relocate(
+    any_of(c("filerPersentTypeCd","filer_name_full","candidateFilerIdent", "spacFilerName", "spacCommitteeStatusCd", "filerNameOrganization")), .after = filerTypeCd
+    )
+
+cover_combined |> glimpse()
+```
+
+## Looking at report codes and filtering for ones we want
+
+Let's look at the report codes used in the `reportTypeCd#` columns.
+
+```{r}
+#| label: checking-report-codes
+
+cover_combined |> count(pick(starts_with("reportTypeCd")), sort=T)
+```
+
+Let's now create a list of the report types we want, and filter for rows in the cover sheet that have these values in their `reportTypeCd#` columns.
+
+For context, we received this list of report type codes from Jessie Haug from the Texas Ethics Commission on Jan. 14, 2026, after we asked what codes we should use to get the best estimate of a House candidate's expenditures. By filtering for these report codes, we could be potentially removing some reports by candidates, meaning the monetary sums we see in the analysis are estimates. 
+
+Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data.
+
+```{r}
+#| label: filtering-for-desired-reportTypeCds
+
+report_codes <- c('SEMIJAN', 'SEMIJUL', 'E30DAYBEF', 'E08DAYBEF', "RUNOFF", "A15DAYAFT", "500EXCEED", "FINAL")
+
+cover_combined_sel_report_codes <- cover_combined |>
+  filter(
+    if_all(starts_with("reportTypeCd"), ~ .x %in% report_codes | is.na(.x))
+  ) |>
+  select(
+    -c(reportTypeCd5:reportTypeCd10)
+  )
+
+cover_combined_sel_report_codes |> count(pick(starts_with("reportTypeCd")), sort=T)
+```
+
+## Copying information from COHs to SPACs and vice versa
+
+Finally, we should also copy some details from the `COH` rows to the `SPAC` rows so that we can analyze their expenditures together for our different questions.
+
+I am primarily concerned with copying over the information from the following columns: `political_party_cd`, `seek_office_district`
+
+```{r}
+#| label: getting-cand-and-spacs-data-to-copy-over
+
+cands <- cover_combined_sel_report_codes |> 
+  filter(filerTypeCd!="SPAC") |>
+  rename(
+    filer_ident_cand = filerIdent,
+    political_party_cd_cand = political_party_cd,
+    seek_office_district_cand = seek_office_district,
+    election_cycle_cand = election_cycle
+  ) |>
+  select(filer_ident_cand, election_cycle_cand, political_party_cd_cand, seek_office_district_cand) |> distinct()
+
+cands |> glimpse()
+
+spacs <- cover_combined_sel_report_codes |> 
+  filter(filerTypeCd=="SPAC") |>
+    rename(
+      filer_ident_spac = filerIdent,
+      election_cycle_spac = election_cycle
+    ) |>
+    select(filer_ident_spac, election_cycle_spac, candidateFilerIdent) |> distinct() 
+
+spacs |> glimpse()
+```
+
+Now let's join SPAC rows with `cands` to copy over information from the candidate in a given election cycle and candidate-related rows with `spacs` to get the id of the SPAC a candidate is associated with for a given election cycle. 
+
+```{r}
+#| label: adding-cand-columns-to-spac-rows-and-vice-versa
+
+cover_combined_spac_filled <- cover_combined_sel_report_codes |> left_join(
+  cands,
+  join_by(
+    candidateFilerIdent == filer_ident_cand, # joining on spac's candidateFilerIdent
+    election_cycle == election_cycle_cand
+  )
+) |>
+  mutate(
+    seek_office_district = if_else(is.na(seek_office_district)==TRUE & is.na(seek_office_district_cand)==FALSE,
+                                    seek_office_district_cand, 
+                                    seek_office_district),
+    political_party_cd = if_else(is.na(political_party_cd)==TRUE & is.na(political_party_cd_cand)==FALSE,
+                                 political_party_cd_cand,
+                                 political_party_cd)
+  ) |>
+  select(-c(political_party_cd_cand, seek_office_district_cand)) 
+
+cover_combined_coh_filled <- cover_combined_spac_filled |> left_join(
+  spacs,
+  join_by(
+    election_cycle == election_cycle_spac,
+    filerIdent == candidateFilerIdent
+  )
+) 
+
+cover_combined_coh_filled |> glimpse()
+```
+
+Let's create a `filer_ident_cand` column that allows us to target all the COH and SPAC related rows for a candidate. 
+
+```{r}
+#| label: creating-a-universal-candidate-column
+
+cover_combined_final <- cover_combined_coh_filled |> 
+  mutate(
+    filer_ident_cand = case_when(
+      filerTypeCd != "SPAC" & is.na(candidateFilerIdent) ~ filerIdent,
+      filerTypeCd == "SPAC" & !is.na(candidateFilerIdent) ~ candidateFilerIdent,
+      .default = NA
+    )
+  )
+
+cover_combined_final |> glimpse()
+```
+
+Finally, let's create a `filer_name_fix` column so that both COH and SPAC rows have their associated candidate's name to allow for consistent grouping. I will also be making `seek_office_district` a character instead of a integer. 
+
+```{r}
+#| label: adding-candidate-name-to-spacs-and-changing-seek_office_district
+
+cand_names <- cover_combined_final |>
+  filter(filerTypeCd != "SPAC") |>
+  distinct(filerIdent, filer_name_full) |>
+  rename(filer_name_fix = filer_name_full)
+
+cand_names
+
+cover_combined_final_2 <- cover_combined_final |> left_join(
+  cand_names,
+  join_by(
+    filer_ident_cand == filerIdent
+  )
+) |>
+  mutate(
+    seek_office_district = as.character(seek_office_district)
+  )
+
+cover_combined_final_2 |> glimpse()
+```
+
+Now let's write the final combined table to an RDS file to be analyzed.
+
+```{r}
+#| label: writing-cover_combined-to-rds
+
+cover_combined_final_2 |> write_rds("data-processed/cover-combined.rds")
+```
