@@ -1,0 +1,654 @@
+---
+title: "x-04-competitive-districts"
+format: html
+author: Kylee Howard
+---
+
+This document is part of an on-going project made by the Media Innovation Group at UT Austin in partnership with the Dallas Morning News. [Click here to return to general analysis]().
+
+This site will compare a segment of this project that found competitive voting districts to our current findings. To see that analysis, [go here](https://utdata.github.io/txcf-elections/)
+
+Here is the main quest we are hoping to answer: - Is there a definable correlation between competitive races and expensive districts? (separate analysis, testing question)
+
+```{r libraries}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+library(DT)
+library(plotly)
+library(scales)
+```
+
+# Bringing in Final Export Findings
+
+Now, I will be bringing in the exported data from the competitive districts analysis. Check above for full results, for downloads, [try here](link). I have already downloaded this file and moved into my project folder.
+
+```{r}
+district_margins <- read_csv("data-processed/reps-margins.csv")
+
+district_margins
+
+house_spends <- read_rds("data-processed/2-house-cover-2.rds") |> select(
+  recordType,
+  filerIdent,
+  filer_name_clean,
+  contains("reportType"),
+  totalContribAmount,
+  totalExpendAmount,
+  periodStartDt,
+  periodEndDt,
+  political_party_cd,
+  politicalPartyOtherDescr,
+  seek_office_district,
+  election_cycle,
+  electionTypeCd
+) |>
+  filter(
+    reportTypeCd1 %in%
+      c(
+        "EO8DAYBEF",
+        "E30DAYBEF",
+        "SEMIJAN",
+        "SEMIJUL",
+        "RUNOFF",
+        "DAILYCCOH",
+        "FINAL"
+      )
+  )
+
+house_spends
+
+# house_spends_gen <- house_spends |> filter(str_detect(electionTypeCd, 'GENERAL'))
+# 
+# house_spends_gen
+```
+
+# Plan of action
+
+Laying this out here:
+
+-   First, create separate tibbles for less than 10% margin and 5% margin, only considering general elections at this point. Filter by year and pull the districts.
+
+-   Filter the house_spends for the specific year calculate the median and average cost.
+
+-   Filter house_spends for the specific year *and* districts and calculate the median and average cost for the races that were won within a 10% margin and a 5% margin.
+
+-   While calculating this, create columns for margin_group and amount and bind the rows together, add a year column for later.
+
+-   Bar chart for each year, line chart for to see change over time.
+
+# Median Cost
+
+## 2016
+
+While doing above, I will also be creating the districts list for the 10 and 5% margins. You can skip this step and just combine a few actions, but I personally like recalling from the same list for each year.
+
+End goal here is to create a bar chart for this year, and then later a line chart for all elections.
+
+Note for McDonald: When Diego and I compared notes and he wrote a formula to create all the bar charts at once. I will leave this here just in case.
+
+```{r}
+ten_percenters <- district_margins |> 
+  select(year, election, district, winner, runner_up, winning_margin) |> 
+  filter(year >= 2016 & winning_margin <= 10) |> 
+  filter(str_detect(election, 'General')) #10% margin list for later
+
+ten_percenters
+
+ten_percenters_2016 <- ten_percenters |> 
+  filter(year == 2016) |> pull(district) #lk if you dont want to break this up by year, you can combine the formulas and ust get the list but i think it would be easier to just recall from the same place
+
+five_percenters <- district_margins |> 
+  select(year, election, district, winner, runner_up, winning_margin) |> 
+  filter(winning_margin <= 5) |> 
+  filter(str_detect(election, 'General')) #same thing for 5% margins
+
+five_percenters
+
+five_percenters_2016 <- five_percenters |> 
+  filter(year == 2016) |> pull(district)
+
+expends2016 <- house_spends |> 
+  filter(str_detect(election_cycle, '2016')) |> 
+  group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |>
+  summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop") #big table with only 2016 we will use further down
+
+expends2016
+```
+
+```{r}
+medians2016 <- bind_rows(expends2016 |> ungroup() |> summarize(margin_group = "All Races", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2016 |> filter(seek_office_district %in% ten_percenters_2016) |> ungroup() |> summarize(margin_group = "≤10% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+
+expends2016 |> filter(seek_office_district %in% five_percenters_2016) |> ungroup() |> summarize(margin_group = "≤5% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2016")
+
+medians2016
+
+```
+
+### 2016 Chart
+
+```{r}
+bars_2016 <- ggplot(medians2016, 
+                    aes(x = margin_group, y = median_exp)) + geom_col(aes(color = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Median Expenditure for House Candidates in 2016",
+                    subtitle = str_wrap("When only accounting for races that were won within a 10% and 5% margin, the median expenditure increases drastically. Amounts are not adjusted for inflation."),
+                      x = "Margin Group",
+                      y = "Median Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2016 |> ggplotly()
+```
+
+## 2018
+
+```{r}
+ten_percenters_2018 <- ten_percenters |> filter(year == 2018) |> pull(district)
+
+ten_percenters_2018
+
+five_percenters_2018 <- five_percenters |> filter(year == 2018) |> pull(district)
+
+expends2018 <- house_spends |> filter(str_detect(election_cycle, '2018')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2018
+
+medians2018 <- bind_rows(expends2018 |> ungroup() |> summarize(margin_group = "All Races", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2018 |> filter(seek_office_district %in% ten_percenters_2018) |> ungroup() |> summarize(margin_group = "≤10% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+
+expends2018 |> filter(seek_office_district %in% five_percenters_2018) |> ungroup() |> summarize(margin_group = "≤5% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2018")
+
+medians2018
+```
+
+### 2018 Bar Chart
+
+```{r}
+bars_2018 <- ggplot(medians2018, 
+                    aes(x = margin_group, y = median_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Median Expenditure for House Candidates in 2018",
+                    subtitle = str_wrap("Spending, even when considering districts won less than or equal to a 10% or 5% margin, are relevantly level."),
+                      x = "Margin Group",
+                      y = "Median Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2018 |> ggplotly()
+```
+
+## 2020
+
+```{r}
+ten_percenters_2020 <- ten_percenters |> filter(year == 2020) |> pull(district)
+
+five_percenters_2020 <- five_percenters |> filter(year == 2020) |> pull(district)
+
+expends2020 <- house_spends |> filter(str_detect(election_cycle, '2020')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2020
+
+medians2020 <- bind_rows(expends2020 |> ungroup() |> summarize(margin_group = "All Races", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2020 |> filter(seek_office_district %in% ten_percenters_2020) |> ungroup() |> summarize(margin_group = "≤10% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+
+expends2020 |> filter(seek_office_district %in% five_percenters_2020) |> ungroup() |> summarize(margin_group = "≤5% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2020")
+
+medians2020
+```
+
+### 2020 Bar Chart
+
+```{r}
+bars_2020 <- ggplot(medians2020, 
+                    aes(x = margin_group, y = median_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Median Expenditure for House Candidates in 2020",
+                    subtitle = str_wrap("Races for this election year, in general, were more expensive than the two years previous."),
+                      x = "Margin Group",
+                      y = "Median Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2020 |> ggplotly()
+```
+
+## 2022
+
+Note: Only three races were in 2022's grouping for a 5% margin — likely contributed to the 10% and 5% being the same?
+
+```{r}
+ten_percenters_2022 <- ten_percenters |> filter(year == 2022) |> pull(district)
+
+five_percenters_2022 <- five_percenters |> filter(year == 2022) |> pull(district) #NOTE: only three races were in this group
+
+five_percenters_2022
+
+expends2022 <- house_spends |> filter(str_detect(election_cycle, '2022')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2022
+
+medians2022 <- bind_rows(expends2022 |> ungroup() |> summarize(margin_group = "All Races", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2022 |> filter(seek_office_district %in% ten_percenters_2022) |> ungroup() |> summarize(margin_group = "≤10% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+
+expends2022 |> filter(seek_office_district %in% five_percenters_2022) |> ungroup() |> summarize(margin_group = "≤5% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2022")
+
+medians2022
+```
+
+### 2022 Bar Chart
+
+```{r}
+bars_2022 <- ggplot(medians2022, 
+                    aes(x = margin_group, y = median_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Median Expenditure for House Candidates in 2022",
+                    subtitle = str_wrap("Only three races were won within a 5% margin this year. However, median expenditure for both races won within a 10% and 5% margin were over double the median cost of a race in 2022. "),
+                      x = "Margin Group",
+                      y = "Median Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2022 |> ggplotly()
+```
+
+## 2024
+
+```{r}
+ten_percenters_2024 <- ten_percenters |> filter(year == 2024) |> pull(district)
+
+five_percenters_2024 <- five_percenters |> filter(year == 2024) |> pull(district) 
+
+expends2024 <- house_spends |> filter(str_detect(election_cycle, '2024')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2024
+
+medians2024 <- bind_rows(expends2024 |> ungroup() |> summarize(margin_group = "All Races", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2024 |> filter(seek_office_district %in% ten_percenters_2024) |> ungroup() |> summarize(margin_group = "≤10% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE)), 
+
+expends2024 |> filter(seek_office_district %in% five_percenters_2024) |> ungroup() |> summarize(margin_group = "≤5% Margin", median_exp = median(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2024")
+
+medians2024
+```
+
+### 2024 Bar Chart
+
+```{r}
+bars_2024 <- ggplot(medians2024, 
+                    aes(x = margin_group, y = median_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Median Expenditure for House Candidates in 2024",
+                    subtitle = str_wrap("The median expenditure for races won within a 5% margin is almost double the median expenditure for all races in 2024."),
+                      x = "Margin Group",
+                      y = "Median Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2024 |> ggplotly()
+```
+
+## All elections over time
+
+Now, for the big money. For this chart, I will be binding all the rows together, graph them by margin group and year, all on the same chart. Let's hope this works.
+
+```{r}
+mediansALL <- bind_rows(medians2016, medians2018, medians2020, medians2022, medians2024)
+
+mediansALL 
+
+ALLmedians_line <- mediansALL |> ggplot(
+  aes(x = year,
+      y = median_exp, 
+      color = margin_group,
+      group = margin_group
+      )) + geom_point(aes(fill = margin_group)) + geom_line(aes(color = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+    title = "Median Expenditures for House races between 2016 and 2024",
+                    subtitle = str_wrap("something else will go here"),
+                      x = "Margin Group",
+                      y = "Median Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+      )
+
+ALLmedians_line
+```
+
+# Average Cost
+
+Some of the results for the median cost were a bit funky, especially considering [previous analysis](linkhere). For this, the average might be a bit more telling.
+
+You will notice that we followed similar logic to finding the median for each type of race, this time switching to 'mean()' in place of 'median().'
+
+## 2016
+
+```{r}
+expends2016 <- house_spends |> filter(str_detect(election_cycle, '2016')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2016
+
+means2016 <- bind_rows(expends2016 |> ungroup() |> summarize(margin_group = "All Races", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2016 |> filter(seek_office_district %in% ten_percenters_2016) |> ungroup() |> summarize(margin_group = "≤10% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+
+expends2016 |> filter(seek_office_district %in% five_percenters_2016) |> ungroup() |> summarize(margin_group = "≤5% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2016")
+
+means2016
+
+bars_2016_avg <- ggplot(means2016, 
+                    aes(x = margin_group, y = avg_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Average Expenditure for House Candidates in 2016",
+                    subtitle = str_wrap("blah."),
+                      x = "Margin Group",
+                      y = "Average Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2016_avg |> ggplotly()
+```
+
+## 2018
+
+```{r}
+expends2018 <- house_spends |> filter(str_detect(election_cycle, '2018')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2018
+
+means2018 <- bind_rows(expends2018 |> ungroup() |> summarize(margin_group = "All Races", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2018 |> filter(seek_office_district %in% ten_percenters_2018) |> ungroup() |> summarize(margin_group = "≤10% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+
+expends2018 |> filter(seek_office_district %in% five_percenters_2018) |> ungroup() |> summarize(margin_group = "≤5% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2018")
+
+means2018
+
+bars_2018_avg <- ggplot(means2018, 
+                    aes(x = margin_group, y = avg_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Average Expenditure for House Candidates in 2018",
+                    subtitle = str_wrap("blah."),
+                      x = "Margin Group",
+                      y = "Average Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2018_avg |> ggplotly()
+```
+
+## 2020
+
+```{r}
+expends2020 <- house_spends |> filter(str_detect(election_cycle, '2020')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2020
+
+means2020 <- bind_rows(expends2018 |> ungroup() |> summarize(margin_group = "All Races", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2020 |> filter(seek_office_district %in% ten_percenters_2020) |> ungroup() |> summarize(margin_group = "≤10% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+
+expends2020 |> filter(seek_office_district %in% five_percenters_2020) |> ungroup() |> summarize(margin_group = "≤5% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2020")
+
+means2020
+
+bars_2020_avg <- ggplot(means2020, 
+                    aes(x = margin_group, y = avg_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Average Expenditure for House Candidates in 2020",
+                    subtitle = str_wrap("blah."),
+                      x = "Margin Group",
+                      y = "Average Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2020_avg |> ggplotly()
+```
+
+## 2022
+
+```{r}
+ten_percenters_2022 <- ten_percenters |> filter(year == 2022) |> pull(district)
+
+five_percenters_2022 <- five_percenters |> filter(year == 2022) |> pull(district) #NOTE: only three races were in this group
+
+five_percenters_2022
+
+expends2022 <- house_spends |> filter(str_detect(election_cycle, '2022')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2022
+
+means2022 <- bind_rows(expends2022 |> ungroup() |> summarize(margin_group = "All Races", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2022 |> filter(seek_office_district %in% ten_percenters_2022) |> ungroup() |> summarize(margin_group = "≤10% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+
+expends2022 |> filter(seek_office_district %in% five_percenters_2022) |> ungroup() |> summarize(margin_group = "≤5% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2022")
+
+means2022
+
+bars_2022_avg <- ggplot(means2022, 
+                    aes(x = margin_group, y = avg_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Average Expenditure for House Candidates in 2022",
+                    subtitle = str_wrap("blah."),
+                      x = "Margin Group",
+                      y = "Average Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2022_avg |> ggplotly()
+```
+
+## 2024
+
+```{r}
+ten_percenters_2024 <- ten_percenters |> filter(year == 2024) |> pull(district)
+
+five_percenters_2024 <- five_percenters |> filter(year == 2024) |> pull(district) 
+
+five_percenters_2024
+
+expends2024 <- house_spends |> filter(str_detect(election_cycle, '2024')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+
+expends2024
+
+means2024 <- bind_rows(expends2024 |> ungroup() |> summarize(margin_group = "All Races", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+                                                
+expends2024 |> filter(seek_office_district %in% ten_percenters_2024) |> ungroup() |> summarize(margin_group = "≤10% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE)), 
+
+expends2024 |> filter(seek_office_district %in% five_percenters_2024) |> ungroup() |> summarize(margin_group = "≤5% Margin", avg_exp = mean(candidate_total_expends, na.rm = TRUE))) |> mutate(year = "2024")
+
+means2024
+
+bars_2024_avg <- ggplot(means2024, 
+                    aes(x = margin_group, y = avg_exp)) + geom_col(aes(fill = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+                      title = "Average Expenditure for House Candidates in 2024",
+                    subtitle = str_wrap("blah."),
+                      x = "Margin Group",
+                      y = "Average Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+                    )
+
+bars_2024_avg |> ggplotly()
+```
+
+## Average over time
+
+```{r}
+ALLmeans <- bind_rows(means2016, means2018, means2020, means2022, means2024)
+
+ALLmeans_line <- ALLmeans |> ggplot(
+  aes(x = year,
+      y = avg_exp, 
+      color = margin_group,
+      group = margin_group
+      )) + geom_point(aes(color = margin_group)) + geom_line(aes(color = margin_group)) + scale_y_continuous(labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+    title = "Average Expenditures for House races between 2016 and 2024",
+                    subtitle = str_wrap("something else will go here"),
+                      x = "Margin Group",
+                      y = "Average Expenditure",
+                      caption = "Created by the Media Innovation Group at UT Austin", 
+                      color = "Margin"
+                  
+      )
+
+ALLmeans_line
+```
+
+# Final Results
+
+(paste charts here) + some commentary
+
+# McDonald's Way
+
+First, we want to create a table that includes total spending per district and whether or not it was considered a competitive district in any given year. To do so, we will be taking the original datasets, filtering off for the years between 2016 and 2024 and create a flag system to categorize races for later. In general, we are using "5C" for races won within a 5% margin, "10C" for within a 10% margin and "NC" for non-competitive races. 
+
+## Prepping the tables
+
+```{r}
+margins_wide <- district_margins |> filter(year >= 2016) |>
+  select(c(year, election, district, winning_margin)) |>
+  pivot_wider(names_from = election, values_from = winning_margin) |> #I want the election types to be new columns so we can do stuff with the values later on
+  select(year, district, contains(c("Primary", "Runoff")), General) #drops special elections for now
+
+district_margins |> count(year, election, district) |>
+  filter(str_detect(election, "Republican|Democratic|General")) |> 
+  filter(year >= 2016) |> 
+  arrange(year, election, district)
+  count(year, district)
+#double checking race counts per district ish, should be all fives for each year
+```
+
+```{r}
+margins_wide # double checking everything
+```
+
+```{r}
+District_Totals <- house_spends |>
+  group_by(election_cycle, seek_office_district) |> 
+  summarise(
+    total_spending = sum(totalExpendAmount, na.rm = TRUE),
+    .groups = "drop"
+  ) #basic find total
+
+District_Totals
+```
+
+## Joining the tables
+
+Now, we have to join them. Some character types are different, so we will be fixing those to match before joining them by year and district.
+
+```{r}
+con_margins <- District_Totals |> 
+  rename(year = election_cycle, district = seek_office_district) |>
+  mutate(district = district |> as.numeric()) |> 
+  left_join(margins_wide, by = c("year", "district")) |> clean_names()
+```
+
+## Creating the flag system
+
+```{r}
+thewholewaffle <- con_margins |> 
+  mutate("DPrim" = case_when(
+    is.na(democratic_primary) ~ NA,
+  democratic_primary <= 5 ~ "5C",
+  democratic_primary <= 10 ~ "10C",
+  .default = "NC"
+)) |>
+  mutate("RPrim" =
+           case_when(
+             is.na(republican_primary) ~ NA,
+             republican_primary <= 5 ~ "5C",
+             republican_primary <= 10 ~ "10C",
+             .default = "NC"
+           )) |>
+  mutate("RRun" =
+         case_when(
+           is.na(republican_runoff) ~ NA, 
+           republican_runoff <= 5 ~ "5C", 
+           republican_runoff <= 10 ~ "10C",
+           .default = "NC"
+         )) |> 
+  mutate("DRun" = 
+           case_when(
+             is.na(democratic_runoff) ~ NA, 
+             democratic_runoff <= 5 ~ "5C", 
+             democratic_runoff <= 10 ~ "10C", 
+             .default = "NC"
+           )) |>
+  mutate("General" = 
+           case_when(
+             is.na(general) ~ NA, 
+             general <= 5 ~ "5C", 
+             general <= 10 ~ "10C", 
+             .default = "NC"
+           ))
+#just use case when for both runoffs and general, charts is comparing number of races v ones considered competitive, total spending per district, create varible with all names of columns (margins v flags) and able to bring forth and drop whenever i need smthn <- c(column, column, column)
+
+```
+
+## Number of Districts
+
+```{r}
+DP <- thewholewaffle |> group_by(DPrim, year) |> 
+  count(DPrim) |> 
+  arrange(year) |> 
+  filter(DPrim %in% c("5C", "10C", "NC"))
+DP
+DR <- thewholewaffle |>
+  group_by(DRun, year) |>
+  count(DRun) |>
+  arrange(year) |>
+  filter(DRun %in% c("5C", "10C", "NC"))
+
+RP <- thewholewaffle |>
+  group_by(RPrim, year) |>
+  count(RPrim) |>
+  arrange(year) |>
+  filter(RPrim %in% c("5C", "10C", "NC"))
+RR <- thewholewaffle |>
+  group_by(RRun, year) |>
+  count(RRun) |>
+  arrange(year) |>
+  filter(RRun %in% c("5C", "10C", "NC"))
+
+Gen <- thewholewaffle |>
+  group_by(General, year) |>
+  count(General) |>
+  arrange(year) |>
+  filter(General %in% c("5C", "10C", "NC")) |> pivot_longer()
+
+wafs <- c(DR, RR, DP, RP, Gen)
+
+countwaffles <- Gen |> 
+  inner_join(DR, by = c("year")) |>
+  inner_join(RR, by = c("year")) |>
+  inner_join(DP, by = c("year")) |>
+  inner_join(RP, by = c("year"))
+
+countwaffles <-  bind_cols(wafs)
+
+countwaffles
+  
+
+#some years don't have them so im worried this is not working well 
+```

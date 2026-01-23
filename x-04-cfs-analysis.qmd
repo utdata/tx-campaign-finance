@@ -1,0 +1,75 @@
+---
+title: "x-04-cfs-analysis-kylee"
+format: html
+editor: 
+  markdown: 
+    wrap: sentence
+---
+
+This website was made in partnership with the Media Innovation Group at the University of Texas at Austin.
+
+```{r libraries}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+library(DT)
+library(plotly) #for later!
+```
+
+## Questions, Goals and Limitations
+
+For this project, we hope to answer this main question: **In general, by how much has the median cost of a house race increased since 2016?** Additionally, we drafted a few more quests for a more holistic view of this data and what it could tell us.
+
+See below:
+
+\- Which districts are the most expensive?
+
+\- Which party is spending more per candidate during each election cycle, considering the average and median?
+- Which candidate has spent the most in each election cycle, what about in their career in the Texas House overall?
+- How does the median cost of an election compare to the number of candidates running in a single year?
+- Is there a definable correlation between competitive races and expensive districts?
+
+Additionally, we hope to provide graphs and charts to visualize our findings while leaving steps for other journalists or curious folks to recreate this analysis.
+
+**Here is a list of our limitations and considerations for this project:**
+
+\- This analysis only considers elections that took place between 2016 and 2024.
+
+\- Filings specifically for Speaker of the House, which the ethics commission differentiates between, were not were not considered in the final state representative analysis since Speaker elections take place outside of the normal election cycle and the electorate is only made up of House representatives, not the general public.
+These candidates are still required to file during the normal election cycle, therefore their filings made before taking office will still be counted in the final results.
+(TK on Speaker-specific analysis)
+
+\- [State House districts](https://capitol.texas.gov/BillLookup/History.aspx?LegSess=873&Bill=HB1) were redrawn following the 2020 Census.
+The maps were hit with a lawsuit but still allowed to be used for 2022.
+Therefore, 2022 and 2024 districts are geographically different from the districts prior.
+See archive of [redistricting in Texas](https://apps.texastribune.org/features/2021/texas-redistricting-map/) from the Texas Tribune.
+
+\- In the data provided by the Ethics Commission, there is no discernible way to determine if an expenditure was made specifically for a primary or general election.
+Therefore comparing based on primary elections is not an avenue we have explored in this analysis.
+
+\- There should be no overlap in period dates if the candidate files correctly, according to the Ethics Commission.
+
+-   The 'election_cycle' column was created using the period dates, not the filing dates.
+
+See end for resources on reporting requirements and campaign finance laws.
+
+```{r}
+cover_house <- read_rds("data-processed/house-cover-2.rds")
+
+new_cover_house <- read_rds("data-processed/2-house-cover-2.rds")
+
+cover_combined <- read_rds("data-processed/cover-combined.rds")
+
+house_spacs <- read_rds("data-processed/house-spacs-cover.rds")
+```
+
+## Reporting Resources
+
+-   [2025 State Filing Guide](https://www.ethics.state.tx.us/data/resources/guides/coh_state_guide25.pdf) from the Texas State Ethics Commission
+-   [Campaign Finance Guide for Political Committees](https://www.ethics.state.tx.us/data/resources/guides/pac_guide.pdf)
+    -   Here is a more [digestible website](https://www.ethics.state.tx.us/filinginfo/pacs/) for brief overview
+-   [Chapter 253; Texas Election Code](https://statutes.capitol.texas.gov/?tab=1&code=EL&chapter=EL.253&artSec=)\
+-   [FAQs on Campaign Finance,](https://www.ethics.state.tx.us/resources/cf/) via Texas Ethics Commission
