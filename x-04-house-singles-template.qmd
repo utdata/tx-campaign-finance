@@ -1,0 +1,148 @@
+---
+title: "Individual House District Reports"
+params:
+  district: "1"
+echo: true
+output-dir: docs
+df-print: paged
+---
+## Spending Trends: District `r params$district`
+
+[Back to Districts List](03-dp-house-single.html)
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(plotly)
+library(scales)
+library(clipr)
+library(janitor)
+```
+
+## House District Reports
+
+Take out filtering function, replace with variable for specific district before charts go in
+
+```{r}
+cover_house <- read_rds("data-processed/2-house-cover-2.rds") |> select(recordType, filerIdent, filer_name_clean, 
+                                      contains("reportType"), totalContribAmount, totalExpendAmount, periodStartDt, periodEndDt, political_party_cd, politicalPartyOtherDescr, seek_office_district, election_cycle, electionTypeCd)|>filter(reportTypeCd1 %in% 
+           c("EO8DAYBEF","E30DAYBEF","SEMIJAN","SEMIJUL","RUNOFF","DAILYCCOH","FINAL", "A15DAYAFT")) 
+
+#selected columns that i needed to make running a bit easier, filtered out the reports we dont need, mainly the ones for speaker, which i believe are filed in conjugation with the usual filings but could be wrong
+cover_house
+
+```
+
+## Creating districts list 
+
+```{r}
+# create parameter list
+district_list <- str_split_1(params$district,",")
+
+# choose specific district
+house_districts <- cover_house |> 
+  filter((district %in% district_list), !is.na(totalExpendAmount))
+house_districts
+```
+
+## Total spending by all candidates in one specific district
+
+```{r}
+house_spending_total <- house_districts |>
+  group_by(election_cycle) |>
+  summarize(
+    total_spending = sum(totalExpendAmount, na.rm = TRUE),
+    .groups = "drop") |> #summarizes the expenditures, grouping by elections
+  mutate(
+    election_cycle = as.Date(paste0(election_cycle, "-01-01"))
+  ) #i need the election_cycle to read as numbers, which for some reason is not working down below, this assigns them a random MD for YMD
+
+# Generate the total spending bar chart
+house_total_spending_chart <- plot_ly(
+  data = house_spending_total,
+  x = ~election,
+  y = ~total_spending,
+  type = 'bar',  # Changed from 'scatter' to 'bar'
+  marker = list(color = 'rgba(55, 128, 191, 0.7)')  # Optional: customize bar color
+) |> 
+  layout(
+    title = paste("Total Spending Per Election (District", params$district, ")"),
+    xaxis = list(title = "Election Year"),
+    yaxis = list(title = "Total Money Spent", tickformat = "$,.0f"),  # Format y-axis as dollars
+    hovermode = "x unified"
+  )
+
+# Display the interactive plot
+house_total_spending_chart
+```
+
+## Spending per Candidate
+
+```{r}
+house_districts_candidates <- house_districts |> group_by(election_cycle, filer_name_clean) |>  summarize(
+    total_spending = sum(totalExpendAmount, na.rm = TRUE),
+    .groups = "drop") 
+
+house_districts_candidates #note: Kyle Austin Frels-Henry shows as zero. 
+
+house_line_chart <- ggplot(house_districts_candidates, 
+                           aes(x = election_cycle, 
+                               y = total_spending, 
+                               color = filer_name_clean, 
+                               group = filer_name_clean)) +
+  geom_line(size = 1.2) +  # Line for each candidate
+  geom_point(size = 3) +  # Add points for emphasis
+  labs(
+    title = paste("Change Over Time for Each Candidate (District", selected_district, ")"),
+       x = "Election Year",
+       y = "Total Money Spent",
+    caption = "By the Media Innovation Group at the University of Texas at Austin"
+       color = "Candidate") +
+  scale_y_continuous(labels = dollar_format()) +   # Format y-axis as dollar
+  scale_x_continuous(breaks = seq(min(house_districts_candidates$election_cycle), max(house_districts_candidates$election_cycle), 2)) +  # Dynamic x-axis
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "right") # Show legend for candidate
+
+# Convert to an interactive Plotly chart
+ggplotly(house_line_chart, tooltip = c("x", "y", "color"))
+
+
+# district_candidates_chart <- house_districts_candidates |> ggplot(
+#   aes(x = election_cycle, y = total_spending)) + geom_point() + geom_line(aes(color = filer_name_clean)) + scale_y_continuous(labels = label_dollar())
+
+house_line_chart
+```
+
+## Spending per party over time
+
+```{r}
+district_party <- house_districts |> filter(seek_office_district == 21) |> group_by(election_cycle, political_party_cd) |>  summarize(
+    total_spending = sum(totalExpendAmount, na.rm = TRUE),
+    .groups = "drop") 
+
+district_party
+
+# Define custom colors for parties
+party_colors <- c("DEM" = "deepskyblue3", "REP" = "red3")
+
+district_party_line <- district_party|>  ggplot(aes(x = election_cycle, y = total_spending, color = political_party_cd, group = political_party_cd)) +
+  geom_line(size = 1.2) +  
+  geom_point(size = 3) +   
+  labs(
+    title = paste("Change Over Time by Party (District", selected_district, ")"),
+       x = "Election Year",
+       y = "Total Money Spent",
+       color = "Party") +
+  scale_color_manual(values = party_colors) +  
+  scale_y_continuous(labels = dollar_format()) +  
+  scale_x_continuous(breaks = seq(min(district_party$election_cycle), max(district_party$election_cycle), 2)) +  
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "right")
+
+ggplotly(district_party_line, tooltip = c("x","y", "color")) 
+```
+
