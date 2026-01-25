@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Diego Torrealba">
+
+<title>02-house-clean-and-filter – TX CFS</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02-house-ballot-clean-and-filter.html">02-house-clean-and-filter</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">TX CFS</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/utdata/tx-campaign-finance">
+            Source Code
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-house-ballot-clean-and-filter.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">02-house-clean-and-filter</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-cover-filter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">03-cover-filter</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-dp-house-overall.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">04-dp-house-overall</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#import-libraries" id="toc-import-libraries" class="nav-link active" data-scroll-target="#import-libraries">Import libraries</a></li>
+  <li><a href="#load-data" id="toc-load-data" class="nav-link" data-scroll-target="#load-data">Load data</a></li>
+  <li><a href="#cleaning-ballot-data" id="toc-cleaning-ballot-data" class="nav-link" data-scroll-target="#cleaning-ballot-data">Cleaning ballot data</a></li>
+  <li><a href="#filtering-for-house-candidates" id="toc-filtering-for-house-candidates" class="nav-link" data-scroll-target="#filtering-for-house-candidates">Filtering for house candidates</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/02-house-ballot-clean-and-filter.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">02-house-clean-and-filter</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Diego Torrealba </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Using ballot information from 2016 to 2024 received from the Texas Ethics Commission on Dec.&nbsp;11, 2025, we will create a list of all the Texas House candidates who have filed for a race in order to find their related data in the Texas campaign finance database.</p>
+<p>The raw data we received from the Texas Ethics Commission is in <code>ballot-data</code>, and the goal of this notebook is to join them all and filter for the races that we are interested in for the Texas House.</p>
+<p>Let’s start with importing libraries.</p>
+<section id="import-libraries" class="level2">
+<h2 class="anchored" data-anchor-id="import-libraries">Import libraries</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="load-data" class="level2">
+<h2 class="anchored" data-anchor-id="load-data">Load data</h2>
+<p>All the files in <code>ballot-data</code> have the following schema:</p>
+<ul>
+<li><code>election_name</code></li>
+<li><code>election_type_cd</code></li>
+<li><code>election_dt</code>: in the form <code>MM/dd/YYYY</code></li>
+<li><code>filer_ident</code>: does not have <code>000</code> padding as appears in the campaign finance dataset.</li>
+<li><code>filer_type_cd</code></li>
+<li><code>seek_office_name</code></li>
+<li><code>seek_office_cd</code></li>
+<li><code>seek_office_place</code></li>
+<li><code>seek_office_district</code></li>
+<li><code>political_party_cd</code></li>
+<li><code>seek_office_county_cd</code></li>
+<li><code>political_party_other_descr</code></li>
+<li><code>unopposed_flag</code></li>
+<li><code>filer_name_last</code></li>
+<li><code>filer_name_first</code></li>
+<li><code>ballot_name_last</code></li>
+<li><code>ballot_name_first</code></li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ballot_csvs <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="at">path =</span> <span class="st">"data-ballot"</span>, <span class="at">pattern =</span> <span class="st">"</span><span class="sc">\\</span><span class="st">.csv$"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>ballot_col_dtypes <span class="ot">&lt;-</span> <span class="fu">cols</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">.default =</span> <span class="fu">col_character</span>()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>ballot_data_raw <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(ballot_csvs,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                           <span class="sc">~</span> <span class="fu">read_csv</span>(.x, <span class="at">col_types =</span> ballot_col_dtypes))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>ballot_data_raw <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 8,947
+Columns: 17
+$ election_name               &lt;chr&gt; "General Election 2016", "General Election…
+$ election_type_cd            &lt;chr&gt; "GENERAL", "GENERAL", "GENERAL", "GENERAL"…
+$ election_dt                 &lt;chr&gt; "2016-11-08", "2016-11-08", "2016-11-08", …
+$ filer_ident                 &lt;chr&gt; "00052000", "00066151", "00032961", "00067…
+$ filer_type_cd               &lt;chr&gt; "JCOH", "JCOH", "JCOH", "JCOH", "JCOH", "J…
+$ seek_office_name            &lt;chr&gt; "Court of Appeals,Chief Justice", "Court o…
+$ seek_office_cd              &lt;chr&gt; "CHIEFJUSTICE_COA", "CHIEFJUSTICE_COA", "C…
+$ seek_office_place           &lt;chr&gt; NA, NA, NA, "1", "4", "4", "2", "3", "2", …
+$ seek_office_district        &lt;chr&gt; "6", "1", "1", NA, NA, NA, NA, NA, NA, NA,…
+$ seek_office_county_cd       &lt;chr&gt; NA, NA, NA, NA, "DL", "DL", "DL", NA, "DL"…
+$ political_party_cd          &lt;chr&gt; "REP", "DEM", "REP", "DEM", "OTHER", "DEM"…
+$ political_party_other_descr &lt;chr&gt; NA, NA, NA, NA, "GRN", NA, NA, NA, NA, NA,…
+$ unopposed_flag              &lt;chr&gt; "Y", "N", "N", "Y", "N", "N", "N", "Y", "N…
+$ filer_name_last             &lt;chr&gt; "Morriss", "Peacock", "Radack", "Navarrete…
+$ filer_name_first            &lt;chr&gt; "Josh R.", "Jimmy L.", "Sherry", "Diane Ro…
+$ ballot_name_last            &lt;chr&gt; "Morriss", "Peacock", "Radack", "Navarrete…
+$ ballot_name_first           &lt;chr&gt; "Josh", "Jim", "Sherry", "Diane", "William…</code></pre>
+</div>
+</div>
+<p>Let’s first see if there are any inconsistencies in <code>ballot_data_raw</code> when it comes to State Representatives and the districts they’re seeking office for.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ballot_data_raw <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(seek_office_cd <span class="sc">==</span> <span class="st">'STATEREP'</span>, <span class="fu">is.na</span>(seek_office_district) <span class="sc">==</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_name"],"name":[1],"type":["chr"],"align":["left"]},{"label":["election_type_cd"],"name":[2],"type":["chr"],"align":["left"]},{"label":["election_dt"],"name":[3],"type":["chr"],"align":["left"]},{"label":["filer_ident"],"name":[4],"type":["chr"],"align":["left"]},{"label":["filer_type_cd"],"name":[5],"type":["chr"],"align":["left"]},{"label":["seek_office_name"],"name":[6],"type":["chr"],"align":["left"]},{"label":["seek_office_cd"],"name":[7],"type":["chr"],"align":["left"]},{"label":["seek_office_place"],"name":[8],"type":["chr"],"align":["left"]},{"label":["seek_office_district"],"name":[9],"type":["chr"],"align":["left"]},{"label":["seek_office_county_cd"],"name":[10],"type":["chr"],"align":["left"]},{"label":["political_party_cd"],"name":[11],"type":["chr"],"align":["left"]},{"label":["political_party_other_descr"],"name":[12],"type":["chr"],"align":["left"]},{"label":["unopposed_flag"],"name":[13],"type":["chr"],"align":["left"]},{"label":["filer_name_last"],"name":[14],"type":["chr"],"align":["left"]},{"label":["filer_name_first"],"name":[15],"type":["chr"],"align":["left"]},{"label":["ballot_name_last"],"name":[16],"type":["chr"],"align":["left"]},{"label":["ballot_name_first"],"name":[17],"type":["chr"],"align":["left"]}],"data":[{"1":"House District 118","2":"RUNOFF","3":"2016-01-26","4":"00058435","5":"COH","6":"State Representative","7":"STATEREP","8":"118","9":"NA","10":"NA","11":"REP","12":"NA","13":"N","14":"Lujan","15":"John","16":"Lujan","17":"John"},{"1":"House District 118","2":"RUNOFF","3":"2016-01-26","4":"00080143","5":"COH","6":"State Representative","7":"STATEREP","8":"118","9":"NA","10":"NA","11":"DEM","12":"NA","13":"N","14":"Uresti","15":"Tomas","16":"Uresti","17":"Tomas"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>As a preliminary analysis, let’s see how many rows belong to each election.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ballot_data_raw <span class="sc">|&gt;</span> <span class="fu">count</span>(election_name, <span class="at">name =</span> <span class="st">'count'</span>, <span class="at">sort=</span><span class="cn">TRUE</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_name"],"name":[1],"type":["chr"],"align":["left"]},{"label":["count"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"General Election 2018","2":"752"},{"1":"General Election 2022","2":"748"},{"1":"General Election 2020","2":"721"},{"1":"General Election 2024","2":"698"},{"1":"Primary Republican 2022","2":"672"},{"1":"General Election 2016","2":"658"},{"1":"Primary Republican 2024","2":"590"},{"1":"Primary Republican 2016","2":"585"},{"1":"Primary Republican 2020","2":"558"},{"1":"Primary Republican 2018","2":"557"},{"1":"Primary Democrat 2022","2":"518"},{"1":"Primary Democrat 2020","2":"501"},{"1":"Primary Democrat 2018","2":"482"},{"1":"Primary Democrat 2024","2":"457"},{"1":"Primary Democrat 2016","2":"370"},{"1":"Primary Runoff May 2018","2":"64"},{"1":"House District 118","2":"2"},{"1":"Senate District 30","2":"2"},{"1":"Special Election HD2","2":"2"},{"1":"Special Runoff Election HD 120","2":"2"},{"1":"Special Runoff Election House District 10","2":"2"},{"1":"Special Runoff Election House District 125","2":"2"},{"1":"Special Runoff Election House District 145","2":"2"},{"1":"Special Runoff Election Senate District 19","2":"2"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</section>
+<section id="cleaning-ballot-data" class="level2">
+<h2 class="anchored" data-anchor-id="cleaning-ballot-data">Cleaning ballot data</h2>
+<p>Before filtering for Texas House candidates, let’s clean the data a bit to parse the <code>election_dt</code> column and front pad the <code>filer_ident</code> column with <code>"000"</code> to match the column in the campaign finance database.</p>
+<p>Let’s first parse <code>election_dt</code></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ballot_data_dt_fixed <span class="ot">&lt;-</span> ballot_data_raw <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">election_dt =</span> <span class="fu">ymd</span>(election_dt)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>) </span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>ballot_data_dt_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 8,947
+Columns: 17
+$ election_name               &lt;chr&gt; "General Election 2016", "General Election…
+$ election_type_cd            &lt;chr&gt; "GENERAL", "GENERAL", "GENERAL", "GENERAL"…
+$ election_dt                 &lt;date&gt; 2016-11-08, 2016-11-08, 2016-11-08, 2016-…
+$ filer_ident                 &lt;chr&gt; "00052000", "00066151", "00032961", "00067…
+$ filer_type_cd               &lt;chr&gt; "JCOH", "JCOH", "JCOH", "JCOH", "JCOH", "J…
+$ seek_office_name            &lt;chr&gt; "Court of Appeals,Chief Justice", "Court o…
+$ seek_office_cd              &lt;chr&gt; "CHIEFJUSTICE_COA", "CHIEFJUSTICE_COA", "C…
+$ seek_office_place           &lt;chr&gt; NA, NA, NA, "1", "4", "4", "2", "3", "2", …
+$ seek_office_district        &lt;chr&gt; "6", "1", "1", NA, NA, NA, NA, NA, NA, NA,…
+$ seek_office_county_cd       &lt;chr&gt; NA, NA, NA, NA, "DL", "DL", "DL", NA, "DL"…
+$ political_party_cd          &lt;chr&gt; "REP", "DEM", "REP", "DEM", "OTHER", "DEM"…
+$ political_party_other_descr &lt;chr&gt; NA, NA, NA, NA, "GRN", NA, NA, NA, NA, NA,…
+$ unopposed_flag              &lt;chr&gt; "Y", "N", "N", "Y", "N", "N", "N", "Y", "N…
+$ filer_name_last             &lt;chr&gt; "Morriss", "Peacock", "Radack", "Navarrete…
+$ filer_name_first            &lt;chr&gt; "Josh R.", "Jimmy L.", "Sherry", "Diane Ro…
+$ ballot_name_last            &lt;chr&gt; "Morriss", "Peacock", "Radack", "Navarrete…
+$ ballot_name_first           &lt;chr&gt; "Josh", "Jim", "Sherry", "Diane", "William…</code></pre>
+</div>
+</div>
+<p>Now, let’s pad the <code>filer_ident</code> column with <code>"000"</code> if it’s not present in the existing <code>filer_ident</code> string.</p>
+<p>NOTE: This doesn’t protect us from an original <code>filer_ident</code> being longer than five characters.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ballot_data_padded <span class="ot">&lt;-</span> ballot_data_dt_fixed <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">filer_ident =</span> <span class="fu">case_when</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_detect</span>(filer_ident, <span class="st">"000"</span>) <span class="sc">==</span> <span class="cn">FALSE</span> <span class="sc">~</span> <span class="fu">paste0</span>(<span class="st">"000"</span>, filer_ident),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_detect</span>(filer_ident, <span class="st">"000"</span>) <span class="sc">==</span> <span class="cn">TRUE</span> <span class="sc">~</span> filer_ident)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>ballot_data_padded <span class="sc">|&gt;</span> <span class="fu">select</span>(filer_ident) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["filer_ident"],"name":[1],"type":["chr"],"align":["left"]}],"data":[{"1":"00052000"},{"1":"00066151"},{"1":"00032961"},{"1":"00067826"},{"1":"00042145"},{"1":"00067708"},{"1":"00080339"},{"1":"00061687"},{"1":"00080558"},{"1":"00026795"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>I need to mutate one row for State Representative that has a missing district column. I am using multiple conditions in <code>if_else</code> to ensure I am only changing that one row, leaving the rest of the <code>seek_office_district</code> values as is.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>ballot_data_full <span class="ot">&lt;-</span> ballot_data_padded <span class="sc">|&gt;</span> </span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">seek_office_district =</span> <span class="fu">if_else</span>(election_name <span class="sc">==</span> <span class="st">'House District 118'</span> <span class="sc">&amp;</span> election_dt <span class="sc">==</span> <span class="fu">ymd</span>(<span class="st">"2016-01-26"</span>) <span class="sc">&amp;</span> (filer_ident <span class="sc">==</span> <span class="st">"00080143"</span> <span class="sc">|</span> filer_ident <span class="sc">==</span> <span class="st">"00058435"</span>), <span class="st">"118"</span>, seek_office_district)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Check to see if fixed</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ballot_data_full <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(election_name <span class="sc">==</span> <span class="st">'House District 118'</span> <span class="sc">&amp;</span> election_dt <span class="sc">==</span> <span class="fu">ymd</span>(<span class="st">"2016-01-26"</span>) <span class="sc">&amp;</span> (filer_ident <span class="sc">==</span> <span class="st">"00080143"</span> <span class="sc">|</span> filer_ident <span class="sc">==</span> <span class="st">"00058435"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_name"],"name":[1],"type":["chr"],"align":["left"]},{"label":["election_type_cd"],"name":[2],"type":["chr"],"align":["left"]},{"label":["election_dt"],"name":[3],"type":["date"],"align":["right"]},{"label":["filer_ident"],"name":[4],"type":["chr"],"align":["left"]},{"label":["filer_type_cd"],"name":[5],"type":["chr"],"align":["left"]},{"label":["seek_office_name"],"name":[6],"type":["chr"],"align":["left"]},{"label":["seek_office_cd"],"name":[7],"type":["chr"],"align":["left"]},{"label":["seek_office_place"],"name":[8],"type":["chr"],"align":["left"]},{"label":["seek_office_district"],"name":[9],"type":["chr"],"align":["left"]},{"label":["seek_office_county_cd"],"name":[10],"type":["chr"],"align":["left"]},{"label":["political_party_cd"],"name":[11],"type":["chr"],"align":["left"]},{"label":["political_party_other_descr"],"name":[12],"type":["chr"],"align":["left"]},{"label":["unopposed_flag"],"name":[13],"type":["chr"],"align":["left"]},{"label":["filer_name_last"],"name":[14],"type":["chr"],"align":["left"]},{"label":["filer_name_first"],"name":[15],"type":["chr"],"align":["left"]},{"label":["ballot_name_last"],"name":[16],"type":["chr"],"align":["left"]},{"label":["ballot_name_first"],"name":[17],"type":["chr"],"align":["left"]}],"data":[{"1":"House District 118","2":"RUNOFF","3":"2016-01-26","4":"00058435","5":"COH","6":"State Representative","7":"STATEREP","8":"118","9":"118","10":"NA","11":"REP","12":"NA","13":"N","14":"Lujan","15":"John","16":"Lujan","17":"John"},{"1":"House District 118","2":"RUNOFF","3":"2016-01-26","4":"00080143","5":"COH","6":"State Representative","7":"STATEREP","8":"118","9":"118","10":"NA","11":"DEM","12":"NA","13":"N","14":"Uresti","15":"Tomas","16":"Uresti","17":"Tomas"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>I am choosing to not convert <code>seek_office_district</code> to a numeric column yet because some rows have an alphanumerical value for that field, e.g., <code>2nd - 25</code> and <code>1A</code>.</p>
+<p>At this point, the data still includes all the ballot information for all elections and offices. Let’s export this as an <code>.rds</code> file in case it’s needed in the future.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ballot_data_full <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/ballot-data-full.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="filtering-for-house-candidates" class="level2">
+<h2 class="anchored" data-anchor-id="filtering-for-house-candidates">Filtering for house candidates</h2>
+<p>For the scope of this project, let’s now filter <code>ballot_data_full</code> to include rows for only rows related to Texas House.</p>
+<p>To do this, we can simply filter for <code>seek_office_cd == 'STATEREP'</code>.</p>
+<p>While we’re doing this, we can also convert the <code>seek_office_district</code> column to numeric, as all the alphanumerical values that would have lead to errors earlier will be filtered out.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house <span class="ot">&lt;-</span> ballot_data_full <span class="sc">|&gt;</span> </span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    seek_office_cd <span class="sc">==</span> <span class="st">'STATEREP'</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">seek_office_district =</span> <span class="fu">as.numeric</span>(seek_office_district)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>ballot_data_house <span class="sc">|&gt;</span> <span class="fu">count</span>(seek_office_name)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["seek_office_name"],"name":[1],"type":["chr"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"State Representative","2":"3244"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 3,244
+Columns: 17
+$ election_name               &lt;chr&gt; "General Election 2016", "General Election…
+$ election_type_cd            &lt;chr&gt; "GENERAL", "GENERAL", "GENERAL", "GENERAL"…
+$ election_dt                 &lt;date&gt; 2016-11-08, 2016-11-08, 2016-11-08, 2016-…
+$ filer_ident                 &lt;chr&gt; "00019673", "00019681", "00024376", "00054…
+$ filer_type_cd               &lt;chr&gt; "COH", "COH", "COH", "COH", "COH", "COH", …
+$ seek_office_name            &lt;chr&gt; "State Representative", "State Representat…
+$ seek_office_cd              &lt;chr&gt; "STATEREP", "STATEREP", "STATEREP", "STATE…
+$ seek_office_place           &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ seek_office_district        &lt;dbl&gt; 131, 104, 145, 103, 56, 105, 116, 57, 18, …
+$ seek_office_county_cd       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ political_party_cd          &lt;chr&gt; "DEM", "DEM", "DEM", "DEM", "REP", "REP", …
+$ political_party_other_descr &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ unopposed_flag              &lt;chr&gt; "Y", "Y", "Y", "Y", "N", "N", "Y", "Y", "N…
+$ filer_name_last             &lt;chr&gt; "Allen", "Alonzo", "Alvarado", "Anchia", "…
+$ filer_name_first            &lt;chr&gt; "Alma A.", "Roberto R.", "Carol", "Rafael …
+$ ballot_name_last            &lt;chr&gt; "Allen", "Alonzo", "Alvarado", "Anchia", "…
+$ ballot_name_first           &lt;chr&gt; "Alma A.", "Roberto R.", "Carol", "Rafael …</code></pre>
+</div>
+</div>
+<p>Now let’s export it this filtered ballot data to <code>ballot-data-house.rds</code> in the <code>ballot-data-processed</code> folder.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/ballot-data-house.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>For convenience, I’ll also make a simplified version of <code>ballot_data_house</code>, that creates a unified filer name, creates an <code>election_year</code> column and removes columns that are consistent across all columns or are <code>NA</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified <span class="ot">&lt;-</span> ballot_data_house <span class="sc">|&gt;</span> </span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(filer_type_cd, seek_office_name, seek_office_cd, seek_office_place, seek_office_county_cd)) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">filer_name_full =</span> <span class="fu">paste0</span>(filer_name_first, <span class="st">" "</span>, filer_name_last),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">election_year =</span> <span class="fu">year</span>(election_dt)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(filer_name_last, filer_name_first, ballot_name_last, ballot_name_first)) <span class="sc">|&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(filer_name_full, <span class="at">.after =</span> filer_ident) <span class="sc">|&gt;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(election_year, <span class="at">.after =</span> election_dt)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 3,244
+Columns: 10
+$ election_name               &lt;chr&gt; "General Election 2016", "General Election…
+$ election_type_cd            &lt;chr&gt; "GENERAL", "GENERAL", "GENERAL", "GENERAL"…
+$ election_dt                 &lt;date&gt; 2016-11-08, 2016-11-08, 2016-11-08, 2016-…
+$ election_year               &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ filer_ident                 &lt;chr&gt; "00019673", "00019681", "00024376", "00054…
+$ filer_name_full             &lt;chr&gt; "Alma A. Allen", "Roberto R. Alonzo", "Car…
+$ seek_office_district        &lt;dbl&gt; 131, 104, 145, 103, 56, 105, 116, 57, 18, …
+$ political_party_cd          &lt;chr&gt; "DEM", "DEM", "DEM", "DEM", "REP", "REP", …
+$ political_party_other_descr &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ unopposed_flag              &lt;chr&gt; "Y", "Y", "Y", "Y", "N", "N", "Y", "Y", "N…</code></pre>
+</div>
+</div>
+<p>Let’s see how many elections a person ran for a given year. This will also tell us how many rows we should have once we have filtered to get one row for each year a candidate has run for Texas House.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(election_year, filer_ident, filer_name_full, <span class="at">sort=</span>T) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_year"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["filer_ident"],"name":[2],"type":["chr"],"align":["left"]},{"label":["filer_name_full"],"name":[3],"type":["chr"],"align":["left"]},{"label":["n"],"name":[4],"type":["int"],"align":["right"]}],"data":[{"1":"2016","2":"00058435","3":"John Lujan","4":"3"},{"1":"2016","2":"00062098","3":"Ronald E. Reynolds","4":"3"},{"1":"2016","2":"00069218","3":"Briscoe R. Cain","4":"3"},{"1":"2016","2":"00080066","3":"Justin A. Holland","4":"3"},{"1":"2016","2":"00080101","3":"Joseph Cole Hefner","4":"3"},{"1":"2016","2":"00080113","3":"Kenneth K. Biedermann","4":"3"},{"1":"2016","2":"00080128","3":"Ernest J. Bailes","4":"3"},{"1":"2016","2":"00080143","3":"Tomas Uresti","4":"3"},{"1":"2016","2":"00080221","3":"Rodney S. Cosper","4":"3"},{"1":"2016","2":"00080276","3":"Lynn D. Stucky","4":"3"},{"1":"2016","2":"00080284","3":"Barbara Hawkins","4":"3"},{"1":"2016","2":"00080580","3":"Jarvis Johnson","4":"3"},{"1":"2018","2":"00067897","3":"Alejandro Dominguez","4":"3"},{"1":"2018","2":"00081083","3":"Sheryl N. Cole","4":"3"},{"1":"2018","2":"00081436","3":"Vikki A. Goodwin","4":"3"},{"1":"2018","2":"00081543","3":"Erin A. Zwiener","4":"3"},{"1":"2018","2":"00081566","3":"Martin S. Schexnayder","4":"3"},{"1":"2018","2":"00081711","3":"Deanna Maria Metzger","4":"3"},{"1":"2018","2":"00081811","3":"Andrew D. Morris","4":"3"},{"1":"2018","2":"00081958","3":"Reginald Smith","4":"3"},{"1":"2018","2":"00081965","3":"Bradley L. Buckley","4":"3"},{"1":"2018","2":"00082156","3":"Cody J. Harris","4":"3"},{"1":"2018","2":"00082201","3":"Stephen P. Allison","4":"3"},{"1":"2018","2":"00082318","3":"Carl Sherman","4":"3"},{"1":"2018","2":"00082334","3":"Benjamin H. Leman","4":"3"},{"1":"2018","2":"00082346","3":"Gregory Bell","4":"3"},{"1":"2020","2":"00021133","3":"Harold V. Dutton","4":"3"},{"1":"2020","2":"00066412","3":"Jasmine F. Crockett","4":"3"},{"1":"2020","2":"00070962","3":"Laquitta DeMerchant","4":"3"},{"1":"2020","2":"00080034","3":"Bryan L. Slaton","4":"3"},{"1":"2020","2":"00081422","3":"Jacey R. Jetton","4":"3"},{"1":"2020","2":"00083546","3":"Akilah A. Bacy","4":"3"},{"1":"2020","2":"00083601","3":"Justin L. Berry","4":"3"},{"1":"2020","2":"00083642","3":"Carrie Isaac","4":"3"},{"1":"2020","2":"00083793","3":"Shelby L. Slawson","4":"3"},{"1":"2020","2":"00083847","3":"Lorenzo Sanchez","4":"3"},{"1":"2020","2":"00083989","3":"Penny Shaw","4":"3"},{"1":"2020","2":"00084128","3":"Glenn M. Rogers","4":"3"},{"1":"2020","2":"00084192","3":"Elizabeth Campos","4":"3"},{"1":"2020","2":"00084254","3":"Cody T. Vasut","4":"3"},{"1":"2022","2":"00057431","3":"Stephanie D. Klick","4":"3"},{"1":"2022","2":"00058415","3":"Oliver S. Kitzman","4":"3"},{"1":"2022","2":"00067768","3":"Emilio F. DeAyala","4":"3"},{"1":"2022","2":"00067801","3":"Kyle J. Kacal","4":"3"},{"1":"2022","2":"00083642","3":"Carrie Isaac","4":"3"},{"1":"2022","2":"00083882","3":"Suleman Lalani","4":"3"},{"1":"2022","2":"00084128","3":"Glenn M. Rogers","4":"3"},{"1":"2022","2":"00085663","3":"Ellen Troxclair","4":"3"},{"1":"2022","2":"00085754","3":"Caroline Harris Davila","4":"3"},{"1":"2022","2":"00085950","3":"Mark E. Dorazio","4":"3"},{"1":"2022","2":"00085989","3":"Frederick E. Frazier","4":"3"},{"1":"2022","2":"00086010","3":"Mihaela E. Plesa","4":"3"},{"1":"2022","2":"00086035","3":"Benjamin C Bumgarner","4":"3"},{"1":"2022","2":"00086083","3":"Carl H. Tepper","4":"3"},{"1":"2022","2":"00086108","3":"Nathaniel Schatzline","4":"3"},{"1":"2022","2":"00086122","3":"Luis H. Villarreal","4":"3"},{"1":"2022","2":"00086167","3":"Jolanda Jones","4":"3"},{"1":"2022","2":"00086182","3":"Venton C. Jones","4":"3"},{"1":"2022","2":"00086202","3":"Stanley Arthur Gerdes","4":"3"},{"1":"2022","2":"00086218","3":"Teresa S. Wilson","4":"3"},{"1":"2022","2":"00086251","3":"Christian V. Hayes","4":"3"},{"1":"2022","2":"00086278","3":"Jamee Jolly","4":"3"},{"1":"2022","2":"00086370","3":"John W. Bryant","4":"3"},{"1":"2024","2":"00020891","3":"Alan L. Schoolcraft","4":"3"},{"1":"2024","2":"00062288","3":"Matthew M. Phelan","4":"3"},{"1":"2024","2":"00069367","3":"Gary W. VanDeaver","4":"3"},{"1":"2024","2":"00084941","3":"Stephen Hopper","4":"3"},{"1":"2024","2":"00085680","3":"David O. Lowe","4":"3"},{"1":"2024","2":"00086222","3":"Jonathan Dwayne Gracia","4":"3"},{"1":"2024","2":"00087716","3":"Brent A. Money","4":"3"},{"1":"2024","2":"00087843","3":"Lea C.S. Simmons","4":"3"},{"1":"2024","2":"00087851","3":"Cecilia Castellano","4":"3"},{"1":"2024","2":"00087985","3":"Jeffrey M. Barry","4":"3"},{"1":"2024","2":"00088008","3":"Arthur D. Wharton","4":"3"},{"1":"2024","2":"00088039","3":"Vincent Perez","4":"3"},{"1":"2024","2":"00088044","3":"Lauren Ashley Simmons","4":"3"},{"1":"2024","2":"00088090","3":"Keresa Richardson","4":"3"},{"1":"2024","2":"00088181","3":"Andrew J. Louderback","4":"3"},{"1":"2024","2":"00088217","3":"Carlos Walker","4":"3"},{"1":"2024","2":"00088263","3":"John W. McQueeney","4":"3"},{"1":"2024","2":"00088279","3":"Katrina L. Pierson","4":"3"},{"1":"2024","2":"00088280","3":"Charlene Ward Johnson","4":"3"},{"1":"2024","2":"00088323","3":"Helen D. Kerwin","4":"3"},{"1":"2016","2":"00010144","3":"Lloyd W. Criss","4":"2"},{"1":"2016","2":"00015447","3":"Douglas R. Miller","4":"2"},{"1":"2016","2":"00019498","3":"Joe R. Straus","4":"2"},{"1":"2016","2":"00019673","3":"Alma A. Allen","4":"2"},{"1":"2016","2":"00019681","3":"Roberto R. Alonzo","4":"2"},{"1":"2016","2":"00019811","3":"Yvonne Davis","4":"2"},{"1":"2016","2":"00019980","3":"Garnet F. Coleman","4":"2"},{"1":"2016","2":"00020051","3":"Tom Craddick","4":"2"},{"1":"2016","2":"00020108","3":"Helen Giddings","4":"2"},{"1":"2016","2":"00020493","3":"Todd A. Hunter","4":"2"},{"1":"2016","2":"00020664","3":"John T. Smithee","4":"2"},{"1":"2016","2":"00020747","3":"Rene O. Oliveira","4":"2"},{"1":"2016","2":"00020791","3":"Senfronia Thompson","4":"2"},{"1":"2016","2":"00021133","3":"Harold V. Dutton","4":"2"},{"1":"2016","2":"00021143","3":"Tracy O. King","4":"2"},{"1":"2016","2":"00021186","3":"Richard E. Pena Raymond","4":"2"},{"1":"2016","2":"00024376","3":"Carol Alvarado","4":"2"},{"1":"2016","2":"00024733","3":"James R. Murphy","4":"2"},{"1":"2016","2":"00025726","3":"Lyle T. Larson","4":"2"},{"1":"2016","2":"00025843","3":"Dawnna Dukes","4":"2"},{"1":"2016","2":"00026313","3":"Jessica Farrar","4":"2"},{"1":"2016","2":"00026389","3":"Joseph C. Pickett","4":"2"},{"1":"2016","2":"00026513","3":"Hugh D. Shine","4":"2"},{"1":"2016","2":"00026729","3":"Gary Elkins","4":"2"},{"1":"2016","2":"00029493","3":"Charles L. Geren","4":"2"},{"1":"2016","2":"00031496","3":"Lou Miller","4":"2"},{"1":"2016","2":"00032386","3":"Geanie W. Morrison","4":"2"},{"1":"2016","2":"00032574","3":"Dennis H. Bonnen","4":"2"},{"1":"2016","2":"00032585","3":"Dwayne A. Bohac","4":"2"},{"1":"2016","2":"00032881","3":"Dan Flynn (DECEASED)","4":"2"},{"1":"2016","2":"00035579","3":"Roberto D. Guerra","4":"2"},{"1":"2016","2":"00036483","3":"Phillip S. King","4":"2"},{"1":"2016","2":"00038508","3":"Phyllip Wayne Stephenson","4":"2"},{"1":"2016","2":"00039164","3":"Joseph D. Deshotel","4":"2"},{"1":"2016","2":"00041097","3":"Eduardo R. Rodriguez","4":"2"},{"1":"2016","2":"00041860","3":"William W. Zedler","4":"2"},{"1":"2016","2":"00042130","3":"Donna S. Howard","4":"2"},{"1":"2016","2":"00050675","3":"Celia M. Israel","4":"2"},{"1":"2016","2":"00051273","3":"Jodie A. Laubenberg","4":"2"},{"1":"2016","2":"00051449","3":"Charles Anderson","4":"2"},{"1":"2016","2":"00051506","3":"Richard Wayne Smith","4":"2"},{"1":"2016","2":"00051651","3":"Drew Darby","4":"2"},{"1":"2016","2":"00051766","3":"Byron Curtis Cook","4":"2"},{"1":"2016","2":"00051797","3":"Ryan A. Guillen","4":"2"},{"1":"2016","2":"00052791","3":"Lawrence A. Phillips","4":"2"},{"1":"2016","2":"00054318","3":"Abel Herrero","4":"2"},{"1":"2016","2":"00054543","3":"Armando A. Martinez","4":"2"},{"1":"2016","2":"00054795","3":"Hubert Vo","4":"2"},{"1":"2016","2":"00054808","3":"Rafael M. Anchia","4":"2"},{"1":"2016","2":"00056322","3":"James E. White","4":"2"},{"1":"2016","2":"00057411","3":"Ana E. Hernandez","4":"2"},{"1":"2016","2":"00057431","3":"Stephanie D. Klick","4":"2"},{"1":"2016","2":"00057767","3":"Eduardo A. Lucio","4":"2"},{"1":"2016","2":"00057835","3":"Michael Schofield","4":"2"},{"1":"2016","2":"00058277","3":"Gilbert Pena","4":"2"},{"1":"2016","2":"00058331","3":"Anthony W. Dale","4":"2"},{"1":"2016","2":"00058399","3":"Nathaniel W. Parker","4":"2"},{"1":"2016","2":"00058497","3":"John M. Zerwas","4":"2"},{"1":"2016","2":"00058676","3":"Kenneth W. Bryant","4":"2"},{"1":"2016","2":"00058818","3":"Evelina Ortega","4":"2"},{"1":"2016","2":"00062004","3":"Craig Goldman","4":"2"},{"1":"2016","2":"00062108","3":"Armando L. Walle","4":"2"},{"1":"2016","2":"00062278","3":"Dana F. Miller","4":"2"},{"1":"2016","2":"00062288","3":"Matthew M. Phelan","4":"2"},{"1":"2016","2":"00062309","3":"Angie C. Button","4":"2"},{"1":"2016","2":"00062485","3":"Rolando Gutierrez","4":"2"},{"1":"2016","2":"00062790","3":"Christopher G. Turner","4":"2"},{"1":"2016","2":"00062850","3":"Joseph E. Moody","4":"2"},{"1":"2016","2":"00062853","3":"Carlos H. Garza","4":"2"},{"1":"2016","2":"00065230","3":"Terry Canales","4":"2"},{"1":"2016","2":"00065751","3":"Eric L. Johnson","4":"2"},{"1":"2016","2":"00065802","3":"Jose M. Lozano","4":"2"},{"1":"2016","2":"00065836","3":"Lance C. Gooden","4":"2"},{"1":"2016","2":"00065889","3":"Dan Huberty","4":"2"},{"1":"2016","2":"00065897","3":"Matthew H. Krause","4":"2"},{"1":"2016","2":"00065930","3":"Cindy G. Burkett","4":"2"},{"1":"2016","2":"00065931","3":"Matthew D. Rinaldi","4":"2"},{"1":"2016","2":"00065942","3":"Larry D. Gonzales","4":"2"},{"1":"2016","2":"00065967","3":"Sergio Munoz","4":"2"},{"1":"2016","2":"00065973","3":"Giovanni S. Capriglione","4":"2"},{"1":"2016","2":"00066075","3":"Paul D. Workman","4":"2"},{"1":"2016","2":"00066222","3":"J. D. Sheffield","4":"2"},{"1":"2016","2":"00066236","3":"Jason A. Isaac","4":"2"},{"1":"2016","2":"00066243","3":"Walter T. Price","4":"2"},{"1":"2016","2":"00066260","3":"John M. Frullo","4":"2"},{"1":"2016","2":"00066272","3":"Sarah M. Davis","4":"2"},{"1":"2016","2":"00066277","3":"Rodney Earl Anderson","4":"2"},{"1":"2016","2":"00066290","3":"Kenneth F. Sheets","4":"2"},{"1":"2016","2":"00066306","3":"Robert Milton Bohmfalk","4":"2"},{"1":"2016","2":"00066988","3":"John L. Kuempel","4":"2"},{"1":"2016","2":"00067539","3":"Patrick E. Fallon","4":"2"},{"1":"2016","2":"00067547","3":"Cecil I. Bell","4":"2"},{"1":"2016","2":"00067583","3":"Matthew R. Schaefer","4":"2"},{"1":"2016","2":"00067602","3":"John N. Raney","4":"2"},{"1":"2016","2":"00067615","3":"Justin Rodriguez","4":"2"},{"1":"2016","2":"00067628","3":"Philip Cortez","4":"2"},{"1":"2016","2":"00067675","3":"Christopher D. Paddie","4":"2"},{"1":"2016","2":"00067681","3":"Kenneth P. King","4":"2"},{"1":"2016","2":"00067723","3":"James Gregory Bonnen","4":"2"},{"1":"2016","2":"00067738","3":"Jeff C. Leach","4":"2"},{"1":"2016","2":"00067748","3":"James B. Frank","4":"2"},{"1":"2016","2":"00067769","3":"Drew Alan Springer","4":"2"},{"1":"2016","2":"00067775","3":"Edward L. Thompson","4":"2"},{"1":"2016","2":"00067786","3":"Alfonso Nevarez","4":"2"},{"1":"2016","2":"00067791","3":"William S. Sanford","4":"2"},{"1":"2016","2":"00067800","3":"Trenton E. Ashby","4":"2"},{"1":"2016","2":"00067801","3":"Kyle J. Kacal","4":"2"},{"1":"2016","2":"00067818","3":"Travis P. Clardy","4":"2"},{"1":"2016","2":"00067845","3":"Jason Villalba","4":"2"},{"1":"2016","2":"00067849","3":"Wayne Faircloth","4":"2"},{"1":"2016","2":"00067904","3":"Jonathan S. Stickland","4":"2"},{"1":"2016","2":"00067957","3":"Nicole D. Collier","4":"2"},{"1":"2016","2":"00067987","3":"Toni N. Rose","4":"2"},{"1":"2016","2":"00068004","3":"Mary Edna Gonzalez","4":"2"},{"1":"2016","2":"00068026","3":"Mary Ann G. Perez","4":"2"},{"1":"2016","2":"00068046","3":"Ronald E. Simmons","4":"2"},{"1":"2016","2":"00068103","3":"Eugene Y. Wu","4":"2"},{"1":"2016","2":"00068271","3":"Oscar L. Longoria","4":"2"},{"1":"2016","2":"00068408","3":"Jesus A. Mendoza","4":"2"},{"1":"2016","2":"00068844","3":"Maricela De Leon","4":"2"},{"1":"2016","2":"00069344","3":"Morgan D. Meyer","4":"2"},{"1":"2016","2":"00069367","3":"Gary W. VanDeaver","4":"2"},{"1":"2016","2":"00069372","3":"Linda L. Koop","4":"2"},{"1":"2016","2":"00069477","3":"William T. Metcalf","4":"2"},{"1":"2016","2":"00069489","3":"Tony D. Tinderholt","4":"2"},{"1":"2016","2":"00069502","3":"Dennis R. Paul","4":"2"},{"1":"2016","2":"00069503","3":"John C. Wray","4":"2"},{"1":"2016","2":"00069509","3":"Alissa D. Russell","4":"2"},{"1":"2016","2":"00069521","3":"Read King","4":"2"},{"1":"2016","2":"00069523","3":"Ricardo Galindo","4":"2"},{"1":"2016","2":"00069541","3":"Cesar J. Blanco","4":"2"},{"1":"2016","2":"00069548","3":"DeWayne C. Burns","4":"2"},{"1":"2016","2":"00069565","3":"Andrew S. Murr","4":"2"},{"1":"2016","2":"00069649","3":"Thresa A. Meza","4":"2"},{"1":"2016","2":"00069715","3":"Mark J. Keough","4":"2"},{"1":"2016","2":"00069719","3":"Ramon Romero","4":"2"},{"1":"2016","2":"00069726","3":"Matt F. Shaheen","4":"2"},{"1":"2016","2":"00069734","3":"Nancy C. Bean","4":"2"},{"1":"2016","2":"00069748","3":"Albert G. McDaniel","4":"2"},{"1":"2016","2":"00069756","3":"Brooks Frederick Landgraf","4":"2"},{"1":"2016","2":"00069766","3":"Michael S. Kelly","4":"2"},{"1":"2016","2":"00070273","3":"Dustin R. Burrows","4":"2"},{"1":"2016","2":"00070460","3":"Leighton Schubert","4":"2"},{"1":"2016","2":"00070466","3":"Diego M. Bernal","4":"2"},{"1":"2016","2":"00070476","3":"Diana Arevalo","4":"2"},{"1":"2016","2":"00070477","3":"Cecil R. Webster","4":"2"},{"1":"2016","2":"00070492","3":"John P. Cyrier","4":"2"},{"1":"2016","2":"00070762","3":"Ina M. Minjarez","4":"2"},{"1":"2016","2":"00070774","3":"Mike W. Lang","4":"2"},{"1":"2016","2":"00070876","3":"Kimberly Yvette Willis","4":"2"},{"1":"2016","2":"00070962","3":"Laquitta DeMerchant","4":"2"},{"1":"2016","2":"00080010","3":"Thomas J. Oliverson","4":"2"},{"1":"2016","2":"00080039","3":"Kevin Roberts","4":"2"},{"1":"2016","2":"00080046","3":"Jay Dean","4":"2"},{"1":"2016","2":"00080065","3":"Victoria Neave Criado","4":"2"},{"1":"2016","2":"00080067","3":"Adam K. Strahan","4":"2"},{"1":"2016","2":"00080073","3":"Laura Irvin","4":"2"},{"1":"2016","2":"00080081","3":"David Austin Ruiz","4":"2"},{"1":"2016","2":"00080103","3":"Sandra Lee","4":"2"},{"1":"2016","2":"00080105","3":"John P. Keating","4":"2"},{"1":"2016","2":"00080122","3":"Benjamin Harwood Rose","4":"2"},{"1":"2016","2":"00080129","3":"Sandra Blankenship","4":"2"},{"1":"2016","2":"00080151","3":"Karen O. Jacobs","4":"2"},{"1":"2016","2":"00080152","3":"Jeffrey A. Lane","4":"2"},{"1":"2016","2":"00080159","3":"Dorotha M. Ocker","4":"2"},{"1":"2016","2":"00080168","3":"Jay D. Misenheimer","4":"2"},{"1":"2016","2":"00080182","3":"Gregory S. Coleman","4":"2"},{"1":"2016","2":"00080215","3":"Gnanse JC Nelson","4":"2"},{"1":"2016","2":"00080222","3":"Jacqueline D. Hamilton","4":"2"},{"1":"2016","2":"00080225","3":"John R. Bryant","4":"2"},{"1":"2016","2":"00080246","3":"Mario M. Salas","4":"2"},{"1":"2016","2":"00080253","3":"Standard D. Lambert","4":"2"},{"1":"2016","2":"00080282","3":"Stephen J. Wright","4":"2"},{"1":"2016","2":"00080292","3":"Pierce T. LoPachin","4":"2"},{"1":"2016","2":"00080325","3":"Valoree H. Swanson","4":"2"},{"1":"2016","2":"00080350","3":"Terry M. Wilson","4":"2"},{"1":"2016","2":"00080357","3":"Elizabeth R. Tarrant","4":"2"},{"1":"2016","2":"00080358","3":"Connor P. Flanagan","4":"2"},{"1":"2016","2":"00080367","3":"John L. Davis","4":"2"},{"1":"2016","2":"00080388","3":"Laura R. Thompson","4":"2"},{"1":"2016","2":"00080399","3":"Chad O. Jackson","4":"2"},{"1":"2016","2":"00080416","3":"Ceasar Ruiz","4":"2"},{"1":"2016","2":"00080422","3":"Kimberlea K. Leach","4":"2"},{"1":"2016","2":"00080426","3":"Paul R. Gordon","4":"2"},{"1":"2016","2":"00080428","3":"Angelique Bartholomew","4":"2"},{"1":"2016","2":"00080430","3":"Hilda Garza DeShazo","4":"2"},{"1":"2016","2":"00080440","3":"Regina Hinojosa","4":"2"},{"1":"2016","2":"00080443","3":"Rhetta A. Bowers","4":"2"},{"1":"2016","2":"00080445","3":"Ann M. Jordan","4":"2"},{"1":"2016","2":"00080449","3":"Jesse A. Ybanez","4":"2"},{"1":"2016","2":"00080451","3":"Stephanie L. Ertel","4":"2"},{"1":"2016","2":"00080452","3":"Marisa Yvette Garcia Utley","4":"2"},{"1":"2016","2":"00080455","3":"Jack Blackshear","4":"2"},{"1":"2016","2":"00080456","3":"Maricela Sanchez Chibli","4":"2"},{"1":"2016","2":"00080473","3":"James J. Burke","4":"2"},{"1":"2016","2":"00080478","3":"John T. Floyd","4":"2"},{"1":"2016","2":"00080482","3":"Francisco G. Nila","4":"2"},{"1":"2016","2":"00080496","3":"Joy Dawson-Thomas","4":"2"},{"1":"2016","2":"00080530","3":"Kendall L. Baker","4":"2"},{"1":"2016","2":"00080556","3":"Matthew Murphy","4":"2"},{"1":"2016","2":"00080557","3":"Bryan Chu","4":"2"},{"1":"2018","2":"00019673","3":"Alma A. Allen","4":"2"},{"1":"2018","2":"00019811","3":"Yvonne Davis","4":"2"},{"1":"2018","2":"00019980","3":"Garnet F. Coleman","4":"2"},{"1":"2018","2":"00020051","3":"Tom Craddick","4":"2"},{"1":"2018","2":"00020493","3":"Todd A. Hunter","4":"2"},{"1":"2018","2":"00020664","3":"John T. Smithee","4":"2"},{"1":"2018","2":"00020747","3":"Rene O. Oliveira","4":"2"},{"1":"2018","2":"00020791","3":"Senfronia Thompson","4":"2"},{"1":"2018","2":"00021133","3":"Harold V. Dutton","4":"2"},{"1":"2018","2":"00021143","3":"Tracy O. King","4":"2"},{"1":"2018","2":"00021186","3":"Richard E. Pena Raymond","4":"2"},{"1":"2018","2":"00024376","3":"Carol Alvarado","4":"2"},{"1":"2018","2":"00024733","3":"James R. Murphy","4":"2"},{"1":"2018","2":"00025726","3":"Lyle T. Larson","4":"2"},{"1":"2018","2":"00026313","3":"Jessica Farrar","4":"2"},{"1":"2018","2":"00026389","3":"Joseph C. Pickett","4":"2"},{"1":"2018","2":"00026513","3":"Hugh D. Shine","4":"2"},{"1":"2018","2":"00026729","3":"Gary Elkins","4":"2"},{"1":"2018","2":"00029493","3":"Charles L. Geren","4":"2"},{"1":"2018","2":"00032386","3":"Geanie W. Morrison","4":"2"},{"1":"2018","2":"00032574","3":"Dennis H. Bonnen","4":"2"},{"1":"2018","2":"00032585","3":"Dwayne A. Bohac","4":"2"},{"1":"2018","2":"00032881","3":"Dan Flynn (DECEASED)","4":"2"},{"1":"2018","2":"00035579","3":"Roberto D. Guerra","4":"2"},{"1":"2018","2":"00036483","3":"Phillip S. King","4":"2"},{"1":"2018","2":"00038508","3":"Phyllip Wayne Stephenson","4":"2"},{"1":"2018","2":"00039164","3":"Joseph D. Deshotel","4":"2"},{"1":"2018","2":"00040542","3":"Trey Martinez Fischer","4":"2"},{"1":"2018","2":"00041097","3":"Eduardo R. Rodriguez","4":"2"},{"1":"2018","2":"00041860","3":"William W. Zedler","4":"2"},{"1":"2018","2":"00042130","3":"Donna S. Howard","4":"2"},{"1":"2018","2":"00050675","3":"Celia M. Israel","4":"2"},{"1":"2018","2":"00051449","3":"Charles Anderson","4":"2"},{"1":"2018","2":"00051651","3":"Drew Darby","4":"2"},{"1":"2018","2":"00051797","3":"Ryan A. Guillen","4":"2"},{"1":"2018","2":"00054318","3":"Abel Herrero","4":"2"},{"1":"2018","2":"00054543","3":"Armando A. Martinez","4":"2"},{"1":"2018","2":"00054795","3":"Hubert Vo","4":"2"},{"1":"2018","2":"00054808","3":"Rafael M. Anchia","4":"2"},{"1":"2018","2":"00056322","3":"James E. White","4":"2"},{"1":"2018","2":"00057411","3":"Ana E. Hernandez","4":"2"},{"1":"2018","2":"00057431","3":"Stephanie D. Klick","4":"2"},{"1":"2018","2":"00057767","3":"Eduardo A. Lucio","4":"2"},{"1":"2018","2":"00057835","3":"Michael Schofield","4":"2"},{"1":"2018","2":"00058331","3":"Anthony W. Dale","4":"2"},{"1":"2018","2":"00058399","3":"Nathaniel W. Parker","4":"2"},{"1":"2018","2":"00058435","3":"John Lujan","4":"2"},{"1":"2018","2":"00058436","3":"Stephen M. Wyman","4":"2"},{"1":"2018","2":"00058497","3":"John M. Zerwas","4":"2"},{"1":"2018","2":"00058818","3":"Evelina Ortega","4":"2"},{"1":"2018","2":"00062004","3":"Craig Goldman","4":"2"},{"1":"2018","2":"00062098","3":"Ronald E. Reynolds","4":"2"},{"1":"2018","2":"00062108","3":"Armando L. Walle","4":"2"},{"1":"2018","2":"00062278","3":"Dana F. Miller","4":"2"},{"1":"2018","2":"00062288","3":"Matthew M. Phelan","4":"2"},{"1":"2018","2":"00062309","3":"Angie C. Button","4":"2"},{"1":"2018","2":"00062485","3":"Rolando Gutierrez","4":"2"},{"1":"2018","2":"00062790","3":"Christopher G. Turner","4":"2"},{"1":"2018","2":"00062850","3":"Joseph E. Moody","4":"2"},{"1":"2018","2":"00065139","3":"Luis F. De La Garza","4":"2"},{"1":"2018","2":"00065230","3":"Terry Canales","4":"2"},{"1":"2018","2":"00065751","3":"Eric L. Johnson","4":"2"},{"1":"2018","2":"00065781","3":"Shawn Nicole Thierry","4":"2"},{"1":"2018","2":"00065796","3":"Lisa Luby Ryan","4":"2"},{"1":"2018","2":"00065802","3":"Jose M. Lozano","4":"2"},{"1":"2018","2":"00065889","3":"Dan Huberty","4":"2"},{"1":"2018","2":"00065891","3":"Rebecca L. Bell-Metereau","4":"2"},{"1":"2018","2":"00065897","3":"Matthew H. Krause","4":"2"},{"1":"2018","2":"00065931","3":"Matthew D. Rinaldi","4":"2"},{"1":"2018","2":"00065967","3":"Sergio Munoz","4":"2"},{"1":"2018","2":"00065973","3":"Giovanni S. Capriglione","4":"2"},{"1":"2018","2":"00066075","3":"Paul D. Workman","4":"2"},{"1":"2018","2":"00066222","3":"J. D. Sheffield","4":"2"},{"1":"2018","2":"00066243","3":"Walter T. Price","4":"2"},{"1":"2018","2":"00066260","3":"John M. Frullo","4":"2"},{"1":"2018","2":"00066272","3":"Sarah M. Davis","4":"2"},{"1":"2018","2":"00066277","3":"Rodney Earl Anderson","4":"2"},{"1":"2018","2":"00066988","3":"John L. Kuempel","4":"2"},{"1":"2018","2":"00067547","3":"Cecil I. Bell","4":"2"},{"1":"2018","2":"00067583","3":"Matthew R. Schaefer","4":"2"},{"1":"2018","2":"00067602","3":"John N. Raney","4":"2"},{"1":"2018","2":"00067615","3":"Justin Rodriguez","4":"2"},{"1":"2018","2":"00067628","3":"Philip Cortez","4":"2"},{"1":"2018","2":"00067675","3":"Christopher D. Paddie","4":"2"},{"1":"2018","2":"00067681","3":"Kenneth P. King","4":"2"},{"1":"2018","2":"00067717","3":"Steven H. Toth","4":"2"},{"1":"2018","2":"00067718","3":"Stuart K. Spitzer","4":"2"},{"1":"2018","2":"00067723","3":"James Gregory Bonnen","4":"2"},{"1":"2018","2":"00067738","3":"Jeff C. Leach","4":"2"},{"1":"2018","2":"00067748","3":"James B. Frank","4":"2"},{"1":"2018","2":"00067769","3":"Drew Alan Springer","4":"2"},{"1":"2018","2":"00067775","3":"Edward L. Thompson","4":"2"},{"1":"2018","2":"00067786","3":"Alfonso Nevarez","4":"2"},{"1":"2018","2":"00067791","3":"William S. Sanford","4":"2"},{"1":"2018","2":"00067800","3":"Trenton E. Ashby","4":"2"},{"1":"2018","2":"00067801","3":"Kyle J. Kacal","4":"2"},{"1":"2018","2":"00067818","3":"Travis P. Clardy","4":"2"},{"1":"2018","2":"00067904","3":"Jonathan S. Stickland","4":"2"},{"1":"2018","2":"00067957","3":"Nicole D. Collier","4":"2"},{"1":"2018","2":"00067964","3":"Matthew S. Beebe","4":"2"},{"1":"2018","2":"00067987","3":"Toni N. Rose","4":"2"},{"1":"2018","2":"00068004","3":"Mary Edna Gonzalez","4":"2"},{"1":"2018","2":"00068026","3":"Mary Ann G. Perez","4":"2"},{"1":"2018","2":"00068046","3":"Ronald E. Simmons","4":"2"},{"1":"2018","2":"00068095","3":"Jonathan M. Boos","4":"2"},{"1":"2018","2":"00068103","3":"Eugene Y. Wu","4":"2"},{"1":"2018","2":"00068114","3":"Michael Berlanga","4":"2"},{"1":"2018","2":"00068271","3":"Oscar L. Longoria","4":"2"},{"1":"2018","2":"00069218","3":"Briscoe R. Cain","4":"2"},{"1":"2018","2":"00069334","3":"Eric Harless","4":"2"},{"1":"2018","2":"00069343","3":"Jared L. Patterson","4":"2"},{"1":"2018","2":"00069344","3":"Morgan D. Meyer","4":"2"},{"1":"2018","2":"00069367","3":"Gary W. VanDeaver","4":"2"},{"1":"2018","2":"00069372","3":"Linda L. Koop","4":"2"},{"1":"2018","2":"00069477","3":"William T. Metcalf","4":"2"},{"1":"2018","2":"00069489","3":"Tony D. Tinderholt","4":"2"},{"1":"2018","2":"00069502","3":"Dennis R. Paul","4":"2"},{"1":"2018","2":"00069503","3":"John C. Wray","4":"2"},{"1":"2018","2":"00069541","3":"Cesar J. Blanco","4":"2"},{"1":"2018","2":"00069548","3":"DeWayne C. Burns","4":"2"},{"1":"2018","2":"00069565","3":"Andrew S. Murr","4":"2"},{"1":"2018","2":"00069589","3":"John H. Bucy","4":"2"},{"1":"2018","2":"00069649","3":"Thresa A. Meza","4":"2"},{"1":"2018","2":"00069719","3":"Ramon Romero","4":"2"},{"1":"2018","2":"00069726","3":"Matt F. Shaheen","4":"2"},{"1":"2018","2":"00069734","3":"Nancy C. Bean","4":"2"},{"1":"2018","2":"00069756","3":"Brooks Frederick Landgraf","4":"2"},{"1":"2018","2":"00069766","3":"Michael S. Kelly","4":"2"},{"1":"2018","2":"00070273","3":"Dustin R. Burrows","4":"2"},{"1":"2018","2":"00070466","3":"Diego M. Bernal","4":"2"},{"1":"2018","2":"00070477","3":"Cecil R. Webster","4":"2"},{"1":"2018","2":"00070492","3":"John P. Cyrier","4":"2"},{"1":"2018","2":"00070762","3":"Ina M. Minjarez","4":"2"},{"1":"2018","2":"00070774","3":"Mike W. Lang","4":"2"},{"1":"2018","2":"00070962","3":"Laquitta DeMerchant","4":"2"},{"1":"2018","2":"00080010","3":"Thomas J. Oliverson","4":"2"},{"1":"2018","2":"00080025","3":"Thomas M.N. McNutt","4":"2"},{"1":"2018","2":"00080046","3":"Jay Dean","4":"2"},{"1":"2018","2":"00080065","3":"Victoria Neave Criado","4":"2"},{"1":"2018","2":"00080066","3":"Justin A. Holland","4":"2"},{"1":"2018","2":"00080101","3":"Joseph Cole Hefner","4":"2"},{"1":"2018","2":"00080113","3":"Kenneth K. Biedermann","4":"2"},{"1":"2018","2":"00080128","3":"Ernest J. Bailes","4":"2"},{"1":"2018","2":"00080152","3":"Jeffrey A. Lane","4":"2"},{"1":"2018","2":"00080221","3":"Rodney S. Cosper","4":"2"},{"1":"2018","2":"00080253","3":"Standard D. Lambert","4":"2"},{"1":"2018","2":"00080276","3":"Lynn D. Stucky","4":"2"},{"1":"2018","2":"00080284","3":"Barbara Hawkins","4":"2"},{"1":"2018","2":"00080311","3":"Cynthia A. Flores","4":"2"},{"1":"2018","2":"00080325","3":"Valoree H. Swanson","4":"2"},{"1":"2018","2":"00080350","3":"Terry M. Wilson","4":"2"},{"1":"2018","2":"00080430","3":"Hilda Garza DeShazo","4":"2"},{"1":"2018","2":"00080440","3":"Regina Hinojosa","4":"2"},{"1":"2018","2":"00080443","3":"Rhetta A. Bowers","4":"2"},{"1":"2018","2":"00080451","3":"Stephanie L. Ertel","4":"2"},{"1":"2018","2":"00080482","3":"Francisco G. Nila","4":"2"},{"1":"2018","2":"00080580","3":"Jarvis Johnson","4":"2"},{"1":"2018","2":"00081137","3":"Jose Vela","4":"2"},{"1":"2018","2":"00081166","3":"Garen Elaina Fowler","4":"2"},{"1":"2018","2":"00081273","3":"Candace T. Noble","4":"2"},{"1":"2018","2":"00081372","3":"Alex Karjeker","4":"2"},{"1":"2018","2":"00081415","3":"Brandy K. Chambers","4":"2"},{"1":"2018","2":"00081455","3":"Mica J. Ringo","4":"2"},{"1":"2018","2":"00081517","3":"Drew L. Landry","4":"2"},{"1":"2018","2":"00081545","3":"Meghan L. Brown-Scoggins","4":"2"},{"1":"2018","2":"00081558","3":"John David Rodgers","4":"2"},{"1":"2018","2":"00081564","3":"Allison L. Sawyer","4":"2"},{"1":"2018","2":"00081604","3":"Sherry Ann Williams","4":"2"},{"1":"2018","2":"00081671","3":"Sarah F. Depew","4":"2"},{"1":"2018","2":"00081679","3":"Beth Llewellyn McLaughlin","4":"2"},{"1":"2018","2":"00081706","3":"Steve Riddell","4":"2"},{"1":"2018","2":"00081719","3":"John W. Turner","4":"2"},{"1":"2018","2":"00081727","3":"David M. Middleton","4":"2"},{"1":"2018","2":"00081730","3":"Ana-Maria Ramos","4":"2"},{"1":"2018","2":"00081733","3":"Adam Milasincic","4":"2"},{"1":"2018","2":"00081736","3":"Michelle J. Beckley","4":"2"},{"1":"2018","2":"00081738","3":"Joanna R. Cattanach","4":"2"},{"1":"2018","2":"00081754","3":"Dawn Michelle Ryan","4":"2"},{"1":"2018","2":"00081776","3":"Joshua A. Wilkinson","4":"2"},{"1":"2018","2":"00081803","3":"Marianne K. Arnold","4":"2"},{"1":"2018","2":"00081856","3":"Sharon L. Hirsch","4":"2"},{"1":"2018","2":"00081861","3":"Brent A. Lawson","4":"2"},{"1":"2018","2":"00081864","3":"Sandra G. Moore","4":"2"},{"1":"2018","2":"00081913","3":"James Talarico","4":"2"},{"1":"2018","2":"00081922","3":"Robin R. Hayter","4":"2"},{"1":"2018","2":"00081928","3":"Samantha T. Fields","4":"2"},{"1":"2018","2":"00081937","3":"Katherine Turner-Pearson","4":"2"},{"1":"2018","2":"00081964","3":"Wenzhou Wang","4":"2"},{"1":"2018","2":"00081983","3":"Mateo Pruneda","4":"2"},{"1":"2018","2":"00081992","3":"Michael W. Stackhouse","4":"2"},{"1":"2018","2":"00082004","3":"Valerie N. Hefner","4":"2"},{"1":"2018","2":"00082026","3":"Jessica A. Gonzalez","4":"2"},{"1":"2018","2":"00082035","3":"Julie Johnson","4":"2"},{"1":"2018","2":"00082036","3":"Joseph C. Ruzicka","4":"2"},{"1":"2018","2":"00082044","3":"Jennifer Cantu","4":"2"},{"1":"2018","2":"00082076","3":"Finnigan Jones","4":"2"},{"1":"2018","2":"00082095","3":"Ramona L. Thompson","4":"2"},{"1":"2018","2":"00082098","3":"Amanda Gail Jamrok","4":"2"},{"1":"2018","2":"00082121","3":"Leo Pacheco","4":"2"},{"1":"2018","2":"00082122","3":"Julie Luton","4":"2"},{"1":"2018","2":"00082128","3":"Fernando Jesus Padron","4":"2"},{"1":"2018","2":"00082131","3":"Fredrick A. Infortunio","4":"2"},{"1":"2018","2":"00082136","3":"Jeromey D. Sims","4":"2"},{"1":"2018","2":"00082165","3":"Laura A. Gunn","4":"2"},{"1":"2018","2":"00082178","3":"Celina D. Montoya","4":"2"},{"1":"2018","2":"00082182","3":"Gina N. Calanni","4":"2"},{"1":"2018","2":"00082206","3":"Eston H. Williams","4":"2"},{"1":"2018","2":"00082231","3":"Lisa R. Seger","4":"2"},{"1":"2018","2":"00082239","3":"Ezekiel Barron","4":"2"},{"1":"2018","2":"00082243","3":"Kennedy Paige Strange","4":"2"},{"1":"2018","2":"00082245","3":"Frederick Lemond","4":"2"},{"1":"2018","2":"00082252","3":"Richard M. Midler","4":"2"},{"1":"2018","2":"00082253","3":"Wesley D. Ratcliff","4":"2"},{"1":"2018","2":"00082258","3":"Alec A. Johnson","4":"2"},{"1":"2018","2":"00082259","3":"Ryan E. Ray","4":"2"},{"1":"2018","2":"00082263","3":"Deshaundra Lockhart Jones","4":"2"},{"1":"2018","2":"00082278","3":"Ruben Villarreal","4":"2"},{"1":"2018","2":"00082279","3":"Armando Gamboa","4":"2"},{"1":"2018","2":"00082281","3":"Stephanie B. Phillips","4":"2"},{"1":"2018","2":"00082282","3":"Claire E. Barnett","4":"2"},{"1":"2018","2":"00082285","3":"Jason K Rogers","4":"2"},{"1":"2018","2":"00082288","3":"Claudia Natali Hurtado","4":"2"},{"1":"2018","2":"00082292","3":"Samuel T. Hatton","4":"2"},{"1":"2018","2":"00082297","3":"William H. Liebbe","4":"2"},{"1":"2018","2":"00082300","3":"Laura M. Haines","4":"2"},{"1":"2018","2":"00082304","3":"Johnny Arredondo","4":"2"},{"1":"2018","2":"00082309","3":"Kimberly Faith Emery","4":"2"},{"1":"2018","2":"00082320","3":"Lorena Perez McGill","4":"2"},{"1":"2018","2":"00082329","3":"Jill A. Wolfskill","4":"2"},{"1":"2018","2":"00082330","3":"Spencer R. Bounds","4":"2"},{"1":"2018","2":"00082332","3":"Jon E. Rosenthal","4":"2"},{"1":"2018","2":"00082333","3":"Ray Ash","4":"2"},{"1":"2018","2":"00082339","3":"Kathryn E. Richerson","4":"2"},{"1":"2018","2":"00082342","3":"Stephen A. West","4":"2"},{"1":"2018","2":"00082344","3":"Ryan T. McConnico","4":"2"},{"1":"2018","2":"00082354","3":"Ronald Payne","4":"2"},{"1":"2018","2":"00082360","3":"Chris M. Hale","4":"2"},{"1":"2018","2":"00082369","3":"Dee Ann Torres Miller","4":"2"},{"1":"2018","2":"00082376","3":"Phillip Michael Purcell","4":"2"},{"1":"2018","2":"00082377","3":"William Everett Brannon","4":"2"},{"1":"2018","2":"00082395","3":"Jerry Fortenberry","4":"2"},{"1":"2018","2":"00082444","3":"John Y. Phelps","4":"2"},{"1":"2018","2":"00082449","3":"Kyle Austin Frels-Henry","4":"2"},{"1":"2018","2":"00082454","3":"Syed S. Ali","4":"2"},{"1":"2020","2":"00019673","3":"Alma A. Allen","4":"2"},{"1":"2020","2":"00019811","3":"Yvonne Davis","4":"2"},{"1":"2020","2":"00019980","3":"Garnet F. Coleman","4":"2"},{"1":"2020","2":"00020051","3":"Tom Craddick","4":"2"},{"1":"2020","2":"00020493","3":"Todd A. Hunter","4":"2"},{"1":"2020","2":"00020664","3":"John T. Smithee","4":"2"},{"1":"2020","2":"00020791","3":"Senfronia Thompson","4":"2"},{"1":"2020","2":"00021143","3":"Tracy O. King","4":"2"},{"1":"2020","2":"00021186","3":"Richard E. Pena Raymond","4":"2"},{"1":"2020","2":"00024733","3":"James R. Murphy","4":"2"},{"1":"2020","2":"00025726","3":"Lyle T. Larson","4":"2"},{"1":"2020","2":"00026513","3":"Hugh D. Shine","4":"2"},{"1":"2020","2":"00029493","3":"Charles L. Geren","4":"2"},{"1":"2020","2":"00032386","3":"Geanie W. Morrison","4":"2"},{"1":"2020","2":"00032881","3":"Dan Flynn (DECEASED)","4":"2"},{"1":"2020","2":"00035579","3":"Roberto D. Guerra","4":"2"},{"1":"2020","2":"00036483","3":"Phillip S. King","4":"2"},{"1":"2020","2":"00038508","3":"Phyllip Wayne Stephenson","4":"2"},{"1":"2020","2":"00039164","3":"Joseph D. Deshotel","4":"2"},{"1":"2020","2":"00040542","3":"Trey Martinez Fischer","4":"2"},{"1":"2020","2":"00041097","3":"Eduardo R. Rodriguez","4":"2"},{"1":"2020","2":"00042130","3":"Donna S. Howard","4":"2"},{"1":"2020","2":"00050675","3":"Celia M. Israel","4":"2"},{"1":"2020","2":"00051418","3":"Gary W. Gates","4":"2"},{"1":"2020","2":"00051449","3":"Charles Anderson","4":"2"},{"1":"2020","2":"00051651","3":"Drew Darby","4":"2"},{"1":"2020","2":"00051674","3":"David L. Cook","4":"2"},{"1":"2020","2":"00051797","3":"Ryan A. Guillen","4":"2"},{"1":"2020","2":"00054318","3":"Abel Herrero","4":"2"},{"1":"2020","2":"00054543","3":"Armando A. Martinez","4":"2"},{"1":"2020","2":"00054795","3":"Hubert Vo","4":"2"},{"1":"2020","2":"00054808","3":"Rafael M. Anchia","4":"2"},{"1":"2020","2":"00056322","3":"James E. White","4":"2"},{"1":"2020","2":"00057411","3":"Ana E. Hernandez","4":"2"},{"1":"2020","2":"00057431","3":"Stephanie D. Klick","4":"2"},{"1":"2020","2":"00057767","3":"Eduardo A. Lucio","4":"2"},{"1":"2020","2":"00057835","3":"Michael Schofield","4":"2"},{"1":"2020","2":"00058399","3":"Nathaniel W. Parker","4":"2"},{"1":"2020","2":"00058818","3":"Evelina Ortega","4":"2"},{"1":"2020","2":"00062004","3":"Craig Goldman","4":"2"},{"1":"2020","2":"00062098","3":"Ronald E. Reynolds","4":"2"},{"1":"2020","2":"00062108","3":"Armando L. Walle","4":"2"},{"1":"2020","2":"00062288","3":"Matthew M. Phelan","4":"2"},{"1":"2020","2":"00062309","3":"Angie C. Button","4":"2"},{"1":"2020","2":"00062790","3":"Christopher G. Turner","4":"2"},{"1":"2020","2":"00062850","3":"Joseph E. Moody","4":"2"},{"1":"2020","2":"00065230","3":"Terry Canales","4":"2"},{"1":"2020","2":"00065781","3":"Shawn Nicole Thierry","4":"2"},{"1":"2020","2":"00065802","3":"Jose M. Lozano","4":"2"},{"1":"2020","2":"00065889","3":"Dan Huberty","4":"2"},{"1":"2020","2":"00065897","3":"Matthew H. Krause","4":"2"},{"1":"2020","2":"00065967","3":"Sergio Munoz","4":"2"},{"1":"2020","2":"00065973","3":"Giovanni S. Capriglione","4":"2"},{"1":"2020","2":"00066122","3":"Jeffrey H. Cason","4":"2"},{"1":"2020","2":"00066222","3":"J. D. Sheffield","4":"2"},{"1":"2020","2":"00066243","3":"Walter T. Price","4":"2"},{"1":"2020","2":"00066260","3":"John M. Frullo","4":"2"},{"1":"2020","2":"00066272","3":"Sarah M. Davis","4":"2"},{"1":"2020","2":"00066306","3":"Robert Milton Bohmfalk","4":"2"},{"1":"2020","2":"00066988","3":"John L. Kuempel","4":"2"},{"1":"2020","2":"00067547","3":"Cecil I. Bell","4":"2"},{"1":"2020","2":"00067583","3":"Matthew R. Schaefer","4":"2"},{"1":"2020","2":"00067602","3":"John N. Raney","4":"2"},{"1":"2020","2":"00067628","3":"Philip Cortez","4":"2"},{"1":"2020","2":"00067675","3":"Christopher D. Paddie","4":"2"},{"1":"2020","2":"00067681","3":"Kenneth P. King","4":"2"},{"1":"2020","2":"00067717","3":"Steven H. Toth","4":"2"},{"1":"2020","2":"00067723","3":"James Gregory Bonnen","4":"2"},{"1":"2020","2":"00067738","3":"Jeff C. Leach","4":"2"},{"1":"2020","2":"00067748","3":"James B. Frank","4":"2"},{"1":"2020","2":"00067769","3":"Drew Alan Springer","4":"2"},{"1":"2020","2":"00067775","3":"Edward L. Thompson","4":"2"},{"1":"2020","2":"00067791","3":"William S. Sanford","4":"2"},{"1":"2020","2":"00067800","3":"Trenton E. Ashby","4":"2"},{"1":"2020","2":"00067801","3":"Kyle J. Kacal","4":"2"},{"1":"2020","2":"00067818","3":"Travis P. Clardy","4":"2"},{"1":"2020","2":"00067897","3":"Alejandro Dominguez","4":"2"},{"1":"2020","2":"00067943","3":"Peter A. Fierro","4":"2"},{"1":"2020","2":"00067957","3":"Nicole D. Collier","4":"2"},{"1":"2020","2":"00067972","3":"Ann Johnson","4":"2"},{"1":"2020","2":"00067987","3":"Toni N. Rose","4":"2"},{"1":"2020","2":"00068004","3":"Mary Edna Gonzalez","4":"2"},{"1":"2020","2":"00068026","3":"Mary Ann G. Perez","4":"2"},{"1":"2020","2":"00068103","3":"Eugene Y. Wu","4":"2"},{"1":"2020","2":"00068271","3":"Oscar L. Longoria","4":"2"},{"1":"2020","2":"00068522","3":"John K. Ellzey","4":"2"},{"1":"2020","2":"00069218","3":"Briscoe R. Cain","4":"2"},{"1":"2020","2":"00069334","3":"Eric Harless","4":"2"},{"1":"2020","2":"00069343","3":"Jared L. Patterson","4":"2"},{"1":"2020","2":"00069344","3":"Morgan D. Meyer","4":"2"},{"1":"2020","2":"00069367","3":"Gary W. VanDeaver","4":"2"},{"1":"2020","2":"00069372","3":"Linda L. Koop","4":"2"},{"1":"2020","2":"00069477","3":"William T. Metcalf","4":"2"},{"1":"2020","2":"00069489","3":"Tony D. Tinderholt","4":"2"},{"1":"2020","2":"00069502","3":"Dennis R. Paul","4":"2"},{"1":"2020","2":"00069548","3":"DeWayne C. Burns","4":"2"},{"1":"2020","2":"00069565","3":"Andrew S. Murr","4":"2"},{"1":"2020","2":"00069589","3":"John H. Bucy","4":"2"},{"1":"2020","2":"00069649","3":"Thresa A. Meza","4":"2"},{"1":"2020","2":"00069719","3":"Ramon Romero","4":"2"},{"1":"2020","2":"00069726","3":"Matt F. Shaheen","4":"2"},{"1":"2020","2":"00069756","3":"Brooks Frederick Landgraf","4":"2"},{"1":"2020","2":"00070273","3":"Dustin R. Burrows","4":"2"},{"1":"2020","2":"00070336","3":"John R. Guerra","4":"2"},{"1":"2020","2":"00070466","3":"Diego M. Bernal","4":"2"},{"1":"2020","2":"00070492","3":"John P. Cyrier","4":"2"},{"1":"2020","2":"00070762","3":"Ina M. Minjarez","4":"2"},{"1":"2020","2":"00080010","3":"Thomas J. Oliverson","4":"2"},{"1":"2020","2":"00080046","3":"Jay Dean","4":"2"},{"1":"2020","2":"00080065","3":"Victoria Neave Criado","4":"2"},{"1":"2020","2":"00080066","3":"Justin A. Holland","4":"2"},{"1":"2020","2":"00080101","3":"Joseph Cole Hefner","4":"2"},{"1":"2020","2":"00080113","3":"Kenneth K. Biedermann","4":"2"},{"1":"2020","2":"00080128","3":"Ernest J. Bailes","4":"2"},{"1":"2020","2":"00080137","3":"Carlos Antonio Raymond","4":"2"},{"1":"2020","2":"00080152","3":"Jeffrey A. Lane","4":"2"},{"1":"2020","2":"00080253","3":"Standard D. Lambert","4":"2"},{"1":"2020","2":"00080276","3":"Lynn D. Stucky","4":"2"},{"1":"2020","2":"00080284","3":"Barbara Hawkins","4":"2"},{"1":"2020","2":"00080325","3":"Valoree H. Swanson","4":"2"},{"1":"2020","2":"00080334","3":"Joseph A. Drago","4":"2"},{"1":"2020","2":"00080350","3":"Terry M. Wilson","4":"2"},{"1":"2020","2":"00080440","3":"Regina Hinojosa","4":"2"},{"1":"2020","2":"00080443","3":"Rhetta A. Bowers","4":"2"},{"1":"2020","2":"00080580","3":"Jarvis Johnson","4":"2"},{"1":"2020","2":"00081083","3":"Sheryl N. Cole","4":"2"},{"1":"2020","2":"00081273","3":"Candace T. Noble","4":"2"},{"1":"2020","2":"00081415","3":"Brandy K. Chambers","4":"2"},{"1":"2020","2":"00081436","3":"Vikki A. Goodwin","4":"2"},{"1":"2020","2":"00081543","3":"Erin A. Zwiener","4":"2"},{"1":"2020","2":"00081719","3":"John W. Turner","4":"2"},{"1":"2020","2":"00081727","3":"David M. Middleton","4":"2"},{"1":"2020","2":"00081730","3":"Ana-Maria Ramos","4":"2"},{"1":"2020","2":"00081736","3":"Michelle J. Beckley","4":"2"},{"1":"2020","2":"00081738","3":"Joanna R. Cattanach","4":"2"},{"1":"2020","2":"00081856","3":"Sharon L. Hirsch","4":"2"},{"1":"2020","2":"00081864","3":"Sandra G. Moore","4":"2"},{"1":"2020","2":"00081913","3":"James Talarico","4":"2"},{"1":"2020","2":"00081937","3":"Katherine Turner-Pearson","4":"2"},{"1":"2020","2":"00081958","3":"Reginald Smith","4":"2"},{"1":"2020","2":"00081965","3":"Bradley L. Buckley","4":"2"},{"1":"2020","2":"00081966","3":"Joe P. Herrera","4":"2"},{"1":"2020","2":"00082026","3":"Jessica A. Gonzalez","4":"2"},{"1":"2020","2":"00082035","3":"Julie Johnson","4":"2"},{"1":"2020","2":"00082081","3":"Elizabeth A. Markowitz","4":"2"},{"1":"2020","2":"00082121","3":"Leo Pacheco","4":"2"},{"1":"2020","2":"00082136","3":"Jeromey D. Sims","4":"2"},{"1":"2020","2":"00082156","3":"Cody J. Harris","4":"2"},{"1":"2020","2":"00082178","3":"Celina D. Montoya","4":"2"},{"1":"2020","2":"00082182","3":"Gina N. Calanni","4":"2"},{"1":"2020","2":"00082201","3":"Stephen P. Allison","4":"2"},{"1":"2020","2":"00082258","3":"Alec A. Johnson","4":"2"},{"1":"2020","2":"00082281","3":"Stephanie B. Phillips","4":"2"},{"1":"2020","2":"00082282","3":"Claire E. Barnett","4":"2"},{"1":"2020","2":"00082285","3":"Jason K Rogers","4":"2"},{"1":"2020","2":"00082288","3":"Claudia Natali Hurtado","4":"2"},{"1":"2020","2":"00082292","3":"Samuel T. Hatton","4":"2"},{"1":"2020","2":"00082306","3":"Jenifer Rene Pool","4":"2"},{"1":"2020","2":"00082318","3":"Carl Sherman","4":"2"},{"1":"2020","2":"00082320","3":"Lorena Perez McGill","4":"2"},{"1":"2020","2":"00082332","3":"Jon E. Rosenthal","4":"2"},{"1":"2020","2":"00082333","3":"Ray Ash","4":"2"},{"1":"2020","2":"00082334","3":"Benjamin H. Leman","4":"2"},{"1":"2020","2":"00082346","3":"Gregory Bell","4":"2"},{"1":"2020","2":"00082354","3":"Ronald Payne","4":"2"},{"1":"2020","2":"00082377","3":"William Everett Brannon","4":"2"},{"1":"2020","2":"00082395","3":"Jerry Fortenberry","4":"2"},{"1":"2020","2":"00083168","3":"Justin F. Ray","4":"2"},{"1":"2020","2":"00083170","3":"Martha E. Fierro","4":"2"},{"1":"2020","2":"00083199","3":"Christina Morales","4":"2"},{"1":"2020","2":"00083203","3":"Michael R. Walsh","4":"2"},{"1":"2020","2":"00083325","3":"Raynaldo T. Lopez","4":"2"},{"1":"2020","2":"00083374","3":"George B. Garza","4":"2"},{"1":"2020","2":"00083410","3":"Lydia N. Bean","4":"2"},{"1":"2020","2":"00083421","3":"Elizabeth M. Beck","4":"2"},{"1":"2020","2":"00083454","3":"Angela L. Brewer","4":"2"},{"1":"2020","2":"00083555","3":"Jessica L. Tiedt","4":"2"},{"1":"2020","2":"00083725","3":"Kent Wymore","4":"2"},{"1":"2020","2":"00083731","3":"Luisa M. Del Rosal Isais","4":"2"},{"1":"2020","2":"00083742","3":"Janet T. Dudding","4":"2"},{"1":"2020","2":"00083770","3":"Jennifer G. Fleck","4":"2"},{"1":"2020","2":"00083780","3":"Addison D. Perry-Franks","4":"2"},{"1":"2020","2":"00083795","3":"Lorraine B. Birabil","4":"2"},{"1":"2020","2":"00083809","3":"Matthew R. Morgan","4":"2"},{"1":"2020","2":"00083810","3":"Charles A. Meyer","4":"2"},{"1":"2020","2":"00083882","3":"Suleman Lalani","4":"2"},{"1":"2020","2":"00083890","3":"Marian P. Knowlton","4":"2"},{"1":"2020","2":"00083896","3":"Eric Holguín","4":"2"},{"1":"2020","2":"00083903","3":"Jeffrey E. Whitfield","4":"2"},{"1":"2020","2":"00083917","3":"Thomas J. Adair","4":"2"},{"1":"2020","2":"00083960","3":"Gary D. Thomas","4":"2"},{"1":"2020","2":"00083961","3":"Karyn C. Brownlee","4":"2"},{"1":"2020","2":"00083962","3":"Michael A. Guevara","4":"2"},{"1":"2020","2":"00083971","3":"Elva Camacho","4":"2"},{"1":"2020","2":"00083991","3":"Debra S. Edmondson","4":"2"},{"1":"2020","2":"00084001","3":"Jennifer Skidonenko","4":"2"},{"1":"2020","2":"00084004","3":"Luis Humberto La Rotta","4":"2"},{"1":"2020","2":"00084008","3":"Adam E. Salyer","4":"2"},{"1":"2020","2":"00084014","3":"Samuel C. Smith","4":"2"},{"1":"2020","2":"00084022","3":"Anna M. Eastman","4":"2"},{"1":"2020","2":"00084024","3":"Lucio Valdez","4":"2"},{"1":"2020","2":"00084040","3":"Julie C. Gobble","4":"2"},{"1":"2020","2":"00084044","3":"Kronda Thimesch","4":"2"},{"1":"2020","2":"00084073","3":"Leslie A. Peeler","4":"2"},{"1":"2020","2":"00084122","3":"Angela R. Bado","4":"2"},{"1":"2020","2":"00084135","3":"Lacey M. Hull","4":"2"},{"1":"2020","2":"00084185","3":"Alisa L. Simmons","4":"2"},{"1":"2020","2":"00084191","3":"LaWyanda M. Prince","4":"2"},{"1":"2020","2":"00084201","3":"Jennifer V. Ramos","4":"2"},{"1":"2020","2":"00084220","3":"Bryan J. Henry","4":"2"},{"1":"2020","2":"00084229","3":"Will L. Douglas","4":"2"},{"1":"2020","2":"00084239","3":"Claudia Ordaz Perez","4":"2"},{"1":"2020","2":"00084247","3":"John P. Henry","4":"2"},{"1":"2020","2":"00084248","3":"Travis A. Boldt","4":"2"},{"1":"2020","2":"00084249","3":"Patsy S. Ledbetter","4":"2"},{"1":"2020","2":"00084265","3":"Ro'Vin Garrett","4":"2"},{"1":"2020","2":"00084305","3":"Heriberto Morales","4":"2"},{"1":"2020","2":"00084311","3":"Eugene Allen","4":"2"},{"1":"2020","2":"00084335","3":"Madeline K. Eden","4":"2"},{"1":"2020","2":"00084342","3":"Jacorion X. Randle","4":"2"},{"1":"2020","2":"00084344","3":"Martin H. Shupp","4":"2"},{"1":"2020","2":"00084349","3":"Kayla D. Alix","4":"2"},{"1":"2020","2":"00084362","3":"Robert E. Reynolds","4":"2"},{"1":"2020","2":"00084370","3":"Brian J. Rogers","4":"2"},{"1":"2020","2":"00084371","3":"Joe Cardenas","4":"2"},{"1":"2020","2":"00084376","3":"Cindy J. Rocha","4":"2"},{"1":"2020","2":"00084381","3":"Andrew Eugene Rose","4":"2"},{"1":"2020","2":"00084399","3":"Gerson I. Hernandez","4":"2"},{"1":"2020","2":"00084412","3":"Tom Virippan","4":"2"},{"1":"2020","2":"00084423","3":"Christopher A. Cox","4":"2"},{"1":"2020","2":"00084443","3":"Jason D. Rowe","4":"2"},{"1":"2020","2":"00084445","3":"John E. Gibson","4":"2"},{"1":"2020","2":"00084462","3":"Jerry V. Davis","4":"2"},{"1":"2020","2":"00084464","3":"Ruben V. Falcon","4":"2"},{"1":"2020","2":"00084493","3":"Jon Francis","4":"2"},{"1":"2020","2":"00084511","3":"Lily P. Truong","4":"2"},{"1":"2020","2":"00084514","3":"James Hernandez","4":"2"},{"1":"2020","2":"00084515","3":"Bill Strieber","4":"2"},{"1":"2020","2":"00084516","3":"Larry M. Delarose","4":"2"},{"1":"2020","2":"00084519","3":"Robert Stanley Litoff","4":"2"},{"1":"2020","2":"00084522","3":"Antonio Salas","4":"2"},{"1":"2020","2":"00084533","3":"Likeithia D. Williams","4":"2"},{"1":"2020","2":"00084540","3":"Jeff Antonelli","4":"2"},{"1":"2020","2":"00084541","3":"Mary E. Williams","4":"2"},{"1":"2022","2":"00019673","3":"Alma A. Allen","4":"2"},{"1":"2022","2":"00019811","3":"Yvonne Davis","4":"2"},{"1":"2022","2":"00020023","3":"Maria Luisa Flores","4":"2"},{"1":"2022","2":"00020051","3":"Tom Craddick","4":"2"},{"1":"2022","2":"00020493","3":"Todd A. Hunter","4":"2"},{"1":"2022","2":"00020664","3":"John T. Smithee","4":"2"},{"1":"2022","2":"00020791","3":"Senfronia Thompson","4":"2"},{"1":"2022","2":"00021133","3":"Harold V. Dutton","4":"2"},{"1":"2022","2":"00021143","3":"Tracy O. King","4":"2"},{"1":"2022","2":"00021186","3":"Richard E. Pena Raymond","4":"2"},{"1":"2022","2":"00026513","3":"Hugh D. Shine","4":"2"},{"1":"2022","2":"00029493","3":"Charles L. Geren","4":"2"},{"1":"2022","2":"00031197","3":"Richard D. Hayes","4":"2"},{"1":"2022","2":"00032386","3":"Geanie W. Morrison","4":"2"},{"1":"2022","2":"00035579","3":"Roberto D. Guerra","4":"2"},{"1":"2022","2":"00035933","3":"Walter B. Bius","4":"2"},{"1":"2022","2":"00038508","3":"Phyllip Wayne Stephenson","4":"2"},{"1":"2022","2":"00040542","3":"Trey Martinez Fischer","4":"2"},{"1":"2022","2":"00042130","3":"Donna S. Howard","4":"2"},{"1":"2022","2":"00051418","3":"Gary W. Gates","4":"2"},{"1":"2022","2":"00051449","3":"Charles Anderson","4":"2"},{"1":"2022","2":"00051651","3":"Drew Darby","4":"2"},{"1":"2022","2":"00051664","3":"Charles Cunningham","4":"2"},{"1":"2022","2":"00051674","3":"David L. Cook","4":"2"},{"1":"2022","2":"00051797","3":"Ryan A. Guillen","4":"2"},{"1":"2022","2":"00054318","3":"Abel Herrero","4":"2"},{"1":"2022","2":"00054543","3":"Armando A. Martinez","4":"2"},{"1":"2022","2":"00054795","3":"Hubert Vo","4":"2"},{"1":"2022","2":"00054808","3":"Rafael M. Anchia","4":"2"},{"1":"2022","2":"00057411","3":"Ana E. Hernandez","4":"2"},{"1":"2022","2":"00057835","3":"Michael Schofield","4":"2"},{"1":"2022","2":"00058170","3":"Cedric W. Davis","4":"2"},{"1":"2022","2":"00058435","3":"John Lujan","4":"2"},{"1":"2022","2":"00058818","3":"Evelina Ortega","4":"2"},{"1":"2022","2":"00062004","3":"Craig Goldman","4":"2"},{"1":"2022","2":"00062098","3":"Ronald E. Reynolds","4":"2"},{"1":"2022","2":"00062108","3":"Armando L. Walle","4":"2"},{"1":"2022","2":"00062288","3":"Matthew M. Phelan","4":"2"},{"1":"2022","2":"00062309","3":"Angie C. Button","4":"2"},{"1":"2022","2":"00062790","3":"Christopher G. Turner","4":"2"},{"1":"2022","2":"00062850","3":"Joseph E. Moody","4":"2"},{"1":"2022","2":"00065230","3":"Terry Canales","4":"2"},{"1":"2022","2":"00065781","3":"Shawn Nicole Thierry","4":"2"},{"1":"2022","2":"00065802","3":"Jose M. Lozano","4":"2"},{"1":"2022","2":"00065967","3":"Sergio Munoz","4":"2"},{"1":"2022","2":"00065973","3":"Giovanni S. Capriglione","4":"2"},{"1":"2022","2":"00066243","3":"Walter T. Price","4":"2"},{"1":"2022","2":"00066255","3":"Patrick J. McGuinness","4":"2"},{"1":"2022","2":"00066306","3":"Robert Milton Bohmfalk","4":"2"},{"1":"2022","2":"00066988","3":"John L. Kuempel","4":"2"},{"1":"2022","2":"00067547","3":"Cecil I. Bell","4":"2"},{"1":"2022","2":"00067583","3":"Matthew R. Schaefer","4":"2"},{"1":"2022","2":"00067602","3":"John N. Raney","4":"2"},{"1":"2022","2":"00067628","3":"Philip Cortez","4":"2"},{"1":"2022","2":"00067681","3":"Kenneth P. King","4":"2"},{"1":"2022","2":"00067717","3":"Steven H. Toth","4":"2"},{"1":"2022","2":"00067723","3":"James Gregory Bonnen","4":"2"},{"1":"2022","2":"00067738","3":"Jeff C. Leach","4":"2"},{"1":"2022","2":"00067748","3":"James B. Frank","4":"2"},{"1":"2022","2":"00067775","3":"Edward L. Thompson","4":"2"},{"1":"2022","2":"00067800","3":"Trenton E. Ashby","4":"2"},{"1":"2022","2":"00067818","3":"Travis P. Clardy","4":"2"},{"1":"2022","2":"00067837","3":"Ruben Cortez","4":"2"},{"1":"2022","2":"00067957","3":"Nicole D. Collier","4":"2"},{"1":"2022","2":"00067972","3":"Ann Johnson","4":"2"},{"1":"2022","2":"00067987","3":"Toni N. Rose","4":"2"},{"1":"2022","2":"00068004","3":"Mary Edna Gonzalez","4":"2"},{"1":"2022","2":"00068026","3":"Mary Ann G. Perez","4":"2"},{"1":"2022","2":"00068103","3":"Eugene Y. Wu","4":"2"},{"1":"2022","2":"00068200","3":"Raul F. Camacho","4":"2"},{"1":"2022","2":"00068271","3":"Oscar L. Longoria","4":"2"},{"1":"2022","2":"00069218","3":"Briscoe R. Cain","4":"2"},{"1":"2022","2":"00069334","3":"Eric Harless","4":"2"},{"1":"2022","2":"00069343","3":"Jared L. Patterson","4":"2"},{"1":"2022","2":"00069344","3":"Morgan D. Meyer","4":"2"},{"1":"2022","2":"00069367","3":"Gary W. VanDeaver","4":"2"},{"1":"2022","2":"00069477","3":"William T. Metcalf","4":"2"},{"1":"2022","2":"00069489","3":"Tony D. Tinderholt","4":"2"},{"1":"2022","2":"00069502","3":"Dennis R. Paul","4":"2"},{"1":"2022","2":"00069548","3":"DeWayne C. Burns","4":"2"},{"1":"2022","2":"00069563","3":"Wan-Yu Elisa Chan","4":"2"},{"1":"2022","2":"00069565","3":"Andrew S. Murr","4":"2"},{"1":"2022","2":"00069589","3":"John H. Bucy","4":"2"},{"1":"2022","2":"00069649","3":"Thresa A. Meza","4":"2"},{"1":"2022","2":"00069719","3":"Ramon Romero","4":"2"},{"1":"2022","2":"00069726","3":"Matt F. Shaheen","4":"2"},{"1":"2022","2":"00069756","3":"Brooks Frederick Landgraf","4":"2"},{"1":"2022","2":"00069780","3":"Sandra Crenshaw","4":"2"},{"1":"2022","2":"00070273","3":"Dustin R. Burrows","4":"2"},{"1":"2022","2":"00070336","3":"John R. Guerra","4":"2"},{"1":"2022","2":"00070466","3":"Diego M. Bernal","4":"2"},{"1":"2022","2":"00070664","3":"Laura K. Hill","4":"2"},{"1":"2022","2":"00080010","3":"Thomas J. Oliverson","4":"2"},{"1":"2022","2":"00080034","3":"Bryan L. Slaton","4":"2"},{"1":"2022","2":"00080037","3":"Kay M. Smith","4":"2"},{"1":"2022","2":"00080046","3":"Jay Dean","4":"2"},{"1":"2022","2":"00080065","3":"Victoria Neave Criado","4":"2"},{"1":"2022","2":"00080066","3":"Justin A. Holland","4":"2"},{"1":"2022","2":"00080101","3":"Joseph Cole Hefner","4":"2"},{"1":"2022","2":"00080128","3":"Ernest J. Bailes","4":"2"},{"1":"2022","2":"00080137","3":"Carlos Antonio Raymond","4":"2"},{"1":"2022","2":"00080253","3":"Standard D. Lambert","4":"2"},{"1":"2022","2":"00080276","3":"Lynn D. Stucky","4":"2"},{"1":"2022","2":"00080284","3":"Barbara Hawkins","4":"2"},{"1":"2022","2":"00080325","3":"Valoree H. Swanson","4":"2"},{"1":"2022","2":"00080350","3":"Terry M. Wilson","4":"2"},{"1":"2022","2":"00080440","3":"Regina Hinojosa","4":"2"},{"1":"2022","2":"00080443","3":"Rhetta A. Bowers","4":"2"},{"1":"2022","2":"00080580","3":"Jarvis Johnson","4":"2"},{"1":"2022","2":"00081083","3":"Sheryl N. Cole","4":"2"},{"1":"2022","2":"00081273","3":"Candace T. Noble","4":"2"},{"1":"2022","2":"00081422","3":"Jacey R. Jetton","4":"2"},{"1":"2022","2":"00081436","3":"Vikki A. Goodwin","4":"2"},{"1":"2022","2":"00081543","3":"Erin A. Zwiener","4":"2"},{"1":"2022","2":"00081730","3":"Ana-Maria Ramos","4":"2"},{"1":"2022","2":"00081913","3":"James Talarico","4":"2"},{"1":"2022","2":"00081958","3":"Reginald Smith","4":"2"},{"1":"2022","2":"00081965","3":"Bradley L. Buckley","4":"2"},{"1":"2022","2":"00081966","3":"Joe P. Herrera","4":"2"},{"1":"2022","2":"00082026","3":"Jessica A. Gonzalez","4":"2"},{"1":"2022","2":"00082035","3":"Julie Johnson","4":"2"},{"1":"2022","2":"00082156","3":"Cody J. Harris","4":"2"},{"1":"2022","2":"00082201","3":"Stephen P. Allison","4":"2"},{"1":"2022","2":"00082285","3":"Jason K Rogers","4":"2"},{"1":"2022","2":"00082304","3":"Johnny Arredondo","4":"2"},{"1":"2022","2":"00082318","3":"Carl Sherman","4":"2"},{"1":"2022","2":"00082332","3":"Jon E. Rosenthal","4":"2"},{"1":"2022","2":"00082344","3":"Ryan T. McConnico","4":"2"},{"1":"2022","2":"00082346","3":"Gregory Bell","4":"2"},{"1":"2022","2":"00082354","3":"Ronald Payne","4":"2"},{"1":"2022","2":"00083199","3":"Christina Morales","4":"2"},{"1":"2022","2":"00083325","3":"Raynaldo T. Lopez","4":"2"},{"1":"2022","2":"00083601","3":"Justin L. Berry","4":"2"},{"1":"2022","2":"00083793","3":"Shelby L. Slawson","4":"2"},{"1":"2022","2":"00083902","3":"Rebecca Moyer DeFelice","4":"2"},{"1":"2022","2":"00083989","3":"Penny Shaw","4":"2"},{"1":"2022","2":"00084044","3":"Kronda Thimesch","4":"2"},{"1":"2022","2":"00084135","3":"Lacey M. Hull","4":"2"},{"1":"2022","2":"00084192","3":"Elizabeth Campos","4":"2"},{"1":"2022","2":"00084239","3":"Claudia Ordaz Perez","4":"2"},{"1":"2022","2":"00084254","3":"Cody T. Vasut","4":"2"},{"1":"2022","2":"00084305","3":"Heriberto Morales","4":"2"},{"1":"2022","2":"00084335","3":"Madeline K. Eden","4":"2"},{"1":"2022","2":"00084342","3":"Jacorion X. Randle","4":"2"},{"1":"2022","2":"00084362","3":"Robert E. Reynolds","4":"2"},{"1":"2022","2":"00084428","3":"Erin E. Gamez","4":"2"},{"1":"2022","2":"00084511","3":"Lily P. Truong","4":"2"},{"1":"2022","2":"00084559","3":"Melisa A. Denis","4":"2"},{"1":"2022","2":"00085171","3":"David L. Spiller","4":"2"},{"1":"2022","2":"00085316","3":"Larry E. Baggett","4":"2"},{"1":"2022","2":"00085324","3":"Tristian T.D. Sanders","4":"2"},{"1":"2022","2":"00085592","3":"Nora Stephanie Morales","4":"2"},{"1":"2022","2":"00085598","3":"Salman Bhojani","4":"2"},{"1":"2022","2":"00085680","3":"David O. Lowe","4":"2"},{"1":"2022","2":"00085706","3":"Erin B. Shank","4":"2"},{"1":"2022","2":"00085730","3":"Elizabeth R. Ginsberg","4":"2"},{"1":"2022","2":"00085733","3":"Dennis M. Sherrard","4":"2"},{"1":"2022","2":"00085740","3":"Cody J. Grace","4":"2"},{"1":"2022","2":"00085743","3":"Alexandra Guio","4":"2"},{"1":"2022","2":"00085744","3":"Carolyn Vaughn","4":"2"},{"1":"2022","2":"00085755","3":"Jimmie L. Garcia","4":"2"},{"1":"2022","2":"00085784","3":"Justin D. Calhoun","4":"2"},{"1":"2022","2":"00085786","3":"Brian E. Harrison","4":"2"},{"1":"2022","2":"00085801","3":"Frank A. Ramirez","4":"2"},{"1":"2022","2":"00085868","3":"Elizabeth M. Coffey","4":"2"},{"1":"2022","2":"00085953","3":"Michael C. Olcott","4":"2"},{"1":"2022","2":"00085955","3":"Angelia Duke Orr","4":"2"},{"1":"2022","2":"00085969","3":"Vanesia Johnson","4":"2"},{"1":"2022","2":"00085982","3":"Janie Lopez","4":"2"},{"1":"2022","2":"00085994","3":"Nelvin Joseph Adriatico","4":"2"},{"1":"2022","2":"00086005","3":"Barron Casteel","4":"2"},{"1":"2022","2":"00086008","3":"Oscar Rosa","4":"2"},{"1":"2022","2":"00086016","3":"Paul R. Chabot","4":"2"},{"1":"2022","2":"00086021","3":"Shelley Torian Barineau","4":"2"},{"1":"2022","2":"00086048","3":"Kazi Chowdhury","4":"2"},{"1":"2022","2":"00086086","3":"Graeson N. Lynskey","4":"2"},{"1":"2022","2":"00086097","3":"Jeffrey D. Younger","4":"2"},{"1":"2022","2":"00086104","3":"Denise Wooten","4":"2"},{"1":"2022","2":"00086105","3":"Robert E. McCarthy","4":"2"},{"1":"2022","2":"00086110","3":"Sheena L. King","4":"2"},{"1":"2022","2":"00086112","3":"David Glasheen","4":"2"},{"1":"2022","2":"00086144","3":"Aaron M. Schwope","4":"2"},{"1":"2022","2":"00086150","3":"Kristin L. Johnson","4":"2"},{"1":"2022","2":"00086155","3":"Michelle L. Evans","4":"2"},{"1":"2022","2":"00086169","3":"Brittney N. Verdell","4":"2"},{"1":"2022","2":"00086171","3":"Joseph P. Trahan","4":"2"},{"1":"2022","2":"00086193","3":"Walter J. Coppage","4":"2"},{"1":"2022","2":"00086195","3":"Geneva Brown Daniel","4":"2"},{"1":"2022","2":"00086211","3":"Danielle K. Bess","4":"2"},{"1":"2022","2":"00086212","3":"Gerry Monroe","4":"2"},{"1":"2022","2":"00086223","3":"Angela Aramburu","4":"2"},{"1":"2022","2":"00086225","3":"Eric J. Bowlin","4":"2"},{"1":"2022","2":"00086234","3":"Elva E. Curl","4":"2"},{"1":"2022","2":"00086236","3":"Taylor M. Mondick","4":"2"},{"1":"2022","2":"00086239","3":"Katherine Parker","4":"2"},{"1":"2022","2":"00086240","3":"Paul Pape","4":"2"},{"1":"2022","2":"00086244","3":"Cassandra Garcia Hernandez","4":"2"},{"1":"2022","2":"00086245","3":"Michael J. Creedon","4":"2"},{"1":"2022","2":"00086252","3":"Joe F. Livingston","4":"2"},{"1":"2022","2":"00086257","3":"Daniel K. Mathews","4":"2"},{"1":"2022","2":"00086260","3":"Kevin A. Morris","4":"2"},{"1":"2022","2":"00086264","3":"Linda D. Goolsbee","4":"2"},{"1":"2022","2":"00086266","3":"Luis F. Echegaray","4":"2"},{"1":"2022","2":"00086282","3":"Victor A. Johnson","4":"2"},{"1":"2022","2":"00086284","3":"Cameron A. Campbell","4":"2"},{"1":"2022","2":"00086289","3":"Charles R. Crews","4":"2"},{"1":"2022","2":"00086297","3":"Gia Jolene Garcia","4":"2"},{"1":"2022","2":"00086309","3":"Daniel Lee","4":"2"},{"1":"2022","2":"00086312","3":"Pamela A. Baggett-Wallis","4":"2"},{"1":"2022","2":"00086314","3":"Kathi A. Marvel","4":"2"},{"1":"2022","2":"00086317","3":"Patrick H. Gurski","4":"2"},{"1":"2022","2":"00086346","3":"Jesse Ringness","4":"2"},{"1":"2022","2":"00086351","3":"Michelle M. Lopez","4":"2"},{"1":"2022","2":"00086394","3":"Susan Fischer","4":"2"},{"1":"2022","2":"00086399","3":"Laurin A. McLaurin","4":"2"},{"1":"2022","2":"00086411","3":"Keith G. Henry","4":"2"},{"1":"2022","2":"00086413","3":"Martha M. Gutierrez","4":"2"},{"1":"2022","2":"00086414","3":"Jonathan Hildner","4":"2"},{"1":"2022","2":"00086420","3":"Mohamad Maarouf","4":"2"},{"1":"2022","2":"00086428","3":"Sohrab Gilani","4":"2"},{"1":"2022","2":"00086430","3":"Joe Brennan","4":"2"},{"1":"2022","2":"00086431","3":"Samuel M. Strasser","4":"2"},{"1":"2022","2":"00086432","3":"Katherine Griffin","4":"2"},{"1":"2022","2":"00086437","3":"Allan E. Meagher","4":"2"},{"1":"2022","2":"00086438","3":"Benjamin Flores Yrigollen","4":"2"},{"1":"2022","2":"00086439","3":"Charlotte Valdez","4":"2"},{"1":"2022","2":"00086441","3":"Michael Mabry","4":"2"},{"1":"2022","2":"00086451","3":"Michael P. May","4":"2"},{"1":"2022","2":"00086454","3":"Shannon L. Elkins","4":"2"},{"1":"2024","2":"00019673","3":"Alma A. Allen","4":"2"},{"1":"2024","2":"00019811","3":"Yvonne Davis","4":"2"},{"1":"2024","2":"00020023","3":"Maria Luisa Flores","4":"2"},{"1":"2024","2":"00020051","3":"Tom Craddick","4":"2"},{"1":"2024","2":"00020493","3":"Todd A. Hunter","4":"2"},{"1":"2024","2":"00020664","3":"John T. Smithee","4":"2"},{"1":"2024","2":"00020791","3":"Senfronia Thompson","4":"2"},{"1":"2024","2":"00021133","3":"Harold V. Dutton","4":"2"},{"1":"2024","2":"00021186","3":"Richard E. Pena Raymond","4":"2"},{"1":"2024","2":"00026785","3":"Robert Garza","4":"2"},{"1":"2024","2":"00029493","3":"Charles L. Geren","4":"2"},{"1":"2024","2":"00031197","3":"Richard D. Hayes","4":"2"},{"1":"2024","2":"00032066","3":"Norma P. Chavez","4":"2"},{"1":"2024","2":"00035579","3":"Roberto D. Guerra","4":"2"},{"1":"2024","2":"00035933","3":"Walter B. Bius","4":"2"},{"1":"2024","2":"00040542","3":"Trey Martinez Fischer","4":"2"},{"1":"2024","2":"00042130","3":"Donna S. Howard","4":"2"},{"1":"2024","2":"00051418","3":"Gary W. Gates","4":"2"},{"1":"2024","2":"00051519","3":"Rose A. Cannaday","4":"2"},{"1":"2024","2":"00051651","3":"Drew Darby","4":"2"},{"1":"2024","2":"00051664","3":"Charles Cunningham","4":"2"},{"1":"2024","2":"00051674","3":"David L. Cook","4":"2"},{"1":"2024","2":"00051797","3":"Ryan A. Guillen","4":"2"},{"1":"2024","2":"00054543","3":"Armando A. Martinez","4":"2"},{"1":"2024","2":"00054795","3":"Hubert Vo","4":"2"},{"1":"2024","2":"00054808","3":"Rafael M. Anchia","4":"2"},{"1":"2024","2":"00057411","3":"Ana E. Hernandez","4":"2"},{"1":"2024","2":"00057431","3":"Stephanie D. Klick","4":"2"},{"1":"2024","2":"00057835","3":"Michael Schofield","4":"2"},{"1":"2024","2":"00058415","3":"Oliver S. Kitzman","4":"2"},{"1":"2024","2":"00058435","3":"John Lujan","4":"2"},{"1":"2024","2":"00058436","3":"Stephen M. Wyman","4":"2"},{"1":"2024","2":"00059793","3":"Solomon P. Ortiz","4":"2"},{"1":"2024","2":"00062098","3":"Ronald E. Reynolds","4":"2"},{"1":"2024","2":"00062108","3":"Armando L. Walle","4":"2"},{"1":"2024","2":"00062309","3":"Angie C. Button","4":"2"},{"1":"2024","2":"00062790","3":"Christopher G. Turner","4":"2"},{"1":"2024","2":"00062850","3":"Joseph E. Moody","4":"2"},{"1":"2024","2":"00065230","3":"Terry Canales","4":"2"},{"1":"2024","2":"00065781","3":"Shawn Nicole Thierry","4":"2"},{"1":"2024","2":"00065802","3":"Jose M. Lozano","4":"2"},{"1":"2024","2":"00065967","3":"Sergio Munoz","4":"2"},{"1":"2024","2":"00065973","3":"Giovanni S. Capriglione","4":"2"},{"1":"2024","2":"00066988","3":"John L. Kuempel","4":"2"},{"1":"2024","2":"00067547","3":"Cecil I. Bell","4":"2"},{"1":"2024","2":"00067628","3":"Philip Cortez","4":"2"},{"1":"2024","2":"00067681","3":"Kenneth P. King","4":"2"},{"1":"2024","2":"00067717","3":"Steven H. Toth","4":"2"},{"1":"2024","2":"00067723","3":"James Gregory Bonnen","4":"2"},{"1":"2024","2":"00067738","3":"Jeff C. Leach","4":"2"},{"1":"2024","2":"00067748","3":"James B. Frank","4":"2"},{"1":"2024","2":"00067768","3":"Emilio F. DeAyala","4":"2"},{"1":"2024","2":"00067800","3":"Trenton E. Ashby","4":"2"},{"1":"2024","2":"00067837","3":"Ruben Cortez","4":"2"},{"1":"2024","2":"00067957","3":"Nicole D. Collier","4":"2"},{"1":"2024","2":"00067972","3":"Ann Johnson","4":"2"},{"1":"2024","2":"00067987","3":"Toni N. Rose","4":"2"},{"1":"2024","2":"00067989","3":"Steven D. Schafersman","4":"2"},{"1":"2024","2":"00068004","3":"Mary Edna Gonzalez","4":"2"},{"1":"2024","2":"00068026","3":"Mary Ann G. Perez","4":"2"},{"1":"2024","2":"00068103","3":"Eugene Y. Wu","4":"2"},{"1":"2024","2":"00068271","3":"Oscar L. Longoria","4":"2"},{"1":"2024","2":"00069218","3":"Briscoe R. Cain","4":"2"},{"1":"2024","2":"00069334","3":"Eric Harless","4":"2"},{"1":"2024","2":"00069343","3":"Jared L. Patterson","4":"2"},{"1":"2024","2":"00069344","3":"Morgan D. Meyer","4":"2"},{"1":"2024","2":"00069477","3":"William T. Metcalf","4":"2"},{"1":"2024","2":"00069489","3":"Tony D. Tinderholt","4":"2"},{"1":"2024","2":"00069502","3":"Dennis R. Paul","4":"2"},{"1":"2024","2":"00069548","3":"DeWayne C. Burns","4":"2"},{"1":"2024","2":"00069589","3":"John H. Bucy","4":"2"},{"1":"2024","2":"00069649","3":"Thresa A. Meza","4":"2"},{"1":"2024","2":"00069719","3":"Ramon Romero","4":"2"},{"1":"2024","2":"00069726","3":"Matt F. Shaheen","4":"2"},{"1":"2024","2":"00069756","3":"Brooks Frederick Landgraf","4":"2"},{"1":"2024","2":"00070273","3":"Dustin R. Burrows","4":"2"},{"1":"2024","2":"00070336","3":"John R. Guerra","4":"2"},{"1":"2024","2":"00070466","3":"Diego M. Bernal","4":"2"},{"1":"2024","2":"00080010","3":"Thomas J. Oliverson","4":"2"},{"1":"2024","2":"00080037","3":"Kay M. Smith","4":"2"},{"1":"2024","2":"00080046","3":"Jay Dean","4":"2"},{"1":"2024","2":"00080066","3":"Justin A. Holland","4":"2"},{"1":"2024","2":"00080101","3":"Joseph Cole Hefner","4":"2"},{"1":"2024","2":"00080253","3":"Standard D. Lambert","4":"2"},{"1":"2024","2":"00080276","3":"Lynn D. Stucky","4":"2"},{"1":"2024","2":"00080284","3":"Barbara Hawkins","4":"2"},{"1":"2024","2":"00080325","3":"Valoree H. Swanson","4":"2"},{"1":"2024","2":"00080350","3":"Terry M. Wilson","4":"2"},{"1":"2024","2":"00080440","3":"Regina Hinojosa","4":"2"},{"1":"2024","2":"00080443","3":"Rhetta A. Bowers","4":"2"},{"1":"2024","2":"00081083","3":"Sheryl N. Cole","4":"2"},{"1":"2024","2":"00081273","3":"Candace T. Noble","4":"2"},{"1":"2024","2":"00081436","3":"Vikki A. Goodwin","4":"2"},{"1":"2024","2":"00081543","3":"Erin A. Zwiener","4":"2"},{"1":"2024","2":"00081730","3":"Ana-Maria Ramos","4":"2"},{"1":"2024","2":"00081736","3":"Michelle J. Beckley","4":"2"},{"1":"2024","2":"00081913","3":"James Talarico","4":"2"},{"1":"2024","2":"00081965","3":"Bradley L. Buckley","4":"2"},{"1":"2024","2":"00081966","3":"Joe P. Herrera","4":"2"},{"1":"2024","2":"00082026","3":"Jessica A. Gonzalez","4":"2"},{"1":"2024","2":"00082094","3":"Aicha Davis","4":"2"},{"1":"2024","2":"00082156","3":"Cody J. Harris","4":"2"},{"1":"2024","2":"00082252","3":"Richard M. Midler","4":"2"},{"1":"2024","2":"00082332","3":"Jon E. Rosenthal","4":"2"},{"1":"2024","2":"00082346","3":"Gregory Bell","4":"2"},{"1":"2024","2":"00082584","3":"Chris Spencer","4":"2"},{"1":"2024","2":"00083199","3":"Christina Morales","4":"2"},{"1":"2024","2":"00083325","3":"Raynaldo T. Lopez","4":"2"},{"1":"2024","2":"00083454","3":"Angela L. Brewer","4":"2"},{"1":"2024","2":"00083642","3":"Carrie Isaac","4":"2"},{"1":"2024","2":"00083793","3":"Shelby L. Slawson","4":"2"},{"1":"2024","2":"00083809","3":"Matthew R. Morgan","4":"2"},{"1":"2024","2":"00083882","3":"Suleman Lalani","4":"2"},{"1":"2024","2":"00083989","3":"Penny Shaw","4":"2"},{"1":"2024","2":"00084135","3":"Lacey M. Hull","4":"2"},{"1":"2024","2":"00084192","3":"Elizabeth Campos","4":"2"},{"1":"2024","2":"00084239","3":"Claudia Ordaz Perez","4":"2"},{"1":"2024","2":"00084254","3":"Cody T. Vasut","4":"2"},{"1":"2024","2":"00084305","3":"Heriberto Morales","4":"2"},{"1":"2024","2":"00084428","3":"Erin E. Gamez","4":"2"},{"1":"2024","2":"00084511","3":"Lily P. Truong","4":"2"},{"1":"2024","2":"00084543","3":"Angeanette Thibodeaux","4":"2"},{"1":"2024","2":"00084939","3":"Shelley A. Luther","4":"2"},{"1":"2024","2":"00085171","3":"David L. Spiller","4":"2"},{"1":"2024","2":"00085398","3":"Chase E. West","4":"2"},{"1":"2024","2":"00085592","3":"Nora Stephanie Morales","4":"2"},{"1":"2024","2":"00085598","3":"Salman Bhojani","4":"2"},{"1":"2024","2":"00085648","3":"David A. Covey","4":"2"},{"1":"2024","2":"00085663","3":"Ellen Troxclair","4":"2"},{"1":"2024","2":"00085706","3":"Erin B. Shank","4":"2"},{"1":"2024","2":"00085727","3":"Janis A. Holt","4":"2"},{"1":"2024","2":"00085730","3":"Elizabeth R. Ginsberg","4":"2"},{"1":"2024","2":"00085740","3":"Cody J. Grace","4":"2"},{"1":"2024","2":"00085754","3":"Caroline Harris Davila","4":"2"},{"1":"2024","2":"00085755","3":"Jimmie L. Garcia","4":"2"},{"1":"2024","2":"00085786","3":"Brian E. Harrison","4":"2"},{"1":"2024","2":"00085868","3":"Elizabeth M. Coffey","4":"2"},{"1":"2024","2":"00085950","3":"Mark E. Dorazio","4":"2"},{"1":"2024","2":"00085953","3":"Michael C. Olcott","4":"2"},{"1":"2024","2":"00085955","3":"Angelia Duke Orr","4":"2"},{"1":"2024","2":"00085982","3":"Janie Lopez","4":"2"},{"1":"2024","2":"00085989","3":"Frederick E. Frazier","4":"2"},{"1":"2024","2":"00086010","3":"Mihaela E. Plesa","4":"2"},{"1":"2024","2":"00086012","3":"Wesley W. Virdell","4":"2"},{"1":"2024","2":"00086035","3":"Benjamin C Bumgarner","4":"2"},{"1":"2024","2":"00086083","3":"Carl H. Tepper","4":"2"},{"1":"2024","2":"00086108","3":"Nathaniel Schatzline","4":"2"},{"1":"2024","2":"00086167","3":"Jolanda Jones","4":"2"},{"1":"2024","2":"00086182","3":"Venton C. Jones","4":"2"},{"1":"2024","2":"00086193","3":"Walter J. Coppage","4":"2"},{"1":"2024","2":"00086196","3":"Amin Salahuddin","4":"2"},{"1":"2024","2":"00086202","3":"Stanley Arthur Gerdes","4":"2"},{"1":"2024","2":"00086218","3":"Teresa S. Wilson","4":"2"},{"1":"2024","2":"00086251","3":"Christian V. Hayes","4":"2"},{"1":"2024","2":"00086264","3":"Linda D. Goolsbee","4":"2"},{"1":"2024","2":"00086289","3":"Charles R. Crews","4":"2"},{"1":"2024","2":"00086297","3":"Gia Jolene Garcia","4":"2"},{"1":"2024","2":"00086309","3":"Daniel Lee","4":"2"},{"1":"2024","2":"00086370","3":"John W. Bryant","4":"2"},{"1":"2024","2":"00086466","3":"Marc Andrew Lahood","4":"2"},{"1":"2024","2":"00087222","3":"Jennifer K. Birkholz","4":"2"},{"1":"2024","2":"00087357","3":"Benjamin M. Mostyn","4":"2"},{"1":"2024","2":"00087672","3":"Jill S. Dutton","4":"2"},{"1":"2024","2":"00087741","3":"Kristen C.R. Washington","4":"2"},{"1":"2024","2":"00087764","3":"Cassandra Hernandez","4":"2"},{"1":"2024","2":"00087774","3":"Steve A. Kinard Jr.","4":"2"},{"1":"2024","2":"00087820","3":"Don E. McLaughlin","4":"2"},{"1":"2024","2":"00087849","3":"Joanne W. Shofner","4":"2"},{"1":"2024","2":"00087854","3":"Denise Villalobos","4":"2"},{"1":"2024","2":"00087886","3":"Averie Danielle Bishop","4":"2"},{"1":"2024","2":"00087887","3":"Benjamin D. Alders","4":"2"},{"1":"2024","2":"00087894","3":"Scott T. Firsing","4":"2"},{"1":"2024","2":"00087899","3":"Denise V. Wilkerson","4":"2"},{"1":"2024","2":"00087920","3":"Kristian Carranza","4":"2"},{"1":"2024","2":"00087933","3":"Paul A. Dyson","4":"2"},{"1":"2024","2":"00087934","3":"Jai L. Daggett","4":"2"},{"1":"2024","2":"00087954","3":"Patrick J. Curry","4":"2"},{"1":"2024","2":"00087957","3":"Dawn T. Williams-Richardson","4":"2"},{"1":"2024","2":"00087960","3":"Rosa M. Cuellar","4":"2"},{"1":"2024","2":"00087964","3":"Alex Kamkar","4":"2"},{"1":"2024","2":"00088002","3":"Brandon J. Grable","4":"2"},{"1":"2024","2":"00088023","3":"Summara Kanwal","4":"2"},{"1":"2024","2":"00088050","3":"Chavva A. Johnston","4":"2"},{"1":"2024","2":"00088078","3":"Jason Mitchell Little","4":"2"},{"1":"2024","2":"00088079","3":"Caroline Fairly","4":"2"},{"1":"2024","2":"00088104","3":"Cathleen F. McAuliffe","4":"2"},{"1":"2024","2":"00088107","3":"Perla Bojorquez","4":"2"},{"1":"2024","2":"00088110","3":"Adrienne Bell","4":"2"},{"1":"2024","2":"00088114","3":"John C. Lehr","4":"2"},{"1":"2024","2":"00088117","3":"Eric D. Norman","4":"2"},{"1":"2024","2":"00088122","3":"Detrick V. DeBurr","4":"2"},{"1":"2024","2":"00088133","3":"Marty M. Rocha","4":"2"},{"1":"2024","2":"00088136","3":"Hillary G. Hickland","4":"2"},{"1":"2024","2":"00088170","3":"Jeffrey J. Bauknight","4":"2"},{"1":"2024","2":"00088177","3":"Cheryl Bean","4":"2"},{"1":"2024","2":"00088189","3":"Allan Dwain Handley","4":"2"},{"1":"2024","2":"00088202","3":"Marisela Jimenez","4":"2"},{"1":"2024","2":"00088204","3":"Sally C. Duval","4":"2"},{"1":"2024","2":"00088220","3":"Tony Adams","4":"2"},{"1":"2024","2":"00088228","3":"Diane M. Symons","4":"2"},{"1":"2024","2":"00088233","3":"Collin D. Johnson","4":"2"},{"1":"2024","2":"00088236","3":"Stacey R. Swann","4":"2"},{"1":"2024","2":"00088239","3":"John Y. Jun","4":"2"},{"1":"2024","2":"00088255","3":"Hannah J. Bohm","4":"2"},{"1":"2024","2":"00088256","3":"Scott B. White","4":"2"},{"1":"2024","2":"00088258","3":"David W. Carstens","4":"2"},{"1":"2024","2":"00088259","3":"Jennifer A. Lee","4":"2"},{"1":"2024","2":"00088267","3":"Brett A. Robinson","4":"2"},{"1":"2024","2":"00088273","3":"Ebony M. Turner","4":"2"},{"1":"2024","2":"00088274","3":"Laurel Jordan Swift","4":"2"},{"1":"2024","2":"00088275","3":"Nicole Amy Kosich","4":"2"},{"1":"2024","2":"00088294","3":"Mariana Casarez","4":"2"},{"1":"2024","2":"00088300","3":"Linda J. Garcia","4":"2"},{"1":"2024","2":"00088305","3":"Tiffany M. Drake","4":"2"},{"1":"2024","2":"00088306","3":"Kevin M. Geary","4":"2"},{"1":"2024","2":"00088308","3":"Yannai A. Bar-Sela","4":"2"},{"1":"2024","2":"00088313","3":"Noah L. Lopez","4":"2"},{"1":"2024","2":"00088316","3":"Clint C. Burgess","4":"2"},{"1":"2024","2":"00088320","3":"Doug D. Peterson","4":"2"},{"1":"2024","2":"00088324","3":"Marlena R. Cooper","4":"2"},{"1":"2024","2":"00088326","3":"Aimee L. Ramsey","4":"2"},{"1":"2024","2":"00088331","3":"Timothy W. Gassaway","4":"2"},{"1":"2024","2":"00088337","3":"Claudio Gutierrez","4":"2"},{"1":"2024","2":"00088339","3":"Lance York","4":"2"},{"1":"2024","2":"00088340","3":"Audrey Douglas","4":"2"},{"1":"2024","2":"00088341","3":"Sylvia Soto","4":"2"},{"1":"2024","2":"00088343","3":"Stephen W. Stanley","4":"2"},{"1":"2024","2":"00088345","3":"Ibifrisolam Max-Alalibo","4":"2"},{"1":"2024","2":"00088346","3":"Tennyson G. Moreno","4":"2"},{"1":"2024","2":"00088348","3":"Darryl W. Crain","4":"2"},{"1":"2024","2":"00088377","3":"Desiree M. Venable","4":"2"},{"1":"2024","2":"00088380","3":"Stephanie R. Bassham","4":"2"},{"1":"2024","2":"00088381","3":"Praveen D. Merugumala","4":"2"},{"1":"2024","2":"00088384","3":"Fred Medina","4":"2"},{"1":"2024","2":"00088385","3":"Albert Hunter","4":"2"},{"1":"2024","2":"00088386","3":"Dee Howard Mullins","4":"2"},{"1":"2024","2":"00088387","3":"Carolyn F. Salter","4":"2"},{"1":"2024","2":"00088421","3":"Makala L. Washington","4":"2"},{"1":"2024","2":"00088422","3":"Darrel Evans","4":"2"},{"1":"2016","2":"00020045","3":"Richard C. Donaldson","4":"1"},{"1":"2016","2":"00020153","3":"Theresa Hearn Haynes","4":"1"},{"1":"2016","2":"00026397","3":"Isaac M. Castro","4":"1"},{"1":"2016","2":"00026525","3":"George E. Lavender","4":"1"},{"1":"2016","2":"00037284","3":"Bennett N. Easton","4":"1"},{"1":"2016","2":"00038405","3":"Byron E. Miller","4":"1"},{"1":"2016","2":"00040192","3":"Melvin V. Brookshire","4":"1"},{"1":"2016","2":"00051296","3":"Deborah A. Riddle","4":"1"},{"1":"2016","2":"00051570","3":"Inocente Quintanilla","4":"1"},{"1":"2016","2":"00051927","3":"David B. Wilson","4":"1"},{"1":"2016","2":"00052075","3":"Robert T. Worthington","4":"1"},{"1":"2016","2":"00052440","3":"Christopher P. Carnohan","4":"1"},{"1":"2016","2":"00052838","3":"Scott W. Fisher","4":"1"},{"1":"2016","2":"00052983","3":"Borris Lee Miles","4":"1"},{"1":"2016","2":"00053963","3":"Jeffrey M. Judson","4":"1"},{"1":"2016","2":"00056964","3":"James F. Landtroop","4":"1"},{"1":"2016","2":"00057996","3":"Stephen K. Brown","4":"1"},{"1":"2016","2":"00058200","3":"John Shike","4":"1"},{"1":"2016","2":"00058870","3":"Philip S. Kurtz","4":"1"},{"1":"2016","2":"00058917","3":"Brian W. Holk","4":"1"},{"1":"2016","2":"00062755","3":"Art A. Hall","4":"1"},{"1":"2016","2":"00065142","3":"Blake Rocap","4":"1"},{"1":"2016","2":"00065781","3":"Shawn Nicole Thierry","4":"1"},{"1":"2016","2":"00066195","3":"Marsha L. Farney","4":"1"},{"1":"2016","2":"00066504","3":"William R. Bates","4":"1"},{"1":"2016","2":"00066527","3":"Marco A. Sevilla","4":"1"},{"1":"2016","2":"00067610","3":"Clifford A. Deuvall","4":"1"},{"1":"2016","2":"00067616","3":"William B. Ratliff","4":"1"},{"1":"2016","2":"00067718","3":"Stuart K. Spitzer","4":"1"},{"1":"2016","2":"00067994","3":"Timothy A. Delasandro","4":"1"},{"1":"2016","2":"00067998","3":"Cody R. Wheeler","4":"1"},{"1":"2016","2":"00068091","3":"Robert A. Casias","4":"1"},{"1":"2016","2":"00068095","3":"Jonathan M. Boos","4":"1"},{"1":"2016","2":"00068141","3":"Daniel H. Hawkins","4":"1"},{"1":"2016","2":"00068362","3":"Rodney L. Caston","4":"1"},{"1":"2016","2":"00068967","3":"Philip R. Eby","4":"1"},{"1":"2016","2":"00069332","3":"David L. Watts","4":"1"},{"1":"2016","2":"00069574","3":"Molly S. White","4":"1"},{"1":"2016","2":"00069780","3":"Sandra Crenshaw","4":"1"},{"1":"2016","2":"00069891","3":"Kevin P. Ludlow","4":"1"},{"1":"2016","2":"00069892","3":"Scott G. McKinlay","4":"1"},{"1":"2016","2":"00069913","3":"Cristoban Hernandez","4":"1"},{"1":"2016","2":"00069914","3":"Kenneth Lowder","4":"1"},{"1":"2016","2":"00069924","3":"Gilberto Velasquez","4":"1"},{"1":"2016","2":"00070194","3":"Jess A. Fields","4":"1"},{"1":"2016","2":"00070471","3":"Donald Brent Golemon","4":"1"},{"1":"2016","2":"00070859","3":"Richard West French","4":"1"},{"1":"2016","2":"00080025","3":"Thomas M.N. McNutt","4":"1"},{"1":"2016","2":"00080034","3":"Bryan L. Slaton","4":"1"},{"1":"2016","2":"00080037","3":"Kay M. Smith","4":"1"},{"1":"2016","2":"00080048","3":"Brent R. Graves","4":"1"},{"1":"2016","2":"00080053","3":"Jay Wiley","4":"1"},{"1":"2016","2":"00080075","3":"Lorne O. Liechty","4":"1"},{"1":"2016","2":"00080091","3":"Adolfo D. Lopez","4":"1"},{"1":"2016","2":"00080093","3":"John C. Byrd","4":"1"},{"1":"2016","2":"00080116","3":"Gabriel D. Farias","4":"1"},{"1":"2016","2":"00080118","3":"James M. Turner","4":"1"},{"1":"2016","2":"00080120","3":"James D. Morrison","4":"1"},{"1":"2016","2":"00080126","3":"Randall E. Davis","4":"1"},{"1":"2016","2":"00080134","3":"Rick Hagen","4":"1"},{"1":"2016","2":"00080135","3":"Cristin E. Padgett","4":"1"},{"1":"2016","2":"00080137","3":"Carlos Antonio Raymond","4":"1"},{"1":"2016","2":"00080141","3":"Kevin Story Downing","4":"1"},{"1":"2016","2":"00080142","3":"Wesley N. Hinch","4":"1"},{"1":"2016","2":"00080148","3":"Dalton W. Lytle","4":"1"},{"1":"2016","2":"00080158","3":"Larry S. Smith","4":"1"},{"1":"2016","2":"00080166","3":"Philip B. Hayes","4":"1"},{"1":"2016","2":"00080176","3":"Daniel I. Morenoff","4":"1"},{"1":"2016","2":"00080183","3":"Bernardo T. Aldape","4":"1"},{"1":"2016","2":"00080194","3":"Andrew Piel","4":"1"},{"1":"2016","2":"00080197","3":"Jerry Ford","4":"1"},{"1":"2016","2":"00080209","3":"Joshua E. Crawford","4":"1"},{"1":"2016","2":"00080224","3":"Sheila A. Bean","4":"1"},{"1":"2016","2":"00080307","3":"Edward Pollard","4":"1"},{"1":"2016","2":"00080317","3":"Trent M. Trubenbach","4":"1"},{"1":"2016","2":"00080333","3":"David L. Palmer","4":"1"},{"1":"2016","2":"00080340","3":"Abraham C. Padron","4":"1"},{"1":"2016","2":"00080343","3":"Demetria Y. Smith","4":"1"},{"1":"2016","2":"00080353","3":"Michael D. Stanford","4":"1"},{"1":"2016","2":"00080362","3":"Scott C. Ford","4":"1"},{"1":"2016","2":"00080363","3":"Phuong L. Carter","4":"1"},{"1":"2016","2":"00080380","3":"Huey R. Fischer","4":"1"},{"1":"2016","2":"00080381","3":"Christopher A. Henderson","4":"1"},{"1":"2016","2":"00080405","3":"Christofer Dehart","4":"1"},{"1":"2016","2":"00080435","3":"Holly C. Hayes","4":"1"},{"1":"2016","2":"00080444","3":"Joseph H. Farkus","4":"1"},{"1":"2016","2":"00080448","3":"Melody B. McDaniel","4":"1"},{"1":"2016","2":"00080454","3":"Kenton D. Johnson","4":"1"},{"1":"2016","2":"00080461","3":"Andrew T. McKernon","4":"1"},{"1":"2016","2":"00080472","3":"Martin Golando","4":"1"},{"1":"2016","2":"00080474","3":"Heather Way","4":"1"},{"1":"2016","2":"00080480","3":"Mitchell Ray Bosworth","4":"1"},{"1":"2016","2":"00080481","3":"Sergio Contreras","4":"1"},{"1":"2016","2":"00080489","3":"Brian E. Scalf","4":"1"},{"1":"2016","2":"00080492","3":"Matthew W. Shrum","4":"1"},{"1":"2016","2":"00080502","3":"Alexander Zolli","4":"1"},{"1":"2016","2":"00080505","3":"LaTronda T. Darnell","4":"1"},{"1":"2016","2":"00080507","3":"Aspen J. Dunaway","4":"1"},{"1":"2016","2":"00080511","3":"Ruby Resendez","4":"1"},{"1":"2016","2":"00080516","3":"Stacey E. Scaief","4":"1"},{"1":"2016","2":"00080547","3":"Anthony N. Holan","4":"1"},{"1":"2016","2":"00080549","3":"Emmett Gary Merwin","4":"1"},{"1":"2016","2":"00080552","3":"Mary Woodall Walker","4":"1"},{"1":"2016","2":"00080553","3":"Benjamin Kissling","4":"1"},{"1":"2016","2":"00080554","3":"Wesley Shane Nelson","4":"1"},{"1":"2016","2":"00080578","3":"Donald De Leon","4":"1"},{"1":"2016","2":"00080579","3":"Paul Greco","4":"1"},{"1":"2016","2":"00080585","3":"Steven Charles Richter","4":"1"},{"1":"2016","2":"00080586","3":"Katija A. Gruene","4":"1"},{"1":"2016","2":"00080587","3":"Evan A. Nagel","4":"1"},{"1":"2016","2":"00080589","3":"Richard W. Perkins","4":"1"},{"1":"2016","2":"00080590","3":"Henry Knetsar","4":"1"},{"1":"2016","2":"00080592","3":"Shawn W. Jones","4":"1"},{"1":"2016","2":"00080593","3":"Ray Thomas Brewer","4":"1"},{"1":"2016","2":"00080595","3":"Rachel E. Wester","4":"1"},{"1":"2016","2":"00080596","3":"Daniel A. Biggs","4":"1"},{"1":"2016","2":"00080597","3":"Leah G. Sees","4":"1"},{"1":"2016","2":"00080599","3":"Jessica M. Pallett","4":"1"},{"1":"2016","2":"00080601","3":"Patrick D. Wentworth","4":"1"},{"1":"2016","2":"00080603","3":"Heather N. Marcus","4":"1"},{"1":"2016","2":"00080605","3":"Eric B. Moquin","4":"1"},{"1":"2016","2":"00080610","3":"Scott Wayne Smith","4":"1"},{"1":"2016","2":"00080617","3":"Adam M. Greeley","4":"1"},{"1":"2016","2":"00080620","3":"Travis K. Christal","4":"1"},{"1":"2016","2":"00080621","3":"Joseph G. McElligott","4":"1"},{"1":"2016","2":"00080627","3":"Brian M. Harrison","4":"1"},{"1":"2016","2":"00081028","3":"Roy L. Owens","4":"1"},{"1":"2018","2":"00019681","3":"Roberto R. Alonzo","4":"1"},{"1":"2018","2":"00020256","3":"Ted A. Kamel","4":"1"},{"1":"2018","2":"00025843","3":"Dawnna Dukes","4":"1"},{"1":"2018","2":"00027101","3":"Lloyd Wayne Oliver","4":"1"},{"1":"2018","2":"00037847","3":"Richard W.B. Davis","4":"1"},{"1":"2018","2":"00053129","3":"Linda D. Timmerman","4":"1"},{"1":"2018","2":"00054736","3":"Casetra L. McKinney","4":"1"},{"1":"2018","2":"00058096","3":"David K. Stall","4":"1"},{"1":"2018","2":"00058277","3":"Gilbert Pena","4":"1"},{"1":"2018","2":"00058938","3":"Rodney L. Wingo","4":"1"},{"1":"2018","2":"00065756","3":"Ana Lisa Garza","4":"1"},{"1":"2018","2":"00066504","3":"William R. Bates","4":"1"},{"1":"2018","2":"00067187","3":"Emily Kebodeaux Cook","4":"1"},{"1":"2018","2":"00067574","3":"James R. Wilson","4":"1"},{"1":"2018","2":"00067845","3":"Jason Villalba","4":"1"},{"1":"2018","2":"00067849","3":"Wayne Faircloth","4":"1"},{"1":"2018","2":"00068075","3":"Ricardo Soliz","4":"1"},{"1":"2018","2":"00069780","3":"Sandra Crenshaw","4":"1"},{"1":"2018","2":"00069795","3":"Wilvin J. Carter","4":"1"},{"1":"2018","2":"00069891","3":"Kevin P. Ludlow","4":"1"},{"1":"2018","2":"00070476","3":"Diana Arevalo","4":"1"},{"1":"2018","2":"00070859","3":"Richard West French","4":"1"},{"1":"2018","2":"00080034","3":"Bryan L. Slaton","4":"1"},{"1":"2018","2":"00080053","3":"Jay Wiley","4":"1"},{"1":"2018","2":"00080107","3":"Christopher J. Grisham","4":"1"},{"1":"2018","2":"00080137","3":"Carlos Antonio Raymond","4":"1"},{"1":"2018","2":"00080143","3":"Tomas Uresti","4":"1"},{"1":"2018","2":"00080158","3":"Larry S. Smith","4":"1"},{"1":"2018","2":"00080161","3":"Kevin H. Fulton","4":"1"},{"1":"2018","2":"00080481","3":"Sergio Contreras","4":"1"},{"1":"2018","2":"00080599","3":"Jessica M. Pallett","4":"1"},{"1":"2018","2":"00080883","3":"Armin Mizani","4":"1"},{"1":"2018","2":"00081028","3":"Roy L. Owens","4":"1"},{"1":"2018","2":"00081159","3":"Ana L. Cortez","4":"1"},{"1":"2018","2":"00081471","3":"William Z. Duffy","4":"1"},{"1":"2018","2":"00081698","3":"Chris R. Evans","4":"1"},{"1":"2018","2":"00081714","3":"Damon H. Rambo","4":"1"},{"1":"2018","2":"00081732","3":"Sheri Soltes","4":"1"},{"1":"2018","2":"00081741","3":"William R. Simpson","4":"1"},{"1":"2018","2":"00081758","3":"Candace A. Aylor","4":"1"},{"1":"2018","2":"00081774","3":"David R. Bower","4":"1"},{"1":"2018","2":"00081778","3":"Jeremy Story","4":"1"},{"1":"2018","2":"00081795","3":"Danny W. Ward","4":"1"},{"1":"2018","2":"00081825","3":"Clinton A. Bedsole","4":"1"},{"1":"2018","2":"00081828","3":"Undrai Fizer","4":"1"},{"1":"2018","2":"00081865","3":"Casey W. Littlejohn","4":"1"},{"1":"2018","2":"00081867","3":"Dennis Drew Brassfield","4":"1"},{"1":"2018","2":"00081877","3":"Richard A. Bonton","4":"1"},{"1":"2018","2":"00081895","3":"Christopher L. Ward","4":"1"},{"1":"2018","2":"00081900","3":"Kevin R. Couch","4":"1"},{"1":"2018","2":"00081904","3":"Mary J. Waters","4":"1"},{"1":"2018","2":"00081916","3":"Jason B. Huddleston","4":"1"},{"1":"2018","2":"00081935","3":"Scott T. Kilgore","4":"1"},{"1":"2018","2":"00081954","3":"Sarah E. Laningham","4":"1"},{"1":"2018","2":"00081966","3":"Joe P. Herrera","4":"1"},{"1":"2018","2":"00081969","3":"Matthias J. Savino","4":"1"},{"1":"2018","2":"00081976","3":"Billy F. Ingram","4":"1"},{"1":"2018","2":"00081977","3":"Matthew J. Farmer","4":"1"},{"1":"2018","2":"00081994","3":"Christopher M. Fails","4":"1"},{"1":"2018","2":"00081999","3":"Mark A. Roy","4":"1"},{"1":"2018","2":"00082030","3":"Christopher A. Miller","4":"1"},{"1":"2018","2":"00082037","3":"Garrett N. Boersma","4":"1"},{"1":"2018","2":"00082055","3":"David L. Schaab","4":"1"},{"1":"2018","2":"00082067","3":"MarySue Louisa Femath","4":"1"},{"1":"2018","2":"00082070","3":"Jim Phaup","4":"1"},{"1":"2018","2":"00082082","3":"Brandon C. Hall","4":"1"},{"1":"2018","2":"00082084","3":"Susanna Dokupil","4":"1"},{"1":"2018","2":"00082101","3":"A.D. Jenkins","4":"1"},{"1":"2018","2":"00082106","3":"Terisha Shirley DeDeaux","4":"1"},{"1":"2018","2":"00082107","3":"Jeston I. Texeira","4":"1"},{"1":"2018","2":"00082113","3":"Neal A. Katz","4":"1"},{"1":"2018","2":"00082133","3":"Charles V. Lauersdorf","4":"1"},{"1":"2018","2":"00082137","3":"Adrian A. Spears","4":"1"},{"1":"2018","2":"00082145","3":"Zachary A. Parks","4":"1"},{"1":"2018","2":"00082154","3":"Clayton R. Hunt","4":"1"},{"1":"2018","2":"00082163","3":"Amber Elissa Pearce","4":"1"},{"1":"2018","2":"00082166","3":"Gail Stanart","4":"1"},{"1":"2018","2":"00082167","3":"Joe Carlton Soules","4":"1"},{"1":"2018","2":"00082177","3":"Les Carnes","4":"1"},{"1":"2018","2":"00082186","3":"Michael T. Rhea","4":"1"},{"1":"2018","2":"00082191","3":"Dennis A. Miller","4":"1"},{"1":"2018","2":"00082197","3":"Marc Kalman Whyte","4":"1"},{"1":"2018","2":"00082202","3":"Sam Tejas","4":"1"},{"1":"2018","2":"00082204","3":"Richard S. Trojacek","4":"1"},{"1":"2018","2":"00082205","3":"James P. Presley","4":"1"},{"1":"2018","2":"00082208","3":"Amy Akers","4":"1"},{"1":"2018","2":"00082215","3":"Austin M. Talley","4":"1"},{"1":"2018","2":"00082216","3":"Kevin L. Simmons","4":"1"},{"1":"2018","2":"00082220","3":"Bradley C. Perry","4":"1"},{"1":"2018","2":"00082224","3":"Dylan W. Forbis","4":"1"},{"1":"2018","2":"00082225","3":"Austin Michael Carrizales","4":"1"},{"1":"2018","2":"00082233","3":"David L. Campbell","4":"1"},{"1":"2018","2":"00082251","3":"Daniel Espinoza","4":"1"},{"1":"2018","2":"00082257","3":"Naomi C. Narvaiz","4":"1"},{"1":"2018","2":"00082260","3":"Reginald C. Grant","4":"1"},{"1":"2018","2":"00082269","3":"John E. Payton","4":"1"},{"1":"2018","2":"00082270","3":"Earl E. Brunner","4":"1"},{"1":"2018","2":"00082274","3":"Richard J. Wolf","4":"1"},{"1":"2018","2":"00082275","3":"Patricia L. Vredevelt","4":"1"},{"1":"2018","2":"00082289","3":"Ashley McKee","4":"1"},{"1":"2018","2":"00082302","3":"Nisha Mathews","4":"1"},{"1":"2018","2":"00082306","3":"Jenifer Rene Pool","4":"1"},{"1":"2018","2":"00082307","3":"Arnoldo A. Alonzo","4":"1"},{"1":"2018","2":"00082314","3":"Marc S. Young","4":"1"},{"1":"2018","2":"00082319","3":"Richard O. Beyea","4":"1"},{"1":"2018","2":"00082321","3":"Durward P. White","4":"1"},{"1":"2018","2":"00082331","3":"Nicholas J. Dietrich","4":"1"},{"1":"2018","2":"00082335","3":"Daniel Noel Arevalo","4":"1"},{"1":"2018","2":"00082337","3":"James M. Largent","4":"1"},{"1":"2018","2":"00082340","3":"Mallory A. Olfers","4":"1"},{"1":"2018","2":"00082343","3":"H. Todd J. Moore","4":"1"},{"1":"2018","2":"00082349","3":"Eric S. Pina","4":"1"},{"1":"2018","2":"00082353","3":"Eric P. Espinoza","4":"1"},{"1":"2018","2":"00082361","3":"Joseph N. Majsterski","4":"1"},{"1":"2018","2":"00082362","3":"Joshua G. Burns","4":"1"},{"1":"2018","2":"00082374","3":"Aaron D. Close","4":"1"},{"1":"2018","2":"00082375","3":"Carlos F. Pena","4":"1"},{"1":"2018","2":"00082380","3":"Ryan C. Woods","4":"1"},{"1":"2018","2":"00082387","3":"James F. Allen","4":"1"},{"1":"2018","2":"00082391","3":"Lee W. Sharp","4":"1"},{"1":"2018","2":"00082394","3":"Yolanda R. Prince","4":"1"},{"1":"2018","2":"00082396","3":"Paul A. Bilyeu","4":"1"},{"1":"2018","2":"00082397","3":"Jacob J. Campbell","4":"1"},{"1":"2018","2":"00082398","3":"Warren Blake Baker","4":"1"},{"1":"2018","2":"00082413","3":"Demetrius Walker","4":"1"},{"1":"2018","2":"00082419","3":"Lawrence Wade Johnson","4":"1"},{"1":"2018","2":"00082420","3":"Richard E. Illyes","4":"1"},{"1":"2018","2":"00082423","3":"Stephen Parmer","4":"1"},{"1":"2018","2":"00082428","3":"Roy A. Eriksen","4":"1"},{"1":"2018","2":"00082435","3":"Alexander H. Vidal","4":"1"},{"1":"2018","2":"00082437","3":"Christopher L. Graham","4":"1"},{"1":"2018","2":"00082438","3":"Victoria Walton","4":"1"},{"1":"2018","2":"00082441","3":"Daniel E. McCarthy","4":"1"},{"1":"2018","2":"00082447","3":"Michael L. Pinkard","4":"1"},{"1":"2018","2":"00082451","3":"Gregory Risse","4":"1"},{"1":"2018","2":"00082452","3":"Chad M. Carnahan","4":"1"},{"1":"2018","2":"00082453","3":"Dinesh Mali","4":"1"},{"1":"2018","2":"00082456","3":"Charlotte w. Eisenhauer","4":"1"},{"1":"2019","2":"00057417","3":"Melissa Noriega","4":"1"},{"1":"2019","2":"00083199","3":"Christina Morales","4":"1"},{"1":"2019","2":"00083325","3":"Raynaldo T. Lopez","4":"1"},{"1":"2019","2":"00083329","3":"Freddie A. Rangel","4":"1"},{"1":"2020","2":"00026785","3":"Robert Garza","4":"1"},{"1":"2020","2":"00037596","3":"James Mitchell Thames","4":"1"},{"1":"2020","2":"00051339","3":"Josh B. Flynn","4":"1"},{"1":"2020","2":"00052960","3":"James E. Rankin","4":"1"},{"1":"2020","2":"00054023","3":"Donald S. Zimmerman","4":"1"},{"1":"2020","2":"00056010","3":"Lawrence A. Allen","4":"1"},{"1":"2020","2":"00058938","3":"Rodney L. Wingo","4":"1"},{"1":"2020","2":"00063154","3":"Arthur M. Thomas","4":"1"},{"1":"2020","2":"00066267","3":"Edward J. Kless","4":"1"},{"1":"2020","2":"00069699","3":"Paul K. Stafford","4":"1"},{"1":"2020","2":"00069780","3":"Sandra Crenshaw","4":"1"},{"1":"2020","2":"00069846","3":"Amber L. Medina","4":"1"},{"1":"2020","2":"00080340","3":"Abraham C. Padron","4":"1"},{"1":"2020","2":"00080529","3":"Erasmo Castro","4":"1"},{"1":"2020","2":"00080592","3":"Shawn W. Jones","4":"1"},{"1":"2020","2":"00080599","3":"Jessica M. Pallett","4":"1"},{"1":"2020","2":"00081706","3":"Steve Riddell","4":"1"},{"1":"2020","2":"00081828","3":"Undrai Fizer","4":"1"},{"1":"2020","2":"00081853","3":"Lynette G. Lucas","4":"1"},{"1":"2020","2":"00081877","3":"Richard A. Bonton","4":"1"},{"1":"2020","2":"00081969","3":"Matthias J. Savino","4":"1"},{"1":"2020","2":"00082128","3":"Fernando Jesus Padron","4":"1"},{"1":"2020","2":"00082139","3":"Jack Guerra","4":"1"},{"1":"2020","2":"00082204","3":"Richard S. Trojacek","4":"1"},{"1":"2020","2":"00082211","3":"Danny Valdez","4":"1"},{"1":"2020","2":"00082215","3":"Austin M. Talley","4":"1"},{"1":"2020","2":"00082391","3":"Lee W. Sharp","4":"1"},{"1":"2020","2":"00082396","3":"Paul A. Bilyeu","4":"1"},{"1":"2020","2":"00082397","3":"Jacob J. Campbell","4":"1"},{"1":"2020","2":"00082420","3":"Richard E. Illyes","4":"1"},{"1":"2020","2":"00082437","3":"Christopher L. Graham","4":"1"},{"1":"2020","2":"00082885","3":"Anthony J. Valdivia","4":"1"},{"1":"2020","2":"00083327","3":"Thomas J. Ervin","4":"1"},{"1":"2020","2":"00083395","3":"Shawn D. Terry","4":"1"},{"1":"2020","2":"00083409","3":"Carey F. Lashley","4":"1"},{"1":"2020","2":"00083519","3":"Evan A. Bohl","4":"1"},{"1":"2020","2":"00083540","3":"Joshua K. Markle","4":"1"},{"1":"2020","2":"00083578","3":"Joshua C. Wallenstein","4":"1"},{"1":"2020","2":"00083580","3":"Paige Jeanie Dixon","4":"1"},{"1":"2020","2":"00083714","3":"Jenny Roan Forgey","4":"1"},{"1":"2020","2":"00083720","3":"Anthony Lo","4":"1"},{"1":"2020","2":"00083743","3":"Rishab R. Oberoi","4":"1"},{"1":"2020","2":"00083762","3":"Aaron F. Reitz","4":"1"},{"1":"2020","2":"00083764","3":"Ruby Lichte Powers","4":"1"},{"1":"2020","2":"00083791","3":"Cody Johnson","4":"1"},{"1":"2020","2":"00083800","3":"Rhonda M. Seth","4":"1"},{"1":"2020","2":"00083802","3":"Manish Seth","4":"1"},{"1":"2020","2":"00083822","3":"Daniel Davis Clayton","4":"1"},{"1":"2020","2":"00083873","3":"Harold J. Trombley","4":"1"},{"1":"2020","2":"00083889","3":"James R. Pitts","4":"1"},{"1":"2020","2":"00083902","3":"Rebecca Moyer DeFelice","4":"1"},{"1":"2020","2":"00083913","3":"Angelica Garcia","4":"1"},{"1":"2020","2":"00083919","3":"Rocio E. Gosewehr Hernandez","4":"1"},{"1":"2020","2":"00083934","3":"Leonard N. Chan","4":"1"},{"1":"2020","2":"00083944","3":"Aurelia J. Wagner","4":"1"},{"1":"2020","2":"00083954","3":"James A. Armstrong","4":"1"},{"1":"2020","2":"00083968","3":"Ricky N. Walker","4":"1"},{"1":"2020","2":"00083983","3":"Kellye K. SoRelle","4":"1"},{"1":"2020","2":"00083984","3":"Brody A. Mulligan","4":"1"},{"1":"2020","2":"00083990","3":"Nancy S. Cline","4":"1"},{"1":"2020","2":"00084000","3":"Aimee Garza Lopez","4":"1"},{"1":"2020","2":"00084025","3":"Adrian Garcia","4":"1"},{"1":"2020","2":"00084045","3":"James M. Griffin","4":"1"},{"1":"2020","2":"00084046","3":"Dwight M. Ford","4":"1"},{"1":"2020","2":"00084072","3":"Ryan D. Lee","4":"1"},{"1":"2020","2":"00084095","3":"Taylor A. Gillig","4":"1"},{"1":"2020","2":"00084101","3":"Landric A. Bose","4":"1"},{"1":"2020","2":"00084103","3":"Elisa M. Tamayo","4":"1"},{"1":"2020","2":"00084126","3":"Richard Gonzales","4":"1"},{"1":"2020","2":"00084152","3":"Vanessa F. Hicks-Callaway","4":"1"},{"1":"2020","2":"00084158","3":"Elvonte Patton","4":"1"},{"1":"2020","2":"00084221","3":"Jenai Aragona-Hales","4":"1"},{"1":"2020","2":"00084230","3":"Claver T. Kamau-Imani","4":"1"},{"1":"2020","2":"00084269","3":"Bretley W. Bolton","4":"1"},{"1":"2020","2":"00084274","3":"Colin D. Ross","4":"1"},{"1":"2020","2":"00084300","3":"Robert D. Boettcher","4":"1"},{"1":"2020","2":"00084306","3":"Dwayne Collins","4":"1"},{"1":"2020","2":"00084310","3":"Ashton P. Woods","4":"1"},{"1":"2020","2":"00084315","3":"Ramsey E. Cantu","4":"1"},{"1":"2020","2":"00084321","3":"Nekolaos E. Antoniou","4":"1"},{"1":"2020","2":"00084326","3":"Sean M. Villasana","4":"1"},{"1":"2020","2":"00084330","3":"Talbert T. Brimage","4":"1"},{"1":"2020","2":"00084340","3":"Robert C. Hoskins","4":"1"},{"1":"2020","2":"00084373","3":"Robert Z. Rader","4":"1"},{"1":"2020","2":"00084390","3":"James E. Barrick","4":"1"},{"1":"2020","2":"00084400","3":"Rowland Garza","4":"1"},{"1":"2020","2":"00084405","3":"Eric J. Velasquez","4":"1"},{"1":"2020","2":"00084406","3":"Brian J. Elliott","4":"1"},{"1":"2020","2":"00084410","3":"David Mark Williams","4":"1"},{"1":"2020","2":"00084414","3":"Jonathan Cocks","4":"1"},{"1":"2020","2":"00084416","3":"Shane D. Newsom","4":"1"},{"1":"2020","2":"00084424","3":"Antonio Quinones","4":"1"},{"1":"2020","2":"00084425","3":"Richard A. Howell","4":"1"},{"1":"2020","2":"00084426","3":"Shawn C. Huckabay","4":"1"},{"1":"2020","2":"00084427","3":"James P. Harren","4":"1"},{"1":"2020","2":"00084428","3":"Erin E. Gamez","4":"1"},{"1":"2020","2":"00084434","3":"Antonio Padron","4":"1"},{"1":"2020","2":"00084435","3":"Raza A. Rahman","4":"1"},{"1":"2020","2":"00084438","3":"Natasha Demming Ruiz","4":"1"},{"1":"2020","2":"00084440","3":"Jesse J. Herrera","4":"1"},{"1":"2020","2":"00084441","3":"Robert Edwin Adams","4":"1"},{"1":"2020","2":"00084446","3":"Michelle D. Hammel","4":"1"},{"1":"2020","2":"00084448","3":"Sherry L. Mecom","4":"1"},{"1":"2020","2":"00084452","3":"Dan A. Willis","4":"1"},{"1":"2020","2":"00084469","3":"Nelson D. Range","4":"1"},{"1":"2020","2":"00084470","3":"Julian K. Mardock","4":"1"},{"1":"2020","2":"00084476","3":"Christopher M. Perricone","4":"1"},{"1":"2020","2":"00084477","3":"Willie R. Franklyn","4":"1"},{"1":"2020","2":"00084492","3":"Byron K. Ross","4":"1"},{"1":"2020","2":"00084497","3":"Emily R. Wolf","4":"1"},{"1":"2020","2":"00084509","3":"Kenneth M. Moore","4":"1"},{"1":"2020","2":"00084517","3":"Abolaji T. Ayobami","4":"1"},{"1":"2020","2":"00084518","3":"Bill Metzger","4":"1"},{"1":"2020","2":"00084520","3":"Andrew F. Vicencio","4":"1"},{"1":"2020","2":"00084521","3":"Merrilee R. Beazley","4":"1"},{"1":"2020","2":"00084536","3":"Adalberto J. Sanchez","4":"1"},{"1":"2020","2":"00084538","3":"Liliana Posada","4":"1"},{"1":"2020","2":"00084543","3":"Angeanette Thibodeaux","4":"1"},{"1":"2020","2":"00084544","3":"Cynthia Reyes-Revilla","4":"1"},{"1":"2020","2":"00084547","3":"Karen Nicole Sprabary","4":"1"},{"1":"2020","2":"00084548","3":"Michael D. Clark","4":"1"},{"1":"2020","2":"00084598","3":"Joseph K. Stephenson","4":"1"},{"1":"2020","2":"00084615","3":"Michael L. Miller","4":"1"},{"1":"2020","2":"00084905","3":"Titus J. Benton","4":"1"},{"1":"2021","2":"00069503","3":"John C. Wray","4":"1"},{"1":"2021","2":"00085786","3":"Brian E. Harrison","4":"1"},{"1":"2022","2":"00026525","3":"George E. Lavender","4":"1"},{"1":"2022","2":"00031364","3":"Francisco J. Puente","4":"1"},{"1":"2022","2":"00042341","3":"Linda J. Curtis","4":"1"},{"1":"2022","2":"00051296","3":"Deborah A. Riddle","4":"1"},{"1":"2022","2":"00051336","3":"Gregory R. Travis","4":"1"},{"1":"2022","2":"00051339","3":"Josh B. Flynn","4":"1"},{"1":"2022","2":"00051940","3":"Joseph W. Roberts","4":"1"},{"1":"2022","2":"00056010","3":"Lawrence A. Allen","4":"1"},{"1":"2022","2":"00062069","3":"Fred A. Roberts","4":"1"},{"1":"2022","2":"00063154","3":"Arthur M. Thomas","4":"1"},{"1":"2022","2":"00067877","3":"James G. Herblin","4":"1"},{"1":"2022","2":"00067943","3":"Peter A. Fierro","4":"1"},{"1":"2022","2":"00068491","3":"Tom Glass","4":"1"},{"1":"2022","2":"00069263","3":"Dennis D. Wilson","4":"1"},{"1":"2022","2":"00070962","3":"Laquitta DeMerchant","4":"1"},{"1":"2022","2":"00080280","3":"Nelson A. Jarrin","4":"1"},{"1":"2022","2":"00081397","3":"Kendall W. Scudder","4":"1"},{"1":"2022","2":"00081969","3":"Matthias J. Savino","4":"1"},{"1":"2022","2":"00082204","3":"Richard S. Trojacek","4":"1"},{"1":"2022","2":"00082221","3":"Craig M. Carter","4":"1"},{"1":"2022","2":"00082391","3":"Lee W. Sharp","4":"1"},{"1":"2022","2":"00083822","3":"Daniel Davis Clayton","4":"1"},{"1":"2022","2":"00083847","3":"Lorenzo Sanchez","4":"1"},{"1":"2022","2":"00083944","3":"Aurelia J. Wagner","4":"1"},{"1":"2022","2":"00084300","3":"Robert D. Boettcher","4":"1"},{"1":"2022","2":"00084399","3":"Gerson I. Hernandez","4":"1"},{"1":"2022","2":"00084410","3":"David Mark Williams","4":"1"},{"1":"2022","2":"00084411","3":"Hayden Padgett","4":"1"},{"1":"2022","2":"00084416","3":"Shane D. Newsom","4":"1"},{"1":"2022","2":"00084427","3":"James P. Harren","4":"1"},{"1":"2022","2":"00084441","3":"Robert Edwin Adams","4":"1"},{"1":"2022","2":"00084514","3":"James Hernandez","4":"1"},{"1":"2022","2":"00084615","3":"Michael L. Miller","4":"1"},{"1":"2022","2":"00084619","3":"Stephanie B. Weiss","4":"1"},{"1":"2022","2":"00084939","3":"Shelley A. Luther","4":"1"},{"1":"2022","2":"00084941","3":"Stephen Hopper","4":"1"},{"1":"2022","2":"00085100","3":"Rashard S. Davis Baylor","4":"1"},{"1":"2022","2":"00085109","3":"David M. Silvey","4":"1"},{"1":"2022","2":"00085391","3":"Freda C. Heald","4":"1"},{"1":"2022","2":"00085398","3":"Chase E. West","4":"1"},{"1":"2022","2":"00085644","3":"Charles W. Turner","4":"1"},{"1":"2022","2":"00085650","3":"Christopher Leal","4":"1"},{"1":"2022","2":"00085716","3":"Crystal Y. Dillard","4":"1"},{"1":"2022","2":"00085727","3":"Janis A. Holt","4":"1"},{"1":"2022","2":"00085736","3":"James O. Guillory","4":"1"},{"1":"2022","2":"00085779","3":"George Green","4":"1"},{"1":"2022","2":"00085780","3":"Dewey R. Collier","4":"1"},{"1":"2022","2":"00085794","3":"Kelly McDonald","4":"1"},{"1":"2022","2":"00085796","3":"Scott LaMarca","4":"1"},{"1":"2022","2":"00085809","3":"Matthew B Poole","4":"1"},{"1":"2022","2":"00085816","3":"Uduakobong Nkanga","4":"1"},{"1":"2022","2":"00085819","3":"Somtoochukwu E. Ik-Ejiofor","4":"1"},{"1":"2022","2":"00085867","3":"Joshua R. Hamm","4":"1"},{"1":"2022","2":"00085869","3":"Jennifer E. Bezner","4":"1"},{"1":"2022","2":"00085896","3":"Namrata Subramanian","4":"1"},{"1":"2022","2":"00085941","3":"Albert L. Keller","4":"1"},{"1":"2022","2":"00085945","3":"Mike Hendrix","4":"1"},{"1":"2022","2":"00085951","3":"Carroll R. Null","4":"1"},{"1":"2022","2":"00085960","3":"David J. Alcorta","4":"1"},{"1":"2022","2":"00085978","3":"William G. Caldwell","4":"1"},{"1":"2022","2":"00085981","3":"Adam Blanchard","4":"1"},{"1":"2022","2":"00085984","3":"Tracy Y. Scott","4":"1"},{"1":"2022","2":"00085986","3":"Charles Gearing","4":"1"},{"1":"2022","2":"00085988","3":"Christopher D. Rector","4":"1"},{"1":"2022","2":"00085998","3":"Kit Marshall","4":"1"},{"1":"2022","2":"00086009","3":"LaDale A. Buggs","4":"1"},{"1":"2022","2":"00086012","3":"Wesley W. Virdell","4":"1"},{"1":"2022","2":"00086013","3":"Jonathan D. Schober","4":"1"},{"1":"2022","2":"00086023","3":"Clyde B. Bostick","4":"1"},{"1":"2022","2":"00086029","3":"Deanna L. Robertson","4":"1"},{"1":"2022","2":"00086036","3":"Dennis S London","4":"1"},{"1":"2022","2":"00086041","3":"Mark D. Cuthbert","4":"1"},{"1":"2022","2":"00086042","3":"Anthony J. Reed","4":"1"},{"1":"2022","2":"00086047","3":"Michael Monreal","4":"1"},{"1":"2022","2":"00086058","3":"Jack William Franklin","4":"1"},{"1":"2022","2":"00086060","3":"Nubia P. Devine","4":"1"},{"1":"2022","2":"00086061","3":"Mitchell T. Ryan","4":"1"},{"1":"2022","2":"00086072","3":"Eric M. Garza","4":"1"},{"1":"2022","2":"00086073","3":"Michael E. Champion","4":"1"},{"1":"2022","2":"00086080","3":"James S. Burnett","4":"1"},{"1":"2022","2":"00086087","3":"Thomas W. Kost","4":"1"},{"1":"2022","2":"00086088","3":"Mark F. Middleton","4":"1"},{"1":"2022","2":"00086093","3":"Cody R. Arn","4":"1"},{"1":"2022","2":"00086115","3":"Matthew E. Haines","4":"1"},{"1":"2022","2":"00086123","3":"Carl N. Sanders","4":"1"},{"1":"2022","2":"00086129","3":"Cheryl A. Little (DECEASED)","4":"1"},{"1":"2022","2":"00086131","3":"Ryan Kade Wilcox","4":"1"},{"1":"2022","2":"00086132","3":"Claire L. O'Neal","4":"1"},{"1":"2022","2":"00086141","3":"Artemio Hernandez","4":"1"},{"1":"2022","2":"00086143","3":"Ronnie E. Tullos","4":"1"},{"1":"2022","2":"00086146","3":"Dinesh Sharma","4":"1"},{"1":"2022","2":"00086147","3":"Rachel S. Hale","4":"1"},{"1":"2022","2":"00086151","3":"Reagan D. Flowers","4":"1"},{"1":"2022","2":"00086153","3":"Jorge D. Delgado","4":"1"},{"1":"2022","2":"00086156","3":"Nicholas A. Hearn","4":"1"},{"1":"2022","2":"00086159","3":"Gerald B. Lopez","4":"1"},{"1":"2022","2":"00086161","3":"Ramesh K. Cherivirala","4":"1"},{"1":"2022","2":"00086162","3":"Akwete D. Hines","4":"1"},{"1":"2022","2":"00086164","3":"Matthew R. Worthington","4":"1"},{"1":"2022","2":"00086165","3":"Robert M. Cooksey","4":"1"},{"1":"2022","2":"00086170","3":"Theodore E. Brown","4":"1"},{"1":"2022","2":"00086172","3":"Daniel J. McCarthy","4":"1"},{"1":"2022","2":"00086178","3":"George R. Rivera","4":"1"},{"1":"2022","2":"00086180","3":"Michael C. Neumann","4":"1"},{"1":"2022","2":"00086181","3":"Ryan L. McCamy","4":"1"},{"1":"2022","2":"00086183","3":"Casey L. Gray","4":"1"},{"1":"2022","2":"00086184","3":"Gabrien W. Gregory","4":"1"},{"1":"2022","2":"00086191","3":"Peyton Inge","4":"1"},{"1":"2022","2":"00086196","3":"Amin Salahuddin","4":"1"},{"1":"2022","2":"00086210","3":"Jake Collier","4":"1"},{"1":"2022","2":"00086216","3":"Jessica Mejia","4":"1"},{"1":"2022","2":"00086217","3":"John D. Roberson","4":"1"},{"1":"2022","2":"00086222","3":"Jonathan Dwayne Gracia","4":"1"},{"1":"2022","2":"00086235","3":"Peter C. Haase","4":"1"},{"1":"2022","2":"00086242","3":"Marquis L. Hawkins","4":"1"},{"1":"2022","2":"00086246","3":"Darren J. Hamilton","4":"1"},{"1":"2022","2":"00086249","3":"Trey D. Rutledge","4":"1"},{"1":"2022","2":"00086262","3":"Abel R. Longoria","4":"1"},{"1":"2022","2":"00086274","3":"Ted D. Hutto","4":"1"},{"1":"2022","2":"00086277","3":"Damien Thaddeus Jones","4":"1"},{"1":"2022","2":"00086279","3":"Samuel C. Weatherby","4":"1"},{"1":"2022","2":"00086280","3":"John Harvey Slocum","4":"1"},{"1":"2022","2":"00086283","3":"Carol A. M. Unsicker","4":"1"},{"1":"2022","2":"00086286","3":"Gina D. Smith","4":"1"},{"1":"2022","2":"00086296","3":"Cary G. Moon","4":"1"},{"1":"2022","2":"00086300","3":"Cynthia Valadez-Mata","4":"1"},{"1":"2022","2":"00086301","3":"Bryan Le","4":"1"},{"1":"2022","2":"00086302","3":"Valerie McGilvrey","4":"1"},{"1":"2022","2":"00086304","3":"Erik Le","4":"1"},{"1":"2022","2":"00086318","3":"Albino Cadenas","4":"1"},{"1":"2022","2":"00086319","3":"Burton L. Culley","4":"1"},{"1":"2022","2":"00086325","3":"Maris A. Blair","4":"1"},{"1":"2022","2":"00086330","3":"Mark A. Hajdu","4":"1"},{"1":"2022","2":"00086331","3":"Lucas J. Turner","4":"1"},{"1":"2022","2":"00086335","3":"Mike Khan","4":"1"},{"1":"2022","2":"00086338","3":"Christine M. Kalmbach","4":"1"},{"1":"2022","2":"00086340","3":"Candis Houston","4":"1"},{"1":"2022","2":"00086341","3":"Alberto A. Dominguez","4":"1"},{"1":"2022","2":"00086356","3":"Alejandro Arrieta","4":"1"},{"1":"2022","2":"00086360","3":"Jeffrey A. Miller","4":"1"},{"1":"2022","2":"00086361","3":"Lisa C. Weber","4":"1"},{"1":"2022","2":"00086365","3":"Stephen J. Hagerty","4":"1"},{"1":"2022","2":"00086369","3":"Cuevas Peacock","4":"1"},{"1":"2022","2":"00086384","3":"Perla Munoz Hopkins","4":"1"},{"1":"2022","2":"00086385","3":"Julia L. Schmoker","4":"1"},{"1":"2022","2":"00086386","3":"Angela A. Villescaz","4":"1"},{"1":"2022","2":"00086410","3":"Stephen A. Missick","4":"1"},{"1":"2022","2":"00086412","3":"Rodrigo Carreon","4":"1"},{"1":"2022","2":"00086419","3":"Steven Gilmore","4":"1"},{"1":"2022","2":"00086429","3":"Alena Gutierrez-Berlanga","4":"1"},{"1":"2022","2":"00086433","3":"Gary W. Franklin","4":"1"},{"1":"2022","2":"00086434","3":"Daniel Chandler","4":"1"},{"1":"2022","2":"00086435","3":"Austin Jordan","4":"1"},{"1":"2022","2":"00086436","3":"Benjamin Damico","4":"1"},{"1":"2022","2":"00086440","3":"Richard B. Varner","4":"1"},{"1":"2022","2":"00086478","3":"Jonathan Mullins","4":"1"},{"1":"2022","2":"00086479","3":"Braxton D. Bogue","4":"1"},{"1":"2022","2":"00086480","3":"Rene Rodriguez","4":"1"},{"1":"2022","2":"00086902","3":"Sarah C. Lamb","4":"1"},{"1":"2024","2":"00026513","3":"Hugh D. Shine","4":"1"},{"1":"2024","2":"00033156","3":"Kevin J. Hagan","4":"1"},{"1":"2024","2":"00037847","3":"Richard W.B. Davis","4":"1"},{"1":"2024","2":"00041006","3":"Homer Reza","4":"1"},{"1":"2024","2":"00051858","3":"Jesse L. Quackenbush","4":"1"},{"1":"2024","2":"00054555","3":"Jared R. Woodfill","4":"1"},{"1":"2024","2":"00057485","3":"Barbara L. Mallory Caraway","4":"1"},{"1":"2024","2":"00058820","3":"W. Bret Baldwin","4":"1"},{"1":"2024","2":"00058917","3":"Brian W. Holk","4":"1"},{"1":"2024","2":"00065872","3":"Wayne S. Richard","4":"1"},{"1":"2024","2":"00067812","3":"Brad A. Schofield","4":"1"},{"1":"2024","2":"00067818","3":"Travis P. Clardy","4":"1"},{"1":"2024","2":"00067897","3":"Alejandro Dominguez","4":"1"},{"1":"2024","2":"00068491","3":"Tom Glass","4":"1"},{"1":"2024","2":"00069780","3":"Sandra Crenshaw","4":"1"},{"1":"2024","2":"00080113","3":"Kenneth K. Biedermann","4":"1"},{"1":"2024","2":"00080128","3":"Ernest J. Bailes","4":"1"},{"1":"2024","2":"00080239","3":"Jeffrey L. Fletcher","4":"1"},{"1":"2024","2":"00080403","3":"Carlos G. Quezada","4":"1"},{"1":"2024","2":"00081422","3":"Jacey R. Jetton","4":"1"},{"1":"2024","2":"00081958","3":"Reginald Smith","4":"1"},{"1":"2024","2":"00082201","3":"Stephen P. Allison","4":"1"},{"1":"2024","2":"00082319","3":"Richard O. Beyea","4":"1"},{"1":"2024","2":"00082391","3":"Lee W. Sharp","4":"1"},{"1":"2024","2":"00082438","3":"Victoria Walton","4":"1"},{"1":"2024","2":"00082452","3":"Chad M. Carnahan","4":"1"},{"1":"2024","2":"00084044","3":"Kronda Thimesch","4":"1"},{"1":"2024","2":"00084128","3":"Glenn M. Rogers","4":"1"},{"1":"2024","2":"00084152","3":"Vanessa F. Hicks-Callaway","4":"1"},{"1":"2024","2":"00084310","3":"Ashton P. Woods","4":"1"},{"1":"2024","2":"00085291","3":"Zachary A. Vance","4":"1"},{"1":"2024","2":"00085348","3":"Kodi E. Sawin","4":"1"},{"1":"2024","2":"00085728","3":"Stormy D. Bradley","4":"1"},{"1":"2024","2":"00085736","3":"James O. Guillory","4":"1"},{"1":"2024","2":"00085780","3":"Dewey R. Collier","4":"1"},{"1":"2024","2":"00085969","3":"Vanesia Johnson","4":"1"},{"1":"2024","2":"00085994","3":"Nelvin Joseph Adriatico","4":"1"},{"1":"2024","2":"00086036","3":"Dennis S London","4":"1"},{"1":"2024","2":"00086072","3":"Eric M. Garza","4":"1"},{"1":"2024","2":"00086073","3":"Michael E. Champion","4":"1"},{"1":"2024","2":"00086104","3":"Denise Wooten","4":"1"},{"1":"2024","2":"00086172","3":"Daniel J. McCarthy","4":"1"},{"1":"2024","2":"00086246","3":"Darren J. Hamilton","4":"1"},{"1":"2024","2":"00086254","3":"Bianca Gracia","4":"1"},{"1":"2024","2":"00086257","3":"Daniel K. Mathews","4":"1"},{"1":"2024","2":"00086280","3":"John Harvey Slocum","4":"1"},{"1":"2024","2":"00086306","3":"Jeremy E. Schroppel","4":"1"},{"1":"2024","2":"00086410","3":"Stephen A. Missick","4":"1"},{"1":"2024","2":"00086412","3":"Rodrigo Carreon","4":"1"},{"1":"2024","2":"00086486","3":"Abraham George","4":"1"},{"1":"2024","2":"00087280","3":"David J. Freimarck","4":"1"},{"1":"2024","2":"00087395","3":"Stephen M. Hubert","4":"1"},{"1":"2024","2":"00087625","3":"Jamie L. Haynes","4":"1"},{"1":"2024","2":"00087641","3":"Dale T. Huls","4":"1"},{"1":"2024","2":"00087663","3":"Albert J. Price","4":"1"},{"1":"2024","2":"00087688","3":"Jefferson Nunn","4":"1"},{"1":"2024","2":"00087710","3":"Hatch C. Smith, Jr.","4":"1"},{"1":"2024","2":"00087717","3":"Joe E. Collins","4":"1"},{"1":"2024","2":"00087718","3":"Julia Yasmin Simon","4":"1"},{"1":"2024","2":"00087736","3":"Scarlett Cornwallis","4":"1"},{"1":"2024","2":"00087746","3":"Angel Carroll","4":"1"},{"1":"2024","2":"00087747","3":"Alicia N. Davis","4":"1"},{"1":"2024","2":"00087760","3":"E. Chevo Pastrano","4":"1"},{"1":"2024","2":"00087769","3":"Erik B. Wilson","4":"1"},{"1":"2024","2":"00087776","3":"Timothy D. Greeson","4":"1"},{"1":"2024","2":"00087800","3":"Kathryn A. Rumsey","4":"1"},{"1":"2024","2":"00087806","3":"Elaine Taylor Hays","4":"1"},{"1":"2024","2":"00087810","3":"Roland G. Barrera","4":"1"},{"1":"2024","2":"00087812","3":"Clint Horn","4":"1"},{"1":"2024","2":"00087823","3":"Clint Powell","4":"1"},{"1":"2024","2":"00087888","3":"Jessica Rose Huang","4":"1"},{"1":"2024","2":"00087889","3":"Carlos Lopez","4":"1"},{"1":"2024","2":"00087921","3":"Gregory A. Switzer","4":"1"},{"1":"2024","2":"00087948","3":"Edgar Pacheco","4":"1"},{"1":"2024","2":"00087952","3":"Davis W. Ford","4":"1"},{"1":"2024","2":"00087959","3":"John T. Perez","4":"1"},{"1":"2024","2":"00087975","3":"Vincent J. Gallo Jr.","4":"1"},{"1":"2024","2":"00087984","3":"Javier Ramirez","4":"1"},{"1":"2024","2":"00087996","3":"Cynthia Diane Bulla","4":"1"},{"1":"2024","2":"00087997","3":"Devvie D. Duke","4":"1"},{"1":"2024","2":"00088011","3":"Jorge J. Estrada","4":"1"},{"1":"2024","2":"00088024","3":"Trent Perez","4":"1"},{"1":"2024","2":"00088043","3":"Kerri Kingsbery","4":"1"},{"1":"2024","2":"00088045","3":"Alexsandra R. Annello","4":"1"},{"1":"2024","2":"00088063","3":"Charles Branch","4":"1"},{"1":"2024","2":"00088070","3":"Daren Meis","4":"1"},{"1":"2024","2":"00088071","3":"Wade Cowan","4":"1"},{"1":"2024","2":"00088072","3":"Carlos E. Andino Jr.","4":"1"},{"1":"2024","2":"00088089","3":"Larissa Ramirez","4":"1"},{"1":"2024","2":"00088125","3":"Barry Wernick","4":"1"},{"1":"2024","2":"00088138","3":"Jaye K. Curtis","4":"1"},{"1":"2024","2":"00088147","3":"Rosalind Caesar","4":"1"},{"1":"2024","2":"00088149","3":"Paulette Carson","4":"1"},{"1":"2024","2":"00088158","3":"Justice Omar McFarlane","4":"1"},{"1":"2024","2":"00088160","3":"Graciela E. Villarreal-Dimas","4":"1"},{"1":"2024","2":"00088161","3":"Morell C. Jenkins","4":"1"},{"1":"2024","2":"00088164","3":"Leslie K. Robnett","4":"1"},{"1":"2024","2":"00088178","3":"Elizabeth A. Case Pickens","4":"1"},{"1":"2024","2":"00088182","3":"Danyahel M. Norris","4":"1"},{"1":"2024","2":"00088208","3":"Charles A. Fuentes","4":"1"},{"1":"2024","2":"00088209","3":"Teresa T. Johnson-Hernandez","4":"1"},{"1":"2024","2":"00088210","3":"Janine Chapa","4":"1"},{"1":"2024","2":"00088221","3":"Joe S. McDaniel","4":"1"},{"1":"2024","2":"00088222","3":"Dayo David Aina","4":"1"},{"1":"2024","2":"00088225","3":"Carol Lynn Sanchez","4":"1"},{"1":"2024","2":"00088229","3":"Karen Post","4":"1"},{"1":"2024","2":"00088230","3":"Shekhar Sinha","4":"1"},{"1":"2024","2":"00088265","3":"John T. McLeon","4":"1"},{"1":"2024","2":"00088285","3":"Nathan T. Boynton","4":"1"},{"1":"2024","2":"00088303","3":"Curtis L. Laird","4":"1"},{"1":"2024","2":"00088310","3":"Sarah K. Smith","4":"1"},{"1":"2024","2":"00088318","3":"William W. Thorburn","4":"1"},{"1":"2024","2":"00088342","3":"Dan Sawatzki","4":"1"},{"1":"2024","2":"00088344","3":"Jackie D. Reynolds","4":"1"},{"1":"2024","2":"00088349","3":"Joyce Marie Chatman","4":"1"},{"1":"2024","2":"00088352","3":"Bonnie Walters","4":"1"},{"1":"2024","2":"00088353","3":"Joshua Feuerstein","4":"1"},{"1":"2024","2":"00088362","3":"Luther Wayne Martin","4":"1"},{"1":"2024","2":"00088378","3":"Henry Arturo","4":"1"},{"1":"2024","2":"00088406","3":"Manuel Campos","4":"1"},{"1":"2024","2":"00088424","3":"Teresa Ramirez Gonzalez","4":"1"},{"1":"2024","2":"00088466","3":"Richard G. Windmann","4":"1"},{"1":"2024","2":"00088467","3":"Jerry Ford","4":"1"},{"1":"2024","2":"00088880","3":"Jeffrey L. McGunegle","4":"1"},{"1":"2024","2":"00088888","3":"Jennifer L. Brummell","4":"1"},{"1":"2024","2":"00088915","3":"Nancy A. Nichols","4":"1"},{"1":"2024","2":"00088951","3":"Seth NMN Steele","4":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Now let’s fix the fact that some rows have an <code>election_year</code> value that will not match to our joining logic when we join <code>ballot_data_house_simplified</code> to the cover sheet data using the election cycle.</p>
+<p>Let’s first inspect these columns and get a list of their filer IDs to see the election year they have listed.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>uneven_candidates <span class="ot">&lt;-</span> ballot_data_house_simplified <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(election_year <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">!=</span><span class="dv">0</span> ) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(filer_ident)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified <span class="sc">|&gt;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(filer_ident <span class="sc">%in%</span> uneven_candidates, election_year <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">!=</span> <span class="dv">0</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_name"],"name":[1],"type":["chr"],"align":["left"]},{"label":["election_type_cd"],"name":[2],"type":["chr"],"align":["left"]},{"label":["election_dt"],"name":[3],"type":["date"],"align":["right"]},{"label":["election_year"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["filer_ident"],"name":[5],"type":["chr"],"align":["left"]},{"label":["filer_name_full"],"name":[6],"type":["chr"],"align":["left"]},{"label":["seek_office_district"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["political_party_cd"],"name":[8],"type":["chr"],"align":["left"]},{"label":["political_party_other_descr"],"name":[9],"type":["chr"],"align":["left"]},{"label":["unopposed_flag"],"name":[10],"type":["chr"],"align":["left"]}],"data":[{"1":"Special Runoff Election House District 125","2":"RUNOFF","3":"2019-03-12","4":"2019","5":"00083325","6":"Raynaldo T. Lopez","7":"125","8":"DEM","9":"NA","10":"N"},{"1":"Special Runoff Election House District 145","2":"RUNOFF","3":"2019-03-05","4":"2019","5":"00083199","6":"Christina Morales","7":"145","8":"DEM","9":"NA","10":"N"},{"1":"Special Runoff Election House District 145","2":"RUNOFF","3":"2019-03-05","4":"2019","5":"00057417","6":"Melissa Noriega","7":"145","8":"DEM","9":"NA","10":"N"},{"1":"Special Runoff Election House District 125","2":"RUNOFF","3":"2019-03-12","4":"2019","5":"00083329","6":"Freddie A. Rangel","7":"125","8":"REP","9":"NA","10":"N"},{"1":"Special Runoff Election House District 10","2":"RUNOFF","3":"2021-09-28","4":"2021","5":"00085786","6":"Brian E. Harrison","7":"10","8":"REP","9":"NA","10":"N"},{"1":"Special Runoff Election House District 10","2":"RUNOFF","3":"2021-09-28","4":"2021","5":"00069503","6":"John C. Wray","7":"10","8":"REP","9":"NA","10":"N"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>How we will mutate the above rows:</p>
+<ul>
+<li>For Christina Morales and Melissa Noriega in 2019, the respective <code>election_dt</code> value is <code>2019-03-05</code>, which falls within the <strong>2020</strong> election cycle.</li>
+<li>For Raynaldo T. Lopez and Freddie A. Rangel in 2019, the respective <code>election_dt</code> value is <code>2019-03-12</code>, which also falls within the <strong>2020</strong> election cycle.</li>
+<li>For John C. Wray and Brian E. Harrison in 2021, the respective <code>election_dt</code> value is <code>2021-09-28</code>, which falls within the <strong>2022</strong> election cycle.</li>
+</ul>
+<p>Let’s now mutate these rows in <code>ballot_data_house_simplified</code> to avoid joining errors when we use it to filter the cover sheet.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified_fixed_election_yr <span class="ot">&lt;-</span> ballot_data_house_simplified <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">election_year =</span> <span class="fu">case_when</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>      election_year <span class="sc">==</span> <span class="dv">2019</span> <span class="sc">~</span> <span class="dv">2020</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>      election_year <span class="sc">==</span> <span class="dv">2021</span> <span class="sc">~</span> <span class="dv">2022</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">.default =</span> election_year</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  ) </span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co"># ensuring we have even election_year now.</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified_fixed_election_yr <span class="sc">|&gt;</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(election_year, <span class="at">sort=</span>T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_year"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"2022","2":"688"},{"1":"2018","2":"668"},{"1":"2024","2":"665"},{"1":"2020","2":"658"},{"1":"2016","2":"565"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Lastly, I also want to collapse <code>political_party_cd</code> and <code>political_party_other_descr</code> into one <code>political_party_cd</code> column. This will allow us to more easily filter or group the data when we do our analysis.</p>
+<p>But before I can do that, I need to fix inconsistencies in the <code>political_party_other_descr</code> column.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified_fixed_poliCd <span class="ot">&lt;-</span> ballot_data_house_simplified_fixed_election_yr <span class="sc">|&gt;</span> </span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># fixing political_party_other_descr</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">political_party_other_descr =</span> <span class="fu">case_when</span>(</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    political_party_other_descr <span class="sc">==</span> <span class="st">'Independent'</span> <span class="sc">~</span> <span class="st">'IND'</span>,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    political_party_other_descr <span class="sc">==</span> <span class="st">'Write-in'</span> <span class="sc">~</span> <span class="st">'W-I'</span>,</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.default =</span> political_party_other_descr</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> <span class="co"># collapsing political_party_cd</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">political_party_cd =</span> <span class="fu">case_when</span>(</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(political_party_other_descr) <span class="sc">==</span> <span class="cn">TRUE</span> <span class="sc">&amp;</span> <span class="fu">is.na</span>(political_party_cd) <span class="sc">==</span> <span class="cn">FALSE</span> <span class="sc">~</span> political_party_cd,</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>      political_party_cd <span class="sc">==</span> <span class="st">"OTHER"</span> <span class="sc">&amp;</span> <span class="fu">is.na</span>(political_party_other_descr) <span class="sc">==</span> <span class="cn">FALSE</span> <span class="sc">~</span> political_party_other_descr,</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">.default =</span> political_party_cd</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified_fixed_poliCd <span class="sc">|&gt;</span> <span class="fu">count</span>(political_party_cd, <span class="at">sort=</span>T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["political_party_cd"],"name":[1],"type":["chr"],"align":["left"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"REP","2":"1629"},{"1":"DEM","2":"1475"},{"1":"LIB","2":"116"},{"1":"W-I","2":"10"},{"1":"GRN","2":"8"},{"1":"IND","2":"6"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Let’s export this version of <code>ballot_data_house_simplified_fixed_poliCd</code> so we can have the races that a candidate ran in a particular election cycle.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified_fixed_poliCd <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/ballot-data-house-simplified.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_simplified_fixed_poliCd <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3244</code></pre>
+</div>
+</div>
+<p>Let’s find the unique combination of rows for each year a candidate ran, according to the ballot data.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_election_cycle_distinct <span class="ot">&lt;-</span> ballot_data_house_simplified_fixed_poliCd <span class="sc">|&gt;</span> </span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(election_year, filer_ident, filer_name_full, seek_office_district, political_party_cd) <span class="sc">|&gt;</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(election_year)) </span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="co"># testing distinct discrepancies</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(ballot_data_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">nrow</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1918</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,918
+Columns: 5
+$ election_year        &lt;dbl&gt; 2024, 2024, 2024, 2024, 2024, 2024, 2024, 2024, 2…
+$ filer_ident          &lt;chr&gt; "00088220", "00087887", "00019673", "00054808", "…
+$ filer_name_full      &lt;chr&gt; "Tony Adams", "Benjamin D. Alders", "Alma A. Alle…
+$ seek_office_district &lt;dbl&gt; 61, 6, 131, 103, 9, 29, 4, 30, 63, 29, 3, 4, 123,…
+$ political_party_cd   &lt;chr&gt; "DEM", "REP", "DEM", "DEM", "REP", "REP", "DEM", …</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>ballot_row_number <span class="ot">&lt;-</span> ballot_data_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>This shows that we should have 1918 rows in the end of our filtering, with each row corresponding to a year a candidate had run for Texas House.</p>
+<p>Let’s make sure that we are only getting one row per candidate per election cycle/election year.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ensuring that we have the result we want</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>ballot_data_house_election_cycle_distinct <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(election_year, filer_ident, <span class="at">sort=</span><span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_year"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["filer_ident"],"name":[2],"type":["chr"],"align":["left"]},{"label":["n"],"name":[3],"type":["int"],"align":["right"]}],"data":[{"1":"2016","2":"00010144","3":"1"},{"1":"2016","2":"00015447","3":"1"},{"1":"2016","2":"00019498","3":"1"},{"1":"2016","2":"00019673","3":"1"},{"1":"2016","2":"00019681","3":"1"},{"1":"2016","2":"00019811","3":"1"},{"1":"2016","2":"00019980","3":"1"},{"1":"2016","2":"00020045","3":"1"},{"1":"2016","2":"00020051","3":"1"},{"1":"2016","2":"00020108","3":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1918</code></pre>
+</div>
+</div>
+<p>Finally, let’s also export this simplified Texas House ballot data into an <code>.rds</code> file in <code>ballot_data_processed</code> to be used in other notebooks.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>ballot_data_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/ballot-data-house-election-cycle-distinct.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/utdata\.github\.io\/tx-campaign-finance\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/02-house-ballot-clean-and-filter.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
