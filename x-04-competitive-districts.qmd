@@ -27,37 +27,11 @@ library(scales)
 Now, I will be bringing in the exported data from the competitive districts analysis. Check above for full results, for downloads, [try here](link). I have already downloaded this file and moved into my project folder.
 
 ```{r}
-district_margins <- read_csv("data-processed/reps-margins.csv")
+district_margins <- read_csv("data-competitive-races/02-reps-margins.csv")
 
 district_margins
 
-house_spends <- read_rds("data-processed/2-house-cover-2.rds") |> select(
-  recordType,
-  filerIdent,
-  filer_name_clean,
-  contains("reportType"),
-  totalContribAmount,
-  totalExpendAmount,
-  periodStartDt,
-  periodEndDt,
-  political_party_cd,
-  politicalPartyOtherDescr,
-  seek_office_district,
-  election_cycle,
-  electionTypeCd
-) |>
-  filter(
-    reportTypeCd1 %in%
-      c(
-        "EO8DAYBEF",
-        "E30DAYBEF",
-        "SEMIJAN",
-        "SEMIJUL",
-        "RUNOFF",
-        "DAILYCCOH",
-        "FINAL"
-      )
-  )
+house_spends <- read_rds("data-processed/cover-combined.rds")
 
 house_spends
 
@@ -113,7 +87,8 @@ five_percenters_2016 <- five_percenters |>
 
 expends2016 <- house_spends |> 
   filter(str_detect(election_cycle, '2016')) |> 
-  group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |>
+  group_by(election_cycle, 	
+filer_name_full, seek_office_district) |>
   summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop") #big table with only 2016 we will use further down
 
 expends2016
@@ -156,7 +131,7 @@ ten_percenters_2018
 
 five_percenters_2018 <- five_percenters |> filter(year == 2018) |> pull(district)
 
-expends2018 <- house_spends |> filter(str_detect(election_cycle, '2018')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2018 <- house_spends |> filter(str_detect(election_cycle, '2018')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2018
 
@@ -193,7 +168,7 @@ ten_percenters_2020 <- ten_percenters |> filter(year == 2020) |> pull(district)
 
 five_percenters_2020 <- five_percenters |> filter(year == 2020) |> pull(district)
 
-expends2020 <- house_spends |> filter(str_detect(election_cycle, '2020')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2020 <- house_spends |> filter(str_detect(election_cycle, '2020')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2020
 
@@ -234,7 +209,7 @@ five_percenters_2022 <- five_percenters |> filter(year == 2022) |> pull(district
 
 five_percenters_2022
 
-expends2022 <- house_spends |> filter(str_detect(election_cycle, '2022')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2022 <- house_spends |> filter(str_detect(election_cycle, '2022')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2022
 
@@ -271,7 +246,7 @@ ten_percenters_2024 <- ten_percenters |> filter(year == 2024) |> pull(district)
 
 five_percenters_2024 <- five_percenters |> filter(year == 2024) |> pull(district) 
 
-expends2024 <- house_spends |> filter(str_detect(election_cycle, '2024')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2024 <- house_spends |> filter(str_detect(election_cycle, '2024')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2024
 
@@ -337,7 +312,7 @@ You will notice that we followed similar logic to finding the median for each ty
 ## 2016
 
 ```{r}
-expends2016 <- house_spends |> filter(str_detect(election_cycle, '2016')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2016 <- house_spends |> filter(str_detect(election_cycle, '2016')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2016
 
@@ -366,7 +341,7 @@ bars_2016_avg |> ggplotly()
 ## 2018
 
 ```{r}
-expends2018 <- house_spends |> filter(str_detect(election_cycle, '2018')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2018 <- house_spends |> filter(str_detect(election_cycle, '2018')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2018
 
@@ -395,7 +370,7 @@ bars_2018_avg |> ggplotly()
 ## 2020
 
 ```{r}
-expends2020 <- house_spends |> filter(str_detect(election_cycle, '2020')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2020 <- house_spends |> filter(str_detect(election_cycle, '2020')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2020
 
@@ -430,7 +405,7 @@ five_percenters_2022 <- five_percenters |> filter(year == 2022) |> pull(district
 
 five_percenters_2022
 
-expends2022 <- house_spends |> filter(str_detect(election_cycle, '2022')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2022 <- house_spends |> filter(str_detect(election_cycle, '2022')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2022
 
@@ -465,7 +440,7 @@ five_percenters_2024 <- five_percenters |> filter(year == 2024) |> pull(district
 
 five_percenters_2024
 
-expends2024 <- house_spends |> filter(str_detect(election_cycle, '2024')) |> group_by(election_cycle, filer_name_clean, seek_office_district, filerIdent) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
+expends2024 <- house_spends |> filter(str_detect(election_cycle, '2024')) |> group_by(election_cycle, filer_name_full, seek_office_district) |> summarize("candidate_total_expends" = sum(totalExpendAmount), .groups = "drop")
 
 expends2024
 
@@ -635,7 +610,7 @@ Gen <- thewholewaffle |>
   group_by(General, year) |>
   count(General) |>
   arrange(year) |>
-  filter(General %in% c("5C", "10C", "NC")) |> pivot_longer()
+  filter(General %in% c("5C", "10C", "NC"))
 
 wafs <- c(DR, RR, DP, RP, Gen)
 
@@ -644,8 +619,6 @@ countwaffles <- Gen |>
   inner_join(RR, by = c("year")) |>
   inner_join(DP, by = c("year")) |>
   inner_join(RP, by = c("year"))
-
-countwaffles <-  bind_cols(wafs)
 
 countwaffles
   
