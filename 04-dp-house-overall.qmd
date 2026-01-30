@@ -15,21 +15,39 @@ code-summary: "Expand this to see code"
 library(tidyverse)
 library(plotly)
 library(scales)
+library(sf)
+library(stringr)
+library(leaflet)
 ```
 
-Let's import `cover_combined.rds` into the `house_cover` object.
+Let's import `data-processed/cover_combined.rds`, `data-processed/ballot-data-house.rds` and `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp`. 
 
 ```{r}
 #| label: import-data
-house_cover <- read_rds("data-processed/cover-combined.rds")
-```
 
-And let's inspect the imported tibble.
+house_cover <- read_rds("data-processed/cover-combined.rds")
+ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
+tx_districts_sf <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
+```
+And let's inspect the imported objects:
 
 ```{r}
 #| label: look-at-house_cover
 house_cover |> glimpse()
 ```
+
+```{r}
+#| label: look-at-ballot-info
+
+ballot |> glimpse()
+```
+
+```{r}
+#| label: look-at-shape-data
+
+tx_districts_sf |> glimpse()
+```
+
 
 Now we can begin our analysis.
 
@@ -57,7 +75,8 @@ bar_chart <- plot_ly(
   data = total_house_spending, 
   x = ~election_cycle,
   y = ~total_spending, 
-  type = 'bar'
+  type = 'bar',
+  text = ~paste0("$", formatC(total_spending, format="f", big.mark = ",", digits=0))
 ) |>
   layout(
     title = 'Total House Spending Over Elections',
@@ -212,6 +231,7 @@ ggplot(top_5_spending_districts,
          fill = seek_office_district
        )) +
   geom_col() +
+  geom_text(aes(label=paste0("$", formatC(total_spending, format="f", big.mark = ",", digits=0))), hjust=1.2) + 
   labs(
     title = "Texas House Districts Candidates\nSpent the Most On",
     y = "District",
@@ -269,38 +289,6 @@ plot_ly(
     )
 ```
 
-### Which districts are spending the least?
-
-```{r}
-bottom_5_spending_districts <- house_cover |>
-  group_by(seek_office_district) |>
-  summarize(total_spending = sum(totalExpendAmount)) |>
-  arrange(total_spending) |>
-  head(5)
-
-bottom_5_spending_districts
-```
-
-```{r}
-#| label: mapping-districts-candidates-spent-least-in
-
-ggplot(bottom_5_spending_districts, 
-       aes(
-         y = fct_reorder(seek_office_district, total_spending),
-         x = total_spending,
-         fill = seek_office_district
-       )) +
-  geom_col() +
-  labs(
-    title = "Texas House Districts Candidates\nSpent the Least On",
-    y = "District",
-    x = "Total spent by candidates"
-  ) +
-  scale_x_continuous(labels = scales::dollar) +
-  theme_minimal() +
-  theme(legend.position = "none")
-```
-
 ### Which district spent the most in each election cycle? 
 
 ```{r}
@@ -326,6 +314,7 @@ ggplot(most_exp_districts_per_cycle,
          fill = seek_office_district
        )) +
   geom_col() + 
+  geom_text(aes(label=paste0("$", formatC(total_spending, format="f", big.mark = ",", digits=0))), hjust=1.) + 
   labs(
     title = "Most Expensive District Per Cycle",
     y = "Election Cycle",
@@ -369,6 +358,7 @@ create_top_district_plot <- function(year, df) {
     y = ~reorder(seek_office_district, total_expend),
     type = "bar",
     orientation = "h",
+    text = ~paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0)),
     hovertemplate = ~paste("District: ", seek_office_district,
                            "<br>Total Spending: $", scales::comma(total_expend), 
                            "<extra></extra>"),
@@ -397,26 +387,63 @@ for (year in unique(house_district_spending$election_cycle)) {
 }
 ```
 
+::: {.panel-tabset}
+
+#### Election 2016
+
 ```{r}
-#| label: top-district-spending-pages-render
+#| label: top-district-spending-pages-render-2016
 #| echo: false
 #| message: false
 #| warning: false
 
 top_district_pages[["Election2016"]]
-cat("\n\n---\n\n")
+```
+
+#### Election 2018
+
+```{r}
+#| label: top-district-spending-pages-render-2018
+#| echo: false
+#| message: false
+#| warning: false
 
 top_district_pages[["Election2018"]]
-cat("\n\n---\n\n")
+```
+
+#### Election 2020
+
+```{r}
+#| label: top-district-spending-pages-render-2020
+#| echo: false
+#| message: false
+#| warning: false
 
 top_district_pages[["Election2020"]]
-cat("\n\n---\n\n")
+```
+
+#### Election 2022
+
+```{r}
+#| label: top-district-spending-pages-render-2022
+#| echo: false
+#| message: false
+#| warning: false
 
 top_district_pages[["Election2022"]]
-cat("\n\n---\n\n")
+```
+
+#### Election 2024
+
+```{r}
+#| label: top-district-spending-pages-render-2024
+#| echo: false
+#| message: false
+#| warning: false
 
 top_district_pages[["Election2024"]]
 ```
+:::
 
 ### Which party is spending more per candidate during each election cycle?
 
@@ -618,6 +645,7 @@ create_top_candidate_chart <- function(year_data, year_label) {
     color = ~seek_office_district,
     type = "bar",
     orientation = "h",
+    text = ~paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0)),
     hovertemplate = ~paste(
       "District: ", seek_office_district,
       "<br>Total Spending: $", total_expend,
@@ -653,23 +681,65 @@ for (yr in election_years) {
 }
 ```
 
+
+::: {.panel-tabset}
+
+#### Election 2016
+
 ```{r}
-#| label: top-cand-spending-rendered
+#| label: top-cand-spending-rendered-2016
 #| echo: false
 #| message: false
 #| warning: false
 
 election_plots[["Election 2016"]]
-cat("\n\n---\n\n")
-election_plots[["Election 2018"]]
-cat("\n\n---\n\n")
-election_plots[["Election 2020"]]
-cat("\n\n---\n\n")
-election_plots[["Election 2022"]]
-cat("\n\n---\n\n")
-election_plots[["Election 2024"]]
-
 ```
+
+#### Election 2018
+
+```{r}
+#| label: top-cand-spending-rendered-2018
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots[["Election 2018"]]
+```
+
+#### Election 2020
+
+```{r}
+#| label: top-cand-spending-rendered-2020
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots[["Election 2020"]]
+```
+
+#### Election 2022
+
+```{r}
+#| label: top-cand-spending-rendered-2022
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots[["Election 2022"]]
+```
+
+#### Election 2024
+
+```{r}
+#| label: top-cand-spending-rendered-2024
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots[["Election 2024"]]
+```
+
+:::
 
 ### Top candidate for each election cycle
 
@@ -688,19 +758,6 @@ cand_most_by_election_cycle
 ```
 
 ```{r}
-#| label: overall_cand_lead_by_election_cycle
-#| include: false
-
-cand_least_by_election_cycle <- house_cover |> 
-  group_by(election_cycle, filer_ident_cand, filer_name_fix) |>
-  summarize(cand_total_spending = sum(totalExpendAmount), .groups = "drop") |>
-  group_by(election_cycle) |>
-  slice_min(cand_total_spending)
-
-cand_least_by_election_cycle
-```
-
-```{r}
 #| label: overall-cand-most-by-election-cycle-chart
 
 plot_ly(
@@ -708,6 +765,7 @@ plot_ly(
     x = ~total_spending,
     y = ~reorder(candidate, total_spending),
     type = "bar",
+    text = ~paste0("$", formatC(total_spending, format="f", big.mark = ",", digits=0)),
     orientation = "h",
     hovertemplate = ~paste(
       "<br>Total Spending: $", total_spending,
@@ -723,21 +781,12 @@ plot_ly(
     )
 ```
 
-### Which candidate has spent the least in their career in the Texas House? 
-
-```{r}
-house_cover |>
-  group_by(filer_ident_cand, filer_name_fix) |>
-  summarize(cand_total_spending = sum(totalExpendAmount), .groups="drop") |>
-  arrange(cand_total_spending) |>
-  filter(cand_total_spending <= 5)
-```
-
 ### How does the median cost of an election compare to the number of candidates running in a single year? 
 
 ```{r}
 #| label: creating-data-for-median-cost-to-number-of-candidates-graph
 #| include: false
+
 cand_counts <- house_cover |>
   group_by(election_cycle) |>
   summarize( total_cands = n_distinct(filer_ident_cand)
@@ -878,10 +927,133 @@ ggplot(election_cycle_total_cands_total_expend_wo_phelan,
                        limits = c(300, 420),
                        guide = "legend") +
   labs(
-    title = str_wrap("Total Cost Per Election With Total Count of Candidates (without Dade Phelan)"),
+    title = str_wrap("Total Cost Per Election With Total Count of Candidates (without Dade Phelan)", width=50),
     y = "Total Expenditures (in dollars)",
     x = "Election Cycle"
   ) + 
   scale_y_continuous(labels = scales::dollar) + 
   theme_minimal()
 ```
+
+### Number of candidates in each type of race
+
+```{r}
+#| label: getting-number-of-cands-in-election-type
+#| include: false
+
+election_type_yr_counts <- ballot |> 
+  group_by(election_year, election_type_cd) |> 
+  summarize(cand_count = n_distinct(filer_ident)) |> 
+  arrange(election_year, election_type_cd, cand_count)
+
+election_type_yr_counts
+
+election_type_yr_counts_w_policd <- ballot |>
+  group_by(election_year, election_type_cd, political_party_cd) |>
+  summarize(cand_count = n_distinct(filer_ident)) |> 
+  arrange(election_year, election_type_cd, political_party_cd)
+
+election_type_yr_counts_w_policd
+```
+
+NOTE: Plot number of candidates in each type of race in each election cycle
+
+### Choropleth Maps
+
+```{r}
+#| label: cleaning-geodata-for-graphing
+#| include: false
+
+tx_districts_sf <- tx_districts_sf |> mutate(
+  seek_office_district = as.integer(str_extract(NAMELSAD, "\\d+"))
+) 
+tx_districts_sf <- tx_districts_sf |> select("seek_office_district", "geometry")
+tx_districts_sf |> glimpse()
+```
+
+```{r}
+#| label: creating-spending-districts-overall
+#| include: false
+
+spending_districts_overall <- house_cover |>
+  group_by(seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |> 
+  mutate(seek_office_district = as.integer(seek_office_district)) |>
+  arrange(seek_office_district)
+
+spending_districts_overall_w_shape <- spending_districts_overall |> inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district))
+
+spending_districts_overall_w_shape |> glimpse()
+```
+
+```{r}
+#| label: spnding-districts-overall-wo-phelan
+#| include: false
+
+spending_districts_overall_wo_phelan <- house_cover_wo_phelan |>
+  group_by(seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |> 
+  mutate(seek_office_district = as.integer(seek_office_district)) |>
+  arrange(seek_office_district)
+
+spending_districts_overall_wo_phelan_w_shape <- spending_districts_overall_wo_phelan |> inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district))
+
+spending_districts_overall_wo_phelan_w_shape |> glimpse()
+```
+
+::: {.panel-tabset}
+
+#### Total Spending Choropleth
+
+```{r}
+#| label: leaflet-total-spending-choropleth-map
+
+spending_districts_overall_w_shape_sf <- spending_districts_overall_w_shape |> st_as_sf()
+
+palette <- colorNumeric("Greens", domain=spending_districts_overall_w_shape_sf$total_spending)
+popup_text <- paste0("District: ", as.character(spending_districts_overall_w_shape_sf$seek_office_district), "\nTotal Spending: ", as.character(spending_districts_overall_w_shape_sf$total_spending))
+
+leaflet() |>
+  addProviderTiles("CartoDB.Positron") |>
+  setView(-99.9018, 31.9686, zoom=6) |> 
+  addPolygons(
+    data = spending_districts_overall_w_shape_sf,
+    fillColor = ~palette(spending_districts_overall_w_shape_sf$total_spending),
+    fillOpacity = .9,
+    weight = 0.2,
+    smoothFactor = 0.2,
+    popup = ~popup_text 
+  ) |> 
+  addLegend(pal = palette,
+            values = spending_districts_overall_w_shape$total_spending,
+            position = "bottomright",
+            title = "Overall Texas State House Spending by District")
+```
+
+#### Total spending choropleth without Dade Phelan
+
+```{r}
+#| label: leaflet-total-spending-choropleth-map-wo-phelan
+
+spending_districts_overall_wo_phelan_sf <- spending_districts_overall_wo_phelan_w_shape |> st_as_sf()
+
+palette <- colorNumeric("Greens", domain=spending_districts_overall_wo_phelan_sf$total_spending)
+popup_text <- paste0("District: ", as.character(spending_districts_overall_wo_phelan_sf$seek_office_district), "<br>Total Spending: $", as.character(spending_districts_overall_wo_phelan_sf$total_spending))
+
+leaflet() |>
+  addProviderTiles("CartoDB.Positron") |>
+  setView(-99.9018, 31.9686, zoom=6) |> 
+  addPolygons(
+    data = spending_districts_overall_wo_phelan_sf,
+    fillColor = ~palette(spending_districts_overall_wo_phelan_sf$total_spending),
+    fillOpacity = .9,
+    weight = 0.2,
+    smoothFactor = 0.2,
+    popup = ~popup_text 
+  ) |> 
+  addLegend(pal = palette,
+            values = spending_districts_overall_wo_phelan_sf$total_spending,
+            position = "bottomright",
+            title = "Overall Texas State House Spending by District")
+```
+:::
