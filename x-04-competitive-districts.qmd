@@ -583,45 +583,89 @@ thewholewaffle <- con_margins |>
 
 ## Number of Districts
 
+Okay, so now i will pivot the data long again and make
+
 ```{r}
-DP <- thewholewaffle |> group_by(DPrim, year) |> 
-  count(DPrim) |> 
-  arrange(year) |> 
-  filter(DPrim %in% c("5C", "10C", "NC"))
-DP
-DR <- thewholewaffle |>
-  group_by(DRun, year) |>
-  count(DRun) |>
-  arrange(year) |>
-  filter(DRun %in% c("5C", "10C", "NC"))
-
-RP <- thewholewaffle |>
-  group_by(RPrim, year) |>
-  count(RPrim) |>
-  arrange(year) |>
-  filter(RPrim %in% c("5C", "10C", "NC"))
-RR <- thewholewaffle |>
-  group_by(RRun, year) |>
-  count(RRun) |>
-  arrange(year) |>
-  filter(RRun %in% c("5C", "10C", "NC"))
-
-Gen <- thewholewaffle |>
-  group_by(General, year) |>
-  count(General) |>
-  arrange(year) |>
-  filter(General %in% c("5C", "10C", "NC"))
-
-wafs <- c(DR, RR, DP, RP, Gen)
-
-countwaffles <- Gen |> 
-  inner_join(DR, by = c("year")) |>
-  inner_join(RR, by = c("year")) |>
-  inner_join(DP, by = c("year")) |>
-  inner_join(RP, by = c("year"))
+countwaffles <- thewholewaffle |>
+  pivot_longer(
+    cols = c(DPrim, DRun, RPrim, RRun, General),
+    names_to = "election_type",
+    values_to = "competitiveness"
+  ) |>
+  filter(competitiveness %in% c("5C", "10C", "NC")) |>
+  count(year, election_type, competitiveness)
 
 countwaffles
-  
 
-#some years don't have them so im worried this is not working well 
+for_quick_numbers <- countwaffles |>
+  group_by(year, competitiveness, election_type) |>
+  summarise(n = sum(n), .groups = "drop")
+for_quick_numbers
+
 ```
+
+
+```{r}
+ggplot(countwaffles,
+       aes(x = year, y = n, color = competitiveness)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  facet_wrap(~ election_type) +
+  labs(
+    x = "Year",
+    y = "Count",
+    color = "Competitiveness"
+  ) +
+  theme_minimal()
+
+# line_data <- countwaffles |>
+#   group_by(year, election_type) |>
+#   summarise(n = sum(n), .groups = "drop")
+# 
+# ggplot(line_data, aes(x = year, y = n, color = election_type)) +
+#   geom_line(linewidth = 1) +
+#   geom_point() +
+#   labs(
+#     x = "Year",
+#     y = "Count",
+#     color = "Election Type"
+#   ) +
+#   theme_minimal()
+
+# above is just a chart that counts all types of competitive no separatation for election.
+```
+
+## Spending by district?
+
+a bar chart, spending by year,competitiveness by color
+
+will have to resummarize, intital waffle stuff, and redo the counting stuff
+
+```{r}
+bar_chart <- thewholewaffle |> pivot_longer(
+    cols = c(DPrim, DRun, RPrim, RRun, General),
+    names_to = "election_type",
+    values_to = "competitiveness"
+  ) |> group_by(district, year) |>
+  filter(competitiveness %in% c("5C", "10C", "NC")) |>
+  count(year, election_type, competitiveness, total_spending) |>
+  arrange(year) |>
+  select(!c(n)) |>
+ mutate(
+    election_cycle = as.Date(paste0(year, "-01-01"))) #again, my stuff's not reading as a date, luckily i remembered how I fixed this earlier.
+
+bar_chart
+```
+
+```{r}
+bar_chart |> ggplot(aes(x = election_cycle, y = total_spending, fill = competitiveness)) +
+  geom_col() + scale_y_continuous(
+    labels = label_dollar(scale_cut = cut_long_scale())) + labs(
+      title = "Spending per year by competitiviness of races",
+      x = "Year", 
+      y = "Spending", 
+      caption = "Made by the Media Innovation Group", 
+      subtitle = str_wrap("Total Spending per year, separated by the amount of races determined to be competitive. Source is the Texas Ethics Commission and the Secretary of State.")
+    )
+```
+

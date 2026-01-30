@@ -26,11 +26,15 @@ library(janitor)
 Take out filtering function, replace with variable for specific district before charts go in
 
 ```{r}
-cover_house <- read_rds("data-processed/2-house-cover-2.rds") |> select(recordType, filerIdent, filer_name_clean, 
-                                      contains("reportType"), totalContribAmount, totalExpendAmount, periodStartDt, periodEndDt, political_party_cd, politicalPartyOtherDescr, seek_office_district, election_cycle, electionTypeCd)|>filter(reportTypeCd1 %in% 
-           c("EO8DAYBEF","E30DAYBEF","SEMIJAN","SEMIJUL","RUNOFF","DAILYCCOH","FINAL", "A15DAYAFT")) 
-
-#selected columns that i needed to make running a bit easier, filtered out the reports we dont need, mainly the ones for speaker, which i believe are filed in conjugation with the usual filings but could be wrong
+cover_house <- read_rds("data-processed/cover-combined.rds") |> 
+  select(filerIdent, 
+         filer_name_full, 
+         c(contains("reportType"), 
+         totalContribAmount, 
+         totalExpendAmount, 
+         political_party_cd, 
+         seek_office_district, 
+         election_cycle))
 cover_house
 
 ```
