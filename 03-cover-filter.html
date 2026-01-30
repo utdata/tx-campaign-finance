@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.8.27">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -68,14 +68,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-5b4ad623e5705c0698d39aec6f10cf02.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -241,20 +242,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="import-libraries" class="level2">
 <h2 class="anchored" data-anchor-id="import-libraries">Import libraries</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="import-data" class="level2">
 <h2 class="anchored" data-anchor-id="import-data">Import data</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-processed/cover.rds"</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ballot_house_election_cycle_distinct <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-processed/ballot-data-house-election-cycle-distinct.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-processed/cover.rds"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ballot_house_election_cycle_distinct <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-processed/ballot-data-house-election-cycle-distinct.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Let’s inspect the tables.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Rows: 378,100
+<pre><code>Rows: 377,490
 Columns: 128
 $ recordType                 &lt;chr&gt; "CVR1", "CVR1", "CVR1", "CVR1", "CVR1", "CV…
 $ formTypeCd                 &lt;chr&gt; "COH", "COHUC", "COH", "MPAC", "MPAC", "MPA…
@@ -388,7 +389,7 @@ $ chairPrimaryPhoneExt       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
 </div>
 <p>Now <code>ballot_house_election_cycle_distinct</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ballot_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ballot_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,918
 Columns: 5
@@ -405,19 +406,19 @@ $ political_party_cd   &lt;chr&gt; "DEM", "REP", "DEM", "DEM", "REP", "REP", "DE
 <p>From our in-person meeting with the Texas Ethics Commission on 2025-10-31, we were told that <code>NA</code> values for the <code>cover_raw</code> columns associated with monetary amounts could be replaced with <code>0</code>.</p>
 <p>Let’s do this so that we don’t work with <code>NA</code> values and our analysis will include every row in <code>cover_raw</code> that’s associated with a particular candidate.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="ot">&lt;-</span> cover_raw <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="ot">&lt;-</span> cover_raw <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">across</span>(<span class="fu">ends_with</span>(<span class="st">"Amount"</span>), <span class="sc">~</span> <span class="fu">replace_na</span>(.x, <span class="dv">0</span>))</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Let’s ensure this worked.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">ends_with</span>(<span class="st">"Amount"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["unitemizedContribAmount"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["totalContribAmount"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["unitemizedExpendAmount"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["totalExpendAmount"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["loanBalanceAmount"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["contribsMaintainedAmount"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["unitemizedPledgeAmount"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["unitemizedLoanAmount"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["totalInterestEarnedAmount"],"name":[9],"type":["dbl"],"align":["right"]}],"data":[{"1":"25.0","2":"25.00","3":"0","4":"0.00","5":"0","6":"7440.47","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"0.0","2":"285.75","3":"0","4":"0.00","5":"0","6":"5316.24","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"91.5","2":"1056.65","3":"0","4":"0.00","5":"0","6":"24182.13","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0","4":"0.00","5":"0","6":"6039.30","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0","4":"96.95","5":"0","6":"556.87","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["unitemizedContribAmount"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["totalContribAmount"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["unitemizedExpendAmount"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["totalExpendAmount"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["loanBalanceAmount"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["contribsMaintainedAmount"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["unitemizedPledgeAmount"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["unitemizedLoanAmount"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["totalInterestEarnedAmount"],"name":[9],"type":["dbl"],"align":["right"]}],"data":[{"1":"0.00","2":"1328512.93","3":"0","4":"137752.41","5":"0","6":"2399195.84","7":"0","8":"0","9":"0"},{"1":"0.00","2":"5412.44","3":"0","4":"2620.69","5":"0","6":"35491.98","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"0","4":"6000.00","5":"0","6":"108051.32","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"0","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"0.00","2":"26826.52","3":"0","4":"5079.30","5":"0","6":"17964.38","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"0","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"15078.62","2":"25156.62","3":"0","4":"30291.81","5":"0","6":"2477.88","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"0","4":"0.00","5":"0","6":"8140.04","7":"0","8":"0","9":"0"},{"1":"0.00","2":"2800.00","3":"0","4":"3645.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"200.00","2":"0.00","3":"0","4":"0.00","5":"0","6":"200.00","7":"0","8":"0","9":"0"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
@@ -427,9 +428,9 @@ $ political_party_cd   &lt;chr&gt; "DEM", "REP", "DEM", "DEM", "REP", "REP", "DE
 <h2 class="anchored" data-anchor-id="mutating-cover-to-add-election-cycle">Mutating cover to add election cycle</h2>
 <p>To help in ensuring we are getting candidates only for when they run for House between the periods 2016-2024, let’s import a Google Sheets document that has the dates we are currently using to group the election cycles.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>election_cycles <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&amp;single=true&amp;output=csv"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>election_cycles <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&amp;single=true&amp;output=csv"</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>election_cycles <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>election_cycles <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 6
 Columns: 3
@@ -443,7 +444,7 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 <p>Rows whose values fall out of these election cycle ranges will have <code>NA</code>s for the three joined columns.</p>
 <p>Let’s first see how well <code>cover_raw</code> joins with <code>election_cycles</code>, as the join criteria relies on <code>cover_raw</code>’s <code>periodStartDt</code> and <code>periodEndDt</code> columns to fall within our targeted election cycles.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">row_id =</span> <span class="fu">row_number</span>()) <span class="sc">|&gt;</span></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    election_cycles,</span>
@@ -453,7 +454,7 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 <span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(row_id) <span class="sc">|&gt;</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n<span class="sc">&gt;</span><span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n<span class="sc">&gt;</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -464,7 +465,7 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 </div>
 <p>Let’s inspect these specific row indices with <code>slice()</code></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">163981</span>, <span class="dv">226016</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>cover_raw <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">163981</span>, <span class="dv">226016</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -475,7 +476,7 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 </div>
 <p>These rows should be fixed since their <code>periodStartDt</code> values fall within the election cycle ranges.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>cover <span class="ot">&lt;-</span> cover_raw <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>cover <span class="ot">&lt;-</span> cover_raw <span class="sc">|&gt;</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">periodStartDt =</span> <span class="fu">case_when</span>(</span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>      receivedDt <span class="sc">==</span> <span class="fu">ymd</span>(<span class="st">"2001-11-28"</span>) <span class="sc">&amp;</span> filerIdent <span class="sc">==</span> <span class="st">"00051157"</span> <span class="sc">&amp;</span> periodStartDt <span class="sc">==</span> <span class="fu">ymd</span>(<span class="st">"2031-01-01"</span>) <span class="sc">~</span> <span class="fu">ymd</span>(<span class="st">"2001-01-01"</span>),</span>
@@ -484,7 +485,7 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  ) </span>
 <span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>cover <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">163981</span>, <span class="dv">226016</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>cover <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">163981</span>, <span class="dv">226016</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -495,7 +496,7 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 </div>
 <p>Now let’s see if our test returns any rows that challenge the join criteria.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cover <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cover <span class="sc">|&gt;</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">row_id =</span> <span class="fu">row_number</span>()) <span class="sc">|&gt;</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    election_cycles,</span>
@@ -505,7 +506,7 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 <span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(row_id) <span class="sc">|&gt;</span></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n<span class="sc">&gt;</span><span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n<span class="sc">&gt;</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -516,7 +517,7 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 </div>
 <p>With that fixed, let’s join <code>cover</code> with <code>election_cycles</code>, see if they have the same number of rows before and after joining, and filter for rows that have a matched election cycle, meaning it is greater than or equal to 2016.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>cover_w_election_cycles <span class="ot">&lt;-</span> cover <span class="sc">|&gt;</span> <span class="fu">left_join</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>cover_w_election_cycles <span class="ot">&lt;-</span> cover <span class="sc">|&gt;</span> <span class="fu">left_join</span>(</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  election_cycles,</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">join_by</span>(</span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    periodStartDt <span class="sc">&gt;=</span> cycle_start,</span>
@@ -524,21 +525,21 @@ $ cycle_end      &lt;date&gt; 2017-01-17, 2019-01-15, 2021-01-15, 2023-01-17, 20
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  ) </span>
 <span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>) </span>
 <span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>cover <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>cover <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 378100</code></pre>
+<pre><code>[1] 377490</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>cover_w_election_cycles <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>cover_w_election_cycles <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 378100</code></pre>
+<pre><code>[1] 377490</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>cover_post2016 <span class="ot">&lt;-</span> cover_w_election_cycles <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>cover_post2016 <span class="ot">&lt;-</span> cover_w_election_cycles <span class="sc">|&gt;</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">"election_cycle"</span>, <span class="st">"cycle_start"</span>, <span class="st">"cycle_end"</span>)), <span class="at">.after =</span> periodEndDt) <span class="sc">|&gt;</span></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(election_cycle) <span class="sc">==</span> F)</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>cover_post2016 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>cover_post2016 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Rows: 124,478
+<pre><code>Rows: 123,875
 Columns: 131
 $ recordType                 &lt;chr&gt; "CVR1", "CVR1", "CVR1", "CVR1", "CVR1", "CV…
 $ formTypeCd                 &lt;chr&gt; "MPAC", "MPAC", "MPAC", "MPAC", "MPAC", "MP…
@@ -676,7 +677,7 @@ $ chairPrimaryPhoneExt       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
 <p>This means that 123,875 rows of the cover data consist of data for 2016 and after. That is 32.82% of the cover data.</p>
 <p>With the <code>election_cycle</code> in <code>cover_post2016</code>, we can now filter for House candidates if both <code>filer_ident</code> and <code>election_year</code> in <code>ballot_house_election_cycle_distinct</code> match <code>filerIdent</code> and <code>election_cycle</code> in <code>cover_post2016</code> by inner joining on the condition.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>cover_house <span class="ot">&lt;-</span> cover_post2016 <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>cover_house <span class="ot">&lt;-</span> cover_post2016 <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  ballot_house_election_cycle_distinct,</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">join_by</span>(</span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    filerIdent <span class="sc">==</span> filer_ident,</span>
@@ -686,7 +687,7 @@ $ chairPrimaryPhoneExt       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
 <span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">'filer_name_full'</span>, <span class="st">'seek_office_district'</span>, <span class="st">'political_party_cd'</span>)), <span class="at">.after=</span>filerName) <span class="sc">|&gt;</span></span>
 <span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span> (<span class="sc">-</span><span class="fu">c</span>(politicalPartyCd, politicalPartyOtherDescr)) <span class="co"># get rid of existing cover party columns that are inconsistent. </span></span>
 <span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>cover_house <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>cover_house <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 9,615
 Columns: 132
@@ -826,10 +827,10 @@ $ chairPrimaryPhoneExt       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
 </div>
 <p>Let me see the number of <code>NA</code> values in each column of <code>cover_house</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>cover_house_na_counts <span class="ot">&lt;-</span> cover_house <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>cover_house_na_counts <span class="ot">&lt;-</span> cover_house <span class="sc">|&gt;</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span><span class="fu">sum</span>(<span class="fu">is.na</span>(.))))</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>cover_house_na_counts <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>cover_house_na_counts <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1
 Columns: 132
@@ -969,7 +970,7 @@ $ chairPrimaryPhoneExt       &lt;int&gt; 9615</code></pre>
 </div>
 <p>With <code>cover_house</code> now filtered for Texas House candidates who have run between 2016-2024, let’s export this version of <code>cover_house</code> into <code>data-processed</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>cover_house <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/house-cover.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>cover_house <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/house-cover.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="filtering-cover-for-spacs-related-to-texas-house-candidates" class="level2">
@@ -986,9 +987,9 @@ $ chairPrimaryPhoneExt       &lt;int&gt; 9615</code></pre>
 </ul>
 <p>Let’s first read the <code>spacs.csv</code> file, perform the filtering and select only the columns we want.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>spacs_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data-cfs/spacs.csv"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>spacs_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data-cfs/spacs.csv"</span>)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>spacs_raw <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>spacs_raw <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 503
 Columns: 36
@@ -1032,7 +1033,7 @@ $ candtreasEffStopDt             &lt;dbl&gt; NA, 20061103, NA, NA, NA, 20010702,
 </div>
 <p>Using <code>ballot_house_election_cycle_distinct</code>, let’s filter <code>spacs_raw</code> to get only SPACs that support or assist a candidate that appears in its distinct list of <code>filer_ident</code>s.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>house_ids <span class="ot">&lt;-</span> ballot_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">distinct</span>(filer_ident) <span class="sc">|&gt;</span> <span class="fu">pull</span>(filer_ident)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>house_ids <span class="ot">&lt;-</span> ballot_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">distinct</span>(filer_ident) <span class="sc">|&gt;</span> <span class="fu">pull</span>(filer_ident)</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>spacs <span class="ot">&lt;-</span> spacs_raw <span class="sc">|&gt;</span></span>
 <span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
@@ -1044,7 +1045,7 @@ $ candtreasEffStopDt             &lt;dbl&gt; NA, 20061103, NA, NA, NA, 20010702,
 <span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>        spacFilerIdent, spacFilerTypeCd, spacFilerName, spacCommitteeStatusCd, spacPositionCd, candidateFilerIdent</span>
 <span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>spacs <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>spacs <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 53
 Columns: 6
@@ -1058,7 +1059,7 @@ $ candidateFilerIdent   &lt;chr&gt; "00015447", "00019498", "00021186", "0002118
 </div>
 <p>Let’s see whether a candidate has only one SPAC listed.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>spacs <span class="sc">|&gt;</span> <span class="fu">count</span>(candidateFilerIdent, <span class="at">sort=</span>T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>spacs <span class="sc">|&gt;</span> <span class="fu">count</span>(candidateFilerIdent, <span class="at">sort=</span>T)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -1068,7 +1069,7 @@ $ candidateFilerIdent   &lt;chr&gt; "00015447", "00019498", "00021186", "0002118
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>spacs <span class="sc">|&gt;</span> <span class="fu">filter</span>(candidateFilerIdent <span class="sc">==</span> <span class="st">'00082292'</span> <span class="sc">|</span> candidateFilerIdent <span class="sc">==</span> <span class="st">'00021186'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>spacs <span class="sc">|&gt;</span> <span class="fu">filter</span>(candidateFilerIdent <span class="sc">==</span> <span class="st">'00082292'</span> <span class="sc">|</span> candidateFilerIdent <span class="sc">==</span> <span class="st">'00021186'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -1080,12 +1081,12 @@ $ candidateFilerIdent   &lt;chr&gt; "00015447", "00019498", "00021186", "0002118
 <p>These rows can remain unchanged, as we will want to total the sums of all SPACs that belong to a candidate, so it’s OK for one of these candidates’ SPACs to not have spent any money while their other one did.</p>
 <p>Let’s now join <code>ballot_house_election_cycle_distinct</code> with <code>spacs</code> to get the names of the candidates and the years they ran associated with each PAC for Texas House.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>spacs_for_house <span class="ot">&lt;-</span> ballot_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>spacs_for_house <span class="ot">&lt;-</span> ballot_house_election_cycle_distinct <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  spacs,</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">join_by</span>(filer_ident <span class="sc">==</span> candidateFilerIdent)</span>
 <span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> </span>
 <span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(spacFilerTypeCd, spacPositionCd)) <span class="sc">|&gt;</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">candidateFilerIdent =</span> filer_ident)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">candidateFilerIdent =</span> filer_ident)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning in inner_join(ballot_house_election_cycle_distinct, spacs, join_by(filer_ident == : Detected an unexpected many-to-many relationship between `x` and `y`.
 ℹ Row 187 of `x` matches multiple rows in `y`.
@@ -1093,7 +1094,7 @@ $ candidateFilerIdent   &lt;chr&gt; "00015447", "00019498", "00021186", "0002118
 ℹ If a many-to-many relationship is expected, set `relationship =
   "many-to-many"` to silence this warning.</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>spacs_for_house <span class="sc">|&gt;</span> <span class="fu">glimpse</span>() </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>spacs_for_house <span class="sc">|&gt;</span> <span class="fu">glimpse</span>() </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 112
 Columns: 8
@@ -1109,7 +1110,7 @@ $ spacCommitteeStatusCd &lt;chr&gt; "TERMINATED", "ACTIVE", "TERMINATED", "TERMI
 </div>
 <p>With <code>spacs_for_house</code>, we can filter <code>cover_post2016</code> to include SPACs related to Texas House candidates only for the election cycles they ran for Texas House.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>cover_spacs <span class="ot">&lt;-</span> cover_post2016 <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>cover_spacs <span class="ot">&lt;-</span> cover_post2016 <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  spacs_for_house,</span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">join_by</span>(</span>
 <span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    filerIdent <span class="sc">==</span> spacFilerIdent,</span>
@@ -1117,7 +1118,7 @@ $ spacCommitteeStatusCd &lt;chr&gt; "TERMINATED", "ACTIVE", "TERMINATED", "TERMI
 <span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> <span class="fu">relocate</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">'spacFilerIdent'</span>, <span class="st">'spacFilerName'</span>, <span class="st">'spacCommitteeStatusCd'</span>, <span class="st">'candidateFilerIdent'</span>, <span class="st">'filer_name_full'</span>, <span class="st">'seek_office_district'</span>, <span class="st">'political_party_cd'</span>)), <span class="at">.after=</span>filerName)</span>
 <span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>cover_spacs <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>cover_spacs <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 372
 Columns: 137
@@ -1262,7 +1263,7 @@ $ chairPrimaryPhoneExt       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
 </div>
 <p>Let’s write this as an rds file to be used for analysis as well.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>cover_spacs <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">'data-processed/house-spacs-cover.rds'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>cover_spacs <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">'data-processed/house-spacs-cover.rds'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="combining-cover_house-and-cover_spacs" class="level2">
@@ -1270,14 +1271,14 @@ $ chairPrimaryPhoneExt       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
 <p>Finally, let’s create a table that has the relevant columns from <code>cover_house</code> and <code>cover_spacs</code> that will allow us to find totals from candidates and their respective SPAC(s).</p>
 <p>Let’s first select the columns we want from both tables.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>cover_house_selected <span class="ot">&lt;-</span> cover_house <span class="sc">|&gt;</span> <span class="fu">select</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>cover_house_selected <span class="ot">&lt;-</span> cover_house <span class="sc">|&gt;</span> <span class="fu">select</span>(</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  formTypeCd<span class="sc">:</span>reportTypeCd10,</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  dueDt<span class="sc">:</span>electionTypeDescr,</span>
 <span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  timelyCorrectionFlag,</span>
 <span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  filerPersentTypeCd,</span>
 <span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>) </span>
 <span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>cover_house_selected <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>cover_house_selected <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 9,615
 Columns: 41
@@ -1323,14 +1324,14 @@ $ electionTypeDescr         &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, 
 $ timelyCorrectionFlag      &lt;chr&gt; NA, "N", "N", "N", "N", "N", "N", "N", "N", …
 $ filerPersentTypeCd        &lt;chr&gt; "INDIVIDUAL", "INDIVIDUAL", "INDIVIDUAL", "I…</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>cover_spacs_selected <span class="ot">&lt;-</span> cover_spacs <span class="sc">|&gt;</span> <span class="fu">select</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>cover_spacs_selected <span class="ot">&lt;-</span> cover_spacs <span class="sc">|&gt;</span> <span class="fu">select</span>(</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  formTypeCd<span class="sc">:</span>reportTypeCd10,</span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  dueDt<span class="sc">:</span> electionTypeDescr,</span>
 <span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  timelyCorrectionFlag,</span>
 <span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  filerPersentTypeCd<span class="sc">:</span>filerNameOrganization</span>
 <span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>cover_spacs_selected <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>cover_spacs_selected <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 372
 Columns: 45
@@ -1383,10 +1384,10 @@ $ filerNameOrganization     &lt;chr&gt; "Friends of Kevin Roberts", "Friends of 
 </div>
 <p>Let’s confirm which columns are different between <code>cover_house_selected</code> and <code>cover_spacs_selected</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setdiff</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setdiff</span>(</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">names</span>(cover_spacs_selected)),</span>
 <span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">names</span>(cover_house_selected))</span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "spacFilerName"         "spacCommitteeStatusCd" "candidateFilerIdent"  
 [4] "filerNameOrganization"</code></pre>
@@ -1394,12 +1395,12 @@ $ filerNameOrganization     &lt;chr&gt; "Friends of Kevin Roberts", "Friends of 
 </div>
 <p>Now let’s combine these two tables that have been selected.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>cover_combined <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(cover_house_selected, cover_spacs_selected) <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>cover_combined <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(cover_house_selected, cover_spacs_selected) <span class="sc">|&gt;</span> </span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">"filerPersentTypeCd"</span>,<span class="st">"filer_name_full"</span>,<span class="st">"candidateFilerIdent"</span>, <span class="st">"spacFilerName"</span>, <span class="st">"spacCommitteeStatusCd"</span>, <span class="st">"filerNameOrganization"</span>)), <span class="at">.after =</span> filerTypeCd</span>
 <span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>cover_combined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>cover_combined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 9,987
 Columns: 45
@@ -1455,7 +1456,7 @@ $ timelyCorrectionFlag      &lt;chr&gt; NA, "N", "N", "N", "N", "N", "N", "N", "
 <h2 class="anchored" data-anchor-id="looking-at-report-codes-and-filtering-for-ones-we-want">Looking at report codes and filtering for ones we want</h2>
 <p>Let’s look at the report codes used in the <code>reportTypeCd#</code> columns.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>cover_combined <span class="sc">|&gt;</span> <span class="fu">count</span>(<span class="fu">pick</span>(<span class="fu">starts_with</span>(<span class="st">"reportTypeCd"</span>)), <span class="at">sort=</span>T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>cover_combined <span class="sc">|&gt;</span> <span class="fu">count</span>(<span class="fu">pick</span>(<span class="fu">starts_with</span>(<span class="st">"reportTypeCd"</span>)), <span class="at">sort=</span>T)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -1468,7 +1469,7 @@ $ timelyCorrectionFlag      &lt;chr&gt; NA, "N", "N", "N", "N", "N", "N", "N", "
 <p>For context, we received this list of report type codes from Jessie Haug from the Texas Ethics Commission on Jan.&nbsp;14, 2026, after we asked what codes we should use to get the best estimate of a House candidate’s expenditures. By filtering for these report codes, we could be potentially removing some reports by candidates, meaning the monetary sums we see in the analysis are estimates.</p>
 <p>Let’s also remove <code>reportTypeCd5</code> through <code>reportTypeCd10</code>, since those aren’t filled in with the current data.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>report_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">'SEMIJAN'</span>, <span class="st">'SEMIJUL'</span>, <span class="st">'E30DAYBEF'</span>, <span class="st">'E08DAYBEF'</span>, <span class="st">"RUNOFF"</span>, <span class="st">"A15DAYAFT"</span>, <span class="st">"500EXCEED"</span>, <span class="st">"FINAL"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>report_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">'SEMIJAN'</span>, <span class="st">'SEMIJUL'</span>, <span class="st">'E30DAYBEF'</span>, <span class="st">'E08DAYBEF'</span>, <span class="st">"RUNOFF"</span>, <span class="st">"A15DAYAFT"</span>, <span class="st">"500EXCEED"</span>, <span class="st">"FINAL"</span>)</span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>cover_combined_sel_report_codes <span class="ot">&lt;-</span> cover_combined <span class="sc">|&gt;</span></span>
 <span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
@@ -1478,7 +1479,7 @@ $ timelyCorrectionFlag      &lt;chr&gt; NA, "N", "N", "N", "N", "N", "N", "N", "
 <span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>    <span class="sc">-</span><span class="fu">c</span>(reportTypeCd5<span class="sc">:</span>reportTypeCd10)</span>
 <span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>cover_combined_sel_report_codes <span class="sc">|&gt;</span> <span class="fu">count</span>(<span class="fu">pick</span>(<span class="fu">starts_with</span>(<span class="st">"reportTypeCd"</span>)), <span class="at">sort=</span>T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>cover_combined_sel_report_codes <span class="sc">|&gt;</span> <span class="fu">count</span>(<span class="fu">pick</span>(<span class="fu">starts_with</span>(<span class="st">"reportTypeCd"</span>)), <span class="at">sort=</span>T)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -1493,7 +1494,7 @@ $ timelyCorrectionFlag      &lt;chr&gt; NA, "N", "N", "N", "N", "N", "N", "N", "
 <p>Finally, we should also copy some details from the <code>COH</code> rows to the <code>SPAC</code> rows so that we can analyze their expenditures together for our different questions.</p>
 <p>I am primarily concerned with copying over the information from the following columns: <code>political_party_cd</code>, <code>seek_office_district</code></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>cands <span class="ot">&lt;-</span> cover_combined_sel_report_codes <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>cands <span class="ot">&lt;-</span> cover_combined_sel_report_codes <span class="sc">|&gt;</span> </span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(filerTypeCd<span class="sc">!=</span><span class="st">"SPAC"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(</span>
 <span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">filer_ident_cand =</span> filerIdent,</span>
@@ -1503,7 +1504,7 @@ $ timelyCorrectionFlag      &lt;chr&gt; NA, "N", "N", "N", "N", "N", "N", "N", "
 <span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(filer_ident_cand, election_cycle_cand, political_party_cd_cand, seek_office_district_cand) <span class="sc">|&gt;</span> <span class="fu">distinct</span>()</span>
 <span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>cands <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>cands <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,909
 Columns: 4
@@ -1512,7 +1513,7 @@ $ election_cycle_cand       &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016
 $ political_party_cd_cand   &lt;chr&gt; "DEM", "REP", "REP", "REP", "REP", "DEM", "R…
 $ seek_office_district_cand &lt;dbl&gt; 124, 55, 126, 13, 44, 13, 87, 134, 135, 17, …</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>spacs <span class="ot">&lt;-</span> cover_combined_sel_report_codes <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>spacs <span class="ot">&lt;-</span> cover_combined_sel_report_codes <span class="sc">|&gt;</span> </span>
 <span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(filerTypeCd<span class="sc">==</span><span class="st">"SPAC"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(</span>
 <span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">filer_ident_spac =</span> filerIdent,</span>
@@ -1520,7 +1521,7 @@ $ seek_office_district_cand &lt;dbl&gt; 124, 55, 126, 13, 44, 13, 87, 134, 135, 
 <span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
 <span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(filer_ident_spac, election_cycle_spac, candidateFilerIdent) <span class="sc">|&gt;</span> <span class="fu">distinct</span>() </span>
 <span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>spacs <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>spacs <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 70
 Columns: 3
@@ -1531,7 +1532,7 @@ $ candidateFilerIdent &lt;chr&gt; "00080039", "00080010", "00066075", "00015447"
 </div>
 <p>Now let’s join SPAC rows with <code>cands</code> to copy over information from the candidate in a given election cycle and candidate-related rows with <code>spacs</code> to get the id of the SPAC a candidate is associated with for a given election cycle.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>cover_combined_spac_filled <span class="ot">&lt;-</span> cover_combined_sel_report_codes <span class="sc">|&gt;</span> <span class="fu">left_join</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>cover_combined_spac_filled <span class="ot">&lt;-</span> cover_combined_sel_report_codes <span class="sc">|&gt;</span> <span class="fu">left_join</span>(</span>
 <span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  cands,</span>
 <span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">join_by</span>(</span>
 <span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>    candidateFilerIdent <span class="sc">==</span> filer_ident_cand, <span class="co"># joining on spac's candidateFilerIdent</span></span>
@@ -1556,7 +1557,7 @@ $ candidateFilerIdent &lt;chr&gt; "00080039", "00080010", "00066075", "00015447"
 <span id="cb53-23"><a href="#cb53-23" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb53-24"><a href="#cb53-24" aria-hidden="true" tabindex="-1"></a>) </span>
 <span id="cb53-25"><a href="#cb53-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb53-26"><a href="#cb53-26" aria-hidden="true" tabindex="-1"></a>cover_combined_coh_filled <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb53-26"><a href="#cb53-26" aria-hidden="true" tabindex="-1"></a>cover_combined_coh_filled <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 9,822
 Columns: 40
@@ -1604,7 +1605,7 @@ $ filer_ident_spac          &lt;chr&gt; NA, NA, "00080041", NA, NA, NA, NA, NA, 
 </div>
 <p>Let’s create a <code>filer_ident_cand</code> column that allows us to target all the COH and SPAC related rows for a candidate.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>cover_combined_final <span class="ot">&lt;-</span> cover_combined_coh_filled <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>cover_combined_final <span class="ot">&lt;-</span> cover_combined_coh_filled <span class="sc">|&gt;</span> </span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">filer_ident_cand =</span> <span class="fu">case_when</span>(</span>
 <span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>      filerTypeCd <span class="sc">!=</span> <span class="st">"SPAC"</span> <span class="sc">&amp;</span> <span class="fu">is.na</span>(candidateFilerIdent) <span class="sc">~</span> filerIdent,</span>
@@ -1613,7 +1614,7 @@ $ filer_ident_spac          &lt;chr&gt; NA, NA, "00080041", NA, NA, NA, NA, NA, 
 <span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a>cover_combined_final <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a>cover_combined_final <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 9,822
 Columns: 41
@@ -1662,12 +1663,12 @@ $ filer_ident_cand          &lt;chr&gt; "00070762", "00026513", "00080039", "000
 </div>
 <p>Finally, let’s create a <code>filer_name_fix</code> column so that both COH and SPAC rows have their associated candidate’s name to allow for consistent grouping. I will also be making <code>seek_office_district</code> a character instead of a integer.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>cand_names <span class="ot">&lt;-</span> cover_combined_final <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>cand_names <span class="ot">&lt;-</span> cover_combined_final <span class="sc">|&gt;</span></span>
 <span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(filerTypeCd <span class="sc">!=</span> <span class="st">"SPAC"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(filerIdent, filer_name_full) <span class="sc">|&gt;</span></span>
 <span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">filer_name_fix =</span> filer_name_full)</span>
 <span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>cand_names</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>cand_names</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -1675,7 +1676,7 @@ $ filer_ident_cand          &lt;chr&gt; "00070762", "00026513", "00080039", "000
   </script>
 </div>
 </div>
-<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>cover_combined_final_2 <span class="ot">&lt;-</span> cover_combined_final <span class="sc">|&gt;</span> <span class="fu">left_join</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>cover_combined_final_2 <span class="ot">&lt;-</span> cover_combined_final <span class="sc">|&gt;</span> <span class="fu">left_join</span>(</span>
 <span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  cand_names,</span>
 <span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">join_by</span>(</span>
 <span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>    filer_ident_cand <span class="sc">==</span> filerIdent</span>
@@ -1685,7 +1686,7 @@ $ filer_ident_cand          &lt;chr&gt; "00070762", "00026513", "00080039", "000
 <span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">seek_office_district =</span> <span class="fu">as.character</span>(seek_office_district)</span>
 <span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>cover_combined_final_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>cover_combined_final_2 <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 9,822
 Columns: 42
@@ -1735,7 +1736,7 @@ $ filer_name_fix            &lt;chr&gt; "Ina M. Minjarez", "Hugh D. Shine", "Kev
 </div>
 <p>Now let’s write the final combined table to an RDS file to be analyzed.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>cover_combined_final_2 <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/cover-combined.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>cover_combined_final_2 <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/cover-combined.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 
@@ -1793,13 +1794,14 @@ $ filer_name_fix            &lt;chr&gt; "Ina M. Minjarez", "Hugh D. Shine", "Kev
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
