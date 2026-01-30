@@ -1,6 +1,8 @@
 ---
 title: "04-dp-house-overall"
 author: "Diego Torrealba"
+code-fold: true
+code-summary: "Expand this to see code"
 ---
 
 ## Load libraries and import data
@@ -782,6 +784,102 @@ ggplot(election_cycle_total_cands_median_cost,
   labs(
     title = "Median Cost Per Election With Total Count of Candidates",
     y = "Median Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+  scale_y_continuous(labels = scales::dollar) + 
+  theme_minimal()
+```
+
+### How does the total cost of an election compare to the number of candidates running in a single year?
+
+```{r}
+#| label: creating-data-for-total-cost-to-number-of-candidates-per-year
+#| include: FALSE
+
+election_cycle_total_expend <- house_cover |>
+  group_by(election_cycle) |>
+  summarize(total_expend = sum(totalExpendAmount), .groups = "drop") |>
+  arrange(election_cycle) 
+
+election_cycle_total_cands_total_expend <- election_cycle_total_expend |> left_join(cand_counts, by="election_cycle")
+
+election_cycle_total_cands_total_expend
+```
+
+```{r}
+#| label: creating-data-for-tottal-cost-to-number-of-candidates-per-year-without-dade-phelan
+#| include: FALSE
+
+house_cover_wo_phelan <- house_cover |> filter(filer_ident_cand != "00062288")
+
+election_cycle_total_expend_wo_phelan <- house_cover_wo_phelan |>
+  group_by(election_cycle) |>
+  summarize(total_expend = sum(totalExpendAmount), .groups="drop") |>
+  arrange(election_cycle)
+
+election_cycle_total_cands_total_expend_wo_phelan <- election_cycle_total_expend_wo_phelan |> left_join(cand_counts, by="election_cycle")
+
+election_cycle_total_cands_total_expend_wo_phelan
+```
+
+```{r}
+#| label: total-cost-to-number-of-candidates-graph
+
+ggplot(election_cycle_total_cands_total_expend, 
+       aes(
+         x = election_cycle,
+         y = total_expend
+       )) +
+  geom_line() +
+  geom_point(aes(size = total_cands, 
+                 fill = total_cands),
+             shape=21,
+             color = "black"
+             ) + 
+  scale_size_continuous(name = "Number of Candidates",
+                        breaks = seq(300, 420, 20),
+                        limits = c(300, 420),
+                        guide = "legend") +
+  scale_fill_viridis_c(direction = -1,
+                       name = "Number of Candidates",
+                       breaks = seq(300, 420, 20),
+                       limits = c(300, 420),
+                       guide = "legend") +
+  labs(
+    title = "Total Cost Per Election With Total Count of Candidates",
+    y = "Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+  scale_y_continuous(labels = scales::dollar) + 
+  theme_minimal()
+```
+
+```{r}
+#| label: total-cost-to-number-of-candidates-graph-wo-phelan
+
+ggplot(election_cycle_total_cands_total_expend_wo_phelan, 
+       aes(
+         x = election_cycle,
+         y = total_expend
+       )) +
+  geom_line() +
+  geom_point(aes(size = total_cands, 
+                 fill = total_cands),
+             shape=21,
+             color = "black"
+             ) + 
+  scale_size_continuous(name = "Number of Candidates",
+                        breaks = seq(300, 420, 20),
+                        limits = c(300, 420),
+                        guide = "legend") +
+  scale_fill_viridis_c(direction = -1,
+                       name = "Number of Candidates",
+                       breaks = seq(300, 420, 20),
+                       limits = c(300, 420),
+                       guide = "legend") +
+  labs(
+    title = str_wrap("Total Cost Per Election With Total Count of Candidates (without Dade Phelan)"),
+    y = "Total Expenditures (in dollars)",
     x = "Election Cycle"
   ) + 
   scale_y_continuous(labels = scales::dollar) + 
