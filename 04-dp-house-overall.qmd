@@ -871,6 +871,10 @@ election_cycle_total_cands_total_expend_wo_phelan <- election_cycle_total_expend
 election_cycle_total_cands_total_expend_wo_phelan
 ```
 
+::: {.panel-tabset}
+
+#### Total Cost of an Election to Number of Candidates
+
 ```{r}
 #| label: total-cost-to-number-of-candidates-graph
 
@@ -903,6 +907,8 @@ ggplot(election_cycle_total_cands_total_expend,
   theme_minimal()
 ```
 
+#### Total Cost of an Election to Number of Candidates without Dade Phelan
+
 ```{r}
 #| label: total-cost-to-number-of-candidates-graph-wo-phelan
 
@@ -934,6 +940,7 @@ ggplot(election_cycle_total_cands_total_expend_wo_phelan,
   scale_y_continuous(labels = scales::dollar) + 
   theme_minimal()
 ```
+:::
 
 ### Number of candidates in each type of race
 
@@ -944,19 +951,168 @@ ggplot(election_cycle_total_cands_total_expend_wo_phelan,
 election_type_yr_counts <- ballot |> 
   group_by(election_year, election_type_cd) |> 
   summarize(cand_count = n_distinct(filer_ident)) |> 
-  arrange(election_year, election_type_cd, cand_count)
+  arrange(election_year, election_type_cd, cand_count) |>
+  mutate(election_year = as.character(election_year))
 
 election_type_yr_counts
 
 election_type_yr_counts_w_policd <- ballot |>
   group_by(election_year, election_type_cd, political_party_cd) |>
   summarize(cand_count = n_distinct(filer_ident)) |> 
-  arrange(election_year, election_type_cd, political_party_cd)
+  arrange(election_year, election_type_cd, political_party_cd) |> 
+  mutate(election_year = as.character(election_year))
 
 election_type_yr_counts_w_policd
 ```
 
 NOTE: Plot number of candidates in each type of race in each election cycle
+
+```{r}
+#| label: number-of-cands-in-election-type-graph
+
+ggplot(election_type_yr_counts, aes(fill = election_type_cd, x = election_year, y = cand_count)) + 
+  geom_bar(position="stack", stat="identity") + 
+  geom_text(aes(label = cand_count),
+            position = position_stack(vjust = 0.8)) + 
+  labs(
+    title = "Number of candidates in each election type since 2016",
+    x = "Election year",
+    y = "Number of candidates",
+    fill = "Election type"
+  ) + 
+  theme_minimal()
+```
+
+### Number of candidates in each election type, separated by political party 
+
+::: {.panel-tabset}
+
+#### Republicans
+
+```{r}
+#| label: filtering-for-republicans-in-election_type_yr_counts_w_policd
+#| include: false
+
+republicans_election_type_yr_counts  <- election_type_yr_counts_w_policd |> filter(political_party_cd == "REP")
+```
+
+```{r}
+#| label: republicans-election-type-yr-counts-graph
+
+ggplot(republicans_election_type_yr_counts, aes(fill = election_type_cd, x = election_year, y = cand_count)) + 
+  geom_bar(position="stack", stat="identity") + 
+  geom_text(aes(label = cand_count),
+            position = position_stack(vjust = 0.8)) + 
+  labs(
+    title = "Number of Republican candidates in each election type since 2016",
+    x = "Election year",
+    y = "Number of candidates",
+    fill = "Election type"
+  ) + 
+  theme_minimal()
+```
+
+#### Democrats
+
+```{r}
+#| label: filtering-for-democrats-in-election_type_yr_counts_w_poliCd
+#| include: false
+
+democrats_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "DEM")
+```
+
+```{r}
+#| label: democrats-election-type-yr-counts-graph
+
+ggplot(democrats_election_type_yr_counts, aes(fill = election_type_cd, x = election_year, y = cand_count)) + 
+  geom_bar(position="stack", stat="identity") + 
+  geom_text(aes(label = cand_count),
+            position = position_stack(vjust = 0.8)) + 
+  labs(
+    title = "Number of Democratic candidates in each election type since 2016",
+    x = "Election year",
+    y = "Number of candidates",
+    fill = "Election type"
+  ) + 
+  theme_minimal()
+```
+
+#### Independents
+
+```{r}
+#| label: filtering-for-independents-in-election_type_yr_counts_w_poliCd
+#| include: false
+
+independents_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "IND")
+```
+
+```{r}
+#| label: independents-election-type-yr-counts-graph
+
+ggplot(independents_election_type_yr_counts, aes(fill = election_type_cd, x = election_year, y = cand_count)) + 
+  geom_bar(position="stack", stat="identity") + 
+  geom_text(aes(label = cand_count),
+            position = position_stack(vjust = 0.8)) + 
+  labs(
+    title = "Number of Independent candidates in each election type since 2016",
+    x = "Election year",
+    y = "Number of candidates",
+    fill = "Election type"
+  ) + 
+  theme_minimal()
+```
+
+#### Green
+
+```{r}
+#| label: filtering-for-green-in-election_type_yr_counts_w_poliCd
+#| include: false
+
+green_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "GRN")
+```
+
+```{r}
+#| label: green-election-type-yr-counts-graph
+
+ggplot(green_election_type_yr_counts, aes(fill = election_type_cd, x = election_year, y = cand_count)) + 
+  geom_bar(position="stack", stat="identity") + 
+  geom_text(aes(label = cand_count),
+            position = position_stack(vjust = 0.8)) + 
+  labs(
+    title = "Number of Green Party candidates in each election type since 2016",
+    x = "Election year",
+    y = "Number of candidates",
+    fill = "Election type"
+  ) + 
+  theme_minimal()
+```
+
+#### Write-in 
+
+```{r}
+#| label: filtering-for-writein-in-election_type_yr_counts_w_poliCd
+#| include: false
+
+wi_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "W-I" )
+```
+
+```{r}
+#| label: writein-election-type-yr-counts-graph
+
+ggplot(wi_election_type_yr_counts, aes(fill = election_type_cd, x = election_year, y = cand_count)) + 
+  geom_bar(position="stack", stat="identity") + 
+  geom_text(aes(label = cand_count),
+            position = position_stack(vjust = 0.8)) + 
+  labs(
+    title = "Number of Write-In candidates in each election type since 2016",
+    x = "Election year",
+    y = "Number of candidates",
+    fill = "Election type"
+  ) + 
+  theme_minimal()
+```
+
+:::
 
 ### Choropleth Maps
 
@@ -1010,8 +1166,8 @@ spending_districts_overall_wo_phelan_w_shape |> glimpse()
 
 spending_districts_overall_w_shape_sf <- spending_districts_overall_w_shape |> st_as_sf()
 
-palette <- colorNumeric("Greens", domain=spending_districts_overall_w_shape_sf$total_spending)
-popup_text <- paste0("District: ", as.character(spending_districts_overall_w_shape_sf$seek_office_district), "\nTotal Spending: ", as.character(spending_districts_overall_w_shape_sf$total_spending))
+palette <- colorNumeric("Blues", domain=spending_districts_overall_w_shape_sf$total_spending)
+popup_text <- paste0("<b>District</b>: ", as.character(spending_districts_overall_w_shape_sf$seek_office_district), "<br><b>Total Spending</b>: ", as.character(spending_districts_overall_w_shape_sf$total_spending))
 
 leaflet() |>
   addProviderTiles("CartoDB.Positron") |>
@@ -1022,7 +1178,7 @@ leaflet() |>
     fillOpacity = .9,
     weight = 0.2,
     smoothFactor = 0.2,
-    popup = ~popup_text 
+    popup = ~popup_text,
   ) |> 
   addLegend(pal = palette,
             values = spending_districts_overall_w_shape$total_spending,
@@ -1037,8 +1193,8 @@ leaflet() |>
 
 spending_districts_overall_wo_phelan_sf <- spending_districts_overall_wo_phelan_w_shape |> st_as_sf()
 
-palette <- colorNumeric("Greens", domain=spending_districts_overall_wo_phelan_sf$total_spending)
-popup_text <- paste0("District: ", as.character(spending_districts_overall_wo_phelan_sf$seek_office_district), "<br>Total Spending: $", as.character(spending_districts_overall_wo_phelan_sf$total_spending))
+palette <- colorNumeric("Blues", domain=spending_districts_overall_wo_phelan_sf$total_spending)
+popup_text <- paste0("<b>District</b>: ", as.character(spending_districts_overall_wo_phelan_sf$seek_office_district), "<br><b>Total Spending</b>: $", as.character(spending_districts_overall_wo_phelan_sf$total_spending))
 
 leaflet() |>
   addProviderTiles("CartoDB.Positron") |>
@@ -1057,3 +1213,5 @@ leaflet() |>
             title = "Overall Texas State House Spending by District")
 ```
 :::
+
+#### 
