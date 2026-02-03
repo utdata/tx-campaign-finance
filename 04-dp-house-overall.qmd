@@ -1397,7 +1397,7 @@ spending_districts_graph_list$`2024`
 ```
 
 
-#### 2016-2024 Animation
+##### 2016-2024 Animation
 
 ![Texas House spending from 2016 to 2024 time-series GIF](visualization-spending-ts-gifs/ts-tx-house-spending.gif) 
 
@@ -1499,7 +1499,7 @@ spending_districts_graph_list_wo_phelan$`2022`
 spending_districts_graph_list_wo_phelan$`2024`
 ```
 
-##### 2016-2024 animaiton
+##### 2016-2024 animation
 
 ![Texas House spending from 2016 to 2024 time-series (without Dade Phelan) GIF](visualization-spending-ts-gifs/ts-tx-house-spending-wo-phelan.gif)
 
