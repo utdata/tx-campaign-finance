@@ -3,6 +3,8 @@ title: "04-dp-house-overall"
 author: "Diego Torrealba"
 code-fold: true
 code-summary: "Expand this to see code"
+editor_options: 
+  chunk_output_type: inline
 ---
 
 ## Load libraries and import data
@@ -24,6 +26,9 @@ Let's import `data-processed/cover_combined.rds`, `data-processed/ballot-data-ho
 
 ```{r}
 #| label: import-data
+#| message: false
+#| warning: false
+#| output: false
 
 house_cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
@@ -447,6 +452,10 @@ top_district_pages[["Election2024"]]
 
 ### Which party is spending more per candidate during each election cycle?
 
+::: {.panel-tabset}
+
+#### With Dade Phelan (total dataset)
+
 ```{r}
 #| label: getting-median-and-avg-spending-for-candidates-for-each-election-cycle
 #| include: false
@@ -479,7 +488,8 @@ ggplot(party_cycle_avgmed_spending, aes(x = election_cycle, y=med_spending_per_c
   labs(
     title = "Political Party House Median Spending Per Election Cycle",
     x = 'Election Cycle',
-    y = 'Median Spending'
+    y = 'Median Spending',
+    color = "Political Party"
   ) + 
   scale_y_continuous(labels = scales::dollar) + # Format y-axis as dollar
   scale_x_continuous(breaks = c(2016, 2020, 2024)) + # x-axis labels
@@ -498,7 +508,8 @@ ggplot(party_cycle_avgmed_spending, aes(x = election_cycle, y=avg_spending_per_c
   labs(
     title = "Political Party House Average Spending Per Election Cycle",
     x = 'Election Cycle',
-    y = 'Median Spending'
+    y = 'Median Spending',
+    color = "Political Party"
   ) + 
   scale_y_continuous(labels = scales::dollar) + # Format y-axis as dollar
   scale_x_continuous(breaks = c(2016, 2020, 2024)) + # x-axis labels
@@ -507,6 +518,74 @@ ggplot(party_cycle_avgmed_spending, aes(x = election_cycle, y=avg_spending_per_c
   theme(axis.text.x = element_text(angle = 45, hjust =1), # Rotate x-axis labels
         legend.position = "right")
 ```
+
+#### Without Dade Phelan
+
+```{r}
+#| label: getting-median-and-avg-spending-for-candidates-for-each-election-cycle-wo-phelan
+#| include: false
+
+party_cycle_avgmed_spending_wo_phelan <- house_cover |>
+  filter(filer_ident_cand != "00062288") |>  # filter out Phelan
+  group_by(election_cycle, political_party_cd, filer_ident_cand) |> 
+  summarize(
+    cand_total_spending = sum(totalExpendAmount) # sum of a candidate for a party in a specific election cycle
+    ,.groups = "drop"
+  ) |>
+  group_by(election_cycle, political_party_cd) |> # group sums by election cycle per political party
+  summarize(
+    avg_spending_per_cand = mean(cand_total_spending), # average of those sums
+    med_spending_per_cand = median(cand_total_spending), # median of those sums
+  ) |>
+  arrange(
+    election_cycle, 
+    desc(med_spending_per_cand)
+  )
+
+party_cycle_avgmed_spending_wo_phelan
+```
+
+```{r}
+#| label: median-spending-chart-wo-phelan
+
+ggplot(party_cycle_avgmed_spending_wo_phelan, aes(x = election_cycle, y=med_spending_per_cand, group=political_party_cd, color = political_party_cd )) + 
+  geom_line(size=1) +
+  geom_point(size=2) + 
+  labs(
+    title = str_wrap("Political Party House Median Spending Per Election Cycle (without Dade Phelan)"),
+    x = 'Election Cycle',
+    y = 'Median Spending',
+    color = "Political Party"
+  ) + 
+  scale_y_continuous(labels = scales::dollar) + # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + # x-axis labels
+  scale_color_manual(values = party_colors) + # Customize party colors
+  theme_minimal()+
+  theme(axis.text.x = element_text(angle = 45, hjust =1), # Rotate x-axis labels
+        legend.position = "right")
+```
+
+```{r}
+#| label: average-spending-party-chart-wo-phelan
+
+ggplot(party_cycle_avgmed_spending_wo_phelan, aes(x = election_cycle, y=avg_spending_per_cand, group=political_party_cd, color = political_party_cd )) + 
+  geom_line(size=1) +
+  geom_point(size=2) + 
+  labs(
+    title = "Political Party House Average Spending Per Election Cycle (without Dade Phelan)",
+    x = 'Election Cycle',
+    y = 'Median Spending',
+    color = "Political Party"
+  ) + 
+  scale_y_continuous(labels = scales::dollar) + # Format y-axis as dollar
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + # x-axis labels
+  scale_color_manual(values = party_colors) + # Customize party colors
+  theme_minimal()+
+  theme(axis.text.x = element_text(angle = 45, hjust =1), # Rotate x-axis labels
+        legend.position = "right")
+```
+
+:::
 
 ### Top spenders across all years
 
@@ -646,6 +725,7 @@ create_top_candidate_chart <- function(year_data, year_label) {
     type = "bar",
     orientation = "h",
     text = ~paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0)),
+    textfont = list(color = "black"),
     hovertemplate = ~paste(
       "District: ", seek_office_district,
       "<br>Total Spending: $", total_expend,
@@ -680,7 +760,6 @@ for (yr in election_years) {
   election_plots[[paste0("Election ", yr)]] <- create_top_candidate_chart(year_data, yr)
 }
 ```
-
 
 ::: {.panel-tabset}
 
@@ -1127,6 +1206,13 @@ tx_districts_sf <- tx_districts_sf |> select("seek_office_district", "geometry")
 tx_districts_sf |> glimpse()
 ```
 
+
+#### Total Spending
+
+::: {.panel-tabset}
+
+##### Total spending choropleth
+
 ```{r}
 #| label: creating-spending-districts-overall
 #| include: false
@@ -1141,25 +1227,6 @@ spending_districts_overall_w_shape <- spending_districts_overall |> inner_join(t
 
 spending_districts_overall_w_shape |> glimpse()
 ```
-
-```{r}
-#| label: spnding-districts-overall-wo-phelan
-#| include: false
-
-spending_districts_overall_wo_phelan <- house_cover_wo_phelan |>
-  group_by(seek_office_district) |>
-  summarize(total_spending = sum(totalExpendAmount)) |> 
-  mutate(seek_office_district = as.integer(seek_office_district)) |>
-  arrange(seek_office_district)
-
-spending_districts_overall_wo_phelan_w_shape <- spending_districts_overall_wo_phelan |> inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district))
-
-spending_districts_overall_wo_phelan_w_shape |> glimpse()
-```
-
-::: {.panel-tabset}
-
-#### Total Spending Choropleth
 
 ```{r}
 #| label: leaflet-total-spending-choropleth-map
@@ -1186,7 +1253,22 @@ leaflet() |>
             title = "Overall Texas State House Spending by District")
 ```
 
-#### Total spending choropleth without Dade Phelan
+##### Total spending choropleth without Dade Phelan
+
+```{r}
+#| label: spnding-districts-overall-wo-phelan
+#| include: false
+
+spending_districts_overall_wo_phelan <- house_cover_wo_phelan |>
+  group_by(seek_office_district) |>
+  summarize(total_spending = sum(totalExpendAmount)) |> 
+  mutate(seek_office_district = as.integer(seek_office_district)) |>
+  arrange(seek_office_district)
+
+spending_districts_overall_wo_phelan_w_shape <- spending_districts_overall_wo_phelan |> inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district))
+
+spending_districts_overall_wo_phelan_w_shape |> glimpse()
+```
 
 ```{r}
 #| label: leaflet-total-spending-choropleth-map-wo-phelan
@@ -1214,4 +1296,211 @@ leaflet() |>
 ```
 :::
 
-#### 
+#### Spending over time
+
+```{r}
+#| label: getting-spending-over-time-for-total-spending-choropleth
+#| include: false
+#| warning: false
+
+spending_districts_over_time <- house_cover |> 
+  group_by(election_cycle, seek_office_district) |> 
+  summarize(total_spending = sum(totalExpendAmount)) |>
+  mutate(seek_office_district = as.integer(seek_office_district)) |> 
+  arrange(election_cycle, seek_office_district)
+
+spending_districts_over_time_w_shape <- spending_districts_over_time |> inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district))
+
+spending_districts_over_time_w_shape <- spending_districts_over_time_w_shape |> st_as_sf()
+
+election_cycles <- spending_districts_over_time_w_shape |> distinct(election_cycle) |> pull(election_cycle)
+
+spending_districts_list <- list()
+
+spending_districts_graph_list <- list()
+
+for (yr in election_cycles) {
+  spending_districts_list[[as.character(yr)]] <- spending_districts_over_time_w_shape |> filter(election_cycle == yr)
+}
+
+for (yr in election_cycles) {
+  df <- spending_districts_list[[as.character(yr)]]
+  
+  palette <- colorNumeric("Blues", domain=df$total_spending)
+  popup_text <- paste0("<b>District</b>: ", as.character(df$seek_office_district), "<br><b>Election cycle</b>: ", as.character(yr), "<br><b>Total spending</b>: ", as.character(df$total_spending))
+  
+  spending_districts_graph_list[[as.character(yr)]] <- leaflet() |>
+    addProviderTiles("CartoDB.Positron") |>
+    setView(-99.9018, 31.9686, zoom=6) |> 
+    addPolygons(
+      data = df,
+      fillColor = ~palette(df$total_spending),
+      fillOpacity = 0.9,
+      weight = 0.2,
+      smoothFactor = 0.2,
+      popup = ~popup_text
+    ) |>
+    addLegend(
+      pal = palette,
+      values = df$total_spending,
+      position = "bottomright",
+      title = paste0("Overall Texas State House Spending by District in ", as.character(yr))
+    )
+}
+
+```
+
+
+::: {.panel-tabset}
+
+##### 2016
+
+```{r}
+#| label: tx-house-district-spending-in-2016
+
+spending_districts_graph_list$`2016`
+```
+
+##### 2018
+
+```{r}
+#| label: tx-house-district-spending-2018
+
+spending_districts_graph_list$`2018`
+```
+
+
+##### 2020
+
+```{r}
+#| label: tx-house-district-spending-2020
+
+spending_districts_graph_list$`2020`
+```
+
+
+##### 2022
+
+```{r}
+#| label: tx-house-district-spending-2022
+
+spending_districts_graph_list$`2022`
+```
+
+
+##### 2024
+
+```{r}
+#| label: tx-house-district-spending-2022
+
+spending_districts_graph_list$`2024`
+```
+
+
+#### 2016-2024 Animation
+
+![Texas House spending from 2016 to 2024 time-series GIF](visualization-spending-ts-gifs/ts-tx-house-spending.gif) 
+
+:::
+
+#### Spending over time without Dade Phelan
+
+```{r}
+#| label: getting-spending-over-time-for-total-spending-choropleth-wo-phelan
+#| include: false
+#| warning: false
+
+spending_districts_over_time_wo_phelan <- house_cover_wo_phelan |> 
+  group_by(election_cycle, seek_office_district) |> 
+  summarize(total_spending = sum(totalExpendAmount)) |>
+  mutate(seek_office_district = as.integer(seek_office_district)) |> 
+  arrange(election_cycle, seek_office_district)
+
+spending_districts_over_time_w_shape_wo_phelan <- spending_districts_over_time_wo_phelan |> inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district))
+
+spending_districts_over_time_w_shape_wo_phelan <- spending_districts_over_time_w_shape_wo_phelan |> st_as_sf()
+
+election_cycles <- spending_districts_over_time_w_shape_wo_phelan |> distinct(election_cycle) |> pull(election_cycle)
+
+spending_districts_list_wo_phelan <- list()
+
+spending_districts_graph_list_wo_phelan <- list()
+
+for (yr in election_cycles) {
+  spending_districts_list_wo_phelan[[as.character(yr)]] <- spending_districts_over_time_w_shape_wo_phelan |> filter(election_cycle == yr)
+}
+
+for (yr in election_cycles) {
+  df <- spending_districts_list_wo_phelan[[as.character(yr)]]
+  
+  palette <- colorNumeric("Blues", domain=df$total_spending)
+  popup_text <- paste0("<b>District</b>: ", as.character(df$seek_office_district), "<br><b>Election cycle</b>: ", as.character(yr), "<br><b>Total spending</b>: ", as.character(df$total_spending))
+  
+  spending_districts_graph_list_wo_phelan[[as.character(yr)]] <- leaflet() |>
+    addProviderTiles("CartoDB.Positron") |>
+    setView(-99.9018, 31.9686, zoom=6) |> 
+    addPolygons(
+      data = df,
+      fillColor = ~palette(df$total_spending),
+      fillOpacity = 0.9,
+      weight = 0.2,
+      smoothFactor = 0.2,
+      popup = ~popup_text
+    ) |>
+    addLegend(
+      pal = palette,
+      values = df$total_spending,
+      position = "bottomright",
+      title = paste0("Overall Texas State House Spending by District in ", as.character(yr), "<br>without Dade Phelan")
+    )
+}
+
+```
+
+::: {.panel-tabset}
+
+##### 2016
+
+```{r}
+#| label: tx-house-district-spending-2016-wo-phelan
+
+spending_districts_graph_list_wo_phelan$`2016`
+```
+
+##### 2018
+
+```{r}
+#| label: tx-house-districting-spending-2018-wo-phelan
+
+spending_districts_graph_list_wo_phelan$`2018`
+```
+
+##### 2020
+
+```{r}
+#| label: tx-house-districting-spending-2020-wo-phelan
+
+spending_districts_graph_list_wo_phelan$`2020`
+```
+
+##### 2022
+
+```{r}
+#| label: tx-house-districting-spending-2022-wo-phelan
+
+spending_districts_graph_list_wo_phelan$`2022`
+```
+
+##### 2024
+
+```{r}
+#| label: tx-house-districting-spending-2024-wo-phelan
+
+spending_districts_graph_list_wo_phelan$`2024`
+```
+
+##### 2016-2024 animaiton
+
+![Texas House spending from 2016 to 2024 time-series (without Dade Phelan) GIF](visualization-spending-ts-gifs/ts-tx-house-spending-wo-phelan.gif)
+
+:::
