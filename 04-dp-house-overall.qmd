@@ -1391,7 +1391,7 @@ spending_districts_graph_list$`2022`
 ##### 2024
 
 ```{r}
-#| label: tx-house-district-spending-2022
+#| label: tx-house-district-spending-2024
 
 spending_districts_graph_list$`2024`
 ```
