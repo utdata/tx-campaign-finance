@@ -134,7 +134,7 @@ While `lower_bound` wouldn't be helpful in our case, we can use `upper_bound` to
 
 cover_w_tukeys <- cover |> 
   mutate(
-    tukeysOutlierFlag = if_else(totalExpendAmount > upper_bound, 1, 0)
+    tukeysOutlierFlag = if_else(totalExpendAmount > upper_bound, "y", "n")
   )
 
 cover_w_tukeys
@@ -145,7 +145,7 @@ We can quickly see how the summary of the data changes once we filter out these 
 ```{r}
 #| label: summary-stats-of-tukeys-filtered-data
 
-cover_w_tukeys |> filter(tukeysOutlierFlag == 0) |> select(totalExpendAmount) |> summary()
+cover_w_tukeys |> filter(tukeysOutlierFlag == "n") |> select(totalExpendAmount) |> summary()
 ```
 
 We can see how this distribution has shifted to the left in most of its summary statistics. 
@@ -156,7 +156,7 @@ Let's see how the box plot and distribution has changed with visualizations.
 #| label: box-plot-wo-tukeys-outliers
 
 plot_ly(
-  data = cover_w_tukeys |> filter(tukeysOutlierFlag == 0),
+  data = cover_w_tukeys |> filter(tukeysOutlierFlag == "n"),
   y = ~totalExpendAmount, 
   type = "box"
 ) |> 
@@ -167,7 +167,7 @@ plot_ly(
 #| label: histogram-wo-tukeys-outliers
 
 plot_ly(
-  data = cover_w_tukeys |> filter(tukeysOutlierFlag == 0),
+  data = cover_w_tukeys |> filter(tukeysOutlierFlag == 'n'),
   x = ~totalExpendAmount,
   type = "histogram"
 ) |> 

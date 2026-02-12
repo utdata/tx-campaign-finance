@@ -311,3 +311,25 @@ Finally, let's also export this simplified Texas House ballot data into an `.rds
 ballot_data_house_election_cycle_distinct |> write_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 ```
 
+## Continuing on `ballot_data_house_simplified_fixed_poliCd`
+
+```{r}
+cand_challenger_info <- ballot_data_house_simplified_fixed_poliCd |> 
+  mutate(
+    challenger = ifelse(unopposed_flag == "N", TRUE, FALSE) 
+  ) |>
+  group_by(filer_ident, filer_name_full, election_year) |>
+  summarize(
+    primary_challenger = any(challenger[election_type_cd == 'PRIMARY']),
+    general_challenger = any(challenger[election_type_cd == "GENERAL"])
+  ) |> 
+  mutate(
+    primary_challenger = ifelse(primary_challenger, "y", "n"),
+    general_challenger = ifelse(general_challenger, "y", "n")
+  ) |> 
+  arrange(election_year, filer_name_full, primary_challenger, general_challenger)
+
+cand_challenger_info
+```
+
+
