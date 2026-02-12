@@ -1,0 +1,176 @@
+---
+title: "x-04-cover-stats"
+author: "Diego Torrealba"
+---
+
+## Goals:
+
+-   Examine the mean and standard deviation of our sample of Texas State House expenditures from 2015-now.
+-   Examine the distribution of spending and describe its shape.
+-   Use statistical tests to determine outliers in the cover data filtered for Texas State House Representatives.
+-   Filter imported cover data to exclude outliers determined by above statistical methods.
+-   Understand results to use in visualizations.
+
+## Setup
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(ggplot2)
+library(plotly)
+```
+
+I'm also going to import the cover data from `data-processed/cover-combined.rds`.
+
+```{r}
+#| label: loading-data 
+
+cover <- read_rds("data-processed/cover-combined.rds")
+```
+
+```{r}
+#| label: glimpse-cover
+#| include: false
+cover |> glimpse()
+```
+
+## Examine important statistics of our sample of Texas State House expenditures from 2016-now
+
+Let's just first calculate a `summary()` of the `cover$totalExpendAmount` column.
+
+```{r}
+cover |> 
+  select(totalExpendAmount) |>
+  summary()
+```
+
+This same information is displayed in a boxplot.
+
+```{r}
+#| label: totalExpendAmount-unaggregated-boxplot
+
+plot_ly(
+  data = cover,
+  y = ~totalExpendAmount,
+  type = "box"
+) |>
+  layout(title = "Box plot of Unaggregated Texas State House Total Expenditures since 2016")
+```
+
+```{r}
+#| label: totalExpendAmount-unaggregated-histogram 
+
+plot_ly(
+  data = cover,
+  x = ~totalExpendAmount,
+  type = "histogram"
+) |> 
+  layout(title = "Histogram of Unaggregated Texas State House Total Expenditures since 2016")
+```
+
+Interpretation: 
+
+- The minimum `totalExpendAmount` reported was \$0.00, and the maximum (outlier) was \$3,867,417.90. 
+
+- Twenty-five percent (25%; $Q1$) of reported expenditure totals lie below the value of \$974.50, and 75% ($Q3$) of them lie below \$45,286.20. 
+
+- Because of the outliers, the mean/average of \$44,483.50 is closer to $Q3$, while the median's resistance to outliers makes it significantly lower at \$12,684.60, which shows where most of the data is clustered. 
+
+Let's also calculate the standard deviation ($\sigma$) of `totalExpendAmount`. We can also calculate the interquartile range (IQR; $Q3 - Q1$) to see the range of where half of the data in the distribution fall under.  
+
+```{r}
+#| label: calculating-totalExpendAmount-unaggregated-sigma
+
+cover_stats <- cover |> 
+  select(totalExpendAmount) |>
+  summarize(
+    min = min(totalExpendAmount),
+    q1 = quantile(totalExpendAmount, .25),
+            mean = mean(totalExpendAmount), 
+    median = median(totalExpendAmount),
+    q3 = quantile(totalExpendAmount, .75),
+    max = max(totalExpendAmount),
+            sigma = sd(totalExpendAmount),
+            var = var(totalExpendAmount),
+            ) |> 
+  mutate(
+    iqr = q3-q1
+  )
+
+cover_stats |> glimpse()
+```
+
+Again, because of the extreme outliers and how spread out the data is, $\sigma$ and $\sigma^2$ (var) are extremely high. 
+
+As $\sigma$ is the typical value away from the mean, having a $\sigma$ equal to \$123,236.70 is almost three times $\mu$ itself, demonstrating the heavy skew and extreme outliers. 
+
+## Using statistical methods to classify outliers. 
+
+### Tukey's Fences 
+
+Because of the high skewness of the data, let's use the [Tukey's Fences](https://en.wikipedia.org/wiki/Outlier#Tukey's_fences) method for detecting outliers, which uses the following formula:
+
+$$
+[Q1 - 1.5*IQR, Q3 + 1.5*IQR]
+$$
+Once we calculate these lower and upper bounds, we can determine other values outside ranges to be outliers. 
+
+```{r}
+#| label: calculating-tukeys-fences
+
+lower_bound <- cover_stats$q1 - 1.5*cover_stats$iqr
+
+upper_bound <- cover_stats$q3 + 1.5*cover_stats$iqr
+
+paste0("Bounds: [", lower_bound, ", ", upper_bound, ']')
+```
+
+While `lower_bound` wouldn't be helpful in our case, we can use `upper_bound` to add a `tukeysOutlierFlag` column that flags the row for having an outlier expend amount. 
+
+```{r}
+#| label: adding-tukeysOutlierFlag-to-cover
+
+cover_w_tukeys <- cover |> 
+  mutate(
+    tukeysOutlierFlag = if_else(totalExpendAmount > upper_bound, 1, 0)
+  )
+
+cover_w_tukeys
+```
+
+We can quickly see how the summary of the data changes once we filter out these upper-bound outliers. 
+
+```{r}
+#| label: summary-stats-of-tukeys-filtered-data
+
+cover_w_tukeys |> filter(tukeysOutlierFlag == 0) |> select(totalExpendAmount) |> summary()
+```
+
+We can see how this distribution has shifted to the left in most of its summary statistics. 
+
+Let's see how the box plot and distribution has changed with visualizations. 
+
+```{r}
+#| label: box-plot-wo-tukeys-outliers
+
+plot_ly(
+  data = cover_w_tukeys |> filter(tukeysOutlierFlag == 0),
+  y = ~totalExpendAmount, 
+  type = "box"
+) |> 
+  layout(title = "Box plot of Unaggregated Texas State House<br>Total Expenditures since 2016 with outliers filtered (Tukey's fences)")
+```
+
+```{r}
+#| label: histogram-wo-tukeys-outliers
+
+plot_ly(
+  data = cover_w_tukeys |> filter(tukeysOutlierFlag == 0),
+  x = ~totalExpendAmount,
+  type = "histogram"
+) |> 
+  layout(title = "Box plot of Unaggregated Texas State House<br>Total Expenditures since 2016 with outliers filtered (Tukey's fences)") 
+```
+
