@@ -318,7 +318,7 @@ cand_challenger_info <- ballot_data_house_simplified_fixed_poliCd |>
   mutate(
     challenger = ifelse(unopposed_flag == "N", TRUE, FALSE) 
   ) |>
-  group_by(filer_ident, filer_name_full, election_year) |>
+  group_by(filer_ident, filer_name_full, seek_office_district,election_year) |>
   summarize(
     primary_challenger = any(challenger[election_type_cd == 'PRIMARY']),
     general_challenger = any(challenger[election_type_cd == "GENERAL"])
@@ -332,4 +332,58 @@ cand_challenger_info <- ballot_data_house_simplified_fixed_poliCd |>
 cand_challenger_info
 ```
 
+We can now make a flag saying whether a year for a candidate was competitive if they had any challenger. 
+
+```{r}
+#| label: adding-competitive-flag
+
+cand_challenger_with_comp_flag <- cand_challenger_info |> 
+  mutate(
+    competitive = if_else((primary_challenger == "y") | (general_challenger == "y"), "y", "n")
+  )
+
+cand_challenger_with_comp_flag
+```
+
+Let's export this version of the data to be added to the cover. 
+
+```{r}
+#| label: exporting-cand_challenger_with_comp_flag
+
+cand_challenger_with_comp_flag |> write_rds("data-processed/ballot_competitive_info.rds")
+```
+
+Now we can use `cand_challenger_with_comp_flag` to tell us which districts were competitive in each year. 
+
+```{r}
+#| label: getting-competitive-districts-by-year
+
+comp_districts_by_year <- cand_challenger_with_comp_flag |> 
+  group_by(seek_office_district, election_year) |>
+  summarize(competitive_yr = any(competitive == 'y'), .groups = "drop") |>
+  mutate(
+    competitive_yr = if_else(competitive_yr == TRUE, 'y', 'n')
+  )
+
+comp_districts_by_year 
+```
+
+Let's inspect the number of competitive years for each district.
+
+```{r}
+#| label: inspecting-number-of-competitive-races-for-each-district
+
+comp_districts_by_year |> 
+  filter(competitive_yr == "y") |>
+  count(seek_office_district, sort=T, name = "comp_yr_count") |>
+  arrange(desc(comp_yr_count), seek_office_district)
+```
+
+Now let's also export `comp_districts_by_year` for later use. 
+
+```{r}
+#| label: exporting-comp_districts_by_year
+
+comp_districts_by_year |> write_rds("data-processed/ballot-comp-districts-by-year.rds")
+```
 
