@@ -28,11 +28,13 @@ I'm also going to import the cover data from `data-processed/cover-combined.rds`
 #| label: loading-data 
 
 cover <- read_rds("data-processed/cover-combined.rds")
+cover2 <- read_rds("data-processed/cover-combined.rds")
 ```
 
 ```{r}
 #| label: glimpse-cover
 #| include: false
+
 cover |> glimpse()
 ```
 
@@ -41,6 +43,8 @@ cover |> glimpse()
 Let's just first calculate a `summary()` of the `cover$totalExpendAmount` column.
 
 ```{r}
+#| label: raw-summary-of-totalExpendAmount
+
 cover |> 
   select(totalExpendAmount) |>
   summary()
@@ -129,15 +133,107 @@ paste0("Bounds: [", lower_bound, ", ", upper_bound, ']')
 
 While `lower_bound` wouldn't be helpful in our case, we can use `upper_bound` to add a `tukeysOutlierFlag` column that flags the row for having an outlier expend amount. 
 
+However, instead of using `lower_bound`, we still need to pick a lower bound that will remove the candidates that don't spend any money while retaining the majority of the data. 
+
+Let's see how the summary statitics change when we filter `cover` to only have reports where `totalExpendAmount` spent is at least $100. 
+
 ```{r}
 #| label: adding-tukeysOutlierFlag-to-cover
 
 cover_w_tukeys <- cover |> 
   mutate(
-    tukeysOutlierFlag = if_else(totalExpendAmount > upper_bound, "y", "n")
+    tukeysOutlierFlag = case_when(
+      totalExpendAmount > upper_bound ~ T,
+      # totalExpendAmount < 100 ~ T,
+      .default = F
+      ),
+    tukeysOutlierFlag2 = case_when( # sweet spot
+      totalExpendAmount > upper_bound ~ T,
+      totalExpendAmount < 50 ~ T,
+      .default = F
+      ),
+    tukeysOutlierFlag3 = case_when(
+      totalExpendAmount > upper_bound ~ T,
+      totalExpendAmount < 100 ~ T,
+      .default = F
+      ),
+    tukeysOutlierFlag4 = case_when(
+      totalExpendAmount > upper_bound ~ T,
+      totalExpendAmount < 500 ~ T,
+      .default = F
+      ),
+    tukeysOutlierFlag5 = case_when(
+      totalExpendAmount > upper_bound ~ T,
+      totalExpendAmount < 1000 ~ T,
+      .default = F
+      ),
+    tukeysOutlierFlag6 = case_when(
+      totalExpendAmount > upper_bound ~ T,
+      totalExpendAmount == 0 ~ T,
+      .default = F
+    )
   )
 
-cover_w_tukeys
+paste0("Original # of rows: ",cover_w_tukeys |> nrow())
+paste0("Original # of rows with upper_bound: ", cover_w_tukeys |> filter(tukeysOutlierFlag == F) |> nrow())
+
+cover_w_tukeys |>
+  filter(tukeysOutlierFlag == F) |> 
+  select(totalExpendAmount) |> 
+  summary() |>
+  print()
+
+paste0('# of rows with lower_bound = 50: ',cover_w_tukeys |>
+  filter(tukeysOutlierFlag2 == F) |> 
+  nrow() )
+
+print(" ")
+
+cover_w_tukeys |>
+  filter(tukeysOutlierFlag2 == F) |>
+  select(totalExpendAmount) |>
+  summary() |>
+  print()
+
+paste0("# of rows with lower_bound = 100: ", cover_w_tukeys |>
+  filter(tukeysOutlierFlag3 == F) |> nrow())
+
+print(' ')
+
+cover_w_tukeys |>
+  filter(tukeysOutlierFlag3 == F) |>
+  select(totalExpendAmount) |>
+  summary() |>
+  print()
+
+paste0("# of rows with lower_bound = 500: ", cover_w_tukeys |> filter(tukeysOutlierFlag4 == F) |> nrow())
+
+print(' ')
+
+cover_w_tukeys |>
+  filter(tukeysOutlierFlag4 == F) |>
+  select(totalExpendAmount) |>
+  summary() |>
+  print()
+
+print(' ')
+
+paste0("# of rows with lower_bound = 1000: ", cover_w_tukeys |> filter(tukeysOutlierFlag5 == F) |> nrow())
+
+cover_w_tukeys |>
+  filter(tukeysOutlierFlag5 == F) |>
+  select(totalExpendAmount) |>
+  summary() |>
+  print()
+
+print(' ')
+paste0("# of rows with lower_bound is <= 0: ", cover_w_tukeys |> filter(tukeysOutlierFlag6 == F) |> nrow())
+
+cover_w_tukeys |>
+  filter(tukeysOutlierFlag6 == F) |>
+  select(totalExpendAmount) |>
+  summary() |>
+  print()
 ```
 
 We can quickly see how the summary of the data changes once we filter out these upper-bound outliers. 
@@ -145,7 +241,22 @@ We can quickly see how the summary of the data changes once we filter out these 
 ```{r}
 #| label: summary-stats-of-tukeys-filtered-data
 
-cover_w_tukeys |> filter(tukeysOutlierFlag == "n") |> select(totalExpendAmount) |> summary()
+cover_w_tukeys |>
+  filter(tukeysOutlierFlag == "n") |>
+  select(totalExpendAmount) |>
+  summarize(
+    min = min(totalExpendAmount),
+    q1 = quantile(totalExpendAmount, .25),
+            mean = mean(totalExpendAmount), 
+    median = median(totalExpendAmount),
+    q3 = quantile(totalExpendAmount, .75),
+    max = max(totalExpendAmount),
+            sigma = sd(totalExpendAmount),
+            var = var(totalExpendAmount),
+            ) |> 
+  mutate(
+    iqr = q3-q1
+  )
 ```
 
 We can see how this distribution has shifted to the left in most of its summary statistics. 
@@ -172,5 +283,204 @@ plot_ly(
   type = "histogram"
 ) |> 
   layout(title = "Box plot of Unaggregated Texas State House<br>Total Expenditures since 2016 with outliers filtered (Tukey's fences)") 
+```
+
+## Analyzing individual years
+
+Let's see how this changes when I analyze each year separately. 
+
+```{r}
+#| label: creating-separate-year-dfs
+
+cover_2016 <- cover2 |> filter(election_cycle == 2016)
+cover_2018 <- cover2 |> filter(election_cycle == 2018)
+cover_2020 <- cover2 |> filter(election_cycle == 2020)
+cover_2022 <- cover2 |> filter(election_cycle == 2022)
+cover_2024 <- cover2 |> filter(election_cycle == 2024)
+```
+
+### 2016
+
+```{r}
+#| label: 2016-summary-statistics
+
+cover_2016 |> select(totalExpendAmount) |> summary()
+```
+
+Let's visualize the distribution using a boxplot. 
+
+```{r}
+plot_ly(
+  data = cover_2016,
+  y = ~totalExpendAmount,
+  type = "box"
+) |>
+  layout(title = "Box plot of Unaggregated Texas State House Total Expenditures in 2016")
+```
+
+Let's also get a histogram
+
+```{r}
+plot_ly(
+  data = cover_2016,
+  x = ~totalExpendAmount,
+  type = "histogram"
+) |> 
+  layout(title = "Histogram of Unaggregated Texas State House Total Expenditures in 2016")
+```
+
+```{r}
+cover_2016_stats <- cover_2016 |> 
+  select(totalExpendAmount) |>
+  summarize(
+    min = min(totalExpendAmount),
+    q1 = quantile(totalExpendAmount, 0.25),
+    median = median(totalExpendAmount),
+    mean = mean(totalExpendAmount),
+    q3 = quantile(totalExpendAmount, 0.75),
+    max = max(totalExpendAmount)
+  ) |> 
+  mutate(
+    iqr = q3 - q1
+  )
+
+cover_2016_stats |> glimpse()
+
+lower_bound_2016 <- cover_2016_stats$q1 - 1.5*cover_2016_stats$iqr
+
+upper_bound_2016 <- cover_2016_stats$q3 + 1.5*cover_2016_stats$iqr
+
+paste0("Bounds: [", lower_bound_2016, ", ", upper_bound_2016, ']')
+```
+
+```{r}
+cover_2016_w_tukeys <- cover_2016 |> 
+  mutate(tukeys_flag = if_else(totalExpendAmount > upper_bound_2016, 'y', 'n'))
+
+cover_2016_w_tukeys |> 
+  filter(tukeys_flag == 'n') |>
+  select(totalExpendAmount) |>
+  summary()
+```
+```{r}
+plot_ly(
+  data = cover_2016_w_tukeys |> filter(tukeys_flag == 'n'),
+  y = ~totalExpendAmount,
+  type = "box"
+) |>
+  layout(title = str_wrap("Box plot of Unaggregated Texas State House Total Expenditures in 2016 (with outliers from Tukey's Fences removed"))
+```
+
+```{r}
+plot_ly(
+  data = cover_2016_w_tukeys |> filter(tukeys_flag == 'n'),
+  x = ~totalExpendAmount,
+  type = "histogram"
+) |> 
+  layout(title = "Histogram of Unaggregated Texas State House Total Expenditures in 2016")
+```
+
+
+### 2018
+
+Let's visualize the distribution using a boxplot. 
+
+```{r}
+plot_ly(
+  data = cover_2018,
+  y = ~totalExpendAmount,
+  type = "box"
+) |>
+  layout(title = "Box plot of Unaggregated Texas State House Total Expenditures in 2018")
+```
+
+Let's also get a histogram
+
+```{r}
+plot_ly(
+  data = cover_2018,
+  x = ~totalExpendAmount,
+  type = "histogram"
+) |> 
+  layout(title = "Histogram of Unaggregated Texas State House Total Expenditures in 2018")
+```
+
+### 2020
+
+Let's visualize the distribution using a boxplot. 
+
+```{r}
+plot_ly(
+  data = cover_2020,
+  y = ~totalExpendAmount,
+  type = "box"
+) |>
+  layout(title = "Box plot of Unaggregated Texas State House Total Expenditures in 2020")
+```
+
+Let's also get a histogram
+
+```{r}
+plot_ly(
+  data = cover_2020,
+  x = ~totalExpendAmount,
+  type = "histogram"
+) |> 
+  layout(title = "Histogram of Unaggregated Texas State House Total Expenditures in 2020")
+```
+
+### 2022
+
+Let's visualize the distribution using a boxplot. 
+
+```{r}
+plot_ly(
+  data = cover_2022,
+  y = ~totalExpendAmount,
+  type = "box"
+) |>
+  layout(title = "Box plot of Unaggregated Texas State House Total Expenditures in 2022")
+```
+
+Let's also get a histogram
+
+```{r}
+plot_ly(
+  data = cover_2022,
+  x = ~totalExpendAmount,
+  type = "histogram"
+) |> 
+  layout(title = "Histogram of Unaggregated Texas State House Total Expenditures in 2022")
+```
+
+### 2024
+
+Let's visualize the distribution using a boxplot. 
+
+```{r}
+plot_ly(
+  data = cover_2024,
+  y = ~totalExpendAmount,
+  type = "box"
+) |>
+  layout(title = "Box plot of Unaggregated Texas State House Total Expenditures in 2024")
+```
+
+Let's also get a histogram
+
+```{r}
+plot_ly(
+  data = cover_2024,
+  x = ~totalExpendAmount,
+  type = "histogram"
+) |> 
+  layout(title = "Histogram of Unaggregated Texas State House Total Expenditures in 2024")
+```
+
+
+```{r}
+out <- cover |> select(totalExpendAmount) |> boxplot(outline=F)
+
+out$out
 ```
 

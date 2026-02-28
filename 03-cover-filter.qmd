@@ -25,7 +25,7 @@ library(tidyverse)
 #| label: import-datasets
 
 cover_raw <- read_rds("data-processed/cover.rds")
-ballot_house_election_cycle_distinct <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
+ballot_house_election_cycle_distinct <- read_rds("data-processed/ballot-data-comp-info.rds")
 ```
 
 Let's inspect the tables.
@@ -82,7 +82,7 @@ election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRA
 election_cycles |> glimpse()
 ```
 
-Now let's left join `cover` with `election_cycles`, using the `periodStartDt` and `periodEndDt` columns of `cover` to ensure they fall between the `cycle_start` and `cycle_end` for a particular election cycle. 
+Now let's left join `cover_raw` with `election_cycles`, using the `periodStartDt` and `periodEndDt` columns of `cover` to ensure they fall between the `cycle_start` and `cycle_end` for a particular election cycle. 
 
 I will then use `relocate()` to move the newly joined columns to be after the last `*Dt` column in `cover`, which is `periodEndDt`. 
 
@@ -185,7 +185,7 @@ cover_house <- cover_post2016 |> inner_join(
     election_cycle == election_year
   )
 ) |> 
-  relocate(any_of(c('filer_name_full', 'seek_office_district', 'political_party_cd')), .after=filerName) |>
+  relocate(any_of(c('filer_name_full', 'seek_office_district', 'political_party_cd', 'pc', 'pr', 'gc', 'gr', 'sc', 'sr', 'contested')), .after=filerName) |>
   select (-c(politicalPartyCd, politicalPartyOtherDescr)) # get rid of existing cover party columns that are inconsistent. 
 
 cover_house |> glimpse()
@@ -299,7 +299,7 @@ cover_spacs <- cover_post2016 |> inner_join(
     filerIdent == spacFilerIdent,
     election_cycle == election_year
   )
-) |> relocate(any_of(c('spacFilerIdent', 'spacFilerName', 'spacCommitteeStatusCd', 'candidateFilerIdent', 'filer_name_full', 'seek_office_district', 'political_party_cd')), .after=filerName)
+) |> relocate(any_of(c('spacFilerIdent', 'spacFilerName', 'spacCommitteeStatusCd', 'candidateFilerIdent', 'filer_name_full', 'seek_office_district', 'political_party_cd', 'pc', 'pr', 'gc', 'gr', 'sc', 'sr', 'contested')), .after=filerName)
 
 cover_spacs |> glimpse()
 ```

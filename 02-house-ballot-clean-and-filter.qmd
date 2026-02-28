@@ -313,77 +313,101 @@ ballot_data_house_election_cycle_distinct |> write_rds("data-processed/ballot-da
 
 ## Continuing on `ballot_data_house_simplified_fixed_poliCd`
 
+Fixing two rows whose `election_name` column doesn't say whether it's a special , primary or general election when `election_type_cd == "RUNOFF"`. We know these were special elections because of [this article](https://www.texastribune.org/2016/01/26/run-today-house-district-118-special-election/) by Jamie Lovegrove of The Texas Tribune.
+
 ```{r}
-cand_challenger_info <- ballot_data_house_simplified_fixed_poliCd |> 
+#| label: fixing-incorrect-ballot-election-names
+
+ballot_data_house_simplified_fixed_poliCd <- ballot_data_house_simplified_fixed_poliCd |>
   mutate(
-    challenger = ifelse(unopposed_flag == "N", TRUE, FALSE) 
-  ) |>
-  group_by(filer_ident, filer_name_full, seek_office_district,election_year) |>
+    election_name = if_else((election_name == "House District 118") & (election_year == 2016), "Special Runoff Election House District 118", election_name)
+  ) 
+  
+ballot_data_house_simplified_fixed_poliCd |> filter(election_name == "Special Runoff Election House District 118")
+```
+
+Now let's create all the flags we want for each candidate in a given election cycle:
+
+- `pc`: Primary contested
+- `pr`: In a primary runoff
+- `gc`: General contested
+- `gr`: In a general runoff
+- `sc`: Special contested
+- `sr`: In a special runoff
+
+```{r}
+#| label: creating-flags-from-ballot
+
+cand_challenger_info <- ballot_data_house_simplified_fixed_poliCd |>
+  group_by(filer_ident, filer_name_full, seek_office_district, political_party_cd, election_year) |>
   summarize(
-    primary_challenger = any(challenger[election_type_cd == 'PRIMARY']),
-    general_challenger = any(challenger[election_type_cd == "GENERAL"])
-  ) |> 
-  mutate(
-    primary_challenger = ifelse(primary_challenger, "y", "n"),
-    general_challenger = ifelse(general_challenger, "y", "n")
-  ) |> 
-  arrange(election_year, filer_name_full, primary_challenger, general_challenger)
-
-cand_challenger_info
-```
-
-We can now make a flag saying whether a year for a candidate was competitive if they had any challenger. 
-
-```{r}
-#| label: adding-competitive-flag
-
-cand_challenger_with_comp_flag <- cand_challenger_info |> 
-  mutate(
-    competitive = if_else((primary_challenger == "y") | (general_challenger == "y"), "y", "n")
+    
+    # using any() to return true if any of the rows in the group for a candidate each year has the condition. 
+    
+    # primary contested
+    pc = case_when(
+      any((unopposed_flag == "N") & (election_type_cd == 'PRIMARY')) ~ T, # primary contested
+      any((unopposed_flag == "Y") & (election_type_cd == "PRIMARY")) ~ F, # primary uncontested
+      .default = NA # not in a primary for given election year
+    ), 
+    
+    # was in a primary runoff? 
+    pr = case_when(
+      any((election_type_cd == 'RUNOFF') & (str_detect(election_name, "Primary"))) ~ T,
+      .default = NA # not in a primary runoff
+    ),
+    
+    # general contested
+    gc = case_when(
+      any((election_type_cd == "GENERAL") & (unopposed_flag == "N")) ~ T, # general contested
+      any((election_type_cd == "GENERAL") & (unopposed_flag == "Y")) ~ F, # general was uncontested
+      .default = NA # not in a general for a given year
+    ),
+    
+    # general runoff 
+    gr = case_when(
+      any((election_type_cd == "RUNOFF") & (str_detect(election_name, "General"))) ~ T,
+      .default = NA # not in a general runoff
+    ),
+    
+    # special contested
+    sc = case_when(
+      any((str_detect(election_name, "Special")) & (unopposed_flag == "N")) ~ T, # special contested
+      any((str_detect(election_name, "Special")) & (unopposed_flag == "Y")) ~ F, # special uncontested
+      .default = NA # not in a special election
+    ),
+    
+    sr = case_when(
+      any((str_detect(election_name, "Special") & (election_type_cd == "RUNOFF"))) ~ T, # in a special runoff
+      .default = NA # not in a special runoff
+    ),
+    .groups = "drop"
   )
 
-cand_challenger_with_comp_flag
+
+cand_challenger_info |> glimpse()
 ```
 
-Let's export this version of the data to be added to the cover. 
+With these flags per race, we can add a `contested` flag that is `TRUE` when any of the contested flags are true and `FALSE` if none of the contested flags are TRUE or are NA. 
 
 ```{r}
-#| label: exporting-cand_challenger_with_comp_flag
+#| label: adding-contested-flag
 
-cand_challenger_with_comp_flag |> write_rds("data-processed/ballot_competitive_info.rds")
-```
-
-Now we can use `cand_challenger_with_comp_flag` to tell us which districts were competitive in each year. 
-
-```{r}
-#| label: getting-competitive-districts-by-year
-
-comp_districts_by_year <- cand_challenger_with_comp_flag |> 
-  group_by(seek_office_district, election_year) |>
-  summarize(competitive_yr = any(competitive == 'y'), .groups = "drop") |>
+cand_challenger_info <- cand_challenger_info |> 
   mutate(
-    competitive_yr = if_else(competitive_yr == TRUE, 'y', 'n')
+    contested = case_when(
+      ((pc == T) | (gc == T) | (sc == T)) ~ T,
+      .default = F
+    )
   )
 
-comp_districts_by_year 
+cand_challenger_info |> glimpse()
 ```
 
-Let's inspect the number of competitive years for each district.
+Now let's export this version to be used in the cover sheet. 
 
 ```{r}
-#| label: inspecting-number-of-competitive-races-for-each-district
+#| label: exporting-cand_challenger_info
 
-comp_districts_by_year |> 
-  filter(competitive_yr == "y") |>
-  count(seek_office_district, sort=T, name = "comp_yr_count") |>
-  arrange(desc(comp_yr_count), seek_office_district)
+cand_challenger_info |> write_rds("data-processed/ballot-data-comp-info.rds")
 ```
-
-Now let's also export `comp_districts_by_year` for later use. 
-
-```{r}
-#| label: exporting-comp_districts_by_year
-
-comp_districts_by_year |> write_rds("data-processed/ballot-comp-districts-by-year.rds")
-```
-
