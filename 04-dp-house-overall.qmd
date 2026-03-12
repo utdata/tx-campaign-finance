@@ -508,7 +508,7 @@ ggplot(party_cycle_avgmed_spending, aes(x = election_cycle, y=avg_spending_per_c
   labs(
     title = "Political Party House Average Spending Per Election Cycle",
     x = 'Election Cycle',
-    y = 'Median Spending',
+    y = 'Average Spending',
     color = "Political Party"
   ) + 
   scale_y_continuous(labels = scales::dollar) + # Format y-axis as dollar
