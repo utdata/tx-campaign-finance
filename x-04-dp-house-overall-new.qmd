@@ -13,9 +13,7 @@ author: "Diego Torrealba"
 library(tidyverse)
 library(plotly)
 library(scales)
-library(sf)
 library(stringr)
-library(leaflet)
 library(janitor)
 ```
 
@@ -30,7 +28,6 @@ Let's import:
 
 house_cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
-tx_districts_sf <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
 ```
 
 Let's now inspect the imported data.
@@ -45,15 +42,6 @@ house_cover |> glimpse()
 #| label: inspecting-ballot-data
 
 ballot |> glimpse()
-```
-
-```{r}
-#| label: inspecting-tx-house-distrits-shape-file
-
-# clean column names from capital letters
-tx_districts_sf <- tx_districts_sf |> clean_names() 
-
-tx_districts_sf |> glimpse()
 ```
 
 ## Looking at total spending for the House

@@ -1,0 +1,100 @@
+---
+title: "x-05-dp-house-overall-spatial"
+author: "Diego Torrealba"
+---
+
+# Load libraries and import data
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(sf)
+library(leaflet)
+library(scales)
+library(stringr)
+library(janitor)
+```
+
+Let's import the following data:
+
+- `data-processed/cover-combined.rds` - Texas House expenditure data based on cover sheet with SPACs if applicable. 
+- `data-processed/ballot-data-house-simplified.rds` - Texas House candidate ballot data
+- `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp` - Texas House Districts shape file
+
+```{r}
+#| label: import-data
+#| message: false
+#| warning: false
+#| output: false
+
+cover <- read_rds("data-processed/cover-combined.rds")
+ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
+tx_districts_sf <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
+```
+
+Let's inspect the imported tables. 
+
+```{r}
+#| label: glimpse-cover
+
+cover |> glimpse()
+```
+
+```{r}
+#| label: ballot-cover
+
+ballot |> glimpse()
+```
+
+```{r}
+#| label: tx_districts_sf-glimpse
+
+tx_districts_sf <- tx_districts_sf |> clean_names()
+
+tx_districts_sf |> glimpse()
+```
+
+## Adding shape file data
+
+Let's create a version of the cover data that has district spending per year with both outliers and nonoutliers that also have columns for the shape data. 
+
+
+WHAT I TRIED TO DO AT THE END OF 03, but i question how it might work when i filter out outliers because some districts won't appear. (left join on spatial data?)
+
+# ```{r}
+# #| label: cleaning-geodata-for-graphing
+# 
+# tx_districts_sf <- tx_districts_sf |>
+#   mutate(
+#     seek_office_district = as.integer(str_extract(NAMELSAD, "\\d+"))
+#   ) |>
+#   select("seek_office_district", "geometry") |>
+#   mutate(seek_office_district = as.character(seek_office_district))
+# 
+# tx_districts_sf |> glimpse()
+# ```
+# 
+# ```{r}
+# #| label: adding-geodata-to-house-cover
+# 
+# cand_expend_per_year_wo_outliers <- cand_expend_per_year_final |> filter(outlier == T)
+# 
+# # with outliers
+# 
+# district_expend_per_year_w_outliers <- cand_expend_per_year_final |> 
+#   group_by(seek_office_district, election_cycle) |>
+#   summarize(total_expend = sum(total_expend), .groups="drop") |>
+#   arrange(election_cycle, seek_office_district)
+# 
+# # without outliers
+# 
+# district_expend_per_year_wo_outliers <- cand_expend_per_year_final |> 
+#   filter(outlier == T) |>
+#   group_by(seek_office_district, election_cycle) |>
+#   summarize(total_expend = sum(total_expend), .groups="drop") |>
+#   arrange(election_cycle, seek_office_district)
+# 
+# district_expend_per_year_wo_outliers
+# 
+# ```

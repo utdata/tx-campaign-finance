@@ -22,6 +22,8 @@ author: "Diego Torrealba"
 #| warning: FALSE
 
 library(tidyverse)
+library(sf)
+library(stringr)
 ```
 
 ## Import data
@@ -36,6 +38,7 @@ cover_raw <- read_rds("data-processed/cover.rds")
 ballot_by_election_cycle <- read_rds("data-processed/ballot-data-comp-info.rds")
 spacs_raw <- read_csv("data-cfs/spacs.csv")
 election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&single=true&output=csv")
+tx_districts_sf <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
 ```
 
 Let's inspect all the imported data tables.
@@ -47,6 +50,7 @@ cover_raw |> glimpse()
 ballot_by_election_cycle |> glimpse()
 spacs_raw |> glimpse()
 election_cycles |> glimpse()
+tx_districts_sf |> glimpse()
 ```
 
 ## Filling `NA` monetary amounts
@@ -373,7 +377,24 @@ cand_expend_per_year <- cover_combined_uni_cand_col |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(total_expend = sum(totalExpendAmount), .groups="drop") 
 
-cand_expend_per_year |> glimpse()
+
+## Add candidates who do not appear in cover data but appear in ballot data
+
+ballot_sel <- ballot_by_election_cycle |> 
+  select(election_year, filer_ident) |> 
+  arrange(election_year) |>
+  rename(election_cycle = election_year,
+         candidate_filer_ident = filer_ident)
+
+cover_sel <- cand_expend_per_year |> select(-total_expend)
+
+rows_in_ballot_but_not_cover <- setdiff(ballot_sel, cover_sel)
+
+rows_in_ballot_but_not_cover <- rows_in_ballot_but_not_cover |> mutate(
+  total_expend = 0
+)
+
+cand_expend_per_year <- cand_expend_per_year |> rbind(rows_in_ballot_but_not_cover) |> arrange(election_cycle)
 ```
 
 In preparation for outlier identification, let's create separate tibbles for each election cylcle.
