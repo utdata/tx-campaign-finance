@@ -3,7 +3,7 @@ title: "x-05-dp-house-overall-spatial"
 author: "Diego Torrealba"
 ---
 
-# Load libraries and import data
+## Load libraries and import data
 
 ```{r}
 #| label: setup
@@ -55,46 +55,501 @@ tx_districts_sf <- tx_districts_sf |> clean_names()
 tx_districts_sf |> glimpse()
 ```
 
-## Adding shape file data
+## Cleaning shape file data
 
-Let's create a version of the cover data that has district spending per year with both outliers and nonoutliers that also have columns for the shape data. 
+All we need from the shape file to create the choropleth maps are the district number listed in `namelsad` and the geometry of the district in `geometry`. 
+
+```{r}
+#| label: clean-tx-districts-sf-and-prepare-data
+#| include: false
+
+cover <- cover |> mutate(seek_office_district = as.character(seek_office_district))
+
+tx_districts_sf <- tx_districts_sf |> mutate(
+  seek_office_district = as.character(str_extract(namelsad, "\\d+"))
+)
+
+tx_districts_sf <- tx_districts_sf |> 
+  select("seek_office_district", "geometry") 
+
+district_list <- unique(tx_districts_sf$seek_office_district)
+
+tx_districts_sf |> glimpse()
+```
+
+## Total Spending Choropleths 
+
+These will show total spending by districts since 2016, both including and excluding outliers, as explained in 04. 
+
+```{r}
+#| label: creating-spending-districts-overall
+#| include: false
+
+spending_districts_overall_w_outliers <- cover |>
+  group_by(seek_office_district) |>
+  summarize(total_expend = sum(total_expend)) |>
+  arrange(seek_office_district)
+
+spending_districts_overall_wo_outliers <- cover |>
+  filter(outlier == F) |>
+  group_by(seek_office_district) |>
+  summarize(total_expend = sum(total_expend)) |>
+  arrange(seek_office_district)
+
+spending_districts_overall_w_outliers_w_shape <- spending_districts_overall_w_outliers |>
+  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  st_as_sf()
+
+spending_districts_overall_wo_outliers_w_shape <- 
+  spending_districts_overall_wo_outliers |>
+  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  st_as_sf()
+```
+
+### Overall spending by districts
+
+:::{.panel-tabset}
+
+#### With outliers
+
+```{r}
+#| label: leaflet-total-spending-choropleth-map-w-outliers
+
+palette <- colorNumeric("Blues",
+                        domain = spending_districts_overall_w_outliers_w_shape$total_expend)
+
+popup_text <- paste0("<b>District</b>: ", as.character(spending_districts_overall_w_outliers_w_shape$seek_office_district), "<br><b>Total Spending</b>: $", as.character(spending_districts_overall_w_outliers_w_shape$total_expend))
+
+leaflet() |>
+  addProviderTiles("CartoDB.Positron") |>
+  setView(-99.9018, 31.9686, zoom=6) |>
+  addPolygons(
+    data = spending_districts_overall_w_outliers_w_shape,
+    fillColor = ~palette(spending_districts_overall_w_outliers_w_shape$total_expend),
+    fillOpacity = .9,
+    weight = 0.2,
+    smoothFactor = 0.2,
+    popup = ~popup_text
+  ) |> 
+  addLegend(
+    pal = palette,
+    values = spending_districts_overall_w_outliers_w_shape$total_expend,
+    position = "bottomright",
+    title = "Overall Texas State House Spending<br>by District since 2016, including Outliers"
+  )
+```
+
+#### Without outliers
+
+```{r}
+#| label: leaflet-total-spending-choropleth-map-wo-outliers
+
+palette <- colorNumeric("Blues",
+                        domain = spending_districts_overall_wo_outliers_w_shape$total_expend)
+
+popup_text <- paste0("<b>District</b>: ", as.character(spending_districts_overall_wo_outliers_w_shape$seek_office_district), "<br><b>Total Spending</b>: $", as.character(spending_districts_overall_wo_outliers_w_shape$total_expend))
+
+leaflet() |>
+  addProviderTiles("CartoDB.Positron") |>
+  setView(-99.9018, 31.9686, zoom=6) |>
+  addPolygons(
+    data = spending_districts_overall_wo_outliers_w_shape,
+    fillColor = ~palette(spending_districts_overall_wo_outliers_w_shape$total_expend),
+    fillOpacity = .9,
+    weight = 0.2,
+    smoothFactor = 0.2,
+    popup = ~popup_text
+  ) |> 
+  addLegend(
+    pal = palette,
+    values = spending_districts_overall_wo_outliers_w_shape$total_expend,
+    position = "bottomright",
+    title = "Overall Texas State House Spending<br>by District since 2016, excluding Outliers"
+  )
+```
+
+:::
+
+### Overall spending by district and political party
+
+```{r}
+#| label: spending-by-district-and-political-party-choropleth-prep
+#| include: false
+#| warning: false
+#| message: false
+
+cover_w_title <- cover |>
+  mutate(poli_title = case_when(
+    political_party_cd == "REP" ~ "Republican",
+    political_party_cd == "DEM" ~ "Democrat",
+    political_party_cd == "LIB" ~ "Libertarian",
+    political_party_cd == "W-I" ~ "Write-In",
+    political_party_cd == "IND" ~ "Independent",
+    political_party_cd == "GRN" ~ "Green Party"
+  ))
+
+spending_districts_policd_overall_w_outliers <- cover_w_title |>
+  group_by(seek_office_district, political_party_cd, poli_title) |>
+  summarize(total_expend = sum(total_expend), .groups = "drop") |>
+  arrange(seek_office_district, political_party_cd)
+
+spending_districts_policd_overall_w_outliers_w_shape <- spending_districts_policd_overall_w_outliers |> 
+  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |> 
+  st_as_sf()
+
+spending_districts_policd_overall_wo_outliers <- cover_w_title |>
+  filter(outlier == F) |>
+  group_by(seek_office_district, political_party_cd, poli_title) |>
+  summarize(total_expend = sum(total_expend), .groups = "drop") |>
+  arrange(seek_office_district, political_party_cd)
+
+spending_districts_policd_overall_wo_outliers_w_shape <- spending_districts_policd_overall_wo_outliers |>
+  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  st_as_sf()
+
+poli_titles <- spending_districts_policd_overall_wo_outliers |> 
+  distinct(poli_title) |> 
+  pull(poli_title)
+
+party_district_spending_w_outliers_graphs <- list()
+party_district_spending_wo_outliers_graphs <- list()
+
+for (curr_poliTitle in poli_titles) {
+  district_poliCd_spending_w_outliers <- spending_districts_policd_overall_w_outliers_w_shape |> filter(poli_title == curr_poliTitle)
+  district_poliCd_spending_wo_outliers <- spending_districts_policd_overall_wo_outliers_w_shape |> filter(poli_title == curr_poliTitle)
+
+  palette_w_outliers <- colorNumeric("Blues", domain=district_poliCd_spending_w_outliers$total_expend)
+  palette_wo_outliers <- colorNumeric("Blues", domain=district_poliCd_spending_wo_outliers$total_expend)
+
+  popup_text_w_outliers <- paste0("<b>District</b>: ", as.character(district_poliCd_spending_w_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(district_poliCd_spending_w_outliers$total_expend))
+
+  popup_text_wo_outliers <- paste0("<b>District</b>: ", as.character(district_poliCd_spending_wo_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(district_poliCd_spending_wo_outliers$total_expend))
+
+  party_district_spending_w_outliers_graphs[[curr_poliTitle]] <- leaflet() |>
+    addProviderTiles("CartoDB.Positron") |>
+    setView(-99.9018, 31.9686, zoom=6) |>
+    addPolygons(
+      data = district_poliCd_spending_w_outliers,
+      fillColor = ~palette_w_outliers(district_poliCd_spending_w_outliers$total_expend),
+      fillOpacity = 0.9,
+      weight = 0.2,
+      smoothFactor = 0.2,
+      popup = ~popup_text_w_outliers
+    ) |>
+    addLegend(
+      pal = palette_w_outliers,
+      values = district_poliCd_spending_w_outliers$total_expend,
+      position = "bottomright",
+      title = paste0(curr_poliTitle, " overall Texas State House Expenditures<br>by District since 2016 with outliers")
+    )
+
+  party_district_spending_wo_outliers_graphs[[curr_poliTitle]] <- leaflet() |>
+    addProviderTiles("CartoDB.Positron") |>
+    setView(-99.9018, 31.9686, zoom=6) |>
+    addPolygons(
+      data = district_poliCd_spending_wo_outliers,
+      fillColor = ~palette_wo_outliers(district_poliCd_spending_wo_outliers$total_expend),
+      fillOpacity = 0.9,
+      weight = 0.2,
+      smoothFactor = 0.2, 
+      popup = ~popup_text_wo_outliers
+    ) |>
+    addLegend(
+      pal = palette_wo_outliers,
+      values = district_poliCd_spending_wo_outliers$total_expend,
+      position = "bottomright",
+      title = paste0(curr_poliTitle, " overall Texas State House Expenditures<br>by District since 2016 without outliers")
+    )
+}
+
+```
+
+#### With outliers
+
+:::{.panel-tabset}
+
+##### Republicans
+
+```{r}
+#| label: republican-total-spending-w-outliers-district-choropleth
+
+party_district_spending_w_outliers_graphs[["Republican"]]
+```
+
+##### Democrats
+
+```{r}
+#| label: democratic-total-spending-w-outliers-district-choropleth
+
+party_district_spending_w_outliers_graphs[["Democrat"]]
+```
+
+##### Independents
+
+```{r}
+#| label: independent-total-spending-w-outliers-district-choropleth
+
+party_district_spending_w_outliers_graphs[["Independent"]]
+```
+
+##### Libertarians
+
+```{r}
+#| label: libertarian-total-spending-w-outliers-district-choropleth
+
+party_district_spending_w_outliers_graphs[["Libertarian"]]
+```
+
+##### Write-In
+
+```{r}
+#| label: wi-total-spending-w-outliers-district-choropleth
+
+party_district_spending_w_outliers_graphs[["Write-In"]]
+```
+
+##### Green Party
+
+```{r}
+#| label: green-total-spending-w-outliers-district-choropleth
+
+party_district_spending_w_outliers_graphs[["Green Party"]]
+```
+
+:::
+
+#### Without outliers
+
+:::{.panel-tabset}
+
+##### Republicans
+
+```{r}
+#| label: republican-total-spending-wo-outliers-district-choropleth
+
+party_district_spending_wo_outliers_graphs[["Republican"]]
+```
+
+##### Democrats
+
+```{r}
+#| label: democrat-total-spending-wo-outliers-district-choropleth
+
+party_district_spending_wo_outliers_graphs[["Democrat"]]
+```
+
+##### Independents
+
+```{r}
+#| label: independent-total-spending-wo-outliers-district-choropleth
+
+party_district_spending_wo_outliers_graphs[["Independent"]]
+```
+
+##### Libertarians
+
+```{r}
+#| label: libertarian-total-spending-wo-outliers-district-choropleth
+
+party_district_spending_wo_outliers_graphs[["Libertarian"]]
+```
+
+##### Write-In
+
+```{r}
+#| label: wi-total-spending-wo-outliers-district-choropleth
+
+party_district_spending_wo_outliers_graphs[["Write-In"]]
+```
+
+##### Green Party
+
+```{r}
+#| label: green-total-spending-wo-outliers-district-choropleth
+
+party_district_spending_wo_outliers_graphs[["Green Party"]]
+```
+
+:::
+
+## Spending over time choropleths
+
+Similarly, let's create these choropleth maps for each election cycle, both with and without outliers. 
+
+```{r}
+#| label: getting-spending-over-time-for-districts-choropleth
+#| include: false
+#| warning: false
+#| message: false
+
+spending_districts_over_time_w_outliers <- cover |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_expend = sum(total_expend), .groups="drop") |>
+  arrange(election_cycle, seek_office_district)
+
+# all_cycles_and_offices <- spending_districts_over_time_w_outliers |> 
+#   select(election_cycle, seek_office_district) |> 
+#   distinct(election_cycle, seek_office_district)
+
+spending_districts_over_time_w_outliers_w_shape <- spending_districts_over_time_w_outliers |>
+  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  st_as_sf()
+
+spending_districts_over_time_wo_outliers <- cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_expend = sum(total_expend), .groups="drop") |>
+  arrange(election_cycle, seek_office_district)
+
+spending_districts_over_time_wo_outliers_w_shape <- spending_districts_over_time_wo_outliers |> 
+  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  st_as_sf()
+
+election_cycles <- spending_districts_over_time_w_outliers |>
+  distinct(election_cycle) |> pull(election_cycle)
 
 
-WHAT I TRIED TO DO AT THE END OF 03, but i question how it might work when i filter out outliers because some districts won't appear. (left join on spatial data?)
+spending_districts_over_time_w_outliers_graph_list <- list()
+spending_districts_over_time_wo_outliers_graph_list <- list()
 
-# ```{r}
-# #| label: cleaning-geodata-for-graphing
-# 
-# tx_districts_sf <- tx_districts_sf |>
-#   mutate(
-#     seek_office_district = as.integer(str_extract(NAMELSAD, "\\d+"))
-#   ) |>
-#   select("seek_office_district", "geometry") |>
-#   mutate(seek_office_district = as.character(seek_office_district))
-# 
-# tx_districts_sf |> glimpse()
-# ```
-# 
-# ```{r}
-# #| label: adding-geodata-to-house-cover
-# 
-# cand_expend_per_year_wo_outliers <- cand_expend_per_year_final |> filter(outlier == T)
-# 
-# # with outliers
-# 
-# district_expend_per_year_w_outliers <- cand_expend_per_year_final |> 
-#   group_by(seek_office_district, election_cycle) |>
-#   summarize(total_expend = sum(total_expend), .groups="drop") |>
-#   arrange(election_cycle, seek_office_district)
-# 
-# # without outliers
-# 
-# district_expend_per_year_wo_outliers <- cand_expend_per_year_final |> 
-#   filter(outlier == T) |>
-#   group_by(seek_office_district, election_cycle) |>
-#   summarize(total_expend = sum(total_expend), .groups="drop") |>
-#   arrange(election_cycle, seek_office_district)
-# 
-# district_expend_per_year_wo_outliers
-# 
-# ```
+for (yr in election_cycles) {
+  
+  curr_df_w_outliers <- spending_districts_over_time_w_outliers_w_shape |> filter(election_cycle == yr)
+  curr_df_wo_outliers <- spending_districts_over_time_wo_outliers_w_shape |> filter(election_cycle == yr)
+  
+  palette_w_outliers <- colorNumeric("Blues", domain = curr_df_w_outliers$total_expend)
+  palette_wo_outliers <- colorNumeric("Blues", domain = curr_df_wo_outliers$total_expend)
+  
+  popup_text_w_outliers <- paste0("<b>District</b>: ", as.character(curr_df_w_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(curr_df_w_outliers$total_expend))
+  
+  popup_text_wo_outliers <- paste0("<b>District</b>: ", as.character(curr_df_wo_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(curr_df_wo_outliers$total_expend))
+  
+  spending_districts_over_time_w_outliers_graph_list[[as.character(yr)]] <- leaflet() |>
+    addProviderTiles("CartoDB.Positron") |>
+    setView(-99.9018, 31.9686, zoom=6) |> 
+    addPolygons(
+      data = curr_df_w_outliers,
+      fillColor = ~palette_w_outliers(curr_df_w_outliers$total_expend),
+      fillOpacity = 0.9,
+      weight = 0.2,
+      smoothFactor = 0.2,
+      popup = ~popup_text_w_outliers
+    ) |>
+    addLegend(
+      pal = palette_w_outliers,
+      values = curr_df_w_outliers$total_expend,
+      position = "bottomright",
+      title = paste0("Overall Texas State House Spending by District<br>in ", as.character(yr), " with outliers")
+    )
+    
+  spending_districts_over_time_wo_outliers_graph_list[[as.character(yr)]] <- leaflet() |>
+    addProviderTiles("CartoDB.Positron") |>
+    setView(-99.9018, 31.9686, zoom=6) |> 
+    addPolygons(
+      data = curr_df_wo_outliers,
+      fillColor = ~palette_wo_outliers(curr_df_wo_outliers$total_expend),
+      fillOpacity = 0.9,
+      weight = 0.2,
+      smoothFactor = 0.2,
+      popup = ~popup_text_wo_outliers
+    ) |>
+    addLegend(
+      pal = palette_wo_outliers,
+      values = curr_df_wo_outliers$total_expend,
+      position = "bottomright",
+      title = paste0("Overall Texas State House Spending by District<br>in ", as.character(yr), " without outliers")
+    )
+}
+```
+
+### With Outliers
+
+:::{.panel-tabset}
+
+#### Election Cycle 2016
+
+```{r}
+#| label: district-spending-2016-w-outliers-choropleth
+
+spending_districts_over_time_w_outliers_graph_list[["2016"]]
+```
+
+#### Election Cycle 2018
+
+```{r}
+#| label: district-spending-2018-w-outliers-choropleth
+
+spending_districts_over_time_w_outliers_graph_list[["2018"]]
+```
+
+#### Election Cycle 2020
+
+```{r}
+#| label: district-spending-2020-w-outliers-choropleth
+
+spending_districts_over_time_w_outliers_graph_list[["2020"]]
+```
+
+#### Election Cycle 2022
+
+```{r}
+#| label: district-spending-2022-w-outliers-choropleth
+
+spending_districts_over_time_w_outliers_graph_list[["2022"]]
+```
+
+#### Election Cycle 2024
+
+```{r}
+#| label: district-spending-2024-w-outliers-choropleth
+
+spending_districts_over_time_w_outliers_graph_list[["2024"]]
+```
+
+:::
+
+### Without Outliers
+
+:::{.panel-tabset}
+
+#### Election Cycle 2016
+
+```{r}
+#| label: district-spending-2016-wo-outliers-choropleth
+
+spending_districts_over_time_wo_outliers_graph_list[["2016"]]
+```
+
+#### Election Cycle 2018
+
+```{r}
+#| label: district-spending-2018-wo-outliers-choropleth
+
+spending_districts_over_time_wo_outliers_graph_list[["2018"]]
+```
+
+#### Election Cycle 2020
+
+```{r}
+#| label: district-spending-2020-wo-outliers-choropleth
+
+spending_districts_over_time_wo_outliers_graph_list[["2020"]]
+```
+
+#### Election Cycle 2022
+
+```{r}
+#| label: district-spending-2022-wo-outliers-choropleth
+
+spending_districts_over_time_wo_outliers_graph_list[["2022"]]
+```
+
+#### Election Cycle 2024
+
+```{r}
+#| label: district-spending-2024-wo-outliers-choropleth
+
+spending_districts_over_time_wo_outliers_graph_list[["2024"]]
+```
+
+:::
