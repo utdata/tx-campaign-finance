@@ -505,11 +505,11 @@ margins_wide <- district_margins |> filter(year >= 2016) |>
   pivot_wider(names_from = election, values_from = winning_margin) |> #I want the election types to be new columns so we can do stuff with the values later on
   select(year, district, contains(c("Primary", "Runoff")), General) #drops special elections for now
 
-district_margins |> count(year, election, district) |>
-  filter(str_detect(election, "Republican|Democratic|General")) |> 
-  filter(year >= 2016) |> 
-  arrange(year, election, district)
-  count(year, district)
+# district_margins |> count(year, election, district) |>
+#   filter(str_detect(election, "Republican|Democratic|General")) |> 
+#   filter(year >= 2016) |> 
+#   arrange(year, election, district)
+#   count(year, district)
 #double checking race counts per district ish, should be all fives for each year
 ```
 
@@ -585,7 +585,7 @@ thewholewaffle <- con_margins |>
 
 Okay, so now i will pivot the data long again and make
 
-```{r}
+```{r} 
 countwaffles <- thewholewaffle |>
   pivot_longer(
     cols = c(DPrim, DRun, RPrim, RRun, General),
@@ -618,21 +618,21 @@ ggplot(countwaffles,
   ) +
   theme_minimal()
 
-# line_data <- countwaffles |>
-#   group_by(year, election_type) |>
-#   summarise(n = sum(n), .groups = "drop")
-# 
-# ggplot(line_data, aes(x = year, y = n, color = election_type)) +
-#   geom_line(linewidth = 1) +
-#   geom_point() +
-#   labs(
-#     x = "Year",
-#     y = "Count",
-#     color = "Election Type"
-#   ) +
-#   theme_minimal()
+line_data <- countwaffles |>
+  group_by(year, election_type) |>
+  summarise(n = sum(n), .groups = "drop")
 
-# above is just a chart that counts all types of competitive no separatation for election.
+ggplot(line_data, aes(x = year, y = n, color = election_type)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  labs(
+    x = "Year",
+    y = "Count",
+    color = "Election Type"
+  ) +
+  theme_minimal()
+
+# above is just a chart that counts all types of competitive no separatation for election. swap colors in this
 ```
 
 ## Spending by district?
@@ -667,5 +667,15 @@ bar_chart |> ggplot(aes(x = election_cycle, y = total_spending, fill = competiti
       caption = "Made by the Media Innovation Group", 
       subtitle = str_wrap("Total Spending per year, separated by the amount of races determined to be competitive. Source is the Texas Ethics Commission and the Secretary of State.")
     )
+```
+
+```{r}
+ballot_data <- read_rds("data-processed/ballot-data-house-simplified.rds")
+
+ballot_data |> filter(election_year == "2016") |> 
+  filter(election_type_cd == "GENERAL") |> distinct(seek_office_district) |> count()
+
+district_margins
+
 ```
 

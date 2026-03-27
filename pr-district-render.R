@@ -3,12 +3,12 @@ library(tidyverse)
 library(fs)
 
 # List of district inputs
-district_inputs <- 1:150 |> as.character()
+district_inputs <- 1:3 |> as.character()
 
 
 # Create tibble for rendering reports
 district_reports <- tibble(
-  input = "pr-district-template.qmd", 
+  input = "x-04-house-singles-template.qmd", 
   output_file = str_glue("hd-{district_inputs}.html"),
   execute_params = map(district_inputs, ~list(district = .x))  # Map each district as a parameter
 )
