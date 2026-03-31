@@ -1,17 +1,18 @@
 ---
 title: "Individual House District Reports"
 params:
-  district: "1"
+  district: "121"
 echo: true
 output-dir: docs
 df-print: paged
+code-fold: true
+code-summary: "Expand this to see code"
 ---
-
 ## Spending Trends: District `r params$district`
 
 [Back to Districts List](03-dp-house-single.html)
 
-```{r libraries}
+```{r}
 #| label: setup
 #| include: false
 
@@ -22,61 +23,57 @@ library(clipr)
 library(janitor)
 ```
 
+## House District Reports
+
+Take out filtering function, replace with variable for specific district before charts go in
 
 ```{r}
-#| label: import
-#| include: false
+cover_house <- read_rds("data-processed/cover-combined.rds") |> 
+  select(filerIdent, 
+         filer_name_full, 
+         totalContribAmount, 
+         totalExpendAmount, 
+         political_party_cd, 
+         seek_office_district, 
+         election_cycle)
+# cover_house |> select(political_party_cd) |> distinct(political_party_cd)
 
-# import filtered data
-house <- read_rds('data-processed/house-cover.rds')
-
-house
 ```
 
-```{r}
-#| label: district-selection
-#| include: false
+## Creating districts list 
 
+```{r}
 # create parameter list
 district_list <- str_split_1(params$district,",")
 
 # choose specific district
-house_district <- house |> 
-  filter((district %in% district_list), !is.na(totalExpendAmount))
-house_district
+house_districts <- cover_house |> 
+  filter((seek_office_district %in% district_list), !is.na(totalExpendAmount))
+house_districts
 ```
 
-
-## Total spending per election
-
-This shows total spending by all candidates together for each election cycle.
+## Total spending by all candidates in District `r params$district` over time
 
 ```{r}
-#| label: total-spending
-#| include: false
-
-# Summarize total spending for the selected district
-house_total_spending <- house_district |>  
-  group_by(election) |> 
-  summarize(total_spending = sum(totalExpendAmount), .groups = "drop")
-```
-
-```{r}
-#| label: total-spending-chart
-#| echo: false
-#| message: false
-#| warning: false
+house_spending_total <- house_districts |>
+  group_by(election_cycle) |>
+  summarize(
+    total_spending = sum(totalExpendAmount, na.rm = TRUE),
+    .groups = "drop") |> #summarizes the expenditures, grouping by elections
+  mutate(
+    election_cycle = as.Date(paste0(election_cycle, "-01-01"))
+  ) #i need the election_cycle to read as numbers, which for some reason is not working down below, this assigns them a random MD for YMD
 
 # Generate the total spending bar chart
 house_total_spending_chart <- plot_ly(
-  data = house_total_spending,
-  x = ~election,
+  data = house_spending_total,
+  x = ~election_cycle,
   y = ~total_spending,
   type = 'bar',  # Changed from 'scatter' to 'bar'
   marker = list(color = 'rgba(55, 128, 191, 0.7)')  # Optional: customize bar color
 ) |> 
   layout(
-    title = paste("Total Spending Per Election (District", params$district, ")"),
+    title = paste("Total Spending Per Election"),
     xaxis = list(title = "Election Year"),
     yaxis = list(title = "Total Money Spent", tickformat = "$,.0f"),  # Format y-axis as dollars
     hovermode = "x unified"
@@ -86,36 +83,36 @@ house_total_spending_chart <- plot_ly(
 house_total_spending_chart
 ```
 
-
-## Spending per candidate
-
-### Per candidate over time
+## Spending per candidate in District `r params$district` over time
 
 ```{r}
-#| label: cand-time
-#| include: false
+house_districts_candidates <- house_districts |> group_by(election_cycle, filer_name_full) |>  summarize(
+    total_spending = sum(totalExpendAmount, na.rm = TRUE),
+    .groups = "drop") 
 
-house_line_district <- house_district |>  
-  group_by(election, candidate) |> 
-  summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
-```
+house_districts_candidates
 
-```{r}
-#| label: cand-time-chart
-#| echo: false
-#| message: false
-#| warning: false
-
-house_line_chart <- ggplot(house_line_district, aes(x = election, y = total_expend, color = candidate, group = candidate)) +
+house_line_chart <- ggplot(house_districts_candidates, 
+                           aes(x = election_cycle, 
+                               y = total_spending, 
+                               color = filer_name_full, 
+                               group = filer_name_full)) +
   geom_line(size = 1.2) +  # Line for each candidate
   geom_point(size = 3) +  # Add points for emphasis
   labs(
-    # title = paste("Change Over Time for Each Candidate (District", selected_district, ")"),
+    title = paste("Change Over Time for Each Candidate (District", params$selected_district, ")"),
        x = "Election Year",
        y = "Total Money Spent",
+    caption = str_wrap("By the Media Innovation Group at the University of Texas at Austin"),
        color = "Candidate") +
   scale_y_continuous(labels = dollar_format()) +   # Format y-axis as dollar
-  scale_x_continuous(breaks = seq(min(house_line_district$election), max(house_line_district$election), 2)) +  # Dynamic x-axis
+  scale_x_continuous(
+  breaks = seq(
+    min(house_districts_candidates$election_cycle, na.rm = TRUE),
+    max(house_districts_candidates$election_cycle, na.rm = TRUE),
+    by = 2
+  )
+) +  # Dynamic x-axis
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
         legend.position = "right") # Show legend for candidate
@@ -123,45 +120,117 @@ house_line_chart <- ggplot(house_line_district, aes(x = election, y = total_expe
 # Convert to an interactive Plotly chart
 ggplotly(house_line_chart, tooltip = c("x", "y", "color"))
 
+house_line_chart
+```
+## Number of Candidates in District `r params$district` over time
+
+```{r}
+candidates <- house_districts |>  distinct(filer_name_full, election_cycle) |> group_by(election_cycle) |>
+  summarise(total_cands = n(), .groups = "drop") |> select(election_cycle, total_cands)
+  
+candidates |> 
+  ggplot(aes(x = election_cycle, y = total_cands)) + 
+  geom_col(fill = "steelblue", color = NA) +
+  geom_text(aes(label = total_cands),
+            size = 4) +
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) + labs(
+    title = paste("Number of Candidates over (District", params$selected_district, ")"),
+       x = "Election Year",
+       y = "Number of Candidates",
+    caption = str_wrap("By the Media Innovation Group at the University of Texas at Austin")
 ```
 
 ## Spending per party over time
 
 ```{r}
-#| label: party
-#| include: false
+district_party <- house_districts |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(
+    total_spending = sum(totalExpendAmount, na.rm = TRUE),
+    .groups = "drop"
+  )
 
-house_line_party <- house_district |>  
-  group_by(election, party) |> 
-  summarize(total_expend = sum(totalExpendAmount), .groups = "drop")
-```
-
-
-```{r}
-#| label: party-chart
-#| echo: false
-#| message: false
-#| warning: false
+nrow(district_party)
 
 # Define custom colors for parties
-party_colors <- c("D" = "deepskyblue3", "R" = "red3")
+party_colors <- c("DEM" = "deepskyblue3", "REP" = "red3", "LIB" = "gold4",	"GRN" = "green4", "IND" = "grey6", "W-I" = "orange")
 
-house_line_party_chart <- ggplot(house_line_party, aes(x = election, y = total_expend, color = party, group = party)) +
-  geom_line(size = 1.2) +  
-  geom_point(size = 3) +   
-  labs(
-    # title = paste("Change Over Time by Party (District", selected_district, ")"),
-       x = "Election Year",
-       y = "Total Money Spent",
-       color = "Party") +
-  scale_color_manual(values = party_colors) +  
-  scale_y_continuous(labels = dollar_format()) +  
-  scale_x_continuous(breaks = seq(min(house_line_party$election), max(house_line_party$election), 2)) +  
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1),
-        legend.position = "right")
+if (nrow(district_party) == 0) {
 
-ggplotly(house_line_party_chart, tooltip = c("x", "y", "color"))
+  ggplot() +
+    annotate(
+      "text", x = 1, y = 1,
+      label = paste("No data available for district", params$selected_district)
+    ) +
+    theme_void()
+
+} else {
+
+  district_party_line <- district_party |>
+    mutate(election_cycle = as.numeric(election_cycle)) |>
+    ggplot(aes(
+      x = election_cycle,
+      y = total_spending,
+      color = political_party_cd,
+      group = political_party_cd
+    )) +
+    geom_line(linewidth = 1.2) +
+    geom_point(size = 3) +
+    labs(
+      title = paste("Change Over Time by Party (District", params$selected_district, ")"),
+      x = "Election Year",
+      y = "Total Money Spent",
+      color = "Party"
+    ) +
+    scale_color_manual(values = party_colors) +
+    scale_y_continuous(labels = dollar_format()) +
+    scale_x_continuous(
+      breaks = seq(
+        min(district_party$election_cycle, na.rm = TRUE),
+        max(district_party$election_cycle, na.rm = TRUE),
+        by = 2
+      )
+    ) +
+    theme_minimal()
+
+  ggplotly(district_party_line, tooltip = c("x", "y", "color"))
+}
 ```
 
+## Median Cost of an election in District `r params$district` over time
+
+```{r}
+median_cost <- house_districts |> group_by(election_cycle) |>
+  summarise(median_spending = median(totalExpendAmount, na.rm = TRUE, .groups = "drop")) 
+
+median_cost |> ggplot(
+  aes(x = election_cycle, y = median_spending)) + geom_col() +
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  scale_y_continuous(labels = dollar_format()) + 
+  labs(
+    title = "Median Cost of a campaign (District", params$selected_district, ")", 
+     x = "Election Year",
+      y = "Median Cost",
+    caption = str_wrap("By the Media Innovation Group at the University of Texas at Austin")
+  )
+
+```
+
+## Average cost of an election in District `r params$district` over time 
+
+```{r}
+median_cost <- house_districts |> group_by(election_cycle) |>
+  summarise(avg_spending = mean(totalExpendAmount, na.rm = TRUE, .groups = "drop")) 
+
+median_cost |> ggplot(
+  aes(x = election_cycle, y = avg_spending)) + geom_col() +
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  scale_y_continuous(labels = dollar_format()) + 
+  labs(
+    title = "Average Cost of a campaign (District", params$selected_district, ")", 
+     x = "Election Year",
+      y = "Average Cost",
+    caption = str_wrap("By the Media Innovation Group at the University of Texas at Austin")
+  )
+```
 
