@@ -98,12 +98,9 @@ NOTE: This doesn't protect us from an original `filer_ident` being longer than f
 #| label: padding-filer-ident-string
 
 ballot_data_padded <- ballot_data_dt_fixed |> mutate(
-  filer_ident = case_when(
-    str_detect(filer_ident, "000") == FALSE ~ paste0("000", filer_ident),
-    str_detect(filer_ident, "000") == TRUE ~ filer_ident)
+  filer_ident = str_pad(filer_ident, 8, side = "left", pad = "0")
 )
-
-ballot_data_padded |> select(filer_ident) |> head(10)
+ballot_data_padded |> select(filer_ident) |> sample_n(10)
 ```
 
 I need to mutate one row for State Representative that has a missing district column. I am using multiple conditions in `if_else` to ensure I am only changing that one row, leaving the rest of the `seek_office_district` values as is. 
@@ -217,11 +214,7 @@ Let's now mutate these rows in `ballot_data_house_simplified` to avoid joining e
 
 ballot_data_house_simplified_fixed_election_yr <- ballot_data_house_simplified |>
   mutate(
-    election_year = case_when(
-      election_year == 2019 ~ 2020,
-      election_year == 2021 ~ 2022,
-      .default = election_year
-    )
+    election_year = if_else(election_year %% 2 != 0, election_year + 1, election_year)
   ) 
 
 # ensuring we have even election_year now.
