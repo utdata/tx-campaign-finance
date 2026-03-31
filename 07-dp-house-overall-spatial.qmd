@@ -7,9 +7,7 @@ editor_options:
   chunk_output_type: inline
 ---
 
-## Import libraries and data
-
-Let's import the libraries necessary and the data
+## Load libraries and data
 
 ```{r}
 #| label: setup
@@ -23,113 +21,150 @@ library(stringr)
 library(janitor)
 ```
 
+Let's import our data again: 
+
 ```{r}
 #| label: import-data
-#| message: false
 
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 tx_districts_sf <- read_rds("data-processed/cleaned-tx-district-shape-file.rds")
 ```
 
-## Contested vs. uncontested district maps
+## Spending over time choropleths
+
+Similarly, let's create these choropleth maps for each election cycle, both with and without outliers. 
 
 ```{r}
-#| label: contested-district-per-year-map-prep
-#| warning: false
+#| label: getting-spending-over-time-for-districts-choropleth
 #| include: false
+#| warning: false
+#| message: false
 
-house_district_info_w_shape <- cover |>
-  group_by(election_cycle, seek_office_district) |> 
-  summarize(
-    district_contested = if_else((any(contested == T)), T, F), 
-    total_spending = sum(total_expend),
-    .groups = "drop"
-    ) |>
+spending_districts_over_time_w_outliers <- cover |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_expend = sum(total_expend), .groups="drop") |>
   arrange(election_cycle, seek_office_district) |>
-  mutate(
-    seek_office_district = as.character(seek_office_district),
-    district_contested = if_else(district_contested == T, "contested", "uncontested") 
-    ) |>
+  mutate(seek_office_district = as.character(seek_office_district))
+
+# all_cycles_and_offices <- spending_districts_over_time_w_outliers |> 
+#   select(election_cycle, seek_office_district) |> 
+#   distinct(election_cycle, seek_office_district)
+
+
+spending_districts_over_time_w_outliers_w_shape <- spending_districts_over_time_w_outliers |>
   inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
   st_as_sf()
 
-election_cycles <- c(2016, 2018, 2020, 2022, 2024)
+spending_districts_over_time_wo_outliers <- cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_expend = sum(total_expend), .groups="drop") |>
+  arrange(election_cycle, seek_office_district) |>
+  mutate(seek_office_district = as.character(seek_office_district))
 
-contested_districts_maps <- list()
+spending_districts_over_time_wo_outliers_w_shape <- spending_districts_over_time_wo_outliers |> 
+  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  st_as_sf()
 
-for (cycle in election_cycles) {
-  df <- house_district_info_w_shape |> filter(election_cycle == cycle)
+election_cycles <- spending_districts_over_time_w_outliers |>
+  distinct(election_cycle) |> pull(election_cycle)
+
+
+spending_districts_over_time_w_outliers_graph_list <- list()
+spending_districts_over_time_wo_outliers_graph_list <- list()
+
+for (yr in election_cycles) {
   
-  pal <- colorFactor(
-    palette = c("lightblue", "orange"),
-    domain = df$district_contested
-  )
+  curr_df_w_outliers <- spending_districts_over_time_w_outliers_w_shape |> filter(election_cycle == yr)
+  curr_df_wo_outliers <- spending_districts_over_time_wo_outliers_w_shape |> filter(election_cycle == yr)
   
-  popup_text <- paste0("<b>District</b>: ", df$seek_office_district, 
-                       "<br><b>Status</b>: ", str_to_sentence(df$district_contested))
+  palette_w_outliers <- colorNumeric("Purples", domain = curr_df_w_outliers$total_expend)
+  palette_wo_outliers <- colorNumeric("Purples", domain = curr_df_wo_outliers$total_expend)
   
-  contested_districts_maps[[cycle]] <- leaflet() |>
+  popup_text_w_outliers <- paste0("<b>District</b>: ", as.character(curr_df_w_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(curr_df_w_outliers$total_expend))
+  
+  popup_text_wo_outliers <- paste0("<b>District</b>: ", as.character(curr_df_wo_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(curr_df_wo_outliers$total_expend))
+  
+  spending_districts_over_time_w_outliers_graph_list[[as.character(yr)]] <- leaflet() |>
     addProviderTiles("CartoDB.Positron") |>
-    setView(-99.9018, 31.9686, zoom=6) |>
+    setView(-99.9018, 31.9686, zoom=6) |> 
     addPolygons(
-      data = df,
-      fillColor = ~pal(df$district_contested),
+      data = curr_df_w_outliers,
+      fillColor = ~palette_w_outliers(curr_df_w_outliers$total_expend),
       fillOpacity = 0.9,
-      weight = 0.5,
+      weight = 0.2,
       smoothFactor = 0.2,
-      popup = ~popup_text
+      popup = ~popup_text_w_outliers
     ) |>
     addLegend(
-      pal = pal,
-      values = df$district_contested,
-      position="bottomright",
-      title = paste0("Contested status of districts<br>in Election Cycle ", as.character(cycle)))
+      pal = palette_w_outliers,
+      values = curr_df_w_outliers$total_expend,
+      position = "bottomright",
+      title = paste0("Overall Texas State House Spending by District<br>in ", as.character(yr), " with outliers")
+    )
+    
+  spending_districts_over_time_wo_outliers_graph_list[[as.character(yr)]] <- leaflet() |>
+    addProviderTiles("CartoDB.Positron") |>
+    setView(-99.9018, 31.9686, zoom=6) |> 
+    addPolygons(
+      data = curr_df_wo_outliers,
+      fillColor = ~palette_wo_outliers(curr_df_wo_outliers$total_expend),
+      fillOpacity = 0.9,
+      weight = 0.2,
+      smoothFactor = 0.2,
+      popup = ~popup_text_wo_outliers
+    ) |>
+    addLegend(
+      pal = palette_wo_outliers,
+      values = curr_df_wo_outliers$total_expend,
+      position = "bottomright",
+      title = paste0("Overall Texas State House Spending by District<br>in ", as.character(yr), " without outliers")
+    )
 }
-
-
 ```
+
+
+### Election 2022
 
 :::{.panel-tabset}
 
-### 2016
+#### With Outliers
 
 ```{r}
-#| label: contested-v-uncontested-2016
+#| label: district-spending-2022-w-outliers-choropleth
 
-contested_districts_maps[[2016]]
+spending_districts_over_time_w_outliers_graph_list[["2022"]]
 ```
 
-### 2018
+#### Without Outliers
 
 ```{r}
-#| label: contested-v-uncontested-2018
+#| label: district-spending-2022-wo-outliers-choropleth
 
-contested_districts_maps[[2018]]
+spending_districts_over_time_wo_outliers_graph_list[["2022"]]
 ```
 
-### 2020
+:::
+
+### Election 2024
+
+:::{.panel-tabset}
+
+#### With Outliers
 
 ```{r}
-#| label: contested-v-uncontested-2020
+#| label: district-spending-2024-w-outliers-choropleth
 
-contested_districts_maps[[2020]]
+spending_districts_over_time_w_outliers_graph_list[["2024"]]
 ```
 
-### 2022
+#### Without Outliers
 
 ```{r}
-#| label: contested-v-uncontested-2022
+#| label: district-spending-2024-wo-outliers-choropleth
 
-contested_districts_maps[[2022]]
-```
-
-### 2024
-
-```{r}
-#| label: contested-v-uncontested-2024
-
-contested_districts_maps[[2024]]
+spending_districts_over_time_wo_outliers_graph_list[["2024"]]
 ```
 
 :::
