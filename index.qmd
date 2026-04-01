@@ -3,34 +3,28 @@ title: "Texas Campaign Finance"
 author: "Media Innovation Group"
 ---
 
-The goal of this project was to use the electronic [database of campaign finance reports](https://www.ethics.state.tx.us/search/cf/) supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis used only the cover sheets from campaign finance reports.
+The goal of this project was to use the electronic [database of campaign finance reports](https://www.ethics.state.tx.us/search/cf/) supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis uses only the cover sheets from campaign finance reports.
 
-The original data files are not stored in our repo because they are too large, but you can see the cleaning routine for those records in [Github](https://github.com/utdata/tx-campaign-finance) in the file `01-cfs-cleaning-cover.qmd`.
+The original data files are not stored in our repo because they are too large, but all the files that we use to process them are in [Github](https://github.com/utdata/tx-campaign-finance).
 
 ## Texas House Analysis
 
-We wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade. 
-
-Overall, much more money is spent by candidates running for a seat in the Texas House of Representatives today than in 2012, but that story gets a lot more fuzzy when looking at individual districts, or even when looking at Republican vs Democratic spending. 
-
-Our biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn't included in the online data. We used [Ballotpedia](https://ballotpedia.org/Main_Page) to
-make a [spreadsheet](https://docs.google.com/spreadsheets/d/1OGF_ISZmDh9vmFRSCeyXEmBudCSnsvheBU2AsHxKXs0/edit?usp=sharing)
-of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the `02-dp-house-filter.qmd` file in [Github](https://github.com/utdata/tx-campaign-finance).
-
-Based on this data, we have two notebooks:
-
-- [House Analysis - Overall](03-dp-house-overall.qmd) looks all House races over time. 
-- [House Analysis - Single](03-dp-house-single.qmd) has links to each house district, diving into individual candidate spending over time.
+We wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade. The campaign finance database does not have a consistent record of a candidates office sought, but the Texas Ethics Commission does have a record of candidates with their filing IDs, which was essential for this analysis. This list only goes back to 2016.
 
 ## Contributors
 
-A number of School of Journalism & Media students contributed to this work:
+This project is built by members for the Media Innovation Group, and experiential learning project funded by the Dallas Morning News Journalism Innovation Endowment. It is housed out of the School of Journalism and Media, Moody College of Communication at the University of Texas at Austin. Christian McDonald is the innovation director, and Robert Quigley serves as a mentor and editor.
+
+A number of data fellows from the Media Innovation Group contributed to this work:
+
+In the 2025-2026 academic year:
+
+- Diego Torrealba
+- Kylee Howard
+
+In the 2024-2025 academic year:
 
 - Ella Barnes
 - Aislyn Gaddis
 - Yasmin Garcia
 - Isabella Zeff
-
-They were all data fellows for the Media Innovation Group during the 2024-2025 academic year.
-
-Christian McDonald is the leader of the Media Innovation Group and is innovation director for the Dallas Morning News Journalism Innovation Endowment.

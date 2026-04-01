@@ -1,11 +1,11 @@
 ---
-title: "02-house-clean-and-filter"
-author: Diego Torrealba
+title: "Cleaning: Ballot"
+author: "Diego Torrealba"
 ---
 
 Using ballot information from 2016 to 2024 received from the Texas Ethics Commission on Dec. 11, 2025, we will create a list of all the Texas House candidates who have filed for a race in order to find their related data in the Texas campaign finance database. 
 
-The raw data we received from the Texas Ethics Commission is in `ballot-data`, and the goal of this notebook is to join them all and filter for the races that we are interested in for the Texas House. 
+The raw data we received from the Texas Ethics Commission is in `data-ballot`, and the goal of this notebook is to join them all and filter for the races that we are interested in for the Texas House. 
 
 Let's start with importing libraries. 
 
@@ -108,14 +108,23 @@ I need to mutate one row for State Representative that has a missing district co
 ```{r}
 #| label: fixing-misentered-seek-district-data
 
-ballot_data_full <- ballot_data_padded |> 
+ballot_data_full <- ballot_data_padded |>
   mutate(
-    seek_office_district = if_else(election_name == 'House District 118' & election_dt == ymd("2016-01-26") & (filer_ident == "00080143" | filer_ident == "00058435"), "118", seek_office_district)
+    seek_office_district = if_else(
+      election_name == 'House District 118' &
+        election_dt == ymd("2016-01-26") &
+        (filer_ident == "00080143" | filer_ident == "00058435"), "118",
+      seek_office_district
+    )
   )
 
 # Check to see if fixed
 ballot_data_full |>
-  filter(election_name == 'House District 118' & election_dt == ymd("2016-01-26") & (filer_ident == "00080143" | filer_ident == "00058435"))
+  filter(
+    election_name == 'House District 118' &
+      election_dt == ymd("2016-01-26") &
+      (filer_ident == "00080143" | filer_ident == "00058435")
+  )
 ```
 
 I am choosing to not convert `seek_office_district` to a numeric column yet because some rows have an alphanumerical value for that field, e.g., `2nd - 25` and `1A`. 
@@ -164,13 +173,26 @@ For convenience, I'll also make a simplified version of `ballot_data_house`, tha
 ```{r}
 #| label: creating-ballot_data_house_simplified
 
-ballot_data_house_simplified <- ballot_data_house |> 
-  select(-c(filer_type_cd, seek_office_name, seek_office_cd, seek_office_place, seek_office_county_cd)) |>
+ballot_data_house_simplified <- ballot_data_house |>
+  select(
+    -c(
+      filer_type_cd,
+      seek_office_name,
+      seek_office_cd,
+      seek_office_place,
+      seek_office_county_cd
+    )
+  ) |>
   mutate(
     filer_name_full = paste0(filer_name_first, " ", filer_name_last),
     election_year = year(election_dt)
   ) |>
-  select(-c(filer_name_last, filer_name_first, ballot_name_last, ballot_name_first)) |>
+  select(-c(
+    filer_name_last,
+    filer_name_first,
+    ballot_name_last,
+    ballot_name_first
+  )) |>
   relocate(filer_name_full, .after = filer_ident) |>
   relocate(election_year, .after = election_dt)
 
@@ -212,10 +234,11 @@ Let's now mutate these rows in `ballot_data_house_simplified` to avoid joining e
 ```{r}
 #| label: fixing-uneven-year-columns-in_ballot_data_house_simplified
 
-ballot_data_house_simplified_fixed_election_yr <- ballot_data_house_simplified |>
+ballot_data_house_simplified_fixed_election_yr <- 
+  ballot_data_house_simplified |>
   mutate(
-    election_year = if_else(election_year %% 2 != 0, election_year + 1, election_year)
-  ) 
+    election_year = if_else(election_year %% 2 != 0,
+                            election_year + 1, election_year)) 
 
 # ensuring we have even election_year now.
 

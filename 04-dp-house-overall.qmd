@@ -1,5 +1,5 @@
 ---
-title: "04-dp-house-overall"
+title: "Analysis: House Overall"
 author: "Diego Torrealba"
 code-fold: true
 code-summary: "Expand this to see code"
@@ -17,7 +17,6 @@ editor_options:
 library(tidyverse)
 library(plotly)
 library(scales)
-library(stringr)
 library(janitor)
 library(DT)
 ```

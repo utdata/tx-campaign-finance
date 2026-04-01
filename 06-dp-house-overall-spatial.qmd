@@ -1,5 +1,5 @@
 ---
-title: "06-dp-house-overall-spatial"
+title: "Analysis: House Spatial 2"
 author: "Diego Torrealba"
 code-fold: true
 code-summary: "Expand this to see code"
@@ -17,7 +17,6 @@ library(tidyverse)
 library(sf)
 library(leaflet)
 library(scales)
-library(stringr)
 library(janitor)
 ```
 
