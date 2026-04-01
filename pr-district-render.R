@@ -3,7 +3,7 @@ library(tidyverse)
 library(fs)
 
 # List of district inputs
-district_inputs <- 1:150 |> as.character()
+district_inputs <- 1:3 |> as.character()
 
 
 # Create tibble for rendering reports
@@ -18,5 +18,6 @@ pwalk(district_reports, quarto_render)
 
 hd_files <- dir_ls(path = ".", glob = "hd-*")
 
-file_move(hd_files, "docs/")
-file_move("pr-district-template_files", "docs/")
+file_move(hd_files, "_site/")
+file_move("pr-district-template_files", "_site/")
+
