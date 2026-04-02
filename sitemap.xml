@@ -2,18 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/index.html</loc>
-    <lastmod>2025-09-22T02:59:45.890Z</lastmod>
+    <lastmod>2026-04-01T22:54:58.041Z</lastmod>
   </url>
   <url>
-    <loc>https://utdata.github.io/tx-campaign-finance/03-cover-filter.html</loc>
-    <lastmod>2026-01-23T22:10:11.645Z</lastmod>
+    <loc>https://utdata.github.io/tx-campaign-finance/08-dp-house-overall-spatial.html</loc>
+    <lastmod>2026-04-01T23:17:36.529Z</lastmod>
   </url>
   <url>
-    <loc>https://utdata.github.io/tx-campaign-finance/02-house-ballot-clean-and-filter.html</loc>
-    <lastmod>2026-01-23T22:10:11.644Z</lastmod>
+    <loc>https://utdata.github.io/tx-campaign-finance/06-dp-house-overall-spatial.html</loc>
+    <lastmod>2026-04-01T23:16:52.967Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/04-dp-house-overall.html</loc>
-    <lastmod>2026-01-30T05:41:11.535Z</lastmod>
+    <lastmod>2026-04-01T23:08:19.519Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/02-house-ballot-clean-and-filter.html</loc>
+    <lastmod>2026-04-01T23:02:09.012Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/01-cfs-cleaning-cover.html</loc>
+    <lastmod>2026-04-02T01:53:57.022Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/03-dp-house-cover-filter.html</loc>
+    <lastmod>2026-04-01T23:27:19.800Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/05-dp-house-overall-spatial.html</loc>
+    <lastmod>2026-04-01T23:16:29.327Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/07-dp-house-overall-spatial.html</loc>
+    <lastmod>2026-04-01T23:17:16.091Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/index-house.html</loc>
+    <lastmod>2026-04-02T01:52:24.885Z</lastmod>
   </url>
 </urlset>

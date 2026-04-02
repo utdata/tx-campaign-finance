@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.8.27">
+<meta name="generator" content="quarto-1.7.32">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -33,15 +33,14 @@ ul.task-list li input[type="checkbox"] {
 <meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-5b4ad623e5705c0698d39aec6f10cf02.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-30950e57ca2d683c179b59b95dd53cbb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -71,7 +70,6 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 
 
-<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -128,20 +126,56 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./02-house-ballot-clean-and-filter.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">02-house-clean-and-filter</span></a>
+  <a href="./01-cfs-cleaning-cover.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cleaning: Cover</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./03-cover-filter.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">03-cover-filter</span></a>
+  <a href="./02-house-ballot-clean-and-filter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cleaning: Ballot</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-dp-house-cover-filter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cleaning: House filter</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-dp-house-overall.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">04-dp-house-overall</span></a>
+ <span class="menu-text">Analysis: House Overall</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dp-house-overall-spatial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial 1</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-dp-house-overall-spatial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial 2</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-dp-house-overall-spatial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial 3</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-dp-house-overall-spatial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial 4</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index-house.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">House Analysis - Single</span></a>
   </div>
 </li>
     </ul>
@@ -187,30 +221,28 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>The goal of this project was to use the electronic <a href="https://www.ethics.state.tx.us/search/cf/">database of campaign finance reports</a> supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis used only the cover sheets from campaign finance reports.</p>
-<p>The original data files are not stored in our repo because they are too large, but you can see the cleaning routine for those records in <a href="https://github.com/utdata/tx-campaign-finance">Github</a> in the file <code>01-cfs-cleaning-cover.qmd</code>.</p>
+<p>The goal of this project was to use the electronic <a href="https://www.ethics.state.tx.us/search/cf/">database of campaign finance reports</a> supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis uses only the cover sheets from campaign finance reports.</p>
+<p>The original data files are not stored in our repo because they are too large, but all the files that we use to process them are in <a href="https://github.com/utdata/tx-campaign-finance">Github</a>.</p>
 <section id="texas-house-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="texas-house-analysis">Texas House Analysis</h2>
-<p>We wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade.</p>
-<p>Overall, much more money is spent by candidates running for a seat in the Texas House of Representatives today than in 2012, but that story gets a lot more fuzzy when looking at individual districts, or even when looking at Republican vs Democratic spending.</p>
-<p>Our biggest issue was knowing who was running for office in a given cycle, since the position a candidate is seeking isn’t included in the online data. We used <a href="https://ballotpedia.org/Main_Page">Ballotpedia</a> to make a <a href="https://docs.google.com/spreadsheets/d/1OGF_ISZmDh9vmFRSCeyXEmBudCSnsvheBU2AsHxKXs0/edit?usp=sharing">spreadsheet</a> of all the candidates running for the Texas House of Representatives from 2012 to 2024, which we then used to filter the campaign finance data to only include those candidates. This process can be seen in the <code>02-dp-house-filter.qmd</code> file in <a href="https://github.com/utdata/tx-campaign-finance">Github</a>.</p>
-<p>Based on this data, we have two notebooks:</p>
-<ul>
-<li><a href="03-dp-house-overall.qmd">House Analysis - Overall</a> looks all House races over time.</li>
-<li><a href="03-dp-house-single.qmd">House Analysis - Single</a> has links to each house district, diving into individual candidate spending over time.</li>
-</ul>
+<p>We wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade. The campaign finance database does not have a consistent record of a candidates office sought, but the Texas Ethics Commission does have a record of candidates with their filing IDs, which was essential for this analysis. This list only goes back to 2016.</p>
 </section>
 <section id="contributors" class="level2">
 <h2 class="anchored" data-anchor-id="contributors">Contributors</h2>
-<p>A number of School of Journalism &amp; Media students contributed to this work:</p>
+<p>This project is built by members for the Media Innovation Group, and experiential learning project funded by the Dallas Morning News Journalism Innovation Endowment. It is housed out of the School of Journalism and Media, Moody College of Communication at the University of Texas at Austin. Christian McDonald is the innovation director, and Robert Quigley serves as a mentor and editor.</p>
+<p>A number of data fellows from the Media Innovation Group contributed to this work:</p>
+<p>In the 2025-2026 academic year:</p>
+<ul>
+<li>Diego Torrealba</li>
+<li>Kylee Howard</li>
+</ul>
+<p>In the 2024-2025 academic year:</p>
 <ul>
 <li>Ella Barnes</li>
 <li>Aislyn Gaddis</li>
 <li>Yasmin Garcia</li>
 <li>Isabella Zeff</li>
 </ul>
-<p>They were all data fellows for the Media Innovation Group during the 2024-2025 academic year.</p>
-<p>Christian McDonald is the leader of the Media Innovation Group and is innovation director for the Dallas Morning News Journalism Innovation Endowment.</p>
 
 
 </section>
@@ -267,14 +299,13 @@ ul.task-list li input[type="checkbox"] {
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-      const outerScaffold = trigger.parentElement.cloneNode(true);
-      const codeEl = outerScaffold.querySelector('code');
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
         }
-      }
-      return codeEl.innerText;
+        return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
@@ -303,6 +334,13 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            // default icon
+            link.classList.add("external");
         }
       }
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
