@@ -1,5 +1,5 @@
 ---
-title: "03-cover-filter"
+title: "Cleaning: House filter"
 author: "Diego Torrealba"
 ---
 
@@ -23,7 +23,6 @@ author: "Diego Torrealba"
 
 library(tidyverse)
 library(sf)
-library(stringr)
 ```
 
 ## Import data
@@ -39,7 +38,6 @@ ballot_by_election_cycle <- read_rds("data-processed/ballot-data-comp-info.rds")
 spacs_raw <- read_csv("data-cfs/spacs.csv")
 election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=517508355&single=true&output=csv")
 election_cycles_old <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&single=true&output=csv")
-tx_districts_sf <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
 ```
 
 Let's inspect all the imported data tables.
@@ -51,8 +49,6 @@ cover_raw |> glimpse()
 ballot_by_election_cycle |> glimpse()
 spacs_raw |> glimpse()
 election_cycles |> glimpse()
-election_cycles_old |> glimpse()
-tx_districts_sf |> glimpse()
 ```
 
 ## Filling `NA` monetary amounts

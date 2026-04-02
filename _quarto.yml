@@ -5,8 +5,7 @@ project:
     - "!resources/"
     - "!archive/"
     - "!pr-*.qmd"
-    # - "!*filter*.qmd"
-    - "!01-cfs-*.qmd"
+    # - "!01-cfs-*.qmd"
     - "*.qmd"
  # post-render:
    # - pr-district-render.R
@@ -35,6 +34,3 @@ format:
     css: styles.css
     toc: true
     df-print: paged
-
-
-

@@ -578,3 +578,16 @@ VIR                 Virgin Islands, U.S.
 WLF                 Wallis and Futuna
 ESH                 Western Sahara
 YEM                 Yemen
+
+----------------------------------------------------------------------------------------------------------------------------
+
+Code used to describe a Filer's Judicial declaration of intent.
+These codes are used in the 'filerJdiCd' field. 
+
+
+    JDI Code              Code Description
+-------------------     -------------------------------
+ Y       Yes
+ N       No
+ IA      Interim Appointment
+
