@@ -37,6 +37,7 @@ cover_raw <- read_rds("data-processed/cover.rds")
 ballot_by_election_cycle <- read_rds("data-processed/ballot-data-comp-info.rds")
 spacs_raw <- read_csv("data-cfs/spacs.csv")
 election_cycles <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=517508355&single=true&output=csv")
+election_cycles_old <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vRAPKcR9Bt0Troq4GjDfPfdPMH2gigy-xVRKrr15qOxSu3LXswsLMuYgGlEtLK2Qdb3glkaUMGo0JRc/pub?gid=944818409&single=true&output=csv")
 ```
 
 Let's inspect all the imported data tables.
