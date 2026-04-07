@@ -23,6 +23,7 @@ author: "Diego Torrealba"
 
 library(tidyverse)
 library(sf)
+library(inflateR)
 ```
 
 ## Import data
@@ -544,11 +545,29 @@ cand_expend_per_year_final <- cand_expend_per_year_w_outlier |> inner_join(
 cand_expend_per_year_final |> glimpse()
 ```
 
+## Adjusting for inflation
+
+```{r}
+cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
+  mutate(
+    total_expend_adjusted = case_when(
+      election_cycle == 2016 ~ adjust_inflation(total_expend, 2016, "USD"),
+      election_cycle == 2018 ~ adjust_inflation(total_expend, 2018, "USD"),
+      election_cycle == 2020 ~ adjust_inflation(total_expend, 2020, "USD"),
+      election_cycle == 2022 ~ adjust_inflation(total_expend, 2022, "USD"),
+      election_cycle == 2024 ~ adjust_inflation(total_expend, 2024, "USD")
+    )
+  ) |>
+  relocate(total_expend_adjusted, .after = total_expend) 
+
+cand_expend_per_year_final_adjusted |> glimpse()
+```
+
 We can now export `cand_expend_per_year_final` to be used for visualization and further analysis. 
 
 ```{r}
 #| label: exporting_cand_expend_per_year_final-as-rds
 
-cand_expend_per_year_final |> write_rds("data-processed/cover-combined.rds")
+cand_expend_per_year_final_adjusted |> write_rds("data-processed/cover-combined.rds")
 ```
 

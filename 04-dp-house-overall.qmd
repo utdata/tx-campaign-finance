@@ -9,18 +9,6 @@ editor_options:
 
 ## Load libraries and import data
 
-```{r}
-#| label: setup
-#| message: false
-#| warning: false
-
-library(tidyverse)
-library(plotly)
-library(scales)
-library(janitor)
-library(DT)
-```
-
 Let's import:
 
 -   `data-processed/cover-combined.rds`
@@ -28,29 +16,21 @@ Let's import:
 -   `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp`
 
 ```{r}
-#| label: import-data
+#| label: setup
+#| message: false
+#| warning: false
+#| include: false
+
+library(tidyverse)
+library(plotly)
+library(scales)
+library(janitor)
+library(DT)
 
 house_cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
 ```
 
-Let's now inspect the imported data.
-
-`house_cover`: 
-
-```{r}
-#| label: inspecting-house_cover
-
-house_cover |> glimpse()
-```
-
-`ballot_data`: 
-
-```{r}
-#| label: inspecting-ballot-data
-
-ballot |> glimpse()
-```
 
 ## Looking at total spending for the House per election cycle
 
