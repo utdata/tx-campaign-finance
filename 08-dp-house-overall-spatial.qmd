@@ -28,7 +28,8 @@ library(janitor)
 
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
-tx_districts_sf <- read_rds("data-processed/cleaned-tx-district-shape-file.rds")
+tx_districts_sf_16_20 <- read_rds("data-processed/cleaned-tx-district-shape-file-16-20.rds")
+tx_districts_sf_22_24 <- read_rds("data-processed/cleaned-tx-district-shape-file-22-24.rds")
 ```
 
 ## Contested vs. uncontested district maps
@@ -38,19 +39,36 @@ tx_districts_sf <- read_rds("data-processed/cleaned-tx-district-shape-file.rds")
 #| warning: false
 #| include: false
 
-house_district_info_w_shape <- cover |>
+house_district_info_w_shape_pre_2022 <- cover |>
   group_by(election_cycle, seek_office_district) |> 
   summarize(
     district_contested = if_else((any(contested == T)), T, F), 
     total_spending = sum(total_expend),
     .groups = "drop"
     ) |>
+  filter(election_cycle < 2022) |>
   arrange(election_cycle, seek_office_district) |>
   mutate(
     seek_office_district = as.character(seek_office_district),
     district_contested = if_else(district_contested == T, "contested", "uncontested") 
     ) |>
-  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  inner_join(tx_districts_sf_16_20, join_by(seek_office_district == seek_office_district)) |>
+  st_as_sf()
+
+house_district_info_w_shape_post_2022 <- cover |>
+  group_by(election_cycle, seek_office_district) |> 
+  summarize(
+    district_contested = if_else((any(contested == T)), T, F), 
+    total_spending = sum(total_expend),
+    .groups = "drop"
+    ) |>
+  filter(election_cycle >= 2022) |>
+  arrange(election_cycle, seek_office_district) |>
+  mutate(
+    seek_office_district = as.character(seek_office_district),
+    district_contested = if_else(district_contested == T, "contested", "uncontested") 
+    ) |>
+  inner_join(tx_districts_sf_22_24, join_by(seek_office_district == seek_office_district)) |>
   st_as_sf()
 
 election_cycles <- c(2016, 2018, 2020, 2022, 2024)
@@ -58,7 +76,12 @@ election_cycles <- c(2016, 2018, 2020, 2022, 2024)
 contested_districts_maps <- list()
 
 for (cycle in election_cycles) {
-  df <- house_district_info_w_shape |> filter(election_cycle == cycle)
+  
+  if (cycle < 2022) {
+    df <- house_district_info_w_shape_pre_2022 |> filter(election_cycle == cycle)
+  } else {
+    df <- house_district_info_w_shape_post_2022 |> filter(election_cycle == cycle)
+  }
   
   pal <- colorFactor(
     palette = c("lightblue", "orange"),

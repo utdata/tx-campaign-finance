@@ -24,7 +24,8 @@ Let's import the following data:
 
 - `data-processed/cover-combined.rds` - Texas House expenditure data based on cover sheet with SPACs if applicable. 
 - `data-processed/ballot-data-house-election-cycle-distinct.rds` - Texas House candidate ballot data
-- `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp` - Texas House Districts shape file
+- `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp` - Texas House Districts shape file post 2020
+- `data-tx-districts-shape/PLANH358.shp` - Texas House Districts shape file 2016-2018
 
 ```{r}
 #| label: import-data
@@ -34,7 +35,8 @@ Let's import the following data:
 
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
-tx_districts_sf <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
+tx_districts_sf_22_24 <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
+tx_districts_sf_16_20 <- st_read("data-tx-districts-shape/PLANH358/PLANH358.shp")
 ```
 
 Let's inspect the imported tables. 
@@ -52,36 +54,59 @@ ballot |> glimpse()
 ```
 
 ```{r}
-#| label: tx_districts_sf-glimpse
+#| label: tx_districts_sf_22_24-glimpse
 
-tx_districts_sf <- tx_districts_sf |> clean_names()
+tx_districts_sf_22_24 <- tx_districts_sf_22_24 |> clean_names()
 
-tx_districts_sf |> glimpse()
+tx_districts_sf_22_24 |> glimpse()
 ```
+
+```{r}
+#| label: tx-districts_sf_16_20-glimpse
+
+tx_districts_sf_16_20 |> glimpse()
+```
+
 
 ## Cleaning shape file data
 
 All we need from the shape file to create the choropleth maps are the district number listed in `namelsad` and the geometry of the district in `geometry`. 
 
 ```{r}
-#| label: clean-tx-districts-sf-and-prepare-data
+#| label: clean-tx_districts_sf_22_24-and-prepare-data
 #| include: false
 
 cover <- cover |> mutate(seek_office_district = as.character(seek_office_district))
 
-tx_districts_sf <- tx_districts_sf |> mutate(
+tx_districts_sf_22_24 <- tx_districts_sf_22_24 |> mutate(
   seek_office_district = as.character(str_extract(namelsad, "\\d+"))
 )
 
-tx_districts_sf <- tx_districts_sf |> 
+tx_districts_sf_22_24 <- tx_districts_sf_22_24 |> 
   select("seek_office_district", "geometry") 
 
-district_list <- unique(tx_districts_sf$seek_office_district)
+district_list <- unique(tx_districts_sf_22_24$seek_office_district)
 
-tx_districts_sf |> write_rds("data-processed/cleaned-tx-district-shape-file.rds")
+tx_districts_sf_22_24 |> write_rds("data-processed/cleaned-tx-district-shape-file-22-24.rds")
 
-tx_districts_sf |> glimpse()
+tx_districts_sf_22_24 |> glimpse()
 ```
+
+
+```{r}
+#| label: clean-tx_districts_sf_16-18
+
+tx_districts_sf_16_20 <- tx_districts_sf_16_20 |> clean_names()
+tx_districts_sf_16_20 <- tx_districts_sf_16_20 |> 
+  rename("seek_office_district" = district) |>
+  mutate(seek_office_district = as.character(seek_office_district)) |>
+  st_transform(crs = 4269)
+
+tx_districts_sf_16_20 |> write_rds("data-processed/cleaned-tx-district-shape-file-16-20.rds")
+
+tx_districts_sf_16_20 |> glimpse()
+```
+
 
 ## Total Spending Choropleths 
 
@@ -103,12 +128,12 @@ spending_districts_overall_wo_outliers <- cover |>
   arrange(seek_office_district)
 
 spending_districts_overall_w_outliers_w_shape <- spending_districts_overall_w_outliers |>
-  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  inner_join(tx_districts_sf_22_24, join_by(seek_office_district == seek_office_district)) |>
   st_as_sf()
 
 spending_districts_overall_wo_outliers_w_shape <- 
   spending_districts_overall_wo_outliers |>
-  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  inner_join(tx_districts_sf_22_24, join_by(seek_office_district == seek_office_district)) |>
   st_as_sf()
 ```
 
@@ -200,7 +225,7 @@ spending_districts_policd_overall_w_outliers <- cover_w_title |>
   arrange(seek_office_district, political_party_cd)
 
 spending_districts_policd_overall_w_outliers_w_shape <- spending_districts_policd_overall_w_outliers |> 
-  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |> 
+  inner_join(tx_districts_sf_22_24, join_by(seek_office_district == seek_office_district)) |> 
   st_as_sf()
 
 spending_districts_policd_overall_wo_outliers <- cover_w_title |>
@@ -210,7 +235,7 @@ spending_districts_policd_overall_wo_outliers <- cover_w_title |>
   arrange(seek_office_district, political_party_cd)
 
 spending_districts_policd_overall_wo_outliers_w_shape <- spending_districts_policd_overall_wo_outliers |>
-  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  inner_join(tx_districts_sf_22_24, join_by(seek_office_district == seek_office_district)) |>
   st_as_sf()
 
 poli_titles <- spending_districts_policd_overall_wo_outliers |> 
