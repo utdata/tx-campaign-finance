@@ -9,6 +9,8 @@ editor_options:
 
 ## Load libraries and data
 
+Let's import our data again.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -19,12 +21,6 @@ library(leaflet)
 library(scales)
 library(stringr)
 library(janitor)
-```
-
-Let's import our data again: 
-
-```{r}
-#| label: import-data
 
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
