@@ -14,17 +14,13 @@ Let's import the libraries necessary and the data
 ```{r}
 #| label: setup
 #| message: false
+#| include: false
 
 library(tidyverse)
 library(sf)
 library(leaflet)
 library(scales)
 library(janitor)
-```
-
-```{r}
-#| label: import-data
-#| message: false
 
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
