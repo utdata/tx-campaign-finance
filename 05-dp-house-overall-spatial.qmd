@@ -12,69 +12,28 @@ editor_options:
 ```{r}
 #| label: setup
 #| message: false
+#| include: false
 
 library(tidyverse)
 library(sf)
 library(leaflet)
 library(scales)
 library(janitor)
-```
-
-Let's import the following data:
-
-- `data-processed/cover-combined.rds` - Texas House expenditure data based on cover sheet with SPACs if applicable. 
-- `data-processed/ballot-data-house-election-cycle-distinct.rds` - Texas House candidate ballot data
-- `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp` - Texas House Districts shape file post 2020
-- `data-tx-districts-shape/PLANH358.shp` - Texas House Districts shape file 2016-2018
-
-```{r}
-#| label: import-data
-#| message: false
-#| warning: false
-#| output: false
 
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 tx_districts_sf_22_24 <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
 tx_districts_sf_16_20 <- st_read("data-tx-districts-shape/PLANH358/PLANH358.shp")
-```
-
-Let's inspect the imported tables. 
-
-```{r}
-#| label: glimpse-cover
 
 cover |> glimpse()
-```
-
-```{r}
-#| label: ballot-cover
-
 ballot |> glimpse()
-```
-
-```{r}
-#| label: tx_districts_sf_22_24-glimpse
 
 tx_districts_sf_22_24 <- tx_districts_sf_22_24 |> clean_names()
-
 tx_districts_sf_22_24 |> glimpse()
-```
-
-```{r}
-#| label: tx-districts_sf_16_20-glimpse
 
 tx_districts_sf_16_20 |> glimpse()
-```
 
-
-## Cleaning shape file data
-
-All we need from the shape file to create the choropleth maps are the district number listed in `namelsad` and the geometry of the district in `geometry`. 
-
-```{r}
-#| label: clean-tx_districts_sf_22_24-and-prepare-data
-#| include: false
+# clean-tx_districts_sf_22_24-and-prepare-data
 
 cover <- cover |> mutate(seek_office_district = as.character(seek_office_district))
 
@@ -89,12 +48,7 @@ district_list <- unique(tx_districts_sf_22_24$seek_office_district)
 
 tx_districts_sf_22_24 |> write_rds("data-processed/cleaned-tx-district-shape-file-22-24.rds")
 
-tx_districts_sf_22_24 |> glimpse()
-```
-
-
-```{r}
-#| label: clean-tx_districts_sf_16-18
+# clean-tx_districts_sf_16-18
 
 tx_districts_sf_16_20 <- tx_districts_sf_16_20 |> clean_names()
 tx_districts_sf_16_20 <- tx_districts_sf_16_20 |> 
@@ -103,10 +57,14 @@ tx_districts_sf_16_20 <- tx_districts_sf_16_20 |>
   st_transform(crs = 4269)
 
 tx_districts_sf_16_20 |> write_rds("data-processed/cleaned-tx-district-shape-file-16-20.rds")
-
-tx_districts_sf_16_20 |> glimpse()
 ```
 
+Let's import the following data:
+
+- `data-processed/cover-combined.rds` - Texas House expenditure data based on cover sheet with SPACs if applicable. 
+- `data-processed/ballot-data-house-election-cycle-distinct.rds` - Texas House candidate ballot data
+- `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp` - Texas House Districts shape file post 2020
+- `data-tx-districts-shape/PLANH358.shp` - Texas House Districts shape file 2016-2018
 
 ## Total Spending Choropleths 
 
@@ -118,13 +76,13 @@ These will show total spending by districts since 2016, both including and exclu
 
 spending_districts_overall_w_outliers <- cover |>
   group_by(seek_office_district) |>
-  summarize(total_expend = sum(total_expend)) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted)) |>
   arrange(seek_office_district)
 
 spending_districts_overall_wo_outliers <- cover |>
   filter(outlier == F) |>
   group_by(seek_office_district) |>
-  summarize(total_expend = sum(total_expend)) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted)) |>
   arrange(seek_office_district)
 
 spending_districts_overall_w_outliers_w_shape <- spending_districts_overall_w_outliers |>
@@ -145,18 +103,19 @@ spending_districts_overall_wo_outliers_w_shape <-
 
 ```{r}
 #| label: leaflet-total-spending-choropleth-map-w-outliers
+#| warning: false
 
 palette <- colorNumeric("Purples",
-                        domain = spending_districts_overall_w_outliers_w_shape$total_expend)
+                        domain = spending_districts_overall_w_outliers_w_shape$total_expend_adjusted)
 
-popup_text <- paste0("<b>District</b>: ", as.character(spending_districts_overall_w_outliers_w_shape$seek_office_district), "<br><b>Total Spending</b>: $", as.character(spending_districts_overall_w_outliers_w_shape$total_expend))
+popup_text <- paste0("<b>District</b>: ", as.character(spending_districts_overall_w_outliers_w_shape$seek_office_district), "<br><b>Total Spending</b>: $", as.character(spending_districts_overall_w_outliers_w_shape$total_expend_adjusted))
 
 leaflet() |>
   addProviderTiles("CartoDB.Positron") |>
   setView(-99.9018, 31.9686, zoom=6) |>
   addPolygons(
     data = spending_districts_overall_w_outliers_w_shape,
-    fillColor = ~palette(spending_districts_overall_w_outliers_w_shape$total_expend),
+    fillColor = ~palette(spending_districts_overall_w_outliers_w_shape$total_expend_adjusted),
     fillOpacity = .9,
     weight = 0.2,
     smoothFactor = 0.2,
@@ -164,7 +123,7 @@ leaflet() |>
   ) |> 
   addLegend(
     pal = palette,
-    values = spending_districts_overall_w_outliers_w_shape$total_expend,
+    values = spending_districts_overall_w_outliers_w_shape$total_expend_adjusted,
     position = "bottomright",
     title = "Overall Texas State House Spending<br>by District since 2016, including Outliers"
   )
@@ -174,18 +133,19 @@ leaflet() |>
 
 ```{r}
 #| label: leaflet-total-spending-choropleth-map-wo-outliers
+#| warning: false
 
 palette <- colorNumeric("Purples",
-                        domain = spending_districts_overall_wo_outliers_w_shape$total_expend)
+                        domain = spending_districts_overall_wo_outliers_w_shape$total_expend_adjusted)
 
-popup_text <- paste0("<b>District</b>: ", as.character(spending_districts_overall_wo_outliers_w_shape$seek_office_district), "<br><b>Total Spending</b>: $", as.character(spending_districts_overall_wo_outliers_w_shape$total_expend))
+popup_text <- paste0("<b>District</b>: ", as.character(spending_districts_overall_wo_outliers_w_shape$seek_office_district), "<br><b>Total Spending</b>: $", as.character(spending_districts_overall_wo_outliers_w_shape$total_expend_adjusted))
 
 leaflet() |>
   addProviderTiles("CartoDB.Positron") |>
   setView(-99.9018, 31.9686, zoom=6) |>
   addPolygons(
     data = spending_districts_overall_wo_outliers_w_shape,
-    fillColor = ~palette(spending_districts_overall_wo_outliers_w_shape$total_expend),
+    fillColor = ~palette(spending_districts_overall_wo_outliers_w_shape$total_expend_adjusted),
     fillOpacity = .9,
     weight = 0.2,
     smoothFactor = 0.2,
@@ -193,7 +153,7 @@ leaflet() |>
   ) |> 
   addLegend(
     pal = palette,
-    values = spending_districts_overall_wo_outliers_w_shape$total_expend,
+    values = spending_districts_overall_wo_outliers_w_shape$total_expend_adjusted,
     position = "bottomright",
     title = "Overall Texas State House Spending<br>by District since 2016, excluding Outliers"
   )
@@ -221,7 +181,7 @@ cover_w_title <- cover |>
 
 spending_districts_policd_overall_w_outliers <- cover_w_title |>
   group_by(seek_office_district, political_party_cd, poli_title) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(seek_office_district, political_party_cd)
 
 spending_districts_policd_overall_w_outliers_w_shape <- spending_districts_policd_overall_w_outliers |> 
@@ -231,7 +191,7 @@ spending_districts_policd_overall_w_outliers_w_shape <- spending_districts_polic
 spending_districts_policd_overall_wo_outliers <- cover_w_title |>
   filter(outlier == F) |>
   group_by(seek_office_district, political_party_cd, poli_title) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(seek_office_district, political_party_cd)
 
 spending_districts_policd_overall_wo_outliers_w_shape <- spending_districts_policd_overall_wo_outliers |>
@@ -250,26 +210,26 @@ for (curr_poliTitle in poli_titles) {
   district_poliCd_spending_wo_outliers <- spending_districts_policd_overall_wo_outliers_w_shape |> filter(poli_title == curr_poliTitle)
 
   if (curr_poliTitle == "Republican") {
-      palette_w_outliers <- colorNumeric("Reds", domain=district_poliCd_spending_w_outliers$total_expend)
-  palette_wo_outliers <- colorNumeric("Reds", domain=district_poliCd_spending_wo_outliers$total_expend)
+      palette_w_outliers <- colorNumeric("Reds", domain=district_poliCd_spending_w_outliers$total_expend_adjusted)
+  palette_wo_outliers <- colorNumeric("Reds", domain=district_poliCd_spending_wo_outliers$total_expend_adjusted)
   } else if (curr_poliTitle == "Democrat") {
-      palette_w_outliers <- colorNumeric("Blues", domain=district_poliCd_spending_w_outliers$total_expend)
-  palette_wo_outliers <- colorNumeric("Blues", domain=district_poliCd_spending_wo_outliers$total_expend)
+      palette_w_outliers <- colorNumeric("Blues", domain=district_poliCd_spending_w_outliers$total_expend_adjusted)
+  palette_wo_outliers <- colorNumeric("Blues", domain=district_poliCd_spending_wo_outliers$total_expend_adjusted)
   } else {
-  palette_w_outliers <- colorNumeric("Purples", domain=district_poliCd_spending_w_outliers$total_expend)
-  palette_wo_outliers <- colorNumeric("Purples", domain=district_poliCd_spending_wo_outliers$total_expend)
+  palette_w_outliers <- colorNumeric("Purples", domain=district_poliCd_spending_w_outliers$total_expend_adjusted)
+  palette_wo_outliers <- colorNumeric("Purples", domain=district_poliCd_spending_wo_outliers$total_expend_adjusted)
   }
 
-  popup_text_w_outliers <- paste0("<b>District</b>: ", as.character(district_poliCd_spending_w_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(district_poliCd_spending_w_outliers$total_expend))
+  popup_text_w_outliers <- paste0("<b>District</b>: ", as.character(district_poliCd_spending_w_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(district_poliCd_spending_w_outliers$total_expend_adjusted))
 
-  popup_text_wo_outliers <- paste0("<b>District</b>: ", as.character(district_poliCd_spending_wo_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(district_poliCd_spending_wo_outliers$total_expend))
+  popup_text_wo_outliers <- paste0("<b>District</b>: ", as.character(district_poliCd_spending_wo_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(district_poliCd_spending_wo_outliers$total_expend_adjusted))
 
   party_district_spending_w_outliers_graphs[[curr_poliTitle]] <- leaflet() |>
     addProviderTiles("CartoDB.Positron") |>
     setView(-99.9018, 31.9686, zoom=6) |>
     addPolygons(
       data = district_poliCd_spending_w_outliers,
-      fillColor = ~palette_w_outliers(district_poliCd_spending_w_outliers$total_expend),
+      fillColor = ~palette_w_outliers(district_poliCd_spending_w_outliers$total_expend_adjusted),
       fillOpacity = 0.9,
       weight = 0.2,
       smoothFactor = 0.2,
@@ -277,7 +237,7 @@ for (curr_poliTitle in poli_titles) {
     ) |>
     addLegend(
       pal = palette_w_outliers,
-      values = district_poliCd_spending_w_outliers$total_expend,
+      values = district_poliCd_spending_w_outliers$total_expend_adjusted,
       position = "bottomright",
       title = paste0(curr_poliTitle, " overall Texas State House Expenditures<br>by District since 2016 with outliers")
     )
@@ -287,7 +247,7 @@ for (curr_poliTitle in poli_titles) {
     setView(-99.9018, 31.9686, zoom=6) |>
     addPolygons(
       data = district_poliCd_spending_wo_outliers,
-      fillColor = ~palette_wo_outliers(district_poliCd_spending_wo_outliers$total_expend),
+      fillColor = ~palette_wo_outliers(district_poliCd_spending_wo_outliers$total_expend_adjusted),
       fillOpacity = 0.9,
       weight = 0.2,
       smoothFactor = 0.2, 
@@ -295,7 +255,7 @@ for (curr_poliTitle in poli_titles) {
     ) |>
     addLegend(
       pal = palette_wo_outliers,
-      values = district_poliCd_spending_wo_outliers$total_expend,
+      values = district_poliCd_spending_wo_outliers$total_expend_adjusted,
       position = "bottomright",
       title = paste0(curr_poliTitle, " overall Texas State House Expenditures<br>by District since 2016 without outliers")
     )
@@ -346,5 +306,3 @@ party_district_spending_wo_outliers_graphs[["Democrat"]]
 ```
 
 :::
-
-
