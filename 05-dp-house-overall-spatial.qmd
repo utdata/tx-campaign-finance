@@ -40,7 +40,7 @@ tx_districts_sf_22_24 |> glimpse()
 
 tx_districts_sf_16_20 |> glimpse()
 
-# clean-tx_districts_sf_22_24-and-prepare-data
+#label:  clean-tx_districts_sf_22_24-and-prepare-data
 
 cover <- cover |> mutate(seek_office_district = as.character(seek_office_district))
 
@@ -55,7 +55,7 @@ district_list <- unique(tx_districts_sf_22_24$seek_office_district)
 
 tx_districts_sf_22_24 |> write_rds("data-processed/cleaned-tx-district-shape-file-22-24.rds")
 
-# clean-tx_districts_sf_16-18
+#label: clean-tx_districts_sf_16-18
 
 tx_districts_sf_16_20 <- tx_districts_sf_16_20 |> clean_names()
 tx_districts_sf_16_20 <- tx_districts_sf_16_20 |> 
