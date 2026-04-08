@@ -22,6 +22,7 @@ author: "Diego Torrealba"
 #| warning: FALSE
 
 library(tidyverse)
+library(janitor)
 library(sf)
 library(inflateR)
 ```
@@ -81,10 +82,12 @@ Rows whose values fall out of these election cycle ranges will have `NA`s for th
 
 Let's first see how well `cover_raw` joins with `election_cycles`, as the join criteria relies on `cover_raw`'s `periodStartDt` and `periodEndDt` columns to fall within our targeted election cycles.
 
+> crit: I'm making some changes here and in the next chunk to future proof this test. We are calling specific row IDs that could change as the data updates.
+
 ```{r}
 #| label: testing-election_cycles-join-with-cover_raw
 
-cover_raw |>
+cover_raw_test <- cover_raw |>
   mutate(row_id = row_number()) |>
   left_join(
     election_cycles,
@@ -95,6 +98,10 @@ cover_raw |>
   ) |>
   count(row_id) |>
   filter(n>1)
+
+cover_raw_test
+
+cover_raw_test_ids <- cover_raw_test |> pull(row_id)
 ```
 
 Let's inspect these specific row indices with `slice()`.
@@ -102,10 +109,16 @@ Let's inspect these specific row indices with `slice()`.
 ```{r}
 #| label: inspecting-incorrect-rows-from-cover_raw
 
-cover_raw |> slice(163981, 226016)
+# cover_raw |> slice(163981, 226016)
+cover_raw |> slice(cover_raw_test_ids)
+
 ```
 
 These rows should be fixed so their `periodStartDt` values fall within the election cycle ranges.
+
+This corrects fixes two specific records shown above based on their `receivedDt` and `filerIdent`. If later updates show more than two rows in the test above, new records will also need to be dealt with individually.
+
+> crit: I wonder if we could use `reportInfoIdent` (Unique report #) for each record vs the combineation of  `receivedDT` and `filerIdent`. Why the difference? I dunno ... single point of failure vs pairs?
 
 ```{r}
 #| label: fixing-incorrect-rows-from-cover_raw
@@ -119,10 +132,12 @@ cover <- cover_raw |>
     )
   ) 
 
-cover |> slice(163981, 226016)
+cover |> slice(cover_raw_test_ids)
 ```
 
 With that fixed, let's join `cover` with `election_cycles` and see if they have the same number of rows before and after joining, and filtering for rows that have a matched election cycle, meaning the report is from election cycles 2016-2024.
+
+> crit: Why are we using `election_cycles_old` here? Should we instead be testing with `election_cycles`?
 
 ```{r}
 #| label: joining-election_cycles-to-cover
@@ -147,8 +162,16 @@ cover_post2016 |> glimpse()
 cover_post2016 |> nrow()
 ```
 
+## Fix periodEndDt
+
+> crit: I'm adding a section here because it needs some explanation of what we are doing, and perhaps moification of how we do it.
+
+> crit: Add text explanation of what you are doing here. (as I'm not really sure). Are we trying to fill missing end dates or change a bunch of them?
+
+> crit: I'm editing destination object name to not overwrite the `cover` object.
+
 ```{r}
-cover <- cover |>
+cover_end_dates <- cover |>
   mutate(
     periodEndDt2 = case_when(
       (periodStartDt >= ymd("2015-01-01")) & (periodEndDt <= ymd("2017-01-17")) ~ ymd("2016-12-31"),
@@ -166,7 +189,26 @@ cover <- cover |>
 
 
 ```{r}
-cover_w_election_cycles <- cover |> left_join(
+# crit checks
+# this can be removed once resolved
+
+# original records with no end dates
+cover |> filter(is.na(periodEndDt))
+
+# We are changing a lot of end dates
+# And they are going into a new year. I don't think that is sound.
+# If we are moving dates, they should be only to the end of the starting year.
+
+cover_end_dates |> 
+  filter(periodEndDt != periodEndDt2) |> 
+  select(starts_with("period"))
+```
+
+> crit: Need more explanation of what comes next. What are we goind here?
+
+
+```{r}
+cover_w_election_cycles <- cover_end_dates |> left_join(
   election_cycles,
   join_by(
     periodStartDt >= cycle_start,
@@ -290,6 +332,8 @@ spacs_for_house |> glimpse()
 
 With `spacs_for_house`, we can filter `cover_post2016` to include SPACs related to Texas House candidates only for the election cycles they ran for Texas House. 
 
+> crit: If we are pulling only covers for SPACs, then we should filter cover_post2016 for formTypeCd == SPAC? We have some other PAC types. They _might_ be OK? 
+
 ```{r}
 #| label: filter-cover-for-house-spacs
 
@@ -302,6 +346,9 @@ cover_spacs <- cover_post2016 |> inner_join(
 ) |> relocate(any_of(c('spacFilerName', 'spacCommitteeStatusCd', 'candidateFilerIdent')), .after = filerName)
 
 cover_spacs |> glimpse()
+
+# crit add
+cover_spacs |> count(formTypeCd)
 ```
 
 Let's write this as an rds file to be used for analysis as well. 
@@ -353,12 +400,20 @@ setdiff(
 
 Let's combine these two tables now. 
 
+> crit: I thought using any_of() within relocate was overkill, and in testing it discovered there was a typo for the `spacCommitteeStatusCd` variable and it wasn't getting moved. I've already fixed it below.
+
 ```{r}
 #| label: combining-house-COH-and-SPAC-data
 
-cover_combined <- bind_rows(cover_house_selected, cover_spacs_selected) |> 
+cover_combined <- bind_rows(cover_house_selected, cover_spacs_selected) |>
   relocate(
-    any_of(c("spacFilerName", "spacCommitteStatusCd", "candidateFilerIdent", "filerNameOrganization")), .after=filerName
+    c(
+      "spacFilerName",
+      "spacCommitteeStatusCd",
+      "candidateFilerIdent",
+      "filerNameOrganization"
+    ),
+    .after = filerName
   )
 
 cover_combined |> glimpse()
@@ -378,7 +433,9 @@ Let's now create a list of the report types we want, and filter for rows in the 
 
 For context, we received this list of report type codes from Jessie Haug from the Texas Ethics Commission on Jan. 14, 2026, after we asked what codes we should use to get the best estimate of a House candidate's expenditures. By filtering for these report codes, we could be potentially removing some reports by candidates, meaning the monetary sums we see in the analysis are estimates. 
 
-Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data.
+We also remove any variables that are completely NA, like some of the later `reportTypeCd` columns.
+
+> crit: RE: "Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data." This doesn't mean those variables won't be used in the future, so I would not remove them by name. One way you could do this safely is to use remove_empty() on "cols" which will remove any variable that is completely NA. That way, later if reportTypeCd5 does have values, it won't be dropped. This has been fixed and you can just remove this comment.
 
 ```{r}
 #| label: filtering-for-desired-reportTypeCds
@@ -388,11 +445,14 @@ report_codes <- c('SEMIJAN', 'SEMIJUL', 'E30DAYBEF', 'E08DAYBEF', "RUNOFF", "A15
 cover_combined_sel_report_codes <- cover_combined |>
   filter(
     if_all(starts_with("reportTypeCd"), ~ .x %in% report_codes | is.na(.x))
-  ) |>
-  select(
-    -c(reportTypeCd5:reportTypeCd10)
-  )
+  ) |> 
+  remove_empty(which = "cols")
 
+# shows which variables were removed
+compare_df_cols(cover_combined, cover_combined_sel_report_codes) |>
+  filter(is.na(cover_combined_sel_report_codes))
+
+# shows remaining reportTypeCd column combos
 cover_combined_sel_report_codes |> count(pick(starts_with("reportTypeCd")), sort=T)
 ```
 
@@ -405,23 +465,26 @@ To aggregate candidates with their respective SPACs, if applicable, to find a ca
 
 cover_combined_uni_cand_col <- cover_combined_sel_report_codes |> mutate(
   candidate_filer_ident = case_when(
-    is.na(filerIdent) == F & filerTypeCd != "SPAC" & is.na(candidateFilerIdent) == T ~ filerIdent,
-    filerTypeCd == "SPAC" & is.na(candidateFilerIdent) == F ~ candidateFilerIdent,
+    is.na(filerIdent) == F &
+      filerTypeCd != "SPAC" &
+      is.na(candidateFilerIdent) == T ~ filerIdent,
+    filerTypeCd == "SPAC" &
+      is.na(candidateFilerIdent) == F ~ candidateFilerIdent,
     .default = NA
   )
-) |> rename(
-  spacCandidateFilerIdent = candidateFilerIdent
-) |> relocate(candidate_filer_ident, .after = spacCandidateFilerIdent)
+) |> rename(spacCandidateFilerIdent = candidateFilerIdent) |> relocate(candidate_filer_ident, .after = spacCandidateFilerIdent)
 
 cover_combined_uni_cand_col |> glimpse()
 ```
 
 With this unified column, we can now group rows by `candidate_filer_ident` and `election_cycle` to get what each candidate spent in a year, including their SPAC(s) spending, if applicable. 
 
+> crit: We had some overwriting of variables here that made me nervous, so I changed some variable names. I added _sums to the summation of total_expend, and added _zeros to tibble of those on "ballot but not cover".
+
 ```{r}
 #| label: grouping-cand-and-spac-spending-by-year
 
-cand_expend_per_year <- cover_combined_uni_cand_col |>
+cand_expend_per_year_sums <- cover_combined_uni_cand_col |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(total_expend = sum(totalExpendAmount), .groups="drop") 
 
@@ -434,17 +497,17 @@ ballot_sel <- ballot_by_election_cycle |>
   rename(election_cycle = election_year,
          candidate_filer_ident = filer_ident)
 
-cover_sel <- cand_expend_per_year |> select(-total_expend)
+cover_sel <- cand_expend_per_year_sums |> select(-total_expend)
 
 rows_in_ballot_but_not_cover <- setdiff(ballot_sel, cover_sel)
 
-rows_in_ballot_but_not_cover <- rows_in_ballot_but_not_cover |> mutate(
+rows_in_ballot_but_not_cover_zeros <- rows_in_ballot_but_not_cover |> mutate(
   total_expend = 0
 )
 
-cand_expend_per_year <- cand_expend_per_year |> rbind(rows_in_ballot_but_not_cover) |> arrange(election_cycle)
+cand_expend_per_year <- cand_expend_per_year_sums |> rbind(rows_in_ballot_but_not_cover_zeros) |> arrange(election_cycle)
 
-rows_in_ballot_but_not_cover |> glimpse()
+rows_in_ballot_but_not_cover_zeros |> glimpse()
 cand_expend_per_year |> glimpse()
 ```
 
@@ -547,21 +610,70 @@ cand_expend_per_year_final |> glimpse()
 
 ## Adjusting for inflation
 
+Here we create create a new variable to adjust `total_expend` to 2024 dollars.
+
+> crit: I'm adding the argument to set the target inflation year in case the default current year changes with package updates. There is a problem with this, though. The results we get from inflateR differ from other tools and calculators. I've sent a note to the developer, but I'm pretty bummed because it was easy and free. We might have to download the monthly CPI tables and create our own average and do the calculations ourselves, which is not fun. Or pay for API access, which also complicates things. Or find another source of package that does the job properly.
+
 ```{r}
+# set target year
+target_year <- 2024
+
 cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
   mutate(
     total_expend_adjusted = case_when(
-      election_cycle == 2016 ~ adjust_inflation(total_expend, 2016, "USD"),
-      election_cycle == 2018 ~ adjust_inflation(total_expend, 2018, "USD"),
-      election_cycle == 2020 ~ adjust_inflation(total_expend, 2020, "USD"),
-      election_cycle == 2022 ~ adjust_inflation(total_expend, 2022, "USD"),
-      election_cycle == 2024 ~ adjust_inflation(total_expend, 2024, "USD")
+      election_cycle == 2016 ~ adjust_inflation(total_expend, 2016, "USD", to_year = target_year),
+      election_cycle == 2018 ~ adjust_inflation(total_expend, 2018, "USD", to_year = target_year),
+      election_cycle == 2020 ~ adjust_inflation(total_expend, 2020, "USD", to_year = target_year),
+      election_cycle == 2022 ~ adjust_inflation(total_expend, 2022, "USD", to_year = target_year),
+      election_cycle == 2024 ~ adjust_inflation(total_expend, 2024, "USD", to_year = target_year)
     )
   ) |>
   relocate(total_expend_adjusted, .after = total_expend) 
 
 cand_expend_per_year_final_adjusted |> glimpse()
 ```
+
+> crit: In the test below I comment out the priceR stuff because you have to get an API key to run it. More info here: https://stevecondylios.github.io/priceR/
+
+
+```{r}
+# crit test year
+cand_expend_per_year_final_adjusted |> 
+  filter(election_cycle == 2022) |> 
+  select(filer_name_full, starts_with("total")) |> 
+  head()
+
+# https://www.calculator.net/inflation-calculator.html?cstartingamount1=135%2C161.25&cinmonth1=13&cinyear1=2022&coutmonth1=13&coutyear1=2024&calctype=1&x=Calculate#uscpi
+# this calculator allows the use of yearly averages for CPI, which is apparently
+# what these other sites do. I just don't know what inflateR does
+
+# https://www.usinflationcalculator.com/
+# 135161.25 in 2022 is worth 144,875.70
+
+# https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator
+# 135161.25 in 2022 is worth 144,875.70
+
+# https://www.bls.gov/data/inflation_calculator.htm
+# this is NOT and average, which is why these numbers are different, me thinks.
+# in dec 135161.25 is worth $143,726.41 in Dec 2024
+
+# library(priceR)
+# val_priceR <- priceR::adjust_for_inflation(135161.25, 2022, "US", to_date = 2024)
+# 135161.25 is worth 144875.7
+
+val_inflateR <- inflateR::adjust_inflation(135161.25, 2022, "USD", to_year = 2024)
+# 135161.25 is worth 144866.9
+
+# val_priceR
+val_inflateR
+
+```
+
+Here is a screenshot of the inflation test with priceR, which matched all the other online inflation calculators I found.
+
+![Show inflation test](figures/inflation_test.png)
+
+## Export
 
 We can now export `cand_expend_per_year_final` to be used for visualization and further analysis. 
 
