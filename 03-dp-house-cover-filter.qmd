@@ -610,9 +610,10 @@ cand_expend_per_year_final |> glimpse()
 
 ## Adjusting for inflation
 
-Here we create create a new variable to adjust `total_expend` to 2024 dollars.
+Here we create a new variable to adjust `total_expend` to 2024 dollars.
 
-> crit: I'm adding the argument to set the target inflation year in case the default current year changes with package updates. There is a problem with this, though. The results we get from inflateR differ from other tools and calculators. I've sent a note to the developer, but I'm pretty bummed because it was easy and free. We might have to download the monthly CPI tables and create our own average and do the calculations ourselves, which is not fun. Or pay for API access, which also complicates things. Or find another source of package that does the job properly.
+> crit: I'm adding the argument to set the target inflation year in case the default current year changes with package updates.
+> crit: Weirdly there must be some +2 decimal change in 2024 values when running it through the adjust_inflation() function. If you check that the two columns are not equal `!=`, 114 of the 386 rows say there is a difference, even though they look exactly the same on the screen. While I can't imagine this will matter, let's not convert those. Run the code below and see my check, then swap the 2024 argument and you can remove my test.
 
 ```{r}
 # set target year
@@ -625,6 +626,7 @@ cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
       election_cycle == 2018 ~ adjust_inflation(total_expend, 2018, "USD", to_year = target_year),
       election_cycle == 2020 ~ adjust_inflation(total_expend, 2020, "USD", to_year = target_year),
       election_cycle == 2022 ~ adjust_inflation(total_expend, 2022, "USD", to_year = target_year),
+      # election_cycle == 2024 ~ total_expend
       election_cycle == 2024 ~ adjust_inflation(total_expend, 2024, "USD", to_year = target_year)
     )
   ) |>
@@ -633,45 +635,17 @@ cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
 cand_expend_per_year_final_adjusted |> glimpse()
 ```
 
-> crit: In the test below I comment out the priceR stuff because you have to get an API key to run it. More info here: https://stevecondylios.github.io/priceR/
-
-
 ```{r}
-# crit test year
-cand_expend_per_year_final_adjusted |> 
-  filter(election_cycle == 2022) |> 
-  select(filer_name_full, starts_with("total")) |> 
-  head()
-
-# https://www.calculator.net/inflation-calculator.html?cstartingamount1=135%2C161.25&cinmonth1=13&cinyear1=2022&coutmonth1=13&coutyear1=2024&calctype=1&x=Calculate#uscpi
-# this calculator allows the use of yearly averages for CPI, which is apparently
-# what these other sites do. I just don't know what inflateR does
-
-# https://www.usinflationcalculator.com/
-# 135161.25 in 2022 is worth 144,875.70
-
-# https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator
-# 135161.25 in 2022 is worth 144,875.70
-
-# https://www.bls.gov/data/inflation_calculator.htm
-# this is NOT and average, which is why these numbers are different, me thinks.
-# in dec 135161.25 is worth $143,726.41 in Dec 2024
-
-# library(priceR)
-# val_priceR <- priceR::adjust_for_inflation(135161.25, 2022, "US", to_date = 2024)
-# 135161.25 is worth 144875.7
-
-val_inflateR <- inflateR::adjust_inflation(135161.25, 2022, "USD", to_year = 2024)
-# 135161.25 is worth 144866.9
-
-# val_priceR
-val_inflateR
-
+# crit check 2024
+cand_expend_per_year_final_adjusted |> filter(election_cycle == 2024) |> 
+  filter(total_expend != total_expend_adjusted) |> 
+  select(starts_with("total_expend"))
 ```
 
-Here is a screenshot of the inflation test with priceR, which matched all the other online inflation calculators I found.
+### Inflation rate differences
 
-![Show inflation test](figures/inflation_test.png)
+- When we compared the results of inflateR with other tools, there were small differences. In short we are happy with what inflateR supplies. A full explanation [is available here](resources/inflation_notes.md).
+- There must be a minute difference when we adjust a 2024 value to 2024. Can't see it rounded to 2 digits, but and equivalence test says they are different. So we shouldn't convert those.
 
 ## Export
 
