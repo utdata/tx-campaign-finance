@@ -30,7 +30,7 @@ library(janitor)
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
 tx_districts_sf_22_24 <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
-tx_districts_sf_16_20 <- st_read("data-tx-districts-shape/PLANH358/PLANH358.shp")
+tx_districts_sf_16_20 <- st_read("data-tx-districts-shape/PLANH358-reduced/PLANH358-reduced.shp")
 
 cover |> glimpse()
 ballot |> glimpse()

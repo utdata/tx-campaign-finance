@@ -486,7 +486,8 @@ With this unified column, we can now group rows by `candidate_filer_ident` and `
 
 cand_expend_per_year_sums <- cover_combined_uni_cand_col |>
   group_by(election_cycle, candidate_filer_ident) |>
-  summarize(total_expend = sum(totalExpendAmount), .groups="drop") 
+  summarize(total_expend = sum(totalExpendAmount), .groups="drop") |>
+  mutate(total_expend = round(total_expend, 2))
 
 
 ## Add candidates who do not appear in cover data but appear in ballot data
@@ -639,7 +640,7 @@ cand_expend_per_year_final_adjusted |> glimpse()
 # crit check 2024
 cand_expend_per_year_final_adjusted |> filter(election_cycle == 2024) |> 
   filter(total_expend != total_expend_adjusted) |> 
-  select(starts_with("total_expend"))
+  select(starts_with("total_expend")) 
 ```
 
 ### Inflation rate differences
