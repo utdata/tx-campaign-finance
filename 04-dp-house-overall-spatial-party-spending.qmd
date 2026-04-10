@@ -77,7 +77,7 @@ These will show total spending by districts since 2016, both including and exclu
 > crit: FWIW, I don't think you need to do include:false on these as long as you have the code-fold at the top. I usually just hide the the setup and imports completely, or combine them so there is only one folded chunk.
 
 ```{r}
-#| label: creating-spending-districts-overall
+#| label: creating-spending-districts-overall-for-parties
 #| include: false
 #| warning: false
 
