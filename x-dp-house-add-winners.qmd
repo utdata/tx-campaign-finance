@@ -1,0 +1,50 @@
+---
+title: "x-dp-house-add-winners"
+code-fold: true
+code-summary: "Expand this to see code"
+---
+
+## Goal
+
+Experiment with adding winners to covers.
+
+## Setup
+
+Libraries and imports ...
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+#| include: false
+
+library(tidyverse)
+library(janitor)
+
+# imports
+house_cover <- read_rds("data-processed/cover-combined.rds")
+
+house_cover |> count(gr)
+```
+
+Just peek at a few lines
+
+```{r}
+house_cover |> head()
+```
+
+So, our cleaned cover data does not have a ballot last name, which _might_ match up best to what we can get out of election results.
+
+Two options:
+
+- Add ballot_name_last back into the ballot info and carry it through to here.
+- Try to extract the last name from the filer_name_full above, and that is not possible to do accurately without a clear delimiter between first and last names.
+  - I guess we could pull the last word of this filer_name and the last_word of the election name and try to merge them? It would only break if last name "Gomez Garcia" ran against "Martinez Garcia" but we probalby already have issues like that?
+
+
+
+
+
+
+
+

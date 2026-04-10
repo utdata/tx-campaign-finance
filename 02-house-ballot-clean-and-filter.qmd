@@ -170,6 +170,8 @@ ballot_data_house |> write_rds("data-processed/ballot-data-house.rds")
 
 For convenience, I'll also make a simplified version of `ballot_data_house`, that creates a unified filer name, creates an `election_year` column and removes columns that are consistent across all columns or are `NA`. 
 
+> crit: I've commented out the removal of ballot_name_last so we can possibly have it for merging with election results.
+
 ```{r}
 #| label: creating-ballot_data_house_simplified
 
@@ -190,7 +192,7 @@ ballot_data_house_simplified <- ballot_data_house |>
   select(-c(
     filer_name_last,
     filer_name_first,
-    ballot_name_last,
+    # ballot_name_last,
     ballot_name_first
   )) |>
   relocate(filer_name_full, .after = filer_ident) |>
@@ -351,10 +353,13 @@ Now let's create all the flags we want for each candidate in a given election cy
 - `sc`: Special contested
 - `sr`: In a special runoff
 
+> crit: for us to have a ballot_last_name here to merge with election returns we would have to include it in the group. We we do that, we grow the number of rows, probably because the same person probably has some slightly different last name in two different elections.
+
 ```{r}
 #| label: creating-flags-from-ballot
 
 cand_challenger_info <- ballot_data_house_simplified_fixed_poliCd |>
+  # group_by(filer_ident, filer_name_full, ballot_name_last, seek_office_district, political_party_cd, election_year) |>
   group_by(filer_ident, filer_name_full, seek_office_district, political_party_cd, election_year) |>
   summarize(
     
