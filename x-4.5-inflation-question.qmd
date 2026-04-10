@@ -3,3 +3,78 @@ title: "x-4.5-inflation-question"
 format: html
 ---
 
+Intital testing for adjusting for inflation just to see what it would look like. This will be with ["priceR"](https://www.rdocumentation.org/packages/priceR/versions/1.0.3/topics/adjust_for_inflation) which uses World Bank data to adjust for inflation. Other alternatives, such as [blscrapeR](https://www.rdocumentation.org/packages/blscrapeR/versions/4.0.1) are available and works by scraping the U.S. Bureau of Labor website to gather changes in the Consumer Price Index will be explored later on.
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+library(priceR)
+library(inflateR)
+```
+
+## Loading in the data
+
+For the sake of simplicity, I will be loading in our fully clean and filtered data for this experiment. Then, filtering further to a single district for a smaller sample size. Today, that will be district 121. For no particular reason other than it's the sample district in the singles template, so I will already have in program access to what the charts look like before and after. 
+
+```{r}
+cover_house <- read_rds("data-processed/cover-combined.rds") |> 
+  select(candidate_filer_ident, 
+         filer_name_full, 
+         total_expend, 
+         political_party_cd, 
+         seek_office_district, 
+         election_cycle) |> filter(
+           seek_office_district == "121"
+         )
+
+cover_house
+```
+## Total Spending
+
+```{r}
+house_spending_total <- cover_house |>
+  group_by(election_cycle, filer_name_full) |>
+  summarize(
+    total_spending = sum(total_expend, na.rm = TRUE),
+    .groups = "drop")
+
+house_spending_total
+```
+
+## PriceR
+
+First we will be trying with priceR which uses World Bank information. We will need to define the county and time frame. Then we will create a mutate function that takes the total_spending and adjusts it for 2026 dollars. 
+
+```{r}
+# lists of countries
+show_countries()
+country <- "US"
+inflation_dataframe <- retrieve_inflation_data(country) 
+
+house_spending_total |>
+  mutate("adjusted" = adjust_for_inflation(total_spending, from_date = election_cycle, to_date = 2024, country))
+
+
+target_year <- 2024
+
+cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
+  mutate(
+    total_expend_adjusted = case_when(
+      election_cycle == 2016 ~ adjust_inflation(total_expend, 2016, "USD", to_year = target_year),
+      election_cycle == 2018 ~ adjust_inflation(total_expend, 2018, "USD", to_year = target_year),
+      election_cycle == 2020 ~ adjust_inflation(total_expend, 2020, "USD", to_year = target_year),
+      election_cycle == 2022 ~ adjust_inflation(total_expend, 2022, "USD", to_year = target_year),
+      # election_cycle == 2024 ~ total_expend
+      election_cycle == 2024 ~ adjust_inflation(total_expend, 2024, "USD", to_year = target_year)
+    )
+  ) |>
+  relocate(total_expend_adjusted, .after = total_expend) 
+
+cand_expend_per_year_final_adjusted |>
+  head(10) |>
+  write.csv("sample.csv", row.names = FALSE)
+```
