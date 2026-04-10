@@ -9,6 +9,10 @@ editor_options:
 
 ## Load libraries and data
 
+> crit: I dont have that much to add to this page. You don't have to hide the code chunks now that you have combined libraries and importing. That said, showing that code isn't going to help Phil and I'm looking at it here, so ...
+
+> crit: This is just food for though and may not be worth doing here, but given you build the same maps over and over and have a nice way to filter for the different years and parties, I do wonder if it would be worth extrapolating that to a single function you could write just once and save into a file, and then call that file and function when you need it. I know it is possible, but I haven't done it. 
+
 Let's import our data again.
 
 ```{r}

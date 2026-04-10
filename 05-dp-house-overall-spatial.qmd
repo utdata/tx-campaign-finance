@@ -70,6 +70,11 @@ tx_districts_sf_16_20 |> write_rds("data-processed/cleaned-tx-district-shape-fil
 
 These will show total spending by districts since 2016, both including and excluding outliers, as explained in 04. 
 
+> crit: So combining all the spending from 2016 through 2024 in a single map doesn't make sense because the districts were updated in 2021. Our choices are: do 2016-2020 together, then 2022-2024. Or scrap them all together. I'm not sure the combined maps are telling us much anyway, so I think we scrap them.
+
+
+> crit: FWIW, I don't think you need to do include:false on these as long as you have the code-fold at the top. I usually just hide the the setup and imports completely, or combine them so there is only one folded chunk.
+
 ```{r}
 #| label: creating-spending-districts-overall
 #| include: false
@@ -96,6 +101,8 @@ spending_districts_overall_wo_outliers_w_shape <-
 ```
 
 ### Overall spending by districts
+
+> crit: as I look through all the leaflet code here and try to understand it, I do want to introduce you to the [mapview](https://r-spatial.github.io/mapview/) package. Pros: Making a basic map becomes one function. Cons: You might sacrifice some flexibility, but there are some [advanced featurs](https://r-spatial.github.io/mapview/reference/index.html) that _might_ be easier than what you are doing here. Look under the *Articles* dropdown.
 
 :::{.panel-tabset}
 
@@ -162,6 +169,8 @@ leaflet() |>
 :::
 
 ### Overall spending by district and political party
+
+> crit: I could see keeping this, but then we have to do four maps: Dems 2016-20, 2022-24; Rep 2016-18,  2020-24. This could work in this notebook and still be small enough if we nix the overall spending above. I do wonder if it tells us anything different than the years alone.
 
 ```{r}
 #| label: spending-by-district-and-political-party-choropleth-prep

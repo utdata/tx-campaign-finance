@@ -30,6 +30,12 @@ tx_districts_sf_22_24 <- read_rds("data-processed/cleaned-tx-district-shape-file
 
 ## Contested vs. uncontested district maps
 
+> crit: We should write out here what we mean by contested districts: That either a primary OR general was contested. And are considered? We should note that.
+
+> crit: This is really nitpicky and not worth changing, but you could've done the calcuations once in one dataframe, then spun off of that to filter and join to the proper shapefile.
+
+> crit: And because I haven't said it yet: Your loop through the maps is really keen. Well done.
+
 ```{r}
 #| label: contested-district-per-year-map-prep
 #| warning: false
