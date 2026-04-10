@@ -1,5 +1,5 @@
 ---
-title: "Analysis: House Spatial 4"
+title: "Analysis: House Spatial Contested/Uncontested Races"
 author: "Diego Torrealba"
 code-fold: true
 code-summary: "Expand this to see code"

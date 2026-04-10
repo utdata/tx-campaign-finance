@@ -1,0 +1,473 @@
+---
+title: "Analysis: House Spatial Party Spending Per Year"
+author: "Diego Torrealba"
+code-fold: true
+code-summary: "Expand this to see code"
+editor_options: 
+  chunk_output_type: inline
+---
+
+## Load libraries and import data
+
+Let's import the following data:
+
+- `data-processed/cover-combined.rds` - Texas House expenditure data based on cover sheet with SPACs if applicable. 
+- `data-processed/ballot-data-house-election-cycle-distinct.rds` - Texas House candidate ballot data
+- `data-tx-districts-shape/tl_2025_48_sldl_reduced/tl_2025_48_sldl_reduced.shp` - Texas House Districts shape file post 2020 (reduced with mapshaper to reduce file size)
+- `data-tx-districts-shape/PLANH358-reduced/PLANH358-reduced.shp` - Texas House Districts shape file 2016-2018 (reduced with mapshaper to reduce file size)
+
+```{r}
+#| label: setup
+#| message: false
+#| include: false
+
+library(tidyverse)
+library(sf)
+library(leaflet)
+library(scales)
+library(janitor)
+library(plotly)
+
+cover <- read_rds("data-processed/cover-combined.rds")
+ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
+tx_districts_sf_22_24 <- st_read("data-tx-districts-shape/tl_2025_48_sldl_reduced/tl_2025_48_sldl_reduced.shp")
+tx_districts_sf_16_20 <- st_read("data-tx-districts-shape/PLANH358-reduced/PLANH358-reduced.shp")
+
+cover |> glimpse()
+ballot |> glimpse()
+
+tx_districts_sf_22_24 <- tx_districts_sf_22_24 |> clean_names()
+tx_districts_sf_22_24 |> glimpse()
+
+tx_districts_sf_16_20 |> glimpse()
+
+#label:  clean-tx_districts_sf_22_24-and-prepare-data
+
+cover <- cover |> mutate(seek_office_district = as.character(seek_office_district))
+
+tx_districts_sf_22_24 <- tx_districts_sf_22_24 |> mutate(
+  seek_office_district = as.character(str_extract(namelsad, "\\d+"))
+)
+
+tx_districts_sf_22_24 <- tx_districts_sf_22_24 |> 
+  select("seek_office_district", "geometry") 
+
+district_list <- unique(tx_districts_sf_22_24$seek_office_district)
+
+tx_districts_sf_22_24 |> write_rds("data-processed/cleaned-tx-district-shape-file-22-24.rds")
+
+#label: clean-tx_districts_sf_16-18
+
+tx_districts_sf_16_20 <- tx_districts_sf_16_20 |> clean_names()
+tx_districts_sf_16_20 <- tx_districts_sf_16_20 |> 
+  rename("seek_office_district" = district) |>
+  mutate(seek_office_district = as.character(seek_office_district)) |>
+  st_transform(crs = 4269)
+
+tx_districts_sf_16_20 |> write_rds("data-processed/cleaned-tx-district-shape-file-16-20.rds")
+```
+
+## Total Spending Choropleths 
+
+These will show total spending by districts since 2016, both including and excluding outliers, as explained in 04. 
+
+> crit: So combining all the spending from 2016 through 2024 in a single map doesn't make sense because the districts were updated in 2021. Our choices are: do 2016-2020 together, then 2022-2024. Or scrap them all together. I'm not sure the combined maps are telling us much anyway, so I think we scrap them.
+
+
+> crit: FWIW, I don't think you need to do include:false on these as long as you have the code-fold at the top. I usually just hide the the setup and imports completely, or combine them so there is only one folded chunk.
+
+```{r}
+#| label: creating-spending-districts-overall
+#| include: false
+#| warning: false
+
+cover_w_title <- cover |>
+  mutate(poli_title = case_when(
+    political_party_cd == "REP" ~ "Republican",
+    political_party_cd == "DEM" ~ "Democrat",
+    political_party_cd == "LIB" ~ "Libertarian",
+    political_party_cd == "W-I" ~ "Write-In",
+    political_party_cd == "IND" ~ "Independent",
+    political_party_cd == "GRN" ~ "Green Party"
+  ),
+  seek_office_district = as.character(seek_office_district)
+  ) 
+
+cover_w_title_w_outlier <- cover_w_title |> 
+  group_by(election_cycle, poli_title) |>
+  summarize(total_expend_adjusted_sum_w_outlier = sum(total_expend_adjusted), .groups = "drop")
+
+cover_w_title_wo_outlier <- cover_w_title |>
+  filter(outlier == F) |>
+  group_by(election_cycle, poli_title) |>
+  summarize(total_expend_adjusted_sum_wo_outlier = sum(total_expend_adjusted), .groups = "drop")
+
+cover_w_title_combined <- cover_w_title_w_outlier |>
+  inner_join(cover_w_title_wo_outlier, join_by(election_cycle == election_cycle, poli_title == poli_title))
+
+create_political_party_map_for_year <- function(df, election_year, w_outlier_flag, party_cd) {
+  
+  if (w_outlier_flag == T) {
+    df_filtered <- df |> 
+      filter(election_cycle == election_year, poli_title == party_cd) |> 
+      group_by(seek_office_district) |>
+      summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop")
+    title <- paste0("Overall Texas State House Spending by District<br> in ", as.character(election_year), " by ", party_cd, "s with outliers")
+  } else {
+    df_filtered <- df |> 
+      filter(outlier == F, election_cycle == election_year, poli_title == party_cd) |>
+      group_by(seek_office_district) |>
+      summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop")
+    title <- paste0("Overall Texas State House Spending by District<br> in ", as.character(election_year), " by ", party_cd, "s without outliers")
+  }
+  
+  if (election_year < 2022) {
+    map <- read_rds("data-processed/cleaned-tx-district-shape-file-16-20.rds")
+  } else {
+    map <- read_rds("data-processed/cleaned-tx-district-shape-file-22-24.rds")
+  }
+  
+  df_w_shape <- df_filtered |>
+    inner_join(map, join_by(seek_office_district == seek_office_district)) |>
+    st_as_sf()
+  
+  if (party_cd == "Republican") {
+    color <- "Reds"
+  } else if (party_cd == "Democrat") {
+    color <- "Blues"
+  }
+  
+  pal <- colorNumeric(color, domain = df_w_shape$total_expend_adjusted)
+  
+  popup_text <- paste0("<b>District</b>: ", as.character(df_w_shape$seek_office_district), "<br><b>Total Spending</b>: ", dollar(df_w_shape$total_expend_adjusted))
+  
+  leaflet_map <- leaflet() |>
+    addProviderTiles("CartoDB.Positron") |>
+    setView(-99.9018, 31.9686, zoom=6) |>
+    addPolygons(
+      data = df_w_shape,
+      fillColor = ~pal(df_w_shape$total_expend_adjusted),
+      fillOpacity = 0.9,
+      weight = 0.2,
+      smoothFactor = 0.2,
+      popup = ~popup_text
+    ) |>
+    addLegend(
+      pal = pal,
+      values = df_w_shape$total_expend_adjusted,
+      position = "bottomright",
+      title = title
+    )
+  
+  return(leaflet_map)
+}
+
+create_overall_chart <- function(df, year) {
+  fig <- plot_ly(df,
+        y = ~poli_title,
+        x = ~total_expend_adjusted_sum_w_outlier,
+        type = "bar",
+        orientation = "h",
+        name = "With outliers",
+        text = ~dollar(total_expend_adjusted_sum_w_outlier)
+) |>
+  add_trace(
+    x = ~total_expend_adjusted_sum_wo_outlier,
+    name = "Without outliers",
+    text = ~dollar(total_expend_adjusted_sum_wo_outlier)
+   ) |>
+  layout(
+    title = paste0(year, " Spending of Parties With and Without Outliers"),
+    yaxis = list(title = "Parties", categoryorder = "total ascending" ),
+    barmode = "group",
+    xaxis = list(title = "Total Spending")
+  )
+  return(fig)
+}
+  
+years <- c(2016, 2018, 2020, 2022, 2024)
+parties <- c("Republican", "Democrat")
+
+map_list <- list()
+chart_list <- list()
+
+for (year in years) {
+  chart_list[[paste0(year)]] <- create_overall_chart(cover_w_title_combined |> filter(election_cycle == year), year)
+  for (party in parties) {
+    combo_string_w_outliers <- paste0(year, "-", party, "-w-outliers")
+    combo_string_wo_outliers <- paste0(year, "-", party, "-wo-outliers")
+    map_list[[combo_string_w_outliers]] <- create_political_party_map_for_year(cover_w_title, year, T, party)
+    map_list[[combo_string_wo_outliers]] <- create_political_party_map_for_year(cover_w_title, year, F, party)
+  }
+}
+```
+
+
+### Overall spending by districts per political party per election cycle
+
+> crit: as I look through all the leaflet code here and try to understand it, I do want to introduce you to the [mapview](https://r-spatial.github.io/mapview/) package. Pros: Making a basic map becomes one function. Cons: You might sacrifice some flexibility, but there are some [advanced featurs](https://r-spatial.github.io/mapview/reference/index.html) that _might_ be easier than what you are doing here. Look under the *Articles* dropdown.
+
+#### 2016
+
+```{r}
+#| label: 2016-party-spending-chart
+
+chart_list[["2016"]]
+```
+
+
+##### Republicans 
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2016-republicans-w-outliers
+
+map_list[["2016-Republican-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2016-republicans-wo-outliers
+
+map_list[["2016-Republican-wo-outliers"]]
+```
+
+:::
+
+##### Democrats
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2016-democrats-w-outliers
+
+map_list[["2016-Democrat-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2016-democrats-wo-outliers
+
+map_list[["2016-Democrat-wo-outliers"]]
+```
+
+:::
+
+#### 2018
+
+```{r}
+#| label: 2018-party-spending-chart
+
+chart_list[["2018"]]
+```
+
+
+##### Republicans
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2018-republicans-w-outliers
+
+map_list[["2018-Republican-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2018-republicans-wo-outliers
+
+map_list[["2018-Republican-wo-outliers"]]
+```
+
+:::
+
+##### Democrats 
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2018-democrats-w-outliers
+
+map_list[["2018-Democrat-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2018-democrats-wo-outliers
+
+map_list[["2018-Democrat-wo-outliers"]]
+```
+
+:::
+
+#### 2020
+
+```{r}
+#| label: 2020-party-spending-chart
+
+chart_list[["2020"]]
+```
+
+
+##### Republicans
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2020-republicans-w-outliers
+
+map_list[["2020-Republican-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2020-republicans-wo-outliers
+
+map_list[["2020-Republican-wo-outliers"]]
+```
+
+:::
+
+##### Democrats 
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2020-democrats-w-outliers
+
+map_list[["2020-Democrat-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2020-democrats-wo-outliers
+
+map_list[["2020-Democrat-wo-outliers"]]
+```
+
+:::
+
+#### 2022
+
+```{r}
+#| label: 2022-party-spending-chart
+
+chart_list[["2022"]]
+```
+
+
+##### Republicans
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2022-republicans-w-outliers
+
+map_list[["2022-Republican-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2022-republicans-wo-outliers
+
+map_list[["2022-Republican-wo-outliers"]]
+```
+
+:::
+
+##### Democrats 
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2022-democrats-w-outliers
+
+map_list[["2022-Democrat-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2022-democrats-wo-outliers
+
+map_list[["2022-Democrat-wo-outliers"]]
+```
+
+:::
+
+#### 2024
+
+```{r}
+#| label: 2024-party-spending-chart
+
+chart_list[["2024"]]
+```
+
+
+##### Republicans
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2024-republicans-w-outliers
+
+map_list[["2024-Republican-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2024-republicans-wo-outliers
+
+map_list[["2024-Republican-wo-outliers"]]
+```
+
+:::
+
+##### Democrats 
+
+:::{.panel-tabset}
+
+###### With outliers
+
+```{r}
+#| label: 2024-democrats-w-outliers
+
+map_list[["2024-Democrat-w-outliers"]]
+```
+
+###### Without outliers
+
+```{r}
+#| label: 2024-democrats-wo-outliers
+
+map_list[["2024-Democrat-wo-outliers"]]
+```
+
+:::
