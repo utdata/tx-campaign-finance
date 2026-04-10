@@ -50,15 +50,6 @@ house_spending_total
 First we will be trying with priceR which uses World Bank information. We will need to define the county and time frame. Then we will create a mutate function that takes the total_spending and adjusts it for 2026 dollars. 
 
 ```{r}
-# lists of countries
-show_countries()
-country <- "US"
-inflation_dataframe <- retrieve_inflation_data(country) 
-
-house_spending_total |>
-  mutate("adjusted" = adjust_for_inflation(total_spending, from_date = election_cycle, to_date = 2024, country))
-
-
 target_year <- 2024
 
 cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
@@ -74,7 +65,27 @@ cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
   ) |>
   relocate(total_expend_adjusted, .after = total_expend) 
 
-cand_expend_per_year_final_adjusted |>
-  head(10) |>
-  write.csv("sample.csv", row.names = FALSE)
+cand_expend_per_year_final_adjusted |> filter(election_cycle == 2024)
 ```
+
+## winner flag
+
+```{r}
+election_results <- read.csv("data-processed/sos_election_results_2019_prior.csv")
+
+results <-election_results |> mutate(
+  "winner_flag" =
+    case_when(
+      percentage >= 50 ~ "TRUE", 
+      percentage <= 50 ~ "FALSE",
+      is.na(percentage) ~ NA
+    )
+)
+
+winners_only <- results |>
+  filter(winner_flag == TRUE) |> #only winners
+  filter(!str_detect(election, "Special")) #getting out special elections
+
+winners_only
+```
+
