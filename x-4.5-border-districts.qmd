@@ -1,0 +1,51 @@
+---
+title: "x-4.5-border-districts"
+format: html
+---
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+```
+
+## Spending in the Border Region
+
+This is an additative looking explicitly at spending at the Texas Border. To generate the list of district. We grabbed any district that shares at least one border with Mexico. One exception was made to get all the district in located near El Paso, this includes districts 77, 78, and 79 between 2016-20 and 77 and 78 in 2022-20.
+
+Texas redistricted following the 2020 census. Prior to the redistricting, we identified 16 districts. After 2022, we identified 15. 
+
+### Getting the Data
+
+```{r}
+# border_districts <- read_csv('https://docs.google.com/spreadsheets/d/1xtpolg9LlLYePyjcwIjy5zLj92pJrXd6Z3wi4ouQtCY/edit?gid=0#gid=0')
+
+border_districts <- read_csv("data-processed/border_districts.csv") |>
+  clean_names()
+
+bd_pre <- border_districts |> 
+  filter(year_end <= "2020")
+
+bd_pre
+
+bd_post <-border_districts |>
+  filter(year_end > "2020") 
+
+bd_post
+```
+
+```{r}
+cover_house <- read_rds("data-processed/cover-combined.rds") |> 
+  select(candidate_filer_ident, 
+         filer_name_full, 
+         total_expend, 
+         political_party_cd, 
+         seek_office_district, 
+         election_cycle)
+
+cover_house
+```
+

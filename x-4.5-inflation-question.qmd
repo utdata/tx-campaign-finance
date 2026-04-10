@@ -76,15 +76,17 @@ election_results <- read.csv("data-processed/sos_election_results_2019_prior.csv
 results <-election_results |> mutate(
   "winner_flag" =
     case_when(
-      percentage >= 50 ~ "TRUE", 
-      percentage <= 50 ~ "FALSE",
+      percentage > 50 ~ "TRUE", 
+      percentage < 50 ~ "FALSE",
       is.na(percentage) ~ NA
     )
 )
 
 winners_only <- results |>
   filter(winner_flag == TRUE) |> #only winners
-  filter(!str_detect(election, "Special")) #getting out special elections
+  #only getting primary/general
+  filter(!str_detect(election, "Special")) |>
+  mutate("election_cycle" = year(as.Date(election_dt)))
 
 winners_only
 ```
