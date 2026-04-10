@@ -13,8 +13,8 @@ Let's import the following data:
 
 - `data-processed/cover-combined.rds` - Texas House expenditure data based on cover sheet with SPACs if applicable. 
 - `data-processed/ballot-data-house-election-cycle-distinct.rds` - Texas House candidate ballot data
-- `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp` - Texas House Districts shape file post 2020
-- `data-tx-districts-shape/PLANH358.shp` - Texas House Districts shape file 2016-2018
+- `data-tx-districts-shape/tl_2025_48_sldl_reduced/tl_2025_48_sldl_reduced.shp` - Texas House Districts shape file post 2020 (reduced with mapshaper to reduce file size)
+- `data-tx-districts-shape/PLANH358-reduced/PLANH358-reduced.shp` - Texas House Districts shape file 2016-2018 (reduced with mapshaper to reduce file size)
 
 ```{r}
 #| label: setup
@@ -29,7 +29,7 @@ library(janitor)
 
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
-tx_districts_sf_22_24 <- st_read("data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp")
+tx_districts_sf_22_24 <- st_read("data-tx-districts-shape/tl_2025_48_sldl_reduced/tl_2025_48_sldl_reduced.shp")
 tx_districts_sf_16_20 <- st_read("data-tx-districts-shape/PLANH358-reduced/PLANH358-reduced.shp")
 
 cover |> glimpse()

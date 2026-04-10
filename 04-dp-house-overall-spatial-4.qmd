@@ -32,6 +32,15 @@ tx_districts_sf_22_24 <- read_rds("data-processed/cleaned-tx-district-shape-file
 
 > crit: We should write out here what we mean by contested districts: That either a primary OR general was contested. And are considered? We should note that.
 
+It's important to define how we are categorizing "contested" versus "uncontested." 
+
+We are using the `contested` flag that we received from the Texas Ethics Commission's ballot data. 
+In the original ballot data, `contested==T` if the given race has another candidate also in that race; otherwise, `contested==F`. 
+
+When we cleaned the ballot data (and reduced it to one row for a candidate for a given election year), we made `contested==T` if ANY of the races (i.e., primary, runoff, general) that candidate had that year had a `contested==T`; otherwise, `contested==F`. 
+
+Thus, this analysis shows spending for the <u>election cycle</u> of the given candidate, and whether that <u>entire election cycle</u> for that candidate had any contested race. 
+
 > crit: This is really nitpicky and not worth changing, but you could've done the calcuations once in one dataframe, then spun off of that to filter and join to the proper shapefile.
 
 > crit: And because I haven't said it yet: Your loop through the maps is really keen. Well done.
