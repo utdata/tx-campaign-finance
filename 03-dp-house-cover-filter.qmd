@@ -31,6 +31,8 @@ library(inflateR)
 
 > crit: This comes into play with a later question, but you import both `election_cycles` and `election_cycles_old`. As I recall we want to use the "new" ones, but you are doing some date resetting with the old dates that provides wildly different results. I need to understand more about that. 
 
+> Diego: I think I still had `election_cycles_old` imported because I wanted to check the difference between the old and new cycles as I started implementing the new ones, and in case you wanted too as well. But, I do plan on removing it once the methodology with the new `election_cycles` is solid and verified.
+
 ```{r}
 #| label: import-datasets
 #| mesage: FALSE
@@ -139,6 +141,8 @@ With that fixed, let's join `cover` with `election_cycles` and see if they have 
 
 > crit: Diego ... Why are we using `election_cycles_old` here? Should we instead be testing with `election_cycles`? It affects rows greatly if changed to not `_old`. What is the difference between those two files?
 
+> Diego: As of right now, I believe I did this to see how the number of rows at the end changes compared to when I join with `election_cycles` as opposed to `election_cycles_old`.
+
 ```{r}
 #| label: joining-election_cycles-to-cover
 
@@ -168,7 +172,10 @@ cover_post2016 |> nrow()
 
 > crit: Please add a text explanation of what you are doing here (as I'm not really sure). Are we trying to fill missing end dates or change a bunch of them?
 
+> Diego: Some candidates reported the `periodEndDt` as the `dueDt` (e.g., `2017-01-17` as opposed to `2016-12-31`), which would make our new `election_cycles` not capture these rows, since they were defined until the `periodEndDt` defined in the filing schedule. So, as to not overwrite the original `periodEndDt` column, I am creating a `periodEndDt2` column that checks whether the `periodStartDt` is in a given election cycle and correcting the `periodEndDt2` column to the appropriate `periodEndDt` we define in `cycle_end` in `election_cycles`. To address the concerns you make in the code chunk after the one below, I figured that, even though we are making a new `periodEndDt2` column for all the `cover` data, this wouldn't matter after we filtered for state representatives in the ballot and for the report types we were told to look at by Brandon from TEC, as that would reduce the cover sheet to rows where `periodEndDt2` would make sense. 
+
 > crit: I'm editing destination object name to not overwrite the `cover` object.
+> Diego: I support this. 
 
 ```{r}
 cover_end_dates <- cover |>
@@ -206,6 +213,8 @@ cover_end_dates |>
 
 > crit: Need more explanation of what comes next. What are we goind here?
 
+> Diego: This is where I am joining cover data with the *new* election cycles we defined, specifically using `periodStartDt` and `periodEndDt2`. Again, this would give us a lot more rows than actually belong in each election cycle, since we aren't using the original `periodEndDt`, but these will be filtered once we join to the ballot data. 
+
 ```{r}
 cover_w_election_cycles <- cover_end_dates |> left_join(
   election_cycles,
@@ -238,6 +247,8 @@ cover_post2016 |> glimpse()
 ## Filtering cover for house candidates
 
 Let's now filter `cover_post2016` with the list of unique filer IDs from `ballot_by_election_cycle`, since `ballot_by_election_cycle` is the ballot data from 2016 filtered for Texas House candidates.
+
+> Diego: If I am remembering correctly, this is where creating `periodEndDt2` made a difference, as it got filtered to around 10,562 rows, up from around 8,000 or 9,000 rows when we used the original election cycles and used the original `periodEndDt`. 
 
 ```{r}
 #| label: filtering-cover-post_2016-for-house-cands
@@ -333,6 +344,8 @@ With `spacs_for_house`, we can filter `cover_post2016` to include SPACs related 
 
 > crit: If we are pulling only covers for SPACs, then we should filter cover_post2016 for formTypeCd == SPAC? We have some other PAC types. They _might_ be OK? 
 
+> Diego: I am not sure whether these are completely separate PAC types, as we are getting the `spacFilerIdent` from `spacs`, which should only have SPACs, and here's what the [codes document](https://www.ethics.state.tx.us/data/search/cf/CFS-Codes.txt) says regarding the other codes: `PACDR`: "Political Committee Affidavit of Dissolution"; `CORPAC`: "Correction Affidavit For Candidate/OfficeholdPolitical Committee". So I don't think they're separate entity types (e.g., PAC vs. SPAC), but rather type of reports an SPAC can make. 
+
 ```{r}
 #| label: filter-cover-for-house-spacs
 
@@ -401,6 +414,8 @@ Let's combine these two tables now.
 
 > crit: I thought using any_of() within relocate was overkill, and in testing it discovered there was a typo for the `spacCommitteeStatusCd` variable and it wasn't getting moved. I've already fixed it below.
 
+> Diego: Noted. I think I was only using `any_of()` because it was in the example I saw online using `relocate()`, so I think I thought it was necessary to use in the function. I see now that I was wrong! 
+
 ```{r}
 #| label: combining-house-COH-and-SPAC-data
 
@@ -434,7 +449,10 @@ For context, we received this list of report type codes from Jessie Haug from th
 
 We also remove any variables that are completely NA, like some of the later `reportTypeCd` columns.
 
-> crit: RE: "Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data." This doesn't mean those variables won't be used in the future, so I would not remove them by name. One way you could do this safely is to use remove_empty() on "cols" which will remove any variable that is completely NA. That way, later if reportTypeCd5 does have values, it won't be dropped. This has been fixed and you can just remove this comment once you see it.
+> crit: RE: "Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data." This doesn't mean those variables won't be used in the future, so I would not remove them by name. One way you could do this safely is to use remove_empty() on "cols" which will remove any variable that is completely NA. That way, later if reportTypeCd5 does have values, it won't be dropped. This has been fixed and you can just remove this comment.
+
+> Diego: I like this approach.
+
 
 ```{r}
 #| label: filtering-for-desired-reportTypeCds
@@ -614,6 +632,8 @@ Here we create a new variable to adjust `total_expend` to 2024 dollars.
 
 > crit: I'm adding the argument to set the target inflation year in case the default current year changes with package updates.
 > crit: Weirdly there must be some +2 decimal change in 2024 values when running it through the adjust_inflation() function. If you check that the two columns are not equal `!=`, 114 of the 386 rows say there is a difference, even though they look exactly the same on the screen. While I can't imagine this will matter, let's not convert those. Run the code below and see my check, then swap the 2024 argument and you can remove my test.
+
+> Diego: I addressed this on Thursday by rounding `total_expend` in code chunk `grouping-cand-and-spac-spending-by-year`. 
 
 ```{r}
 # set target year
