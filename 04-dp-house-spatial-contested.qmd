@@ -1,5 +1,5 @@
 ---
-title: "Analysis: House Spatial 4"
+title: "Analysis: House Spatial Contested/Uncontested Races"
 author: "Diego Torrealba"
 code-fold: true
 code-summary: "Expand this to see code"
@@ -14,43 +14,66 @@ Let's import the libraries necessary and the data
 ```{r}
 #| label: setup
 #| message: false
+#| include: false
 
 library(tidyverse)
 library(sf)
 library(leaflet)
 library(scales)
 library(janitor)
-```
-
-```{r}
-#| label: import-data
-#| message: false
 
 cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-election-cycle-distinct.rds")
-tx_districts_sf <- read_rds("data-processed/cleaned-tx-district-shape-file.rds")
+tx_districts_sf_16_20 <- read_rds("data-processed/cleaned-tx-district-shape-file-16-20.rds")
+tx_districts_sf_22_24 <- read_rds("data-processed/cleaned-tx-district-shape-file-22-24.rds")
 ```
 
 ## Contested vs. uncontested district maps
+
+It's important to define how we are categorizing "contested" versus "uncontested." 
+
+We are using the `contested` flag that we received from the Texas Ethics Commission's ballot data. 
+In the original ballot data, `contested==T` if the given race has another candidate also in that race; otherwise, `contested==F`. 
+
+When we cleaned the ballot data (and reduced it to one row for a candidate for a given election year), we made `contested==T` if ANY of the races (i.e., primary, runoff, general) that candidate had that year had a `contested==T`; otherwise, `contested==F`. 
+
+Thus, this analysis shows spending for the <u>election cycle</u> of the given candidate, and whether that <u>entire election cycle</u> for that candidate had any contested race. 
 
 ```{r}
 #| label: contested-district-per-year-map-prep
 #| warning: false
 #| include: false
 
-house_district_info_w_shape <- cover |>
+house_district_info_w_shape_pre_2022 <- cover |>
   group_by(election_cycle, seek_office_district) |> 
   summarize(
     district_contested = if_else((any(contested == T)), T, F), 
     total_spending = sum(total_expend),
     .groups = "drop"
     ) |>
+  filter(election_cycle < 2022) |>
   arrange(election_cycle, seek_office_district) |>
   mutate(
     seek_office_district = as.character(seek_office_district),
     district_contested = if_else(district_contested == T, "contested", "uncontested") 
     ) |>
-  inner_join(tx_districts_sf, join_by(seek_office_district == seek_office_district)) |>
+  inner_join(tx_districts_sf_16_20, join_by(seek_office_district == seek_office_district)) |>
+  st_as_sf()
+
+house_district_info_w_shape_post_2022 <- cover |>
+  group_by(election_cycle, seek_office_district) |> 
+  summarize(
+    district_contested = if_else((any(contested == T)), T, F), 
+    total_spending = sum(total_expend),
+    .groups = "drop"
+    ) |>
+  filter(election_cycle >= 2022) |>
+  arrange(election_cycle, seek_office_district) |>
+  mutate(
+    seek_office_district = as.character(seek_office_district),
+    district_contested = if_else(district_contested == T, "contested", "uncontested") 
+    ) |>
+  inner_join(tx_districts_sf_22_24, join_by(seek_office_district == seek_office_district)) |>
   st_as_sf()
 
 election_cycles <- c(2016, 2018, 2020, 2022, 2024)
@@ -58,7 +81,12 @@ election_cycles <- c(2016, 2018, 2020, 2022, 2024)
 contested_districts_maps <- list()
 
 for (cycle in election_cycles) {
-  df <- house_district_info_w_shape |> filter(election_cycle == cycle)
+  
+  if (cycle < 2022) {
+    df <- house_district_info_w_shape_pre_2022 |> filter(election_cycle == cycle)
+  } else {
+    df <- house_district_info_w_shape_post_2022 |> filter(election_cycle == cycle)
+  }
   
   pal <- colorFactor(
     palette = c("lightblue", "orange"),

@@ -9,18 +9,6 @@ editor_options:
 
 ## Load libraries and import data
 
-```{r}
-#| label: setup
-#| message: false
-#| warning: false
-
-library(tidyverse)
-library(plotly)
-library(scales)
-library(janitor)
-library(DT)
-```
-
 Let's import:
 
 -   `data-processed/cover-combined.rds`
@@ -28,28 +16,19 @@ Let's import:
 -   `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp`
 
 ```{r}
-#| label: import-data
+#| label: setup
+#| message: false
+#| warning: false
+#| include: false
+
+library(tidyverse)
+library(plotly)
+library(scales)
+library(janitor)
+library(DT)
 
 house_cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
-```
-
-Let's now inspect the imported data.
-
-`house_cover`: 
-
-```{r}
-#| label: inspecting-house_cover
-
-house_cover |> glimpse()
-```
-
-`ballot_data`: 
-
-```{r}
-#| label: inspecting-ballot-data
-
-ballot |> glimpse()
 ```
 
 ## Looking at total spending for the House per election cycle
@@ -60,27 +39,27 @@ ballot |> glimpse()
 
 total_house_spending_w_outliers <- house_cover |> 
   group_by(election_cycle) |>
-  summarize(total_spending = sum(total_expend),
+  summarize(total_spending = sum(total_expend_adjusted),
             total_num_of_rows = n()) |>
   arrange(election_cycle)
 
 total_house_spending_wo_outliers <- house_cover |>
   filter(outlier == F) |>
   group_by(election_cycle) |>
-  summarize(total_spending_wo_outliers = sum(total_expend)) |>
+  summarize(total_spending_wo_outliers = sum(total_expend_adjusted)) |>
   arrange(election_cycle)
 
 house_cover_nrows <- house_cover |> nrow()
 house_cover_nrows_wo_outliers <- house_cover |> filter(outlier == F) |> nrow()
 
-house_cover_non_zero_outliers <- house_cover |> filter((outlier == T) & (total_expend > 0))
+house_cover_non_zero_outliers <- house_cover |> filter((outlier == T) & (total_expend_adjusted > 0))
 
 house_cover_zero_outliers <- house_cover |>
-  filter((outlier == T) & (total_expend == 0))
+  filter((outlier == T) & (total_expend_adjusted == 0))
 
 total_house_spending_nonzero_outliers <- house_cover_non_zero_outliers |> 
   group_by(election_cycle) |>
-  summarize(total_spending_nonzero_outliers = sum(total_expend),
+  summarize(total_spending_nonzero_outliers = sum(total_expend_adjusted),
             num_of_nonzero_outlier_rows = n()) |>
   arrange(election_cycle)
 
@@ -203,13 +182,13 @@ Here's an interactive dataframe for you to explore the outlier data and their re
 #| include: false
 
 
-outlier_expend <- house_cover |> filter((outlier == T) & (total_expend > 0)) |> summarize(total_expend = sum(total_expend)) |> pull(total_expend)
+outlier_expend <- house_cover |> filter((outlier == T) & (total_expend_adjusted > 0)) |> summarize(total_expend_adjusted = sum(total_expend_adjusted)) |> pull(total_expend_adjusted)
 
 outlier_expend <- outlier_expend[[1]]
 ```
 
 
-There are `r house_cover |> filter((outlier == T) & (total_expend > 0)) |> nrow()` rows considered non-zero outliers, and their expenditures total `r  paste0("$", formatC(outlier_expend, format="f", big.mark = ",", digits=0))`.
+There are `r house_cover |> filter((outlier == T) & (total_expend_adjusted > 0)) |> nrow()` rows considered non-zero outliers, and their expenditures total `r  paste0("$", formatC(outlier_expend, format="f", big.mark = ",", digits=0))`.
 
 ```{r}
 #| label: outlier-dt-table
@@ -289,19 +268,19 @@ cand_counts_wo_outliers <- house_cover |>
 
 election_cycle_median_expend_w_outliers <- house_cover |>
   group_by(election_cycle, candidate_filer_ident) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
   arrange(election_cycle) |>
   group_by(election_cycle) |>
-  summarize(median_expend = median(total_expend)) |>
+  summarize(median_expend = median(total_expend_adjusted)) |>
   arrange(election_cycle)
 
 election_cycle_median_expend_wo_outliers <- house_cover |>
   filter(outlier == F) |>
   group_by(election_cycle, candidate_filer_ident) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
   arrange(election_cycle) |>
   group_by(election_cycle) |>
-  summarize(median_expend = median(total_expend)) |>
+  summarize(median_expend = median(total_expend_adjusted)) |>
   arrange(election_cycle)
 
 election_cycle_total_cands_median_cost_w_outliers <- cand_counts |> 
@@ -399,21 +378,21 @@ ggplot(election_cycle_total_cands_median_cost_wo_outliers,
 #| label: prepping-data-for-total-cost-to-number-of-candidates-per-election-cycle
 #| include: false
 
-election_cycle_total_expend_w_outliers <- house_cover |>
+election_cycle_total_expend_adjusted_w_outliers <- house_cover |>
   group_by(election_cycle) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle) 
 
-election_cycle_total_expend_wo_outliers <- house_cover |>
+election_cycle_total_expend_adjusted_wo_outliers <- house_cover |>
   filter(outlier == F) |>
   group_by(election_cycle) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle) 
 
-election_cycle_total_cands_total_expend_w_outliers <- election_cycle_total_expend_w_outliers |>
+election_cycle_total_cands_total_expend_adjusted_w_outliers <- election_cycle_total_expend_adjusted_w_outliers |>
   left_join(cand_counts, by="election_cycle")
 
-election_cycle_total_cands_total_expend_wo_outliers <- election_cycle_total_expend_wo_outliers |>
+election_cycle_total_cands_total_expend_adjusted_wo_outliers <- election_cycle_total_expend_adjusted_wo_outliers |>
   left_join(cand_counts_wo_outliers, by="election_cycle")
 ```
 
@@ -425,10 +404,10 @@ election_cycle_total_cands_total_expend_wo_outliers <- election_cycle_total_expe
 ```{r}
 #| label: total-cost-to-number-of-cands-graph-w-outliers
 
-ggplot(election_cycle_total_cands_total_expend_w_outliers,
+ggplot(election_cycle_total_cands_total_expend_adjusted_w_outliers,
        aes(
          x = election_cycle,
-         y = total_expend
+         y = total_expend_adjusted
        )) +
   geom_line() +
   geom_point(
@@ -467,10 +446,10 @@ ggplot(election_cycle_total_cands_total_expend_w_outliers,
 ```{r}
 #| label: total-cost-to-number-of-cands-graph-wo-outliers
 
-ggplot(election_cycle_total_cands_total_expend_wo_outliers,
+ggplot(election_cycle_total_cands_total_expend_adjusted_wo_outliers,
        aes(
          x = election_cycle,
-         y = total_expend
+         y = total_expend_adjusted
        )) +
   geom_line() +
   geom_point(
@@ -724,12 +703,12 @@ ggplot(democrats_election_type_yr_counts,
 
 house_party_w_outliers <- house_cover |>
   group_by(election_cycle, political_party_cd) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop")
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop")
 
 house_party_wo_outliers <- house_cover |>
   filter(outlier == F) |>
   group_by(election_cycle, political_party_cd) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop")
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop")
 
 house_party_both <- house_party_w_outliers |> 
   left_join(house_party_wo_outliers,
@@ -738,7 +717,7 @@ house_party_both <- house_party_w_outliers |>
               political_party_cd == political_party_cd
             ), 
             suffix = c("", "_wo_outlier")) |>
-  mutate(expend_diff = total_expend - total_expend_wo_outlier) 
+  mutate(expend_diff = total_expend_adjusted - total_expend_adjusted_wo_outlier) 
 
 house_party_both |> glimpse()
 ```
@@ -752,7 +731,7 @@ house_party_both |> glimpse()
 
 ggplot(house_party_both, aes(
   x = election_cycle,
-  y = total_expend,
+  y = total_expend_adjusted,
   group = political_party_cd,
   color = political_party_cd
 )) + 
@@ -778,7 +757,7 @@ ggplot(house_party_both, aes(
 
 ggplot(house_party_both, aes(
   x = election_cycle,
-  y = total_expend_wo_outlier,
+  y = total_expend_adjusted_wo_outlier,
   group = political_party_cd,
   color = political_party_cd
 )) + 
@@ -811,7 +790,7 @@ ggplot(house_party_both, aes(
   geom_line(size = 1) + 
   geom_point(size = 2) +
   labs(
-    title = str_wrap("Total Expenditures by Election Cycle for Each Party with Outliers"),
+    title = str_wrap("Residual Expenditures by Election Cycle for Each Party with Outliers"),
     x = "Election Cycle",
     y = "Total Spending (in dollars)",
     color = "Political Party"
@@ -833,7 +812,7 @@ ggplot(house_party_both, aes(
 party_cycle_avgmed_spending_w_outliers <- house_cover |>
   group_by(election_cycle, political_party_cd, candidate_filer_ident) |>
   summarize(
-    cand_total_spending = sum(total_expend),
+    cand_total_spending = sum(total_expend_adjusted),
     .groups = "drop"
   ) |>
   group_by(election_cycle, political_party_cd) |>
@@ -848,7 +827,7 @@ party_cycle_avgmed_spending_wo_outliers <- house_cover |>
   filter(outlier==F) |>
   group_by(election_cycle, political_party_cd, candidate_filer_ident) |>
   summarize(
-    cand_total_spending = sum(total_expend),
+    cand_total_spending = sum(total_expend_adjusted),
     .groups = "drop"
   ) |>
   group_by(election_cycle, political_party_cd) |>
@@ -1029,16 +1008,16 @@ Let's look at the top-10 spending districts across all election cycles (2016-202
 
 top_10_spending_districts_w_outliers <- house_cover |>
   group_by(seek_office_district) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") |>
-  arrange(desc(total_expend)) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+  arrange(desc(total_expend_adjusted)) |>
   mutate(seek_office_district = as.character(seek_office_district)) |> 
   head(10)
 
 top_10_spending_districts_wo_outliers <- house_cover |> 
   filter(outlier == F) |>
   group_by(seek_office_district) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") |>
-  arrange(desc(total_expend)) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+  arrange(desc(total_expend_adjusted)) |>
   mutate(seek_office_district = as.character(seek_office_district)) |> 
   head(10)
   
@@ -1056,11 +1035,11 @@ top_10_spending_districts_wo_outliers |> glimpse()
 
 ggplot(top_10_spending_districts_w_outliers, 
        aes(
-         y = fct_reorder(seek_office_district, total_expend),
-         x = total_expend
+         y = fct_reorder(seek_office_district, total_expend_adjusted),
+         x = total_expend_adjusted
        )) +
   geom_col() +
-  geom_text(aes(label=paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0))), hjust=1.2, color = "white") + 
+  geom_text(aes(label=paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0))), hjust=1.2, color = "white") + 
   labs(
     title = str_wrap("Top 10 Texas House Districts Candidates Spent the Most On between 2016-2024 with Outliers"),
     y = "District",
@@ -1078,11 +1057,11 @@ ggplot(top_10_spending_districts_w_outliers,
 
 ggplot(top_10_spending_districts_wo_outliers, 
        aes(
-         y = fct_reorder(seek_office_district, total_expend),
-         x = total_expend
+         y = fct_reorder(seek_office_district, total_expend_adjusted),
+         x = total_expend_adjusted
        )) +
   geom_col() +
-  geom_text(aes(label=paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0))), hjust=1.2, color="white") + 
+  geom_text(aes(label=paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0))), hjust=1.2, color="white") + 
   labs(
     title = str_wrap("Top 10 Texas House Districts Candidates Spent the Most On between 2016-2024 without Outliers"),
     y = "District",
@@ -1110,17 +1089,17 @@ t10_districts_wo_outliers <- top_10_spending_districts_wo_outliers$seek_office_d
 top_10_districts_w_outliers_ts <- house_cover |>
   filter(seek_office_district %in% t10_districts_w_outliers) |>
   group_by(election_cycle, seek_office_district) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
   mutate(seek_office_district = as.character(seek_office_district)) |>
-  arrange(election_cycle, desc(total_expend))
+  arrange(election_cycle, desc(total_expend_adjusted))
 
 
 top_10_districts_wo_outliers_ts <- house_cover |>
   filter(seek_office_district %in% t10_districts_wo_outliers) |>
   group_by(election_cycle, seek_office_district) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
   mutate(seek_office_district = as.character(seek_office_district)) |> 
-  arrange(election_cycle, desc(total_expend))
+  arrange(election_cycle, desc(total_expend_adjusted))
 
 top_10_districts_w_outliers_ts |> glimpse() 
 top_10_districts_wo_outliers_ts |> glimpse()
@@ -1137,13 +1116,13 @@ top_10_districts_wo_outliers_ts |> glimpse()
 plot_ly(
   data = top_10_districts_w_outliers_ts,
   x = ~election_cycle,
-  y = ~total_expend,
+  y = ~total_expend_adjusted,
   color = ~seek_office_district,
   type = "scatter",
   mode = "lines+markers",
   orientation = "h",
   hovertemplate = ~paste(
-    "<br>Total Spending: $", total_expend,
+    "<br>Total Spending: $", total_expend_adjusted,
     "<br>District: ", seek_office_district,
     "<br>Election Cycle: ", election_cycle,
     "<extra></extra>"
@@ -1175,13 +1154,13 @@ plot_ly(
 plot_ly(
   data = top_10_districts_wo_outliers_ts,
   x = ~election_cycle,
-  y = ~total_expend,
+  y = ~total_expend_adjusted,
   color = ~seek_office_district,
   type = "scatter",
   mode = "lines+markers",
   orientation = "h",
   hovertemplate = ~paste(
-    "<br>Total Spending: $", total_expend,
+    "<br>Total Spending: $", total_expend_adjusted,
     "<br>District: ", seek_office_district,
     "<br>Election Cycle: ", election_cycle,
     "<extra></extra>"
@@ -1214,7 +1193,7 @@ plot_ly(
 
 most_exp_districts_per_cycle_w_outliers <- house_cover |>
   group_by(election_cycle, seek_office_district) |>
-  summarize(total_spending = sum(total_expend)) |>
+  summarize(total_spending = sum(total_expend_adjusted)) |>
   slice_max(total_spending) |>
   arrange(election_cycle) |>
   mutate(seek_office_district = as.character(seek_office_district))
@@ -1222,7 +1201,7 @@ most_exp_districts_per_cycle_w_outliers <- house_cover |>
 most_exp_districts_per_cycle_wo_outliers <- house_cover |>
   filter(outlier == F) |>
   group_by(election_cycle, seek_office_district) |>
-  summarize(total_spending = sum(total_expend)) |>
+  summarize(total_spending = sum(total_expend_adjusted)) |>
   slice_max(total_spending) |>
   arrange(election_cycle) |>
   mutate(seek_office_district = as.character(seek_office_district))
@@ -1288,7 +1267,7 @@ create_top_district_plot <- function(year, df, includeOutliers) {
   
   top_districts <- df |>
     filter(election_cycle == year) |> 
-    arrange(desc(total_expend)) |>
+    arrange(desc(total_expend_adjusted)) |>
     head(10)
   
   if (includeOutliers == T) {
@@ -1299,13 +1278,13 @@ create_top_district_plot <- function(year, df, includeOutliers) {
   
   plot_ly(
     data = top_districts,
-    x = ~total_expend,
-    y = ~reorder(seek_office_district, total_expend),
+    x = ~total_expend_adjusted,
+    y = ~reorder(seek_office_district, total_expend_adjusted),
     type = "bar",
     orientation = "h",
-    text = ~paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0)),
+    text = ~paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0)),
     hovertemplate = ~paste0("District: ", seek_office_district,
-                           "<br>Total Spending: $", scales::comma(total_expend), 
+                           "<br>Total Spending: $", scales::comma(total_expend_adjusted), 
                            "<extra></extra>"),
     hoverinfo = "none"
   ) |> 
@@ -1319,14 +1298,14 @@ create_top_district_plot <- function(year, df, includeOutliers) {
 
 house_district_spending_w_outliers <- house_cover |> 
   group_by(seek_office_district, election_cycle) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
-  arrange(election_cycle, desc(total_expend))
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend_adjusted))
 
 house_district_spending_wo_outliers <- house_cover |>
   filter(outlier==F) |>
   group_by(seek_office_district, election_cycle) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
-  arrange(election_cycle, desc(total_expend))
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend_adjusted))
 
 top_district_pages_w_outliers <- list()
 top_district_pages_wo_outliers <- list()
@@ -1481,7 +1460,7 @@ house_contested_info <- house_cover |>
   group_by(election_cycle, seek_office_district) |>
   summarize(
     district_contested = if_else((any(contested == T)), T, F), 
-    total_spending = sum(total_expend),
+    total_spending = sum(total_expend_adjusted),
     .groups = "drop"
     ) |>
   arrange(election_cycle, seek_office_district) 
@@ -1579,34 +1558,34 @@ plot_ly(districts_contested_spending_info,
 
 cand_year_spending_w_outliers <- house_cover |>
   group_by(election_cycle, candidate_filer_ident, filer_name_full) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") 
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") 
 
 cand_year_spending_wo_outliers <- house_cover |>
   filter(outlier == F) |>
   group_by(election_cycle, candidate_filer_ident, filer_name_full) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") 
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") 
 
 max_year_per_cand_w_outliers <- cand_year_spending_w_outliers |>
   group_by(candidate_filer_ident, filer_name_full) |>
-  slice_max(order_by = total_expend, n=1) |>
+  slice_max(order_by = total_expend_adjusted, n=1) |>
   select(filer_name_full, election_cycle)
 
 max_year_per_cand_wo_outliers <- cand_year_spending_wo_outliers |>
   group_by(candidate_filer_ident, filer_name_full) |>
-  slice_max(order_by = total_expend, n=1) |>
+  slice_max(order_by = total_expend_adjusted, n=1) |>
   select(filer_name_full, election_cycle)
 
 top_10_overall_w_outliers <- house_cover |>
   group_by(filer_name_full) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
-  arrange(desc(total_expend)) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(desc(total_expend_adjusted)) |>
   slice_head(n=10)
 
 top_10_overall_wo_outliers <- house_cover |>
   filter(outlier == F) |>
   group_by(filer_name_full) |>
-  summarize(total_expend = sum(total_expend), .groups="drop") |>
-    arrange(desc(total_expend)) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+    arrange(desc(total_expend_adjusted)) |>
     slice_head(n=10)
 
 top_10_overall_w_outliers <- top_10_overall_w_outliers |>
@@ -1628,15 +1607,15 @@ top_10_overall_wo_outliers <- top_10_overall_wo_outliers |>
 
 plot_ly(
   data = top_10_overall_w_outliers,
-  x = ~total_expend,
-  y = ~reorder(label, total_expend),
+  x = ~total_expend_adjusted,
+  y = ~reorder(label, total_expend_adjusted),
   type = "bar",
   orientation = "h", 
-  text = ~paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0)),
+  text = ~paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0)),
   textposition = "auto", 
   hovertemplate = ~paste("Candidate: ", filer_name_full,
                          "<br>Peak Year: ", election_cycle,
-                         "<br>Total Spending: $", formatC(total_expend, big.mark = ",", format = "f", digits=0),
+                         "<br>Total Spending: $", formatC(total_expend_adjusted, big.mark = ",", format = "f", digits=0),
                          "<extra></extra>") 
 ) |>
   layout(
@@ -1653,15 +1632,15 @@ plot_ly(
 
 plot_ly(
   data = top_10_overall_wo_outliers,
-  x = ~total_expend,
-  y = ~reorder(label, total_expend),
+  x = ~total_expend_adjusted,
+  y = ~reorder(label, total_expend_adjusted),
   type = "bar",
   orientation = "h", 
-  text = ~paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0)),
+  text = ~paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0)),
   textposition = "auto", 
   hovertemplate = ~paste("Candidate: ", filer_name_full,
                          "<br>Peak Year: ", election_cycle,
-                         "<br>Total Spending: $", formatC(total_expend, big.mark = ",", format = "f", digits=0),
+                         "<br>Total Spending: $", formatC(total_expend_adjusted, big.mark = ",", format = "f", digits=0),
                          "<extra></extra>") 
 ) |>
   layout(
@@ -1681,14 +1660,14 @@ plot_ly(
 
 house_sep_bar_charts_w_outliers <- house_cover |>
   group_by(election_cycle, candidate_filer_ident, filer_name_full, seek_office_district) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
-  arrange(election_cycle, desc(total_expend))
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend_adjusted))
 
 house_sep_bar_charts_wo_outliers <- house_cover |>
   filter(outlier==F) |>
   group_by(election_cycle, candidate_filer_ident, filer_name_full, seek_office_district) |>
-  summarize(total_expend = sum(total_expend), .groups = "drop") |>
-  arrange(election_cycle, desc(total_expend))
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend_adjusted))
 ```
 
 ```{r}
@@ -1698,7 +1677,7 @@ house_sep_bar_charts_wo_outliers <- house_cover |>
 create_top_candidate_chart <- function(year_data, year_label, includeOutliers) {
   
   top_10 <- year_data |>
-    arrange(desc(total_expend)) |>
+    arrange(desc(total_expend_adjusted)) |>
     mutate(seek_office_district = as.character(seek_office_district)) |> 
     head(10)
   
@@ -1710,16 +1689,16 @@ create_top_candidate_chart <- function(year_data, year_label, includeOutliers) {
   
   plot_ly(
     data = top_10,
-    x = ~total_expend,
-    y = ~reorder(filer_name_full, total_expend),
+    x = ~total_expend_adjusted,
+    y = ~reorder(filer_name_full, total_expend_adjusted),
     color = ~seek_office_district,
     type = "bar",
     orientation = "h",
-    text = ~paste0("$", formatC(total_expend, format="f", big.mark = ",", digits=0)),
+    text = ~paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0)),
     textfont = list(color = "black"),
     hovertemplate = ~paste0(
       "District: ", seek_office_district,
-      "<br>Total Spending: $", formatC(total_expend, big.mark = ",", format = "f", digits=0),
+      "<br>Total Spending: $", formatC(total_expend_adjusted, big.mark = ",", format = "f", digits=0),
       "<br>Candidate: ", filer_name_full,
       "<extra></extra>"
     ),
