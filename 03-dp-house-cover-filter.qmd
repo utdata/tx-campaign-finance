@@ -29,10 +29,6 @@ library(inflateR)
 
 ## Import data
 
-> crit: This comes into play with a later question, but you import both `election_cycles` and `election_cycles_old`. As I recall we want to use the "new" ones, but you are doing some date resetting with the old dates that provides wildly different results. I need to understand more about that. 
-
-> Diego: I think I still had `election_cycles_old` imported because I wanted to check the difference between the old and new cycles as I started implementing the new ones, and in case you wanted too as well. But, I do plan on removing it once the methodology with the new `election_cycles` is solid and verified.
-
 ```{r}
 #| label: import-datasets
 #| mesage: FALSE
@@ -120,8 +116,6 @@ These rows should be fixed so their `periodStartDt` values fall within the elect
 
 This corrects fixes two specific records shown above based on their `receivedDt` and `filerIdent`. If later updates show more than two rows in the test above, new records will also need to be dealt with individually.
 
-> crit: I wonder if we could use `reportInfoIdent` (Unique report #) for each record vs the combineation of  `receivedDT` and `filerIdent`. Why the difference? I dunno ... single point of failure vs pairs?
-
 ```{r}
 #| label: fixing-incorrect-rows-from-cover_raw
 
@@ -139,43 +133,9 @@ cover |> slice(cover_raw_test_ids)
 
 With that fixed, let's join `cover` with `election_cycles` and see if they have the same number of rows before and after joining, and filtering for rows that have a matched election cycle, meaning the report is from election cycles 2016-2024.
 
-> crit: Diego ... Why are we using `election_cycles_old` here? Should we instead be testing with `election_cycles`? It affects rows greatly if changed to not `_old`. What is the difference between those two files?
-
-> Diego: As of right now, I believe I did this to see how the number of rows at the end changes compared to when I join with `election_cycles` as opposed to `election_cycles_old`.
-
-```{r}
-#| label: joining-election_cycles-to-cover
-
-cover_w_election_cycles <- cover |> left_join(
-  election_cycles_old,
-  join_by(
-    periodStartDt >= cycle_start,
-    periodEndDt <= cycle_end
-  ) 
-) 
-
-cover |> nrow()
-cover_w_election_cycles |> nrow()
-
-cover_post2016 <- cover_w_election_cycles |>
-  relocate(any_of(c("election_cycle", "cycle_start", "cycle_end")), .after = periodEndDt) |>
-  filter(is.na(election_cycle) == T) |> # changed to true to figure out why some post2016 files are taken out
-  filter(year(periodStartDt) >= 2016) 
-
-cover_post2016 |> glimpse()
-cover_post2016 |> nrow()
-```
-
 ## Fix periodEndDt
 
-> crit: I'm adding a section header here because it needs some explanation of what we are doing, and perhaps moification of how we do it.
-
-> crit: Please add a text explanation of what you are doing here (as I'm not really sure). Are we trying to fill missing end dates or change a bunch of them?
-
-> Diego: Some candidates reported the `periodEndDt` as the `dueDt` (e.g., `2017-01-17` as opposed to `2016-12-31`), which would make our new `election_cycles` not capture these rows, since they were defined until the `periodEndDt` defined in the filing schedule. So, as to not overwrite the original `periodEndDt` column, I am creating a `periodEndDt2` column that checks whether the `periodStartDt` is in a given election cycle and correcting the `periodEndDt2` column to the appropriate `periodEndDt` we define in `cycle_end` in `election_cycles`. To address the concerns you make in the code chunk after the one below, I figured that, even though we are making a new `periodEndDt2` column for all the `cover` data, this wouldn't matter after we filtered for state representatives in the ballot and for the report types we were told to look at by Brandon from TEC, as that would reduce the cover sheet to rows where `periodEndDt2` would make sense. 
-
-> crit: I'm editing destination object name to not overwrite the `cover` object.
-> Diego: I support this. 
+Some candidates reported the `periodEndDt` as the `dueDt` (e.g., `2017-01-17` as opposed to `2016-12-31`), which would drop reports from our filters using our desired `election cycles`. So, as to not overwrite the original `periodEndDt` column, I am creating a `periodEndDt2` column that checks whether the `periodStartDt` is in a given election cycle and correcting the `periodEndDt2` column to the appropriate `periodEndDt` we define in `cycle_end` in `election_cycles`.
 
 ```{r}
 cover_end_dates <- cover |>
@@ -194,26 +154,7 @@ cover_end_dates <- cover |>
   relocate(periodEndDt2, .after = "periodEndDt")
 ```
 
-
-```{r}
-# crit checks
-# this can be removed once resolved
-
-# original records with no end dates
-cover |> filter(is.na(periodEndDt))
-
-# We are changing a lot of end dates
-# And they are going into a new year. I don't think that is sound.
-# If we are moving dates, they should be only to the end of the starting year.
-
-cover_end_dates |> 
-  filter(periodEndDt != periodEndDt2) |> 
-  select(starts_with("period"))
-```
-
-> crit: Need more explanation of what comes next. What are we goind here?
-
-> Diego: This is where I am joining cover data with the *new* election cycles we defined, specifically using `periodStartDt` and `periodEndDt2`. Again, this would give us a lot more rows than actually belong in each election cycle, since we aren't using the original `periodEndDt`, but these will be filtered once we join to the ballot data. 
+Now  I am joining cover data with the our defined election, specifically using `periodStartDt` and `periodEndDt2`.
 
 ```{r}
 cover_w_election_cycles <- cover_end_dates |> left_join(
@@ -242,8 +183,6 @@ cover_post2016 <- cover_w_election_cycles |>
 
 cover_post2016 |> glimpse()
 ```
-
-
 ## Filtering cover for house candidates
 
 Let's now filter `cover_post2016` with the list of unique filer IDs from `ballot_by_election_cycle`, since `ballot_by_election_cycle` is the ballot data from 2016 filtered for Texas House candidates.
@@ -342,10 +281,6 @@ spacs_for_house |> glimpse()
 
 With `spacs_for_house`, we can filter `cover_post2016` to include SPACs related to Texas House candidates only for the election cycles they ran for Texas House. 
 
-> crit: If we are pulling only covers for SPACs, then we should filter cover_post2016 for formTypeCd == SPAC? We have some other PAC types. They _might_ be OK? 
-
-> Diego: I am not sure whether these are completely separate PAC types, as we are getting the `spacFilerIdent` from `spacs`, which should only have SPACs, and here's what the [codes document](https://www.ethics.state.tx.us/data/search/cf/CFS-Codes.txt) says regarding the other codes: `PACDR`: "Political Committee Affidavit of Dissolution"; `CORPAC`: "Correction Affidavit For Candidate/OfficeholdPolitical Committee". So I don't think they're separate entity types (e.g., PAC vs. SPAC), but rather type of reports an SPAC can make. 
-
 ```{r}
 #| label: filter-cover-for-house-spacs
 
@@ -358,9 +293,6 @@ cover_spacs <- cover_post2016 |> inner_join(
 ) |> relocate(any_of(c('spacFilerName', 'spacCommitteeStatusCd', 'candidateFilerIdent')), .after = filerName)
 
 cover_spacs |> glimpse()
-
-# crit add
-cover_spacs |> count(formTypeCd)
 ```
 
 Let's write this as an rds file to be used for analysis as well. 
@@ -412,10 +344,6 @@ setdiff(
 
 Let's combine these two tables now. 
 
-> crit: I thought using any_of() within relocate was overkill, and in testing it discovered there was a typo for the `spacCommitteeStatusCd` variable and it wasn't getting moved. I've already fixed it below.
-
-> Diego: Noted. I think I was only using `any_of()` because it was in the example I saw online using `relocate()`, so I think I thought it was necessary to use in the function. I see now that I was wrong! 
-
 ```{r}
 #| label: combining-house-COH-and-SPAC-data
 
@@ -448,11 +376,6 @@ Let's now create a list of the report types we want, and filter for rows in the 
 For context, we received this list of report type codes from Jessie Haug from the Texas Ethics Commission on Jan. 14, 2026, after we asked what codes we should use to get the best estimate of a House candidate's expenditures. By filtering for these report codes, we could be potentially removing some reports by candidates, meaning the monetary sums we see in the analysis are estimates. 
 
 We also remove any variables that are completely NA, like some of the later `reportTypeCd` columns.
-
-> crit: RE: "Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data." This doesn't mean those variables won't be used in the future, so I would not remove them by name. One way you could do this safely is to use remove_empty() on "cols" which will remove any variable that is completely NA. That way, later if reportTypeCd5 does have values, it won't be dropped. This has been fixed and you can just remove this comment.
-
-> Diego: I like this approach.
-
 
 ```{r}
 #| label: filtering-for-desired-reportTypeCds
@@ -495,8 +418,6 @@ cover_combined_uni_cand_col |> glimpse()
 ```
 
 With this unified column, we can now group rows by `candidate_filer_ident` and `election_cycle` to get what each candidate spent in a year, including their SPAC(s) spending, if applicable. 
-
-> crit: We had some overwriting of variables here that made me nervous, so I changed some variable names. I added _sums to the summation of total_expend, and added _zeros to tibble of those on "ballot but not cover".
 
 ```{r}
 #| label: grouping-cand-and-spac-spending-by-year
@@ -630,11 +551,6 @@ cand_expend_per_year_final |> glimpse()
 
 Here we create a new variable to adjust `total_expend` to 2024 dollars.
 
-> crit: I'm adding the argument to set the target inflation year in case the default current year changes with package updates.
-> crit: Weirdly there must be some +2 decimal change in 2024 values when running it through the adjust_inflation() function. If you check that the two columns are not equal `!=`, 114 of the 386 rows say there is a difference, even though they look exactly the same on the screen. While I can't imagine this will matter, let's not convert those. Run the code below and see my check, then swap the 2024 argument and you can remove my test.
-
-> Diego: I addressed this on Thursday by rounding `total_expend` in code chunk `grouping-cand-and-spac-spending-by-year`. 
-
 ```{r}
 # set target year
 target_year <- 2024
@@ -655,17 +571,9 @@ cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
 cand_expend_per_year_final_adjusted |> glimpse()
 ```
 
-```{r}
-# crit check 2024
-cand_expend_per_year_final_adjusted |> filter(election_cycle == 2024) |> 
-  filter(total_expend != total_expend_adjusted) |> 
-  select(starts_with("total_expend")) 
-```
-
 ### Inflation rate differences
 
-- When we compared the results of inflateR with other tools, there were small differences. In short we are happy with what inflateR supplies. A full explanation [is available here](resources/inflation_notes.md).
-- There must be a minute difference when we adjust a 2024 value to 2024. Can't see it rounded to 2 digits, but and equivalence test says they are different. So we shouldn't convert those.
+- When we compared the results of inflateR with other tools, there were small differences. Research found it was factor of rounding and that the method is valid. The differences are pretty small and we are satisfied with what inflateR supplies. A full explanation [is available here](resources/inflation_notes.md).
 
 ## Export
 

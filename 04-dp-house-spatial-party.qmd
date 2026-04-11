@@ -200,8 +200,6 @@ for (year in years) {
 
 ### Overall spending by districts per political party per election cycle
 
-> crit: as I look through all the leaflet code here and try to understand it, I do want to introduce you to the [mapview](https://r-spatial.github.io/mapview/) package. Pros: Making a basic map becomes one function. Cons: You might sacrifice some flexibility, but there are some [advanced featurs](https://r-spatial.github.io/mapview/reference/index.html) that _might_ be easier than what you are doing here. Look under the *Articles* dropdown.
-
 #### 2016
 
 ```{r}
