@@ -7,6 +7,8 @@ editor_options:
   chunk_output_type: inline
 ---
 
+{{< include _note-inflation.qmd >}}
+
 ## Import libraries and data
 
 Let's import the libraries necessary and the data

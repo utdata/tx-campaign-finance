@@ -8,7 +8,7 @@ project:
     # - "!01-cfs-*.qmd"
     - "*.qmd"
  # post-render:
-   # - pr-district-render.R
+ # - pr-district-render.R
 
 
 website:
