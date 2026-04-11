@@ -29,6 +29,8 @@ library(inflateR)
 
 ## Import data
 
+> crit: This comes into play with a later question, but you import both `election_cycles` and `election_cycles_old`. As I recall we want to use the "new" ones, but you are doing some date resetting with the old dates that provides wildly different results. I need to understand more about that. 
+
 ```{r}
 #| label: import-datasets
 #| mesage: FALSE
@@ -81,8 +83,6 @@ I will then use `relocate()` to move the newly joined columns to be after the la
 Rows whose values fall out of these election cycle ranges will have `NA`s for the three joined columns.
 
 Let's first see how well `cover_raw` joins with `election_cycles`, as the join criteria relies on `cover_raw`'s `periodStartDt` and `periodEndDt` columns to fall within our targeted election cycles.
-
-> crit: I'm making some changes here and in the next chunk to future proof this test. We are calling specific row IDs that could change as the data updates.
 
 ```{r}
 #| label: testing-election_cycles-join-with-cover_raw
@@ -137,7 +137,7 @@ cover |> slice(cover_raw_test_ids)
 
 With that fixed, let's join `cover` with `election_cycles` and see if they have the same number of rows before and after joining, and filtering for rows that have a matched election cycle, meaning the report is from election cycles 2016-2024.
 
-> crit: Why are we using `election_cycles_old` here? Should we instead be testing with `election_cycles`?
+> crit: Diego ... Why are we using `election_cycles_old` here? Should we instead be testing with `election_cycles`? It affects rows greatly if changed to not `_old`. What is the difference between those two files?
 
 ```{r}
 #| label: joining-election_cycles-to-cover
@@ -164,9 +164,9 @@ cover_post2016 |> nrow()
 
 ## Fix periodEndDt
 
-> crit: I'm adding a section here because it needs some explanation of what we are doing, and perhaps moification of how we do it.
+> crit: I'm adding a section header here because it needs some explanation of what we are doing, and perhaps moification of how we do it.
 
-> crit: Add text explanation of what you are doing here. (as I'm not really sure). Are we trying to fill missing end dates or change a bunch of them?
+> crit: Please add a text explanation of what you are doing here (as I'm not really sure). Are we trying to fill missing end dates or change a bunch of them?
 
 > crit: I'm editing destination object name to not overwrite the `cover` object.
 
@@ -205,7 +205,6 @@ cover_end_dates |>
 ```
 
 > crit: Need more explanation of what comes next. What are we goind here?
-
 
 ```{r}
 cover_w_election_cycles <- cover_end_dates |> left_join(
@@ -435,7 +434,7 @@ For context, we received this list of report type codes from Jessie Haug from th
 
 We also remove any variables that are completely NA, like some of the later `reportTypeCd` columns.
 
-> crit: RE: "Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data." This doesn't mean those variables won't be used in the future, so I would not remove them by name. One way you could do this safely is to use remove_empty() on "cols" which will remove any variable that is completely NA. That way, later if reportTypeCd5 does have values, it won't be dropped. This has been fixed and you can just remove this comment.
+> crit: RE: "Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data." This doesn't mean those variables won't be used in the future, so I would not remove them by name. One way you could do this safely is to use remove_empty() on "cols" which will remove any variable that is completely NA. That way, later if reportTypeCd5 does have values, it won't be dropped. This has been fixed and you can just remove this comment once you see it.
 
 ```{r}
 #| label: filtering-for-desired-reportTypeCds

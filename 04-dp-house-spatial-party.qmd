@@ -71,11 +71,6 @@ tx_districts_sf_16_20 |> write_rds("data-processed/cleaned-tx-district-shape-fil
 
 These will show total spending by districts since 2016, both including and excluding outliers, as explained in 04. 
 
-> crit: So combining all the spending from 2016 through 2024 in a single map doesn't make sense because the districts were updated in 2021. Our choices are: do 2016-2020 together, then 2022-2024. Or scrap them all together. I'm not sure the combined maps are telling us much anyway, so I think we scrap them.
-
-
-> crit: FWIW, I don't think you need to do include:false on these as long as you have the code-fold at the top. I usually just hide the the setup and imports completely, or combine them so there is only one folded chunk.
-
 ```{r}
 #| label: creating-spending-districts-overall-for-parties
 #| include: false
