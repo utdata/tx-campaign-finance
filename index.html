@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-30950e57ca2d683c179b59b95dd53cbb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -70,6 +70,7 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 
 
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -126,12 +127,6 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./01-cfs-cleaning-cover.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Cleaning: Cover</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./02-house-ballot-clean-and-filter.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Cleaning: Ballot</span></a>
   </div>
@@ -150,32 +145,20 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./05-dp-house-overall-spatial.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Analysis: House Spatial 1</span></a>
+  <a href="./04-dp-house-spatial-contested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial Contested/Uncontested Races</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./06-dp-house-overall-spatial.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Analysis: House Spatial 2</span></a>
+  <a href="./04-dp-house-spatial-party.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial Party Spending Per Year</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./07-dp-house-overall-spatial.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Analysis: House Spatial 3</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./08-dp-house-overall-spatial.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Analysis: House Spatial 4</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./index-house.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">House Analysis - Single</span></a>
+  <a href="./04-dp-house-spatial-total-spending.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial Total Spending Per Year</span></a>
   </div>
 </li>
     </ul>
@@ -334,13 +317,6 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
-            // target, if specified
-            link.setAttribute("target", "_blank");
-            if (link.getAttribute("rel") === null) {
-              link.setAttribute("rel", "noopener");
-            }
-            // default icon
-            link.classList.add("external");
         }
       }
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
