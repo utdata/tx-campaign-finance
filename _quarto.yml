@@ -7,9 +7,8 @@ project:
     - "!pr-*.qmd"
     - "!01-cfs-*.qmd"
     - "*.qmd"
-  post-render:
-    - pr-district-render.R
-
+  # post-render:
+  #   - pr-district-render.R
 
 website:
   title: "TX CFS"
