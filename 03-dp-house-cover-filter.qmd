@@ -22,7 +22,9 @@ author: "Diego Torrealba"
 #| warning: FALSE
 
 library(tidyverse)
+library(janitor)
 library(sf)
+library(inflateR)
 ```
 
 ## Import data
@@ -83,7 +85,7 @@ Let's first see how well `cover_raw` joins with `election_cycles`, as the join c
 ```{r}
 #| label: testing-election_cycles-join-with-cover_raw
 
-cover_raw |>
+cover_raw_test <- cover_raw |>
   mutate(row_id = row_number()) |>
   left_join(
     election_cycles,
@@ -94,6 +96,10 @@ cover_raw |>
   ) |>
   count(row_id) |>
   filter(n>1)
+
+cover_raw_test
+
+cover_raw_test_ids <- cover_raw_test |> pull(row_id)
 ```
 
 Let's inspect these specific row indices with `slice()`.
@@ -101,10 +107,14 @@ Let's inspect these specific row indices with `slice()`.
 ```{r}
 #| label: inspecting-incorrect-rows-from-cover_raw
 
-cover_raw |> slice(163981, 226016)
+# cover_raw |> slice(163981, 226016)
+cover_raw |> slice(cover_raw_test_ids)
+
 ```
 
 These rows should be fixed so their `periodStartDt` values fall within the election cycle ranges.
+
+This corrects fixes two specific records shown above based on their `receivedDt` and `filerIdent`. If later updates show more than two rows in the test above, new records will also need to be dealt with individually.
 
 ```{r}
 #| label: fixing-incorrect-rows-from-cover_raw
@@ -118,36 +128,17 @@ cover <- cover_raw |>
     )
   ) 
 
-cover |> slice(163981, 226016)
+cover |> slice(cover_raw_test_ids)
 ```
 
 With that fixed, let's join `cover` with `election_cycles` and see if they have the same number of rows before and after joining, and filtering for rows that have a matched election cycle, meaning the report is from election cycles 2016-2024.
 
-```{r}
-#| label: joining-election_cycles-to-cover
+## Fix periodEndDt
 
-cover_w_election_cycles <- cover |> left_join(
-  election_cycles_old,
-  join_by(
-    periodStartDt >= cycle_start,
-    periodEndDt <= cycle_end
-  ) 
-) 
-
-cover |> nrow()
-cover_w_election_cycles |> nrow()
-
-cover_post2016 <- cover_w_election_cycles |>
-  relocate(any_of(c("election_cycle", "cycle_start", "cycle_end")), .after = periodEndDt) |>
-  filter(is.na(election_cycle) == T) |> # changed to true to figure out why some post2016 files are taken out
-  filter(year(periodStartDt) >= 2016) 
-
-cover_post2016 |> glimpse()
-cover_post2016 |> nrow()
-```
+Some candidates reported the `periodEndDt` as the `dueDt` (e.g., `2017-01-17` as opposed to `2016-12-31`), which would drop reports from our filters using our desired `election cycles`. So, as to not overwrite the original `periodEndDt` column, I am creating a `periodEndDt2` column that checks whether the `periodStartDt` is in a given election cycle and correcting the `periodEndDt2` column to the appropriate `periodEndDt` we define in `cycle_end` in `election_cycles`.
 
 ```{r}
-cover <- cover |>
+cover_end_dates <- cover |>
   mutate(
     periodEndDt2 = case_when(
       (periodStartDt >= ymd("2015-01-01")) & (periodEndDt <= ymd("2017-01-17")) ~ ymd("2016-12-31"),
@@ -163,9 +154,10 @@ cover <- cover |>
   relocate(periodEndDt2, .after = "periodEndDt")
 ```
 
+Now  I am joining cover data with the our defined election, specifically using `periodStartDt` and `periodEndDt2`.
 
 ```{r}
-cover_w_election_cycles <- cover |> left_join(
+cover_w_election_cycles <- cover_end_dates |> left_join(
   election_cycles,
   join_by(
     periodStartDt >= cycle_start,
@@ -191,11 +183,11 @@ cover_post2016 <- cover_w_election_cycles |>
 
 cover_post2016 |> glimpse()
 ```
-
-
 ## Filtering cover for house candidates
 
 Let's now filter `cover_post2016` with the list of unique filer IDs from `ballot_by_election_cycle`, since `ballot_by_election_cycle` is the ballot data from 2016 filtered for Texas House candidates.
+
+> Diego: If I am remembering correctly, this is where creating `periodEndDt2` made a difference, as it got filtered to around 10,562 rows, up from around 8,000 or 9,000 rows when we used the original election cycles and used the original `periodEndDt`. 
 
 ```{r}
 #| label: filtering-cover-post_2016-for-house-cands
@@ -355,9 +347,15 @@ Let's combine these two tables now.
 ```{r}
 #| label: combining-house-COH-and-SPAC-data
 
-cover_combined <- bind_rows(cover_house_selected, cover_spacs_selected) |> 
+cover_combined <- bind_rows(cover_house_selected, cover_spacs_selected) |>
   relocate(
-    any_of(c("spacFilerName", "spacCommitteStatusCd", "candidateFilerIdent", "filerNameOrganization")), .after=filerName
+    c(
+      "spacFilerName",
+      "spacCommitteeStatusCd",
+      "candidateFilerIdent",
+      "filerNameOrganization"
+    ),
+    .after = filerName
   )
 
 cover_combined |> glimpse()
@@ -377,7 +375,7 @@ Let's now create a list of the report types we want, and filter for rows in the 
 
 For context, we received this list of report type codes from Jessie Haug from the Texas Ethics Commission on Jan. 14, 2026, after we asked what codes we should use to get the best estimate of a House candidate's expenditures. By filtering for these report codes, we could be potentially removing some reports by candidates, meaning the monetary sums we see in the analysis are estimates. 
 
-Let's also remove `reportTypeCd5` through `reportTypeCd10`, since those aren't filled in with the current data.
+We also remove any variables that are completely NA, like some of the later `reportTypeCd` columns.
 
 ```{r}
 #| label: filtering-for-desired-reportTypeCds
@@ -387,11 +385,14 @@ report_codes <- c('SEMIJAN', 'SEMIJUL', 'E30DAYBEF', 'E08DAYBEF', "RUNOFF", "A15
 cover_combined_sel_report_codes <- cover_combined |>
   filter(
     if_all(starts_with("reportTypeCd"), ~ .x %in% report_codes | is.na(.x))
-  ) |>
-  select(
-    -c(reportTypeCd5:reportTypeCd10)
-  )
+  ) |> 
+  remove_empty(which = "cols")
 
+# shows which variables were removed
+compare_df_cols(cover_combined, cover_combined_sel_report_codes) |>
+  filter(is.na(cover_combined_sel_report_codes))
+
+# shows remaining reportTypeCd column combos
 cover_combined_sel_report_codes |> count(pick(starts_with("reportTypeCd")), sort=T)
 ```
 
@@ -404,13 +405,14 @@ To aggregate candidates with their respective SPACs, if applicable, to find a ca
 
 cover_combined_uni_cand_col <- cover_combined_sel_report_codes |> mutate(
   candidate_filer_ident = case_when(
-    is.na(filerIdent) == F & filerTypeCd != "SPAC" & is.na(candidateFilerIdent) == T ~ filerIdent,
-    filerTypeCd == "SPAC" & is.na(candidateFilerIdent) == F ~ candidateFilerIdent,
+    is.na(filerIdent) == F &
+      filerTypeCd != "SPAC" &
+      is.na(candidateFilerIdent) == T ~ filerIdent,
+    filerTypeCd == "SPAC" &
+      is.na(candidateFilerIdent) == F ~ candidateFilerIdent,
     .default = NA
   )
-) |> rename(
-  spacCandidateFilerIdent = candidateFilerIdent
-) |> relocate(candidate_filer_ident, .after = spacCandidateFilerIdent)
+) |> rename(spacCandidateFilerIdent = candidateFilerIdent) |> relocate(candidate_filer_ident, .after = spacCandidateFilerIdent)
 
 cover_combined_uni_cand_col |> glimpse()
 ```
@@ -420,9 +422,10 @@ With this unified column, we can now group rows by `candidate_filer_ident` and `
 ```{r}
 #| label: grouping-cand-and-spac-spending-by-year
 
-cand_expend_per_year <- cover_combined_uni_cand_col |>
+cand_expend_per_year_sums <- cover_combined_uni_cand_col |>
   group_by(election_cycle, candidate_filer_ident) |>
-  summarize(total_expend = sum(totalExpendAmount), .groups="drop") 
+  summarize(total_expend = sum(totalExpendAmount), .groups="drop") |>
+  mutate(total_expend = round(total_expend, 2))
 
 
 ## Add candidates who do not appear in cover data but appear in ballot data
@@ -433,17 +436,17 @@ ballot_sel <- ballot_by_election_cycle |>
   rename(election_cycle = election_year,
          candidate_filer_ident = filer_ident)
 
-cover_sel <- cand_expend_per_year |> select(-total_expend)
+cover_sel <- cand_expend_per_year_sums |> select(-total_expend)
 
 rows_in_ballot_but_not_cover <- setdiff(ballot_sel, cover_sel)
 
-rows_in_ballot_but_not_cover <- rows_in_ballot_but_not_cover |> mutate(
+rows_in_ballot_but_not_cover_zeros <- rows_in_ballot_but_not_cover |> mutate(
   total_expend = 0
 )
 
-cand_expend_per_year <- cand_expend_per_year |> rbind(rows_in_ballot_but_not_cover) |> arrange(election_cycle)
+cand_expend_per_year <- cand_expend_per_year_sums |> rbind(rows_in_ballot_but_not_cover_zeros) |> arrange(election_cycle)
 
-rows_in_ballot_but_not_cover |> glimpse()
+rows_in_ballot_but_not_cover_zeros |> glimpse()
 cand_expend_per_year |> glimpse()
 ```
 
@@ -544,11 +547,41 @@ cand_expend_per_year_final <- cand_expend_per_year_w_outlier |> inner_join(
 cand_expend_per_year_final |> glimpse()
 ```
 
+## Adjusting for inflation
+
+Here we create a new variable to adjust `total_expend` to 2024 dollars.
+
+```{r}
+# set target year
+target_year <- 2024
+
+cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
+  mutate(
+    total_expend_adjusted = case_when(
+      election_cycle == 2016 ~ adjust_inflation(total_expend, 2016, "USD", to_year = target_year),
+      election_cycle == 2018 ~ adjust_inflation(total_expend, 2018, "USD", to_year = target_year),
+      election_cycle == 2020 ~ adjust_inflation(total_expend, 2020, "USD", to_year = target_year),
+      election_cycle == 2022 ~ adjust_inflation(total_expend, 2022, "USD", to_year = target_year),
+      # election_cycle == 2024 ~ total_expend
+      election_cycle == 2024 ~ adjust_inflation(total_expend, 2024, "USD", to_year = target_year)
+    )
+  ) |>
+  relocate(total_expend_adjusted, .after = total_expend) 
+
+cand_expend_per_year_final_adjusted |> glimpse()
+```
+
+### Inflation rate differences
+
+- When we compared the results of inflateR with other tools, there were small differences. Research found it was factor of rounding and that the method is valid. The differences are pretty small and we are satisfied with what inflateR supplies. A full explanation [is available here](resources/inflation_notes.md).
+
+## Export
+
 We can now export `cand_expend_per_year_final` to be used for visualization and further analysis. 
 
 ```{r}
 #| label: exporting_cand_expend_per_year_final-as-rds
 
-cand_expend_per_year_final |> write_rds("data-processed/cover-combined.rds")
+cand_expend_per_year_final_adjusted |> write_rds("data-processed/cover-combined.rds")
 ```
 

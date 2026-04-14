@@ -1,5 +1,5 @@
 ---
-title: "Cover: Cleaning"
+title: "Cleaning: Cover"
 author: "Christian McDonald"
 ---
 

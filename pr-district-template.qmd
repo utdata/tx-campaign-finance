@@ -14,7 +14,7 @@ code-summary: "Expand this to see code"
 
 ## Spending Trends: District `r params$district`
 
-These results will include all candidates, including outliers, to give a holistic view of the district.
+{{< include _note-inflation.qmd >}}
 
 ```{r}
 #| label: setup
@@ -35,7 +35,7 @@ library(DT)
 cover_house <- read_rds("data-processed/cover-combined.rds") |> 
   select(candidate_filer_ident, 
          filer_name_full, 
-         total_expend, 
+         total_expend_adjusted, 
          political_party_cd, 
          seek_office_district, 
          election_cycle)
@@ -51,7 +51,7 @@ district_list <- str_split_1(params$district,",")
 
 # choose specific district
 house_districts <- cover_house |> 
-  filter((seek_office_district %in% district_list), !is.na(total_expend))
+  filter((seek_office_district %in% district_list), !is.na(total_expend_adjusted))
 
 house_districts
 ```
@@ -68,7 +68,7 @@ Total expenditures by all candidates in District `r params$district` for each cy
 house_spending_total <- house_districts |>
   group_by(election_cycle) |>
   summarize(
-    total_spending = sum(total_expend, na.rm = TRUE),
+    total_spending = sum(total_expend_adjusted, na.rm = TRUE),
     .groups = "drop") |> #summarizes the expenditures, grouping by elections
   mutate(
     election_cycle = as.Date(paste0(election_cycle, "-01-01"))
@@ -101,7 +101,7 @@ Total expenditures for candidates within the same party for each election cycle.
 district_party <- house_districts |>
   group_by(election_cycle, political_party_cd) |>
   summarize(
-    total_spending = sum(total_expend, na.rm = TRUE),
+    total_spending = sum(total_expend_adjusted, na.rm = TRUE),
     .groups = "drop"
   )
 
@@ -185,8 +185,8 @@ Now we'll look at individual candidates within the district.
 We'll first look at this as a table that can be sorted and searched.
 
 ```{r}
-house_districts_candidates <- house_districts |> group_by(election_cycle, filer_name_full, political_party_cd) |>  summarize(
-    total_spending = sum(total_expend, na.rm = TRUE),
+house_districts_candidates <- house_districts |> group_by(election_cycle, filer_name_full) |>  summarize(
+    total_spending = sum(total_expend_adjusted, na.rm = TRUE),
     .groups = "drop") 
 
 house_districts_candidates |> datatable()
@@ -234,7 +234,7 @@ Finally, we will take a look at spending on the candidate level. These includes 
 
 ```{r}
 median_cost <- house_districts |> group_by(election_cycle) |>
-  summarise(median_spending = median(total_expend, na.rm = TRUE, .groups = "drop")) 
+  summarise(median_spending = median(total_expend_adjusted, na.rm = TRUE, .groups = "drop")) 
 
 median_cost_plot <- median_cost |> ggplot(
   aes(x = election_cycle, y = median_spending)) + geom_col() +
@@ -255,7 +255,7 @@ median_cost_plot |> ggplotly()
 
 ```{r}
 median_cost <- house_districts |> group_by(election_cycle) |>
-  summarise(avg_spending = mean(total_expend, na.rm = TRUE, .groups = "drop")) 
+  summarise(avg_spending = mean(total_expend_adjusted, na.rm = TRUE, .groups = "drop")) 
 
 median_cost_plot <- median_cost |> ggplot(
   aes(x = election_cycle, y = avg_spending)) + geom_col() +
