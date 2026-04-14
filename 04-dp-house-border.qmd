@@ -5,6 +5,10 @@ code-fold: true
 code-summary: "Expand this to see code"
 ---
 
+> crit: addding note about inflation adjustment
+
+{{< include _note-inflation.qmd >}}
+
 ```{r}
 #| label: setup
 #| message: false
