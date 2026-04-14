@@ -86,6 +86,8 @@ Questions:
   - How much spending per political party?
   - How many candidates are running in each district? (by party)
   - What are the median and average cost to run in a border district?
+  
+## How much money is bening spent in the districts?
 
 ```{r}
 total_spending_chart <- bd_spending |>
@@ -112,8 +114,29 @@ house_total_spending_chart <- plot_ly(
   )
 
 # Display the interactive plot
-house_total_spending_chart
+house_total_spending_chart # make this a line chart too
 ```
+### Why not a line chart too
+
+```{r}
+total_spending_chart |>
+  ggplot(
+    aes(
+      x = election_cycle, 
+      y = total_spending
+    )
+  ) + geom_line() + 
+  scale_y_continuous(labels = dollar_format()) + 
+  geom_vline(xintercept = as.Date("2021-01-01"), #adding line to represent redistricting, passed into law in 2021 following 2020 census.
+             linetype = "dashed", 
+             color = "red", 
+             linewidth = 1) +
+  labs(x = "Year", 
+       y = "Money Spent", 
+       caption = "by the Media Innovation Group", 
+       title = str_wrap("Money spent in district along the U.S.-Mexico border since 2016"), subtitle = str_wrap("Starting in 2016, there is a noticably increase in reported campaign expenditures for candidates running in Texas House districts along the border. Source: Texas Ethics Commission"))
+```
+## Spending per party
 
 This is fun and all but we are curious about how each party is spending down there. Let's see spending per party. 
 
@@ -142,8 +165,136 @@ party_spending |> ggplot(
     x = "Year",
     caption = "Made by the Media Innovation Group",
     color = "Party"
+  ) + geom_vline(xintercept = 2021, #adding line to represent redistricting, passed into law in 2021 following 2020 census.
+             linetype = "dashed", 
+             color = "red", 
+             linewidth = 1)
+
+#Takeaway: Republicans put more more into these districts starting in 2022 after the redistricting, but have yet to catch up to Democrats. 
+
+#How could I show this while also showing how many candidates there were in a given year?
+```
+## Candidates
+
+- Make a table for candidates
+- Count candidates
+- Top spenders over time
+
+### Candidate Table
+
+```{r}
+bd_candidates <- bd_spending |> group_by(election_cycle, filer_name_full, political_party_cd) |>  summarize(
+    total_spending = sum(total_expend, na.rm = TRUE),
+    .groups = "drop") 
+
+bd_candidates |> datatable()
+```
+### Number of candidates per year
+
+```{r}
+bd_cands_chart <- bd_spending |>
+  distinct(filer_name_full, election_cycle) |>
+  group_by(election_cycle) |>
+  summarise(total_cands = n(), .groups = "drop")
+  
+bd_cands_plot <- bd_cands_chart |>
+  ggplot(aes(x = election_cycle, y = total_cands)) +
+  geom_col(fill = "grey", color = NA) + 
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  geom_text(aes(label = total_cands), size = 4, vjust = -1) +
+  labs(
+    title = str_wrap("Number of candidates in border districts"),
+    x = "Election Year",
+    y = "Number of Candidates",
+    caption = str_wrap("By the Media Innovation Group"
+    ))
+
+bd_cands_plot |> ggplotly() 
+```
+
+From this, and knowing that by 2022, more candidates are competing for (techincally) less districts, tells me that this region is becoming more competitive. At least in terms of who all is running. Let me add in a party quantifier. My hunch is that more Republicans are running now, meaning its not a huge democratic haven. 
+
+```{r}
+party_cands <- bd_spending |>
+  group_by(election_cycle, political_party_cd)|>
+  distinct(filer_name_full, election_cycle)  |>
+  summarise(total_cands = n(), .groups = "drop") 
+
+#bringing in party colors from previous templates: 
+party_colors <- c("DEM" = "deepskyblue3", "REP" = "red3", "LIB" = "gold4",	"GRN" = "green4", "IND" = "grey6", "W-I" = "orange")
+
+
+party_cands_chart <- party_cands |>  ggplot(aes(x = election_cycle, y = total_cands,
+                           fill = political_party_cd, 
+                           group = political_party_cd)) +
+  geom_col() + 
+  scale_fill_manual(values = party_colors) + 
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  labs(
+    title = str_wrap("Number of candidates in border districts by party"),
+    x = "Election Year",
+    y = "Number of Candidates",
+    caption = str_wrap("By the Media Innovation Group"
+    ))
+#Add legend label
+
+party_cands_chart |> ggplotly()
+
+# Like I was kinda right but hmmmm, a winner's list would be better here perhaps? Six more candidates in 6 years isn't crazy imo, democrats seem pretty stable.
+
+```
+
+### Top Spenders over time
+
+```{r}
+top_bd_spenders <- bd_candidates |>
+  group_by(filer_name_full) |> 
+  summarise("total_spending_over_time" = sum(total_spending)) |> 
+  arrange(desc(total_spending_over_time)) |> 
+  filter(
+    total_spending_over_time >= 1039089.09) #grabbed this from the head(10) number and copy and pasted, there's probably a way to automate this but in the interest of time this is how I am doing it...
   )
 
-#Takeaway: Republicans put more more into these districts starting in 2022, but have yet to catch up to Democrats. 
+tops_chart <- top_bd_spenders |>
+  ggplot(aes(
+    x = total_spending_over_time, 
+    y = reorder(filer_name_full, total_spending_over_time))) +
+  geom_col() + 
+  scale_x_continuous(labels = dollar_format()) + 
+  labs(
+    title = "Top ten spenders over time (historical)", 
+    subtitle = str_wrap("Includes data from each candidate over the entire time series (2016-2024)"), 
+    x = "Total Money Spent", 
+    y = "Candidate"
+  )
+
+tops_chart |> ggplotly()
+  
 ```
+
+Of course, I got curious about this Richard Peña Raymond guy. I imagine you will be too. [Here's a link to his profile on the state legislature website](https://house.texas.gov/members/4215). He represents parts of Laredo (District 42) and has been in office at least since 2016. Let's do some quick math on him. 
+
+```{r}
+raymond_profile <- bd_spending |> 
+  filter(filer_name_full == "Richard E. Pena Raymond") |>
+  group_by(election_cycle) |> 
+  summarize("yearly_total" = sum(total_expend))
+
+raymond_profile |> 
+  ggplot(
+    aes(x = election_cycle, 
+        y = yearly_total)
+  ) +
+  geom_line() + geom_point() + scale_y_continuous(labels = dollar_format()) +
+  labs(
+    title = "Rep. Peña Raymond spending since 2016", 
+    x = "Election", 
+    y = "Money Spent"
+  ) # For WHAT reason was he dropping over a million in 2022? 
+```
+I dropped into 'pr-district-template.qmd' and changed the parameter to District 42. According to that page, he had a challenger in the primaries in 2022 and then a challenger in the general. Still seems expensive?
+
+The Texas Tribune shows that the general race was barely close — [Peña Raymond won almost 80% of the vote](https://apps.texastribune.org/features/2022/texas-2022-election-results/). 
+
+I'm going to leave this here. I am tired and my dog needs to eat dinner. 
 
