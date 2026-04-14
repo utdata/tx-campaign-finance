@@ -1,6 +1,8 @@
 ---
 title: "x-4.5-border-districts"
 format: html
+code-fold: true
+code-summary: "Expand this to see code"
 ---
 
 ```{r}
@@ -9,7 +11,11 @@ format: html
 #| warning: false
 
 library(tidyverse)
+library(plotly)
+library(scales)
+library(clipr)
 library(janitor)
+library(DT)
 ```
 
 ## Spending in the Border Region
@@ -20,6 +26,7 @@ Texas redistricted following the 2020 census. Prior to the redistricting, we ide
 
 ### Getting the Data
 
+I have already created the data. I downloaded it and loaded it into my project. Commented out the google drive fetch that didn't work because I don't actually now why it didn't work. Anyways, first I will be separating out pre-2021 redistrictings and post-2021 redistricting. Then, pulling the districts to make a list. Finally, I will be creating two separate data tables, for each period. 
 ```{r}
 # border_districts <- read_csv('https://docs.google.com/spreadsheets/d/1xtpolg9LlLYePyjcwIjy5zLj92pJrXd6Z3wi4ouQtCY/edit?gid=0#gid=0')
 
@@ -27,12 +34,14 @@ border_districts <- read_csv("data-processed/border_districts.csv") |>
   clean_names()
 
 bd_pre <- border_districts |> 
-  filter(year_end <= "2020")
+  filter(year_end <= "2020") |>
+  pull(district) #pulls into a list we can filter for 
 
 bd_pre
 
 bd_post <-border_districts |>
-  filter(year_end > "2020") 
+  filter(year_end > "2020") |> 
+  pull(district)
 
 bd_post
 ```
@@ -47,5 +56,94 @@ cover_house <- read_rds("data-processed/cover-combined.rds") |>
          election_cycle)
 
 cover_house
+```
+
+### Filtering for spending
+
+After we've prepared all the data. I will be filtering for specific districts in specific years. This is for mapping later, but in general analysis. I will also be binding the rows. I want to compare number of candidates per year
+
+```{r}
+bd_spending_pre <- cover_house |> 
+  filter(election_cycle <= "2020") |>
+  filter(seek_office_district %in% bd_pre)
+bd_spending_pre
+
+bd_spending_post <- cover_house |>
+  filter(election_cycle > "2020") |>
+  filter(seek_office_district %in% bd_post)
+bd_spending_post
+
+bd_spending <- bind_rows(bd_spending_pre, bd_spending_post)
+
+bd_spending
+
+```
+## Holistic 
+Now for a holistic view into the region. This analysis will include outliers, since we will be looking at a specific region. (can change this later)
+
+Questions:
+  - How much money is being spent in the district in total?
+  - How much spending per political party?
+  - How many candidates are running in each district? (by party)
+  - What are the median and average cost to run in a border district?
+
+```{r}
+total_spending_chart <- bd_spending |>
+group_by(election_cycle) |>
+  summarize(
+    total_spending = sum(total_expend, na.rm = TRUE),
+    .groups = "drop") |> #summarizes the expenditures, grouping by elections
+  mutate(
+    election_cycle = as.Date(paste0(election_cycle, "-01-01"))
+  )
+# Generate the total spending bar chart
+house_total_spending_chart <- plot_ly(
+  data = total_spending_chart,
+  x = ~election_cycle,
+  y = ~total_spending,
+  type = 'bar',  # Changed from 'scatter' to 'bar'
+  marker = list(color = 'rgba(55, 128, 191, 0.7)')  # Optional: customize bar color
+) |> 
+  layout(
+    title = paste("Total spending in Border Districts"),
+    xaxis = list(title = "Election Year"),
+    yaxis = list(title = "Total Money Spent", tickformat = "$,.0f"),  # Format y-axis as dollars
+    hovermode = "x unified"
+  )
+
+# Display the interactive plot
+house_total_spending_chart
+```
+
+This is fun and all but we are curious about how each party is spending down there. Let's see spending per party. 
+
+```{r}
+party_spending <- bd_spending |>
+  group_by(election_cycle, political_party_cd) |> 
+  summarize(total_spending = sum(total_expend),
+            .groups = "drop") |> 
+  arrange(political_party_cd)
+
+#grabbing party colors from pr-district-template 
+party_colors <- c("DEM" = "deepskyblue3", "REP" = "red3", "LIB" = "gold4",	"GRN" = "green4", "IND" = "grey6", "W-I" = "orange") 
+
+party_spending |> ggplot(
+  aes(
+    x = election_cycle, 
+    y = total_spending,
+    group = political_party_cd,
+    color = political_party_cd)) + geom_point() +
+  geom_line() +
+  scale_color_manual(values = party_colors) + 
+  scale_y_continuous(labels = dollar_format()) +
+  labs(
+    title = "Total Spending per party in Border Districts since 2016", 
+    y = "Money spent",
+    x = "Year",
+    caption = "Made by the Media Innovation Group",
+    color = "Party"
+  )
+
+#Takeaway: Republicans put more more into these districts starting in 2022, but have yet to catch up to Democrats. 
 ```
 
