@@ -1,5 +1,5 @@
 ---
-title: "x-4.5-border-districts"
+title: "Analysis: House Border"
 format: html
 code-fold: true
 code-summary: "Expand this to see code"
@@ -20,15 +20,19 @@ library(DT)
 
 ## Spending in the Border Region
 
-This is an additative looking explicitly at spending at the Texas Border. To generate the list of district. We grabbed any district that shares at least one border with Mexico. One exception was made to get all the district in located near El Paso, this includes districts 77, 78, and 79 between 2016-20 and 77 and 78 in 2022-20.
+This is an additive notebook looking at spending along the Texas Border. To generate the list of district. We grabbed any district that shares at least one border with Mexico. One exception was made to get all the district in located near El Paso, this includes districts 77, 78, and 79 between 2016-20 and 77 and 78 in 2022-20.
 
 Texas redistricted following the 2020 census. Prior to the redistricting, we identified 16 districts. After 2022, we identified 15. 
 
 ### Getting the Data
 
-I have already created the data. I downloaded it and loaded it into my project. Commented out the google drive fetch that didn't work because I don't actually now why it didn't work. Anyways, first I will be separating out pre-2021 redistrictings and post-2021 redistricting. Then, pulling the districts to make a list. Finally, I will be creating two separate data tables, for each period. 
+I have already created the data. I downloaded it and loaded it into my project. Commented out the google drive fetch that didn't work because I don't actually now why it didn't work. Anyways, first I will be separating out pre-2021 redistrictings and post-2021 redistricting. Then, pulling the districts to make a list. Finally, I will be creating two separate data tables, for each period.
+
+> crit: publishing the source file as a csv and updating code here to download the data.
+
 ```{r}
-# border_districts <- read_csv('https://docs.google.com/spreadsheets/d/1xtpolg9LlLYePyjcwIjy5zLj92pJrXd6Z3wi4ouQtCY/edit?gid=0#gid=0')
+# download our border districts data
+# download.file("https://docs.google.com/spreadsheets/d/e/2PACX-1vTgCfDBQYoEKC5_lhosf0gRJwhfGnu1LDKKOQ0qsuRuGc_UOz087rAF7WHihszJbx0hhL9Idy4wW--6/pub?output=csv", "data-processed/border_districts.csv")
 
 border_districts <- read_csv("data-processed/border_districts.csv") |>
   clean_names()
@@ -46,11 +50,16 @@ bd_post <-border_districts |>
 bd_post
 ```
 
+Importing cover expenditures data with columns of interest.
+
+> crit: adding some description and also added inflation.
+
 ```{r}
 cover_house <- read_rds("data-processed/cover-combined.rds") |> 
   select(candidate_filer_ident, 
          filer_name_full, 
          total_expend, 
+         total_expend_adjusted, # added this
          political_party_cd, 
          seek_office_district, 
          election_cycle)
@@ -66,11 +75,13 @@ After we've prepared all the data. I will be filtering for specific districts in
 bd_spending_pre <- cover_house |> 
   filter(election_cycle <= "2020") |>
   filter(seek_office_district %in% bd_pre)
+
 bd_spending_pre
 
 bd_spending_post <- cover_house |>
   filter(election_cycle > "2020") |>
   filter(seek_office_district %in% bd_post)
+
 bd_spending_post
 
 bd_spending <- bind_rows(bd_spending_pre, bd_spending_post)
@@ -78,10 +89,13 @@ bd_spending <- bind_rows(bd_spending_pre, bd_spending_post)
 bd_spending
 
 ```
+
 ## Holistic 
+
 Now for a holistic view into the region. This analysis will include outliers, since we will be looking at a specific region. (can change this later)
 
 Questions:
+
   - How much money is being spent in the district in total?
   - How much spending per political party?
   - How many candidates are running in each district? (by party)
@@ -89,11 +103,13 @@ Questions:
   
 ## How much money is bening spent in the districts?
 
+> crit: Some edits to the hoverformat to change the Y axis currency labels.
+
 ```{r}
 total_spending_chart <- bd_spending |>
 group_by(election_cycle) |>
   summarize(
-    total_spending = sum(total_expend, na.rm = TRUE),
+    total_spending = sum(total_expend_adjusted, na.rm = TRUE),
     .groups = "drop") |> #summarizes the expenditures, grouping by elections
   mutate(
     election_cycle = as.Date(paste0(election_cycle, "-01-01"))
@@ -109,13 +125,16 @@ house_total_spending_chart <- plot_ly(
   layout(
     title = paste("Total spending in Border Districts"),
     xaxis = list(title = "Election Year"),
-    yaxis = list(title = "Total Money Spent", tickformat = "$,.0f"),  # Format y-axis as dollars
+    yaxis = list(title = "Total Money Spent",
+                 tickformat = "$,.0s",  # Format y-axis as dollars shortened
+                 hoverformat ="$,.0f"), # Formats hover as diff format
     hovermode = "x unified"
   )
 
 # Display the interactive plot
 house_total_spending_chart # make this a line chart too
 ```
+
 ### Why not a line chart too
 
 ```{r}
@@ -126,7 +145,7 @@ total_spending_chart |>
       y = total_spending
     )
   ) + geom_line() + 
-  scale_y_continuous(labels = dollar_format()) + 
+  scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale())) + 
   geom_vline(xintercept = as.Date("2021-01-01"), #adding line to represent redistricting, passed into law in 2021 following 2020 census.
              linetype = "dashed", 
              color = "red", 
@@ -136,6 +155,7 @@ total_spending_chart |>
        caption = "by the Media Innovation Group", 
        title = str_wrap("Money spent in district along the U.S.-Mexico border since 2016"), subtitle = str_wrap("Starting in 2016, there is a noticably increase in reported campaign expenditures for candidates running in Texas House districts along the border. Source: Texas Ethics Commission"))
 ```
+
 ## Spending per party
 
 This is fun and all but we are curious about how each party is spending down there. Let's see spending per party. 
@@ -143,7 +163,7 @@ This is fun and all but we are curious about how each party is spending down the
 ```{r}
 party_spending <- bd_spending |>
   group_by(election_cycle, political_party_cd) |> 
-  summarize(total_spending = sum(total_expend),
+  summarize(total_spending = sum(total_expend_adjusted),
             .groups = "drop") |> 
   arrange(political_party_cd)
 
@@ -158,7 +178,7 @@ party_spending |> ggplot(
     color = political_party_cd)) + geom_point() +
   geom_line() +
   scale_color_manual(values = party_colors) + 
-  scale_y_continuous(labels = dollar_format()) +
+  scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale())) +
   labs(
     title = "Total Spending per party in Border Districts since 2016", 
     y = "Money spent",
@@ -174,6 +194,7 @@ party_spending |> ggplot(
 
 #How could I show this while also showing how many candidates there were in a given year?
 ```
+
 ## Candidates
 
 - Make a table for candidates
@@ -184,11 +205,12 @@ party_spending |> ggplot(
 
 ```{r}
 bd_candidates <- bd_spending |> group_by(election_cycle, filer_name_full, political_party_cd) |>  summarize(
-    total_spending = sum(total_expend, na.rm = TRUE),
+    total_spending = sum(total_expend_adjusted, na.rm = TRUE),
     .groups = "drop") 
 
 bd_candidates |> datatable()
 ```
+
 ### Number of candidates per year
 
 ```{r}
@@ -212,7 +234,7 @@ bd_cands_plot <- bd_cands_chart |>
 bd_cands_plot |> ggplotly() 
 ```
 
-From this, and knowing that by 2022, more candidates are competing for (techincally) less districts, tells me that this region is becoming more competitive. At least in terms of who all is running. Let me add in a party quantifier. My hunch is that more Republicans are running now, meaning its not a huge democratic haven. 
+From this, and knowing that by 2022 more candidates are competing for (technically) fewer districts, tells me that this region is becoming more competitive. At least in terms of who all is running. Let me add in a party quantifier. My hunch is that more Republicans are running now, meaning its not a huge democratic haven. 
 
 ```{r}
 party_cands <- bd_spending |>
@@ -246,21 +268,21 @@ party_cands_chart |> ggplotly()
 
 ### Top Spenders over time
 
+> crit: edited the cutoff to an even $1M
+
 ```{r}
 top_bd_spenders <- bd_candidates |>
   group_by(filer_name_full) |> 
   summarise("total_spending_over_time" = sum(total_spending)) |> 
   arrange(desc(total_spending_over_time)) |> 
-  filter(
-    total_spending_over_time >= 1039089.09) #grabbed this from the head(10) number and copy and pasted, there's probably a way to automate this but in the interest of time this is how I am doing it...
-  )
+  filter(total_spending_over_time >= 1000000)
 
 tops_chart <- top_bd_spenders |>
   ggplot(aes(
     x = total_spending_over_time, 
     y = reorder(filer_name_full, total_spending_over_time))) +
   geom_col() + 
-  scale_x_continuous(labels = dollar_format()) + 
+  scale_x_continuous(labels = dollar_format(scale_cut = cut_long_scale())) + 
   labs(
     title = "Top ten spenders over time (historical)", 
     subtitle = str_wrap("Includes data from each candidate over the entire time series (2016-2024)"), 
@@ -274,11 +296,13 @@ tops_chart |> ggplotly()
 
 Of course, I got curious about this Richard Peña Raymond guy. I imagine you will be too. [Here's a link to his profile on the state legislature website](https://house.texas.gov/members/4215). He represents parts of Laredo (District 42) and has been in office at least since 2016. Let's do some quick math on him. 
 
+> crit: edited some limits
+
 ```{r}
 raymond_profile <- bd_spending |> 
   filter(filer_name_full == "Richard E. Pena Raymond") |>
   group_by(election_cycle) |> 
-  summarize("yearly_total" = sum(total_expend))
+  summarize("yearly_total" = sum(total_expend_adjusted))
 
 raymond_profile |> 
   ggplot(
@@ -286,15 +310,19 @@ raymond_profile |>
         y = yearly_total)
   ) +
   geom_line() + geom_point() + scale_y_continuous(labels = dollar_format()) +
+  scale_y_continuous(
+    labels = dollar_format(scale_cut = cut_long_scale()),
+    limits = c(1,1250000)
+  ) + 
+  # ylim(0,1250000) +
   labs(
     title = "Rep. Peña Raymond spending since 2016", 
     x = "Election", 
     y = "Money Spent"
   ) # For WHAT reason was he dropping over a million in 2022? 
 ```
+
 I dropped into 'pr-district-template.qmd' and changed the parameter to District 42. According to that page, he had a challenger in the primaries in 2022 and then a challenger in the general. Still seems expensive?
 
 The Texas Tribune shows that the general race was barely close — [Peña Raymond won almost 80% of the vote](https://apps.texastribune.org/features/2022/texas-2022-election-results/). 
-
-I'm going to leave this here. I am tired and my dog needs to eat dinner. 
 
