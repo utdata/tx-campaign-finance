@@ -12,6 +12,7 @@ code-summary: "Expand this to see code"
 #| label: setup
 #| message: false
 #| warning: false
+#| include: false
 
 library(tidyverse)
 library(plotly)
@@ -44,6 +45,22 @@ Questions:
 I have already created the data. I downloaded it and loaded it into my project. I will be separating out pre-2021 redistricting and post-2021 redistricting. Then, pulling the districts to make a list. Finally, I will be creating two separate data tables, for each period.
 
 ```{r}
+#| message: false
+#| warning: false
+
+# Importing cover expenditures data with columns of interest.
+
+cover_house <- read_rds("data-processed/cover-combined.rds") |> 
+  select(candidate_filer_ident, 
+         filer_name_full, 
+         total_expend, 
+         total_expend_adjusted, # added this
+         political_party_cd, 
+         seek_office_district, 
+         election_cycle)
+
+# cover_house
+
 # download our border districts data
 # download.file("https://docs.google.com/spreadsheets/d/e/2PACX-1vTgCfDBQYoEKC5_lhosf0gRJwhfGnu1LDKKOQ0qsuRuGc_UOz087rAF7WHihszJbx0hhL9Idy4wW--6/pub?output=csv", "data-processed/border_districts.csv")
 
@@ -54,30 +71,15 @@ bd_pre <- border_districts |>
   filter(year_end <= "2020") |>
   pull(district) #pulls into a list we can filter for 
 
-bd_pre
-
 bd_post <-border_districts |>
   filter(year_end > "2020") |> 
   pull(district)
 
+print("2016-2020 Districts")
+bd_pre
+print("2022-2025 Districts")
 bd_post
 ```
-
-Importing cover expenditures data with columns of interest.
-
-```{r}
-cover_house <- read_rds("data-processed/cover-combined.rds") |> 
-  select(candidate_filer_ident, 
-         filer_name_full, 
-         total_expend, 
-         total_expend_adjusted, # added this
-         political_party_cd, 
-         seek_office_district, 
-         election_cycle)
-
-cover_house
-```
-
 ### Filtering for spending
 
 After we've prepared all the data. I will be filtering for specific districts in specific years. This is for mapping later, but in general analysis. I will also be binding the rows. I want to compare number of candidates per year
@@ -87,21 +89,23 @@ bd_spending_pre <- cover_house |>
   filter(election_cycle <= "2020") |>
   filter(seek_office_district %in% bd_pre)
 
-bd_spending_pre
+# bd_spending_pre
 
 bd_spending_post <- cover_house |>
   filter(election_cycle > "2020") |>
   filter(seek_office_district %in% bd_post)
 
-bd_spending_post
+# bd_spending_post
 
 bd_spending <- bind_rows(bd_spending_pre, bd_spending_post)
 
-bd_spending
+# bd_spending
 
 ```
 
-### Spending by district
+## Spending by district
+
+Here we total spending by district to look at it over time.
 
 ```{r}
 total_spending_chart <- bd_spending |>
@@ -133,7 +137,7 @@ house_total_spending_chart <- plot_ly(
 house_total_spending_chart # make this a line chart too
 ```
 
-And chart it:
+We can also look at this as a line chart to show when redistricting happened.
 
 ```{r}
 total_spending_chart |>
@@ -143,7 +147,8 @@ total_spending_chart |>
       y = total_spending
     )
   ) + geom_line() + 
-  scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale())) + 
+  scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale()),
+                     limits = c(0,9000000)) + 
   geom_vline(xintercept = as.Date("2021-01-01"), #adding line to represent redistricting, passed into law in 2021 following 2020 census.
              linetype = "dashed", 
              color = "red", 
@@ -270,7 +275,7 @@ party_cands_chart |> ggplotly()
 
 ```{r}
 top_bd_spenders <- bd_candidates |>
-  group_by(cand = paste(filer_name_full, seek_office_district)) |> 
+  group_by(cand = paste0(filer_name_full, " (", seek_office_district,")")) |> 
   summarise("total_spending_over_time" = sum(total_spending)) |> 
   arrange(desc(total_spending_over_time)) |> 
   filter(total_spending_over_time >= 1000000)
@@ -282,14 +287,13 @@ tops_chart <- top_bd_spenders |>
   geom_col() + 
   scale_x_continuous(labels = dollar_format(scale_cut = cut_long_scale())) + 
   labs(
-    title = "Top spenders over time (historical)", 
+    title = "Top spenders (w/ District) 2016-24", 
     subtitle = str_wrap("Includes data from each candidate over the entire time series (2016-2024)"), 
     x = "Total Money Spent", 
     y = "Candidate"
   )
 
 tops_chart |> ggplotly()
-  
 ```
 
 Of course, I got curious about this Richard Peña Raymond guy. I imagine you will be too. [Here's a link to his profile on the state legislature website](https://house.texas.gov/members/4215). He represents parts of Laredo (District 42) and has been in office at least since 2016. Let's do some quick math on him. 
@@ -302,15 +306,14 @@ raymond_profile <- bd_spending |>
 
 raymon_chart <- raymond_profile |> 
   ggplot(
-    aes(x = election_cycle, 
+    aes(x = election_cycle |> as.character(), 
         y = yearly_total)
   ) +
-  geom_line() + geom_point() + scale_y_continuous(labels = dollar_format()) +
+  # geom_line() + geom_point() + scale_y_continuous(labels = dollar_format()) +
+  geom_col() +
   scale_y_continuous(
     labels = dollar_format(scale_cut = cut_long_scale()),
-    limits = c(1,1250000)
   ) + 
-  # ylim(0,1250000) +
   labs(
     title = "Rep. Peña Raymond spending since 2016", 
     x = "Election",
@@ -319,7 +322,7 @@ raymon_chart <- raymond_profile |>
 raymon_chart |> ggplotly()
 ```
 
-Let's look at his competition
+OK, let's look at his competition:
 
 ```{r}
 
@@ -339,10 +342,10 @@ dist_42_plot <- dist_42 |>
     limits = c(0,1250000)
   ) +
   labs(
-    title = "District 42 spending",
+    title = "District 42 spending by candidate",
     color = "Name",
     shape = "Party",
-    x = "Election cycle", y = "Total spending (adjusted)"
+    x = "Election cycle", y = ""
   )
 
 dist_42_plot
