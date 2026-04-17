@@ -107,8 +107,6 @@ Questions:
   
 ## How much money is bening spent in the districts?
 
-> crit: Some edits to the hoverformat to change the Y axis currency labels.
-
 ```{r}
 total_spending_chart <- bd_spending |>
 group_by(election_cycle) |>
@@ -196,7 +194,6 @@ party_spending |> ggplot(
 
 #Takeaway: Republicans put more more into these districts starting in 2022 after the redistricting, but have yet to catch up to Democrats. 
 
-#How could I show this while also showing how many candidates there were in a given year?
 ```
 
 ## Candidates
@@ -272,8 +269,6 @@ party_cands_chart |> ggplotly()
 
 ### Top Spenders over time
 
-> crit: edited the cutoff to an even $1M
-
 ```{r}
 top_bd_spenders <- bd_candidates |>
   group_by(filer_name_full) |> 
@@ -288,7 +283,7 @@ tops_chart <- top_bd_spenders |>
   geom_col() + 
   scale_x_continuous(labels = dollar_format(scale_cut = cut_long_scale())) + 
   labs(
-    title = "Top ten spenders over time (historical)", 
+    title = "Top spenders over time (historical)", 
     subtitle = str_wrap("Includes data from each candidate over the entire time series (2016-2024)"), 
     x = "Total Money Spent", 
     y = "Candidate"
@@ -300,15 +295,13 @@ tops_chart |> ggplotly()
 
 Of course, I got curious about this Richard Peña Raymond guy. I imagine you will be too. [Here's a link to his profile on the state legislature website](https://house.texas.gov/members/4215). He represents parts of Laredo (District 42) and has been in office at least since 2016. Let's do some quick math on him. 
 
-> crit: edited some limits
-
 ```{r}
 raymond_profile <- bd_spending |> 
   filter(filer_name_full == "Richard E. Pena Raymond") |>
   group_by(election_cycle) |> 
   summarize("yearly_total" = sum(total_expend_adjusted))
 
-raymond_profile |> 
+raymon_chart <- raymond_profile |> 
   ggplot(
     aes(x = election_cycle, 
         y = yearly_total)
@@ -321,12 +314,9 @@ raymond_profile |>
   # ylim(0,1250000) +
   labs(
     title = "Rep. Peña Raymond spending since 2016", 
-    x = "Election", 
-    y = "Money Spent"
-  ) # For WHAT reason was he dropping over a million in 2022? 
+    x = "Election",
+    y = "Money Spent")
+
+raymon_chart |> ggplotly()
 ```
-
-I dropped into 'pr-district-template.qmd' and changed the parameter to District 42. According to that page, he had a challenger in the primaries in 2022 and then a challenger in the general. Still seems expensive?
-
-The Texas Tribune shows that the general race was barely close — [Peña Raymond won almost 80% of the vote](https://apps.texastribune.org/features/2022/texas-2022-election-results/). 
 
