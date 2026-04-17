@@ -1,0 +1,126 @@
+---
+title: "x-04-house-winners-merge"
+author: "Diego Torrealba"
+---
+
+## Goal:
+
+- Merge exported data from `03-dp-house-cover-filer.qmd` from the exported data from [`txcf-elections`'s winners output](https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds)
+
+##  Import libraries and data
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(GrpString)
+
+house_cf <- read_rds("data-processed/cover-combined.rds")
+house_winners <- read_rds("data-election-winners/02-house-winners.rds")
+ballot_house <- read_rds("data-processed/ballot-data-house.rds")
+```
+
+Let's glimpse the two tables
+
+```{r}
+#| label: house_cf-glimpse
+
+house_cf |> glimpse()
+```
+
+```{r}
+#| label: house_winners-glimpse
+
+house_winners |> glimpse()
+```
+
+```{r}
+#| label: ballot_house-glimpse
+
+ballot_house |> glimpse()
+```
+
+## Data wrangling 
+
+Tasks:
+
+- As of now, the cover data has the filer names of the candidates, but we need the ballot name. 
+- Additionally, we need to make it where the the party labels are the same.
+
+### Adding standardized ballot last name to house financial data
+
+Since a candidate's ballot name can change both between and within a given election cycle, let's first find the common ballot last name for a candidate in each election cycle.
+
+```{r}
+#| label: finding-common-ballot-last-name-per-election-cycle
+
+# making odd years go to next even election cycle year
+
+ballot_house_w_fixed_dates <- ballot_house |>
+  mutate(election_year = year(election_dt)) |>
+  mutate(election_year = if_else(election_year %% 2 == 1, election_year+1, election_year)
+         ) 
+  
+ballot_house_w_common_ballot_last_name <- ballot_house_w_fixed_dates |> group_by(election_year, filer_ident) |> summarize(common_last_name = CommonPatt(ballot_name_last) |> slice(1) |> pull(1), .groups = "drop") # CommonPatt returns a tibble of common strings between items in a group, with the first column being the common pattern, where "data is sorted by length then frequency total in decreasing order." So, I then take the first row of the first column, which should be the longest, most common string.
+
+ballot_house_w_common_ballot_last_name |> glimpse()
+```
+
+Now we have a clean join between `house_cf` and `ballot_house_w_common_last_name`.
+
+```{r}
+#| label: join-house_cf-with-ballot_house_w_common_last_name
+
+house_cf_w_ballot_ln <- house_cf |> inner_join(ballot_house_w_common_ballot_last_name, join_by(election_cycle == election_year, candidate_filer_ident == filer_ident))
+
+house_cf_w_ballot_ln |> glimpse()
+```
+
+### Fixing party labels
+
+Let's fix the party labels in `house-winners` so they correspond to the labels in `house_cf_w_ballot_ln`.
+
+```{r}
+#| label: fixing-party-codes-in-house_winners
+
+house_winners_party_fixed <- house_winners |>
+  mutate(party = case_when(
+    party == "R" ~ "REP",
+    party == "D" ~ "DEM",
+    party == "L" ~ "LIB",
+    party == "W" ~ "W-I",
+    party == "G" ~ "GRN",
+    party == "I" ~ "IND"
+  ),
+  year = as.double(year)
+  )
+  
+house_winners_party_fixed |> glimpse()
+```
+
+### Joining winners data to finance data 
+
+With a last name field created, let's see how a join will work between `house_cf_w_ballot_ln` and `house_winners_party_fixed`
+
+```{r}
+house_cf_w_ballot_ln |> glimpse()
+```
+
+```{r}
+house_winners_party_fixed |> glimpse()
+```
+
+
+```{r}
+house_cf_w_ballot_ln |> 
+  left_join(house_winners_party_fixed,
+                                  join_by(
+                                    election_cycle == year,
+                                    seek_office_district == district,
+                                    common_last_name == name,
+                                    political_party_cd == party
+                                  )) |>
+  glimpse()
+```
+
