@@ -15,6 +15,8 @@ author: "Diego Torrealba"
 
 library(tidyverse)
 library(GrpString)
+library(stringr)
+library(purrr)
 
 house_cf <- read_rds("data-processed/cover-combined.rds")
 house_winners <- read_rds("data-election-winners/02-house-winners.rds")
@@ -77,6 +79,21 @@ house_cf_w_ballot_ln <- house_cf |> inner_join(ballot_house_w_common_ballot_last
 house_cf_w_ballot_ln |> glimpse()
 ```
 
+Let's further clean the `common_last_name` in `house_cf_w_ballot_ln` to get rid of "Jr", "III", etc.
+
+```{r}
+#| label: clean-common_last-name-column
+
+house_cf_w_clean_ballot_ln <- house_cf_w_ballot_ln |> mutate(
+  common_ln_clean = if_else((str_detect(common_last_name, "Jr") | str_detect(common_last_name, "Sr") | str_detect(common_last_name, "II")), map_chr(str_extract_all(common_last_name, "\\w+"), ~ .x[which.max(nchar(.x))]), common_last_name)
+) 
+
+house_cf_w_clean_ballot_ln |> 
+  filter(str_detect(common_last_name, "Jr") | str_detect(common_last_name, "Sr") | str_detect(common_last_name, "II")) |> 
+  select(common_last_name, common_ln_clean)
+```
+
+
 ### Fixing party labels
 
 Let's fix the party labels in `house-winners` so they correspond to the labels in `house_cf_w_ballot_ln`.
@@ -101,10 +118,10 @@ house_winners_party_fixed |> glimpse()
 
 ### Joining winners data to finance data 
 
-With a last name field created, let's see how a join will work between `house_cf_w_ballot_ln` and `house_winners_party_fixed`
+With a last name field created, let's see how a join will work between `house_cf_w_clean_ballot_ln` and `house_winners_party_fixed`
 
 ```{r}
-house_cf_w_ballot_ln |> glimpse()
+house_cf_w_clean_ballot_ln |> glimpse()
 ```
 
 ```{r}
@@ -113,14 +130,78 @@ house_winners_party_fixed |> glimpse()
 
 
 ```{r}
-house_cf_w_ballot_ln |> 
-  left_join(house_winners_party_fixed,
+house_cf_winners_joined <- house_cf_w_clean_ballot_ln |> 
+  mutate(rowId = row_number()) |>
+  left_join(house_winners_party_fixed |> mutate(winners_name = name),
                                   join_by(
                                     election_cycle == year,
                                     seek_office_district == district,
-                                    common_last_name == name,
+                                    common_ln_clean == name,
                                     political_party_cd == party
                                   )) |>
-  glimpse()
+  mutate(post_join_id = row_number())
+
+house_cf_winners_joined |> filter(rowId == 461 | rowId == 646)
+
+house_cf_winners_joined |> count(rowId, sort=T)
+```
+
+Duplicate rows because of same last name: 
+
+- Ronald E. Simmons and Kevin L. Simmons both ran for district 65 in the 2018 Republican Primary. 
+
+According to [Ballotpedia](https://ballotpedia.org/Texas_House_of_Representatives_District_65#2018), Ronald Simmons wins the Republican Primary, and Kevin Simmons loses. 
+
+```{r}
+house_cf_winners_joined_simmons_filtered <- house_cf_winners_joined |> 
+  filter(
+  post_join_id != 462 & post_join_id != 647
+) |>
+  select(-c(rowId, post_join_id))
+
+house_cf_winners_joined_simmons_filtered |> 
+  filter(election_cycle == 2018, common_last_name == "Simmons", seek_office_district == 65) 
+
+house_cf_winners_joined_simmons_filtered |> glimpse()
+```
+
+Look at the rows that weren't joined to anything
+
+```{r}
+unjoined_rows <- house_cf_winners_joined_simmons_filtered |> filter(
+    is.na(office) == T,
+    is.na(incumbent) == T,
+    is.na(dp_win) == T,
+    is.na(dr_win) == T,
+    is.na(rp_win) == T,
+    is.na(rr_win) == T,
+    is.na(g_win) == T
+) 
+
+unjoined_rows_contested <- unjoined_rows |> filter(contested == T)
+
+unjoined_rows_contested |> glimpse()
+```
+
+```{r}
+house_winners_party_fixed |> filter(str_detect(name, "Reynolds"))
+```
+
+```{r}
+house_cf_w_clean_ballot_ln |> filter(str_detect(common_last_name, "Reynolds"))
+```
+
+```{r}
+ballot_house_w_fixed_dates |> filter(election_year == 2018, filer_ident == "00040542")
+```
+
+
+```{r}
+ballot_house_w_fixed_dates |> 
+```
+
+
+```{r}
+house_winners_party_fixed |> filter(name == "Aldape")
 ```
 
