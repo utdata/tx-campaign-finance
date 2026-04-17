@@ -56,13 +56,13 @@ house_districts <- cover_house |>
 house_districts
 ```
 
-## Total spending
+## District `r params$district` at a glance
 
-This combines spending by candidates within an election cycle.
+This combines spending by candidates within an election cycle. We will look holistic at spending trends in the district as a whole, per party spending and how many candidates have ran for the district seat since 2016. 
 
 ### Total spending per election cycle
 
-Total expenditures by all candidates in a district for each cycle.
+Total expenditures by all candidates in District `r params$district` for each cycle.
 
 ```{r}
 house_spending_total <- house_districts |>
@@ -152,7 +152,7 @@ if (nrow(district_party) == 0) {
 }
 ```
 
-### Number of candidates in each election cycle
+### Number of candidates in each election cycle in District `r params$district`
 
 ```{r}
 candidates <- house_districts |>
@@ -227,6 +227,8 @@ ggplotly(house_line_chart, tooltip = c("x", "y", "color"))
 ```
 
 ## Summarizing per candidate spending
+
+Finally, we will take a look at spending on the candidate level. These includes the median, or the middle value, and the avereage spending per election cycle. 
 
 ### Median cost per candidate each election cycle
 
