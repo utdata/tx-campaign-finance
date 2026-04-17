@@ -1,6 +1,7 @@
 ---
 title: "Analysis: House Border"
 format: html
+author: "Kylee Howard"
 code-fold: true
 code-summary: "Expand this to see code"
 ---
@@ -11,6 +12,7 @@ code-summary: "Expand this to see code"
 #| label: setup
 #| message: false
 #| warning: false
+#| include: false
 
 library(tidyverse)
 library(plotly)
@@ -297,7 +299,6 @@ tops_chart <- top_bd_spenders |>
   )
 
 tops_chart |> ggplotly()
-  
 ```
 
 Of course, I got curious about this Richard Peña Raymond guy. I imagine you will be too. [Here's a link to his profile on the state legislature website](https://house.texas.gov/members/4215). He represents parts of Laredo (District 42) and has been in office at least since 2016. Let's do some quick math on him. 
@@ -324,7 +325,6 @@ raymon_chart <- raymond_profile |>
 
 raymon_chart |> ggplotly()
 ```
-
 
 Now, let's look at his competition:
 
