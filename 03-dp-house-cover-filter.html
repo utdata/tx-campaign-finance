@@ -193,12 +193,6 @@ window.Quarto = {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./01-cfs-cleaning-cover.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Cleaning: Cover</span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./02-house-ballot-clean-and-filter.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Cleaning: Ballot</span></a>
   </div>
@@ -213,6 +207,12 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="./03-dp-house-single.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Analysis: House districts</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-dp-house-border.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Border</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -550,7 +550,7 @@ $ cycle_end      &lt;date&gt; 2016-12-31, 2018-12-31, 2020-12-31, 2022-12-31, 20
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["unitemizedContribAmount"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["totalContribAmount"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["unitemizedExpendAmount"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["totalExpendAmount"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["loanBalanceAmount"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["contribsMaintainedAmount"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["unitemizedPledgeAmount"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["unitemizedLoanAmount"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["totalInterestEarnedAmount"],"name":[9],"type":["dbl"],"align":["right"]}],"data":[{"1":"1529.24","2":"6892.90","3":"0.00","4":"0.00","5":"0","6":"107836.61","7":"0","8":"0","9":"0"},{"1":"10.00","2":"2502.00","3":"404.47","4":"2826.01","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"125.00","4":"125.00","5":"30000","6":"1586.66","7":"0","8":"0","9":"0"},{"1":"5790.00","2":"5790.00","3":"0.00","4":"2991.59","5":"0","6":"7327.46","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"0.00","4":"568.50","5":"0","6":"2246.72","7":"0","8":"0","9":"0"},{"1":"3295.00","2":"28379.06","3":"352.98","4":"48592.75","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"0.00","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"},{"1":"0.00","2":"13000.00","3":"0.00","4":"0.00","5":"0","6":"120762.20","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"0.00","4":"0.00","5":"0","6":"1600.00","7":"0","8":"0","9":"0"},{"1":"0.00","2":"0.00","3":"0.00","4":"0.00","5":"0","6":"0.00","7":"0","8":"0","9":"0"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["unitemizedContribAmount"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["totalContribAmount"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["unitemizedExpendAmount"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["totalExpendAmount"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["loanBalanceAmount"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["contribsMaintainedAmount"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["unitemizedPledgeAmount"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["unitemizedLoanAmount"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["totalInterestEarnedAmount"],"name":[9],"type":["dbl"],"align":["right"]}],"data":[{"1":"0.0","2":"2150.00","3":"0.00","4":"0.00","5":"0","6":"2150.00","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0.00","4":"0.00","5":"10000","6":"4555.19","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0.00","4":"0.00","5":"0","6":"25064.80","7":"0","8":"0","9":"0"},{"1":"40.0","2":"394.00","3":"0.00","4":"500.00","5":"0","6":"8941.13","7":"0","8":"0","9":"0"},{"1":"10.0","2":"10.00","3":"64.83","4":"239.83","5":"0","6":"1950.18","7":"0","8":"0","9":"0"},{"1":"15739.9","2":"100829.90","3":"328.76","4":"172398.31","5":"0","6":"35914.18","7":"0","8":"0","9":"0"},{"1":"0.0","2":"107550.00","3":"0.00","4":"36700.45","5":"0","6":"150391.37","7":"0","8":"0","9":"0"},{"1":"0.0","2":"0.00","3":"0.00","4":"0.00","5":"0","6":"3222.50","7":"60","8":"0","9":"0"},{"1":"0.0","2":"40189.42","3":"0.00","4":"8164.20","5":"0","6":"84975.61","7":"0","8":"0","9":"0"},{"1":"530.5","2":"530.50","3":"0.00","4":"835.49","5":"0","6":"10119.94","7":"0","8":"0","9":"0"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
