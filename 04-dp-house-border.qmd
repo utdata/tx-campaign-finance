@@ -1,7 +1,7 @@
 ---
 title: "Analysis: House Border"
-author: "Kylee Howard"
 format: html
+author: "Kylee Howard"
 code-fold: true
 code-summary: "Expand this to see code"
 ---
@@ -24,13 +24,13 @@ library(DT)
 
 ## Spending in the Border Region
 
-This is an additive notebook looking at spending along the Texas Border. To generate the list of district. We grabbed any district that shares at least one border with Mexico. One exception was made to get all the district in located near El Paso, this includes districts 77, 78, and 79 between 2016-20 and 77 and 78 in 2022-20.
+This is an additive notebook looking at spending along the Texas Border. To generate the list of districts, we grabbed any district that shares at least one border with Mexico. One exception was made to get all the districts located near El Paso, including districts 77, 78, and 79 between 2016-20 and 77 and 78 in 2020-22.
 
-Texas redistricted following the 2020 census. Prior to the redistricting, we identified 16 districts. After 2022, we identified 15. 
+Texas redistricted following the 2020 census. Before the redistricting, we identified 16 districts. After 2022, we identified 15. 
 
 ### Our questions
 
-**This analysis will include outliers**, since we will be looking at a specific region. (We can change this later.)
+*This analysis will include outliers*, since we will be looking at a specific region.
 
 Questions:
 
@@ -39,10 +39,9 @@ Questions:
   - How many candidates are running in each district? (by party)
   - What are the median and average cost to run in a border district?
 
-
 ### Getting the Data
 
-I have already created the data. I downloaded it and loaded it into my project. I will be separating out pre-2021 redistricting and post-2021 redistricting. Then, pulling the districts to make a list. Finally, I will be creating two separate data tables, for each period.
+I have already created the data. I downloaded it and loaded it into my project. I will separate pre-2021 and post-2021 redistricting. Then, pulling the districts to make a list. Finally, I will be creating two separate data tables, for each period.
 
 ```{r}
 #| message: false
@@ -74,12 +73,20 @@ bd_pre <- border_districts |>
 bd_post <-border_districts |>
   filter(year_end > "2020") |> 
   pull(district)
+```
 
-print("2016-2020 Districts")
+List of districts 2016-2020:
+
+```{r}
 bd_pre
-print("2022-2025 Districts")
+```
+
+List of districts 2022-2024
+
+```{r}
 bd_post
 ```
+
 ### Filtering for spending
 
 After we've prepared all the data. I will be filtering for specific districts in specific years. This is for mapping later, but in general analysis. I will also be binding the rows. I want to compare number of candidates per year
@@ -102,10 +109,11 @@ bd_spending <- bind_rows(bd_spending_pre, bd_spending_post)
 # bd_spending
 
 ```
+  
 
-## Spending by district
+## Spending in border districts
 
-Here we total spending by district to look at it over time.
+Here we total spending by the border district to look at change over time.
 
 ```{r}
 total_spending_chart <- bd_spending |>
@@ -137,7 +145,7 @@ house_total_spending_chart <- plot_ly(
 house_total_spending_chart # make this a line chart too
 ```
 
-We can also look at this as a line chart to show when redistricting happened.
+We can also look at this as a line chart to show when redistricting happened and how spending relates to that.
 
 ```{r}
 total_spending_chart |>
@@ -148,14 +156,14 @@ total_spending_chart |>
     )
   ) + geom_line() + 
   scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale()),
-                     limits = c(0,9000000)) + 
+                     limits = c(0,10000000)) + 
   geom_vline(xintercept = as.Date("2021-01-01"), #adding line to represent redistricting, passed into law in 2021 following 2020 census.
              linetype = "dashed", 
              color = "red", 
              linewidth = 1) +
   labs(x = "Year", 
        y = "Money Spent", 
-       caption = "by the Media Innovation Group", 
+       caption = "By: Media Innovation Group", 
        title = str_wrap("Money spent in district along the U.S.-Mexico border since 2016"), subtitle = str_wrap("Starting in 2016, there is a noticably increase in reported campaign expenditures for candidates running in Texas House districts along the border. Source: Texas Ethics Commission"))
 ```
 
@@ -186,7 +194,7 @@ party_spending |> ggplot(
     title = "Total Spending per party in Border Districts since 2016", 
     y = "Money spent",
     x = "Year",
-    caption = "Made by the Media Innovation Group",
+    caption = "By: Media Innovation Group",
     color = "Party"
   ) + geom_vline(xintercept = 2021, #adding line to represent redistricting, passed into law in 2021 following 2020 census.
              linetype = "dashed", 
@@ -197,7 +205,7 @@ party_spending |> ggplot(
 
 ```
 
-## Candidates
+## Spending by candidate
 
 - Make a table for candidates
 - Count candidates
@@ -262,13 +270,10 @@ party_cands_chart <- party_cands |>  ggplot(aes(x = election_cycle, y = total_ca
     x = "Election Year",
     y = "Number of Candidates",
     caption = str_wrap("By the Media Innovation Group"
-    ))
-#Add legend label
+    ),
+    fill  = "Political Party")
 
 party_cands_chart |> ggplotly()
-
-# Like I was kinda right but hmmmm, a winner's list would be better here perhaps? Six more candidates in 6 years isn't crazy imo, democrats seem pretty stable.
-
 ```
 
 ### Top Spenders over time
@@ -309,7 +314,6 @@ raymon_chart <- raymond_profile |>
     aes(x = election_cycle |> as.character(), 
         y = yearly_total)
   ) +
-  # geom_line() + geom_point() + scale_y_continuous(labels = dollar_format()) +
   geom_col() +
   scale_y_continuous(
     labels = dollar_format(scale_cut = cut_long_scale()),
@@ -322,19 +326,19 @@ raymon_chart <- raymond_profile |>
 raymon_chart |> ggplotly()
 ```
 
-OK, let's look at his competition:
+Now, let's look at his competition:
 
 ```{r}
-
-dist_42 <- bd_candidates |> 
-  filter(seek_office_district == 42) |> 
+dist_42 <- bd_spending |> 
+  filter(seek_office_district == "42") |> 
   select(-seek_office_district) |> 
-  arrange(total_spending |> desc())
+  arrange(total_expend_adjusted |> desc())
 
 dist_42_plot <- dist_42 |> 
-  # filter(filer_name_full == "Jorge D. Delgado") |> 
   ggplot() +
-  aes(x = election_cycle, y = total_spending, group = filer_name_full) +
+  aes(x = election_cycle, 
+      y = total_expend_adjusted, 
+      group = filer_name_full) +
   geom_point(aes(color = filer_name_full, shape = political_party_cd)) +
   geom_line(aes(color = filer_name_full)) +
   scale_y_continuous(
@@ -345,10 +349,9 @@ dist_42_plot <- dist_42 |>
     title = "District 42 spending by candidate",
     color = "Name",
     shape = "Party",
-    x = "Election cycle", y = ""
+    x = "Election cycle", y = "Total spending"
   )
 
 dist_42_plot
-``` 
-
+```
 
