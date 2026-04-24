@@ -193,6 +193,8 @@ house_cf_winners_joined_simmons_filtered <- house_cf_winners_joined |>
 house_cf_winners_joined_simmons_filtered |> 
   filter(election_cycle == 2018, common_last_name == "Simmons", seek_office_district == 65) 
 
+house_cf_winners_joined_simmons_filtered |> write_rds("data-processed/winners-and-cover-data-left-join.rds")
+
 house_cf_winners_joined_simmons_filtered_w_matches <- house_cf_winners_joined_simmons_filtered |> filter(
     if_any(c(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), 
          ~ !is.na(.x)))
