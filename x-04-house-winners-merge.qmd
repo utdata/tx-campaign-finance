@@ -130,33 +130,33 @@ house_winners_party_fixed |> glimpse()
 ```
 
 
-```{r}
-match_by_context_vars <- house_cf_w_clean_ballot_ln |> 
-  left_join(house_winners_party_fixed, join_by(
-    "seek_office_district" == "district", 
-    "election_cycle" == "year",
-    "political_party_cd" == "party"
-  ), relationship = "many-to-many")
-
-fuzzy_match_result <- match_by_context_vars |>
-  rowwise() |>
-  mutate(
-    similarity_jw = stringsim(common_ln_clean, name, method = "jw"),
-    distance_lv = stringsim(common_ln_clean, name, method = "lv")
-  ) |> 
-  ungroup()
-
-best_matches <- fuzzy_match_result |>
-  group_by(candidate_filer_ident, seek_office_district, election_cycle, political_party_cd) |>
-  slice_max(similarity_jw, n = 1, with_ties = TRUE) |>
-  mutate(
-    ambiguous_rows = n() > 1, 
-    low_confidence_lv = similarity_jw < 0.85
-  ) |>
-  ungroup()
-
-best_matches |> filter(low_confidence_lv == T) |> select(election_cycle, common_ln_clean, name, similarity_jw, low_confidence_lv)
-```
+# ```{r}
+# match_by_context_vars <- house_cf_w_clean_ballot_ln |> 
+#   left_join(house_winners_party_fixed, join_by(
+#     "seek_office_district" == "district", 
+#     "election_cycle" == "year",
+#     "political_party_cd" == "party"
+#   ), relationship = "many-to-many")
+# 
+# fuzzy_match_result <- match_by_context_vars |>
+#   rowwise() |>
+#   mutate(
+#     similarity_jw = stringsim(common_ln_clean, name, method = "jw"),
+#     distance_lv = stringsim(common_ln_clean, name, method = "lv")
+#   ) |> 
+#   ungroup()
+# 
+# best_matches <- fuzzy_match_result |>
+#   group_by(candidate_filer_ident, seek_office_district, election_cycle, political_party_cd) |>
+#   slice_max(similarity_jw, n = 1, with_ties = TRUE) |>
+#   mutate(
+#     ambiguous_rows = n() > 1, 
+#     low_confidence_lv = similarity_jw < 0.85
+#   ) |>
+#   ungroup()
+# 
+# best_matches |> filter(low_confidence_lv == T) |> select(election_cycle, common_ln_clean, name, similarity_jw, low_confidence_lv)
+# ```
 
 
 
@@ -193,46 +193,58 @@ house_cf_winners_joined_simmons_filtered <- house_cf_winners_joined |>
 house_cf_winners_joined_simmons_filtered |> 
   filter(election_cycle == 2018, common_last_name == "Simmons", seek_office_district == 65) 
 
-house_cf_winners_joined_simmons_filtered |> glimpse()
+house_cf_winners_joined_simmons_filtered_w_matches <- house_cf_winners_joined_simmons_filtered |> filter(
+    if_any(c(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), 
+         ~ !is.na(.x)))
+
+house_cf_winners_joined_simmons_filtered_w_matches |> glimpse()
 ```
 
-Look at the rows that weren't joined to anything
+## Creating an overall `winner` flag
+
+I am going to create a `winner` flag that is `TRUE` if any of the `*_win` flags for a given candidate is equal to `TRUE`, else it will be `FALSE`.
 
 ```{r}
-unjoined_rows <- house_cf_winners_joined_simmons_filtered |> filter(
-    is.na(office) == T,
-    is.na(incumbent) == T,
-    is.na(dp_win) == T,
-    is.na(dr_win) == T,
-    is.na(rp_win) == T,
-    is.na(rr_win) == T,
-    is.na(g_win) == T
-) 
+#| label: create-overall-winner-flag
 
-unjoined_rows_contested <- unjoined_rows |> filter(contested == T)
+house_cf_winners_w_winner_flag <- house_cf_winners_joined_simmons_filtered_w_matches |> mutate(
+  winner_overall = coalesce(if_any(c(dp_win, dr_win, rp_win, rr_win, g_win), ~ .x == TRUE), FALSE)
+  )
 
-unjoined_rows_contested |> glimpse()
-unjoined_rows_contested |>
-  select(election_cycle, candidate_filer_ident, seek_office_district,filer_name_full, common_last_name, political_party_cd) |>
-  write_csv("data-processed/unjoined-cover-to-winners-rows.csv")
-
-house_winners_party_fixed |> select(year, office, district, name, party) |> write_csv("data-processed/state-winners-selected.csv")
+house_cf_winners_w_winner_flag |> glimpse()
 ```
+
+
+Let's write this version out as an RDS file to be used in analysis.
 
 ```{r}
-house_winners_party_fixed |> filter(str_detect(name, "Reynolds"))
-```
+#| label: exporting-house_cf_winners_joined_simmons_filtered
 
-```{r}
-house_cf_w_clean_ballot_ln |> filter(str_detect(common_last_name, "Reynolds"))
-```
-
-```{r}
-ballot_house_w_fixed_dates |> filter(election_year == 2018, filer_ident == "00040542")
+house_cf_winners_w_winner_flag |> write_rds("data-processed/matched-winners-and-cover-data.rds")
 ```
 
 
-```{r}
-house_winners_party_fixed |> filter(name == "Aldape")
-```
+<!-- Look at the rows that weren't joined to anything -->
+
+# ```{r}
+# unjoined_rows <- house_cf_winners_joined_simmons_filtered |> filter(
+#     is.na(office) == T,
+#     is.na(incumbent) == T,
+#     is.na(dp_win) == T,
+#     is.na(dr_win) == T,
+#     is.na(rp_win) == T,
+#     is.na(rr_win) == T,
+#     is.na(g_win) == T
+# ) 
+# 
+# unjoined_rows_contested <- unjoined_rows |> filter(contested == T)
+# 
+# unjoined_rows_contested |> glimpse()
+# unjoined_rows_contested |>
+#   select(election_cycle, candidate_filer_ident, seek_office_district,filer_name_full, common_last_name, political_party_cd) |>
+#   write_csv("data-processed/unjoined-cover-to-winners-rows.csv")
+# 
+# house_winners_party_fixed |> select(year, office, district, name, party) |> write_csv("data-processed/state-winners-selected.csv")
+# ```
+
 

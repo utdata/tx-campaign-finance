@@ -1,0 +1,244 @@
+---
+title: "x-05-house-winners-analysis"
+author: "Diego Torrealba"
+code-fold: true
+code-summary: "Expand this to see code"
+editor_options: 
+  chunk_output_type: inline
+---
+
+## Goal
+
+Use the combined cover and winners House representative data to find difference in spending between winners and non-winners.
+
+## Load libraries and data
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(plotly)
+library(scales)
+
+cover_w_winners <- read_rds("data-processed/matched-winners-and-cover-data.rds")
+```
+
+Let's glimpse the data
+
+```{r}
+#| label: cover_w_winners-glimpse
+
+cover_w_winners |> glimpse()
+```
+
+## Overall winner vs. non-winner spending per election cycle
+
+Before looking at spending on a primary/runoff/general level, let's first see how spending differs between candidates who won at least one race in a given election cycle (i.e., `winner_overall == T`) versus candidates who didn't win any race in an election cycle (`winner_overall == F`).
+
+```{r}
+#| label: getting-overall-winner-and-non-winner-spending
+#| include: false
+
+cycle_winner_spending_w_outliers <- cover_w_winners |> 
+  filter(winner_overall == T) |>
+  group_by(election_cycle) |>
+  summarize(winner_total_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle)
+
+cycle_winner_spending_wo_outliers <- cover_w_winners |>
+  filter(winner_overall == T & outlier == F) |>
+  group_by(election_cycle) |>
+  summarize(winner_total_spending_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle)
+
+cycle_loser_spending_w_outliers <- cover_w_winners |>
+  filter(winner_overall == F) |>
+  group_by(election_cycle) |>
+  summarize(loser_total_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle)
+
+cycle_loser_spending_wo_outliers <- cover_w_winners |>
+  filter(winner_overall == F & outlier == F) |>
+  group_by(election_cycle) |>
+  summarize(loser_total_spending_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle)
+
+
+cycle_winner_loser_spending_w_outliers <- cycle_winner_spending_w_outliers |> 
+  inner_join(cycle_loser_spending_w_outliers, join_by("election_cycle")) 
+  
+cycle_winner_loser_spending_wo_outliers <- cycle_winner_spending_wo_outliers |> 
+  inner_join(cycle_loser_spending_wo_outliers, join_by("election_cycle")) 
+```
+
+::: panel-tabset
+### With outliers
+
+```{r}
+#| label: overall-winner-vs-loser-spending-by-election-cycle-w-outliers
+
+plot_ly(cycle_winner_loser_spending_w_outliers,
+        y = ~election_cycle,
+        x = ~winner_total_spending_w_outliers,
+        type = "bar",
+        orientation = "h",
+        name = "Winner",
+        text = ~dollar(winner_total_spending_w_outliers),
+        marker = list(color = "#EFBF04")
+       ) |>
+  add_trace(
+    x = ~loser_total_spending_w_outliers,
+    name = "Non-winner",
+    text = ~dollar(loser_total_spending_w_outliers),
+    marker = list(color = "#111184")
+  ) |>
+  layout(
+    title = "Spending of winners vs. non-winners per election cycle with outliers",
+    yaxis = list(title = "Election Cycle"),
+    barmode = "group",
+    xaxis = list(title = "Total Spending")
+  )
+```
+
+### Without outliers
+
+```{r}
+#| label: overall-winner-vs-loser-spending-by-election-cycle-wo-outliers
+
+plot_ly(cycle_winner_loser_spending_wo_outliers,
+        y = ~election_cycle,
+        x = ~winner_total_spending_wo_outliers,
+        type = "bar",
+        orientation = "h",
+        name = "Winner",
+        text = ~dollar(winner_total_spending_wo_outliers),
+        marker = list(color = "#EFBF04")
+       ) |>
+  add_trace(
+    x = ~loser_total_spending_wo_outliers,
+    name = "Non-winner",
+    text = ~dollar(loser_total_spending_wo_outliers),
+    marker = list(color = "#111184")
+  ) |>
+  layout(
+    title = "Spending of winners vs. non-winners per election cycle without outliers",
+    yaxis = list(title = "Election Cycle"),
+    barmode = "group",
+    xaxis = list(title = "Total Spending")
+  )
+```
+:::
+
+## How often do top-spenders win a race? 
+
+```{r}
+#| label: getting-top-spender-winrates-per-race
+#| include: false
+
+cover_w_office_cycle_top_spender <- cover_w_winners |>
+  group_by(election_cycle, seek_office_district) |>
+  mutate(
+    spending_rank = rank(desc(total_expend_adjusted), ties.method = "min"),
+    is_top_spender = spending_rank == 1
+  ) |>
+  ungroup() |>
+  arrange(election_cycle, seek_office_district, spending_rank)
+
+win_cols <- cover_w_office_cycle_top_spender |>
+  select(ends_with("_win")) |>
+  names()
+
+spender_winrate_tables <- list()
+
+for (win_col in win_cols) {
+  
+  spender_winrate_tables[[win_col]] <- cover_w_office_cycle_top_spender |>
+    filter(is.na(.data[[win_col]]) == F) |>
+    group_by(is_top_spender) |>
+    summarize(win_rate = mean(.data[[win_col]]), n = n()) |>
+    mutate(race = sub("_win", "", win_col)) |>
+    relocate(race, .before = "is_top_spender")
+}
+
+spender_winrate_combined_table <- tibble(
+  race = character(),
+  is_top_spender = logical(),
+  win_rate = double(),
+  n = integer()
+)
+
+for (table in spender_winrate_tables) {
+  spender_winrate_combined_table <- spender_winrate_combined_table |> rbind(table)
+}
+
+spender_winrate_top_spender_true <- spender_winrate_combined_table |> filter(is_top_spender == T)
+spender_winrate_top_spender_false <- spender_winrate_combined_table |> filter(is_top_spender == F)
+
+spender_winrate_combined <- spender_winrate_top_spender_true |> inner_join(spender_winrate_top_spender_false, join_by("race"), suffix = c("", "_not_top_spender"))
+```
+
+```{r}
+#| label: top-spender-per-race-win-rate-graph
+
+plot_ly(spender_winrate_combined,
+        x = ~race,
+        y = ~win_rate,
+        type = "bar",
+        name = "Was top spender",
+        text = ~paste0(round(win_rate * 100, 2), "%")
+) |>
+  add_trace(
+    y = ~win_rate_not_top_spender,
+    name = "Not top spender",
+    text = ~paste0(round(win_rate_not_top_spender * 100, 2), "%")
+  ) |>
+  layout(
+    title = "Win rate between top spenders and not top spenders per race",
+    yaxis = list(title = "Win rate (avg)"),
+    xaxis = list(title = "Race", categoryorder = "array", categoryarray = c("dp", "dr", "rp", "rr", "g")),
+    barmode = "group"
+  )
+```
+
+## Do incumbents need to spend less to win? 
+
+```{r}
+#| label: get-incumbency-g-win-spending
+#| include: false
+
+incumbency_top_spending_winrates <- cover_w_office_cycle_top_spender |>
+  filter(is.na(g_win) == F) |>
+  group_by(incumbent, is_top_spender) |>
+  summarize(win_rate = mean(g_win), n = n(), .groups = "drop")
+
+incumbent_top_spending_winrates <- incumbency_top_spending_winrates |> filter(incumbent == "Y")
+challenger_top_spending_winrates <- incumbency_top_spending_winrates |> filter(incumbent == "N")
+
+incumbency_top_spending_combined <- incumbent_top_spending_winrates |> inner_join(challenger_top_spending_winrates, join_by("is_top_spender"), suffix = c("", "_nonincumbent"))
+
+incumbency_top_spending_combined
+```
+
+```{r}
+#| label: incumbency-gwin-winrate-by-topspending
+
+plot_ly(incumbency_top_spending_combined,
+        x = ~is_top_spender,
+        y = ~win_rate,
+        type = "bar",
+        name = "Incumbent",
+        text = ~paste0(round(win_rate * 100, 2), "%")
+        ) |>
+  add_trace(
+    y = ~win_rate_nonincumbent,
+    name = "Challenger",
+    text = ~paste0(round(win_rate_nonincumbent * 100, 2), "%")
+  )  |>
+  layout(
+    title = "Win rate between incumbent vs. challengers by top spending",
+    yaxis = list(title = "Win rate (avg)"),
+    xaxis = list(title = "Was top spender in general"),
+    barmode = "group"
+  )
+```
+
