@@ -199,6 +199,12 @@ house_cf_winners_joined_simmons_filtered_w_matches <- house_cf_winners_joined_si
     if_any(c(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), 
          ~ !is.na(.x)))
 
+house_cf_winners_joined_simmons_filtered_wo_matches <- house_cf_winners_joined_simmons_filtered |> filter(
+    if_all(c(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), 
+         ~ is.na(.x)))
+
+house_cf_winners_joined_simmons_filtered_wo_matches |> write_csv("data-export/unmatched-house-winners.csv")
+
 house_cf_winners_joined_simmons_filtered_w_matches |> glimpse()
 ```
 

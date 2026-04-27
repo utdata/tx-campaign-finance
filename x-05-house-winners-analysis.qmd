@@ -15,15 +15,25 @@ Use the combined cover and winners House representative data to find difference 
 
 ```{r}
 #| label: setup
+#| message: false
+#| warning: false
 
 library(tidyverse)
 library(plotly)
 library(scales)
 
+cover <- read_rds("data-processed/cover-combined.rds")
 cover_w_winners <- read_rds("data-processed/matched-winners-and-cover-data.rds")
 ```
 
 Let's glimpse the data
+
+```{r}
+#| label: cover-glimpse
+
+cover |> glimpse()
+```
+
 
 ```{r}
 #| label: cover_w_winners-glimpse
@@ -242,3 +252,165 @@ plot_ly(incumbency_top_spending_combined,
   )
 ```
 
+## When incumbents lose, do they get outspent? 
+
+```{r}
+#| label: incumbency-loss-data-prep
+#| include: false
+
+# cover_w_spend_ratio <- cover_w_office_cycle_top_spender |>
+#   group_by(election_cycle, seek_office_district) |>
+#   mutate(race_max_spend = max(total_expend_adjusted)) |>
+#   ungroup() |>
+#   mutate(race_spend_ratio = total_expend_adjusted / race_max_spend) 
+# 
+# cover_w_spend_ratio |> 
+#   filter(is.na(g_win) == F, incumbent == "Y") |>
+#   group_by(g_win) |>
+#   summarize(median_ratio = median(race_spend_ratio),
+#             mean_ratio = mean(race_spend_ratio),
+#             n = n())
+
+incumbent_loss_top_spending_count <- cover_w_office_cycle_top_spender |>
+  filter(is.na(g_win) == F, incumbent == "Y", g_win == F) |>
+  count(is_top_spender, sort=T) 
+
+total_incumbent_losses <- cover_w_office_cycle_top_spender |>   filter(is.na(g_win) == F, incumbent == "Y", g_win == F) |> nrow() |> paste0()
+
+number_of_incumbent_loss_top_spenders <- paste0(incumbent_loss_top_spending_count$n[[1]])
+
+number_of_incumbent_loss_not_top_spenders <- paste0(incumbent_loss_top_spending_count$n[[2]])
+```
+
+NOTE: There are only `r total_incumbent_losses` instances in the data of incumbents losing in the general. So this data might not be representative of reality. 
+
+Our data shows that of the `r total_incumbent_losses` incumbents who did lose in their general election:
+
+- `r number_of_incumbent_loss_top_spenders` were top spenders in their race. 
+
+- `r number_of_incumbent_loss_not_top_spenders` were NOT top spenders in their race.
+
+So, of the data that's available, there's no clear relationship with incumbents losing as a result of being outspent in their election. 
+
+## Comparison of winner spending to median
+
+```{r}
+#| label: winner-to-median-comparison-data-prep
+#| include: false
+
+total_median_exp_per_year <- cover |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(
+    avg_cand_spending = mean(cand_total_spending),
+    median_cand_spending = median(cand_total_spending),
+    .groups = "drop"
+  ) |>
+  arrange(election_cycle)
+
+winner_median_exp_per_year <- cover_w_winners |>
+  filter(winner_overall == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(winner_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(
+    avg_winner_spending = mean(winner_total_spending),
+    median_winner_spending = median(winner_total_spending),
+    .groups = "drop"
+  ) |> 
+  arrange(election_cycle)
+
+nonwinner_median_exp_per_year <- cover_w_winners |>
+  filter(winner_overall == F) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(nonwinner_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(avg_nonwinner_spending = mean(nonwinner_total_spending),
+            median_nonwinner_spending = median(nonwinner_total_spending),
+            .groups = "drop") |>
+  arrange(election_cycle)
+
+combined_table <- total_median_exp_per_year |> inner_join(winner_median_exp_per_year, join_by("election_cycle")) |> inner_join(nonwinner_median_exp_per_year, join_by("election_cycle")) 
+
+avg_table <- combined_table |> select(election_cycle, starts_with("avg"))
+
+median_table <- combined_table |> select(election_cycle, starts_with("median"))
+```
+
+::: panel-tabset
+
+### Median candidate expenditure comparison
+
+```{r}
+#| label: median-candidate-exp-comparison-chart
+
+plot_ly(median_table,
+        x = ~election_cycle,
+        y = ~median_cand_spending,
+        type = "scatter",
+        mode = "lines+markers",
+        name = "All candidates",
+        text = ~dollar(median_cand_spending),
+        line = list(color = "#4F7942"),
+        marker = list(color = "#4F7942")
+        ) |>
+  add_trace(
+    y = ~median_winner_spending,
+    name = "Winner",
+    text = ~dollar(median_winner_spending),
+    line = list(color = "#EFBF04"),
+    marker = list(color = "#EFBF04")
+  ) |>
+  add_trace(
+    y = ~median_nonwinner_spending,
+    name = "Non-winner",
+    text = ~dollar(median_nonwinner_spending),
+    line = list(color = "#111184"),
+    marker = list(color = "#111184")
+  ) |>
+  layout(
+    title = ("Median expenditure comparison between total, winners and non-winners"),
+    yaxis = list(title = "Median expenditures per candidate", tick0 = 0, dtick = 100000),
+    xaxis = list(title = "Election Cycle")
+  )
+```
+
+
+### Average candidate expenditure comparison
+
+```{r}
+#| label: avg-candidate-exp-comparison-chart
+
+plot_ly(avg_table,
+        x = ~election_cycle,
+        y = ~avg_cand_spending,
+        type = "scatter",
+        mode = "lines+markers",
+        name = "All candidates",
+        text = ~dollar(avg_cand_spending),
+        line = list(color = "#4F7942"),
+        marker = list(color = "#4F7942")
+        ) |>
+  add_trace(
+    y = ~avg_winner_spending,
+    name = "Winner",
+    text = ~dollar(avg_winner_spending),
+    line = list(color = "#EFBF04"),
+    marker = list(color = "#EFBF04")
+  ) |>
+  add_trace(
+    y = ~avg_nonwinner_spending,
+    name = "Non-winner",
+    text = ~dollar(avg_nonwinner_spending),
+    line = list(color = "#111184"),
+    marker = list(color = "#111184")
+  ) |>
+  layout(
+    title = ("Average expenditure comparison between total, winners and non-winners"),
+    yaxis = list(title = "Average expenditures per candidate", tick0 = 0, dtick = 100000),
+    xaxis = list(title = "Election Cycle")
+  )
+```
+
+:::
