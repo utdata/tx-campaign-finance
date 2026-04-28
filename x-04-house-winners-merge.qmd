@@ -22,6 +22,7 @@ library(stringdist)
 house_cf <- read_rds("data-processed/cover-combined.rds")
 house_winners <- read_rds("data-election-winners/02-house-winners.rds")
 ballot_house <- read_rds("data-processed/ballot-data-house.rds")
+unmatched_winners <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vQyixYDe8VansKOkiwFN0ZdVy70WjKPyMjX9iTHnAo_QICW4xuFd3kw0Z_iL3Il3iMqVZzoLzT5GXLQ/pub?gid=428450311&single=true&output=csv")
 ```
 
 Let's glimpse the two tables
@@ -208,27 +209,74 @@ house_cf_winners_joined_simmons_filtered_wo_matches |> write_csv("data-export/un
 house_cf_winners_joined_simmons_filtered_w_matches |> glimpse()
 ```
 
-## Creating an overall `winner` flag
+## Adding unmatched winners 
+
+Since `house-winners-party-fixed` had only 1723 rows, compared to the 1918 rows we start with the cover+ballot data in `house_cf`, and there being typos or other irregularities between the two files, `house_cf_winners_w_winner_flag` has only 1641 rows. 
+
+To address this, after we exported `house_cf_winners_joined_simmons_filtered_wo_matches` to a CSV, Kylee Howard went through all 277 rows and looked up their information to fill in the missing columns that were originally `NA` because the two tables didn't match. 
+
+Let's inspect this table now. 
+
+```{r}
+#| label: unmatched_winners-glimpse
+
+unmatched_winners |> glimpse()
+```
+
+Before joining anything, I need to change the `*_win` flags to be logical rather than character columns.
+
+```{r}
+#| label: fixing-*_win-columns-to-be-logical
+
+unmatched_winners_win_flags_fixed <- unmatched_winners |> mutate_at(
+  vars(contains("_win")), ~ case_when(
+    . == "Y" ~ T,
+    . == "N" ~ F,
+    .default = NA
+  )
+) 
+
+unmatched_winners_win_flags_fixed |> glimpse()
+```
+
+
+Let's see what our row total is when we combine the two tables. 
+
+```{r}
+#| label: house_cf_winners_joined_simmons_filtered_w_matches-and-unmatched_winners-combine
+
+unmatched_winners_selected <- unmatched_winners_win_flags_fixed |> select(-c(`Notes (don't include in final export)`, editor))
+
+house_cf_winners_combined <- bind_rows(house_cf_winners_joined_simmons_filtered_w_matches, unmatched_winners_selected) 
+
+house_cf_winners_combined |> glimpse()
+```
+
+## Creating an any `winner` flag
 
 I am going to create a `winner` flag that is `TRUE` if any of the `*_win` flags for a given candidate is equal to `TRUE`, else it will be `FALSE`.
 
 ```{r}
 #| label: create-overall-winner-flag
 
-house_cf_winners_w_winner_flag <- house_cf_winners_joined_simmons_filtered_w_matches |> mutate(
-  winner_overall = coalesce(if_any(c(dp_win, dr_win, rp_win, rr_win, g_win), ~ .x == TRUE), FALSE)
-  )
+house_cf_winners_w_winner_flags <- house_cf_winners_combined |> mutate(
+  primary_winner_any = coalesce(if_any(c(dp_win, rp_win), ~ .x == TRUE), FALSE),
+  winner_any = coalesce(if_any(c(dp_win, dr_win, rp_win, rr_win, g_win), ~ .x == TRUE), FALSE)
+  ) |>
+  select(-winners_name)
 
-house_cf_winners_w_winner_flag |> glimpse()
+house_cf_winners_w_winner_flags |> glimpse()
 ```
 
+
+## Exporting data
 
 Let's write this version out as an RDS file to be used in analysis.
 
 ```{r}
 #| label: exporting-house_cf_winners_joined_simmons_filtered
 
-house_cf_winners_w_winner_flag |> write_rds("data-processed/matched-winners-and-cover-data.rds")
+house_cf_winners_w_winner_flags |> write_rds("data-processed/matched-winners-and-cover-data.rds")
 ```
 
 
