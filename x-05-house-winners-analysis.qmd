@@ -1,5 +1,5 @@
 ---
-title: "x-05-house-winners-analysis"
+title: "Analysis: House winners"
 author: "Diego Torrealba"
 code-fold: true
 code-summary: "Expand this to see code"
@@ -21,23 +21,20 @@ Use the combined cover and winners House representative data to find difference 
 library(tidyverse)
 library(plotly)
 library(scales)
+library(janitor)
 
 cover <- read_rds("data-processed/cover-combined.rds")
 cover_w_winners <- read_rds("data-processed/matched-winners-and-cover-data.rds")
 ```
 
-Let's glimpse the data
 
 ```{r}
-#| label: cover-glimpse
+#| label: glimpse
+#| include: false
+
+# Let's glimpse the data
 
 cover |> glimpse()
-```
-
-
-```{r}
-#| label: cover_w_winners-glimpse
-
 cover_w_winners |> glimpse()
 ```
 
@@ -189,13 +186,13 @@ plot_ly(cycle_general_winner_loser_spending_w_outliers,
         x = ~general_winner_total_spending_w_outliers,
         type = "bar",
         orientation = "h",
-        name = "General Winner",
+        name = "Winner",
         text = ~dollar(general_winner_total_spending_w_outliers),
         marker = list(color = "#EFBF04")
         ) |>
   add_trace(
     x = ~general_loser_spending_w_outliers,
-    name = "Non-general winner",
+    name = "Non-winner",
     text = ~dollar(general_loser_spending_w_outliers),
     marker = list(color = "#111184")
   ) |>
@@ -217,7 +214,7 @@ plot_ly(cycle_general_winner_loser_spending_wo_outliers,
         x = ~general_winner_total_spending_wo_outliers,
         type = "bar",
         orientation = "h",
-        name = "General Winner",
+        name = "Winner",
         text = ~dollar(general_winner_total_spending_wo_outliers),
         marker = list(color = "#EFBF04")
         ) |>
@@ -236,6 +233,8 @@ plot_ly(cycle_general_winner_loser_spending_wo_outliers,
 ```
 
 :::
+
+>>> crit: We should dig to find who the outliers are that did not win in 2024.
 
 ### Race-specific
 
@@ -291,13 +290,13 @@ plot_ly(gen_specific_winner_loser_spending_w_outliers,
         x = ~gen_specific_winner_spending_w_outliers,
         type = "bar",
         orientation = "h",
-        name = "General Winner",
+        name = "Winner",
         text = ~dollar(gen_specific_winner_spending_w_outliers),
         marker = list(color = "#EFBF04")
         ) |>
   add_trace(
     x = ~gen_specific_loser_spending_w_outliers,
-    name = "General Non-winner",
+    name = "Non-winner",
     text = ~dollar(gen_specific_loser_spending_w_outliers),
     marker = list(color = "#111184")
   ) |>
@@ -443,6 +442,8 @@ plot_ly(overall_primary_winner_loser_spending_wo_outliers,
 
 ##### Democrat
 
+This shows total spending among candidates who were in a Democratic primary.
+
 ```{r}
 #| label: dem-primary-winner-loser-spending-chart-prep
 #| include: false
@@ -540,6 +541,8 @@ plot_ly(dp_winner_loser_spending_wo_outliers,
 :::
 
 ##### Republican
+
+This is spending among candidates who were in a Republican primary.
 
 ```{r}
 #| label: dem-primary-winner-loser-spending-chart-prep
@@ -707,6 +710,46 @@ plot_ly(spender_winrate_combined,
     barmode = "group"
   )
 ```
+
+
+### Crit checking
+
+Finds percentage of top spenders who also won (ts_true & dp_win == T). The remainder would be top spenders who did not win (ts_true & dp_win == F). i.e. both values come from the ts_true column.
+
+```{r}
+cover_w_office_cycle_top_spender |> 
+  filter(!is.na(dp_win)) |> 
+  tabyl(dp_win, is_top_spender) |> 
+  rename(ts_false = `FALSE`, ts_true = `TRUE`) |> 
+  adorn_percentages("col") |> 
+  adorn_pct_formatting() |> 
+  adorn_ns() |> 
+  clipr::write_clip()
+# rows are winners/losers
+# cols are top spenders = T
+
+```
+
+This looks a different way:
+
+Of all those who won their primary (dp_win == T), what percentage were top spenders (ts_true). The remainder is those who won their primary (dp_win == T) but were not top spenders (ts_false).
+
+
+```{r}
+cover_w_office_cycle_top_spender |> 
+  filter(!is.na(dp_win)) |> 
+  tabyl(dp_win, is_top_spender) |> 
+  rename(ts_false = `FALSE`, ts_true = `TRUE`) |> 
+  adorn_percentages("row") |> 
+  adorn_pct_formatting() |> 
+  adorn_ns() 
+```
+
+
+
+
+
+
 
 ## Do incumbents need to spend less to win? 
 
