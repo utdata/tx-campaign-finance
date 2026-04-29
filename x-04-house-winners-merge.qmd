@@ -93,8 +93,17 @@ house_cf_w_clean_ballot_ln <- house_cf_w_ballot_ln |> mutate(
 house_cf_w_clean_ballot_ln |> 
   filter(str_detect(common_last_name, "Jr") | str_detect(common_last_name, "Sr") | str_detect(common_last_name, "II")) |> 
   select(common_last_name, common_ln_clean)
+
+# check for name problems
+house_cf_w_clean_ballot_ln |> count(common_last_name, common_ln_clean)
+
+house_cf_w_clean_ballot_ln |>
+  filter(common_last_name == "Aragona-hales") |> 
+  select(filer_name_full, contains("common"))
+
 ```
 
+crit: It is not worth changing now, but we could make more matches if we converted the last names on both sides to UPPERCASE to avoid mismatches like Aragona-Hales vs Aragona-hales. I tried it and there were 27 new matches. It would not have saved us from manually checking the other non-matches.
 
 ### Fixing party labels
 
@@ -130,11 +139,14 @@ house_cf_w_clean_ballot_ln |> glimpse()
 house_winners_party_fixed |> glimpse()
 ```
 
+```{r}
+#| include: false
 
-# ```{r}
-# match_by_context_vars <- house_cf_w_clean_ballot_ln |> 
+# exploring some name matching using stringsim
+
+# match_by_context_vars <- house_cf_w_clean_ballot_ln |>
 #   left_join(house_winners_party_fixed, join_by(
-#     "seek_office_district" == "district", 
+#     "seek_office_district" == "district",
 #     "election_cycle" == "year",
 #     "political_party_cd" == "party"
 #   ), relationship = "many-to-many")
@@ -144,22 +156,22 @@ house_winners_party_fixed |> glimpse()
 #   mutate(
 #     similarity_jw = stringsim(common_ln_clean, name, method = "jw"),
 #     distance_lv = stringsim(common_ln_clean, name, method = "lv")
-#   ) |> 
+#   ) |>
 #   ungroup()
 # 
 # best_matches <- fuzzy_match_result |>
 #   group_by(candidate_filer_ident, seek_office_district, election_cycle, political_party_cd) |>
 #   slice_max(similarity_jw, n = 1, with_ties = TRUE) |>
 #   mutate(
-#     ambiguous_rows = n() > 1, 
+#     ambiguous_rows = n() > 1,
 #     low_confidence_lv = similarity_jw < 0.85
 #   ) |>
 #   ungroup()
 # 
 # best_matches |> filter(low_confidence_lv == T) |> select(election_cycle, common_ln_clean, name, similarity_jw, low_confidence_lv)
-# ```
+```
 
-
+Now we'll join them.
 
 ```{r}
 house_cf_winners_joined <- house_cf_w_clean_ballot_ln |> 
@@ -178,11 +190,11 @@ house_cf_winners_joined |> filter(rowId == 461 | rowId == 646)
 house_cf_winners_joined |> count(rowId, sort=T)
 ```
 
-Duplicate rows because of same last name: 
+We find there are some many-to-many exceptions matches that create duplicate rows because of same last name within the same race: 
 
-- Ronald E. Simmons and Kevin L. Simmons both ran for district 65 in the 2018 Republican Primary. 
+**Ronald E. Simmons** and **Kevin L. Simmons** both ran for district 65 in the 2018 Republican Primary. According to [Ballotpedia](https://ballotpedia.org/Texas_House_of_Representatives_District_65#2018), Ronald Simmons wins the Republican Primary, and Kevin Simmons loses. 
 
-According to [Ballotpedia](https://ballotpedia.org/Texas_House_of_Representatives_District_65#2018), Ronald Simmons wins the Republican Primary, and Kevin Simmons loses. 
+We find and filter out the incorrect Simmons matches.
 
 ```{r}
 house_cf_winners_joined_simmons_filtered <- house_cf_winners_joined |> 
@@ -195,6 +207,15 @@ house_cf_winners_joined_simmons_filtered |>
   filter(election_cycle == 2018, common_last_name == "Simmons", seek_office_district == 65) 
 
 house_cf_winners_joined_simmons_filtered |> write_rds("data-processed/winners-and-cover-data-left-join.rds")
+```
+
+## Unmatched winners
+
+Upon inspection after our joins, we found there were typos and other irregularities between the ballot names and the election returns names, preventing a join to add win columns. Of the 1918 original rows, 1641 had good matches with some kind of winner, leaving 277 rows to check.
+
+To address this, after we exported `house_cf_winners_joined_simmons_filtered_wo_matches` to a CSV, Kylee Howard went through all 277 rows and looked up their information to fill in the missing columns that were originally `NA` because the two tables didn't match. 
+
+```{r}
 
 house_cf_winners_joined_simmons_filtered_w_matches <- house_cf_winners_joined_simmons_filtered |> filter(
     if_any(c(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), 
@@ -208,12 +229,6 @@ house_cf_winners_joined_simmons_filtered_wo_matches |> write_csv("data-export/un
 
 house_cf_winners_joined_simmons_filtered_w_matches |> glimpse()
 ```
-
-## Adding unmatched winners 
-
-Since `house-winners-party-fixed` had only 1723 rows, compared to the 1918 rows we start with the cover+ballot data in `house_cf`, and there being typos or other irregularities between the two files, `house_cf_winners_w_winner_flag` has only 1641 rows. 
-
-To address this, after we exported `house_cf_winners_joined_simmons_filtered_wo_matches` to a CSV, Kylee Howard went through all 277 rows and looked up their information to fill in the missing columns that were originally `NA` because the two tables didn't match. 
 
 Let's inspect this table now. 
 
@@ -234,11 +249,10 @@ unmatched_winners_win_flags_fixed <- unmatched_winners |> mutate_at(
     . == "N" ~ F,
     .default = NA
   )
-) 
+)
 
 unmatched_winners_win_flags_fixed |> glimpse()
 ```
-
 
 Let's see what our row total is when we combine the two tables. 
 
@@ -278,29 +292,4 @@ Let's write this version out as an RDS file to be used in analysis.
 
 house_cf_winners_w_winner_flags |> write_rds("data-processed/matched-winners-and-cover-data.rds")
 ```
-
-
-<!-- Look at the rows that weren't joined to anything -->
-
-# ```{r}
-# unjoined_rows <- house_cf_winners_joined_simmons_filtered |> filter(
-#     is.na(office) == T,
-#     is.na(incumbent) == T,
-#     is.na(dp_win) == T,
-#     is.na(dr_win) == T,
-#     is.na(rp_win) == T,
-#     is.na(rr_win) == T,
-#     is.na(g_win) == T
-# ) 
-# 
-# unjoined_rows_contested <- unjoined_rows |> filter(contested == T)
-# 
-# unjoined_rows_contested |> glimpse()
-# unjoined_rows_contested |>
-#   select(election_cycle, candidate_filer_ident, seek_office_district,filer_name_full, common_last_name, political_party_cd) |>
-#   write_csv("data-processed/unjoined-cover-to-winners-rows.csv")
-# 
-# house_winners_party_fixed |> select(year, office, district, name, party) |> write_csv("data-processed/state-winners-selected.csv")
-# ```
-
 
