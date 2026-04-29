@@ -209,6 +209,7 @@ house_cf_winners_joined_simmons_filtered |>
 house_cf_winners_joined_simmons_filtered |> write_rds("data-processed/winners-and-cover-data-left-join.rds")
 ```
 
+
 ## Unmatched winners
 
 Upon inspection after our joins, we found there were typos and other irregularities between the ballot names and the election returns names, preventing a join to add win columns. Of the 1918 original rows, 1641 had good matches with some kind of winner, leaving 277 rows to check.
@@ -266,6 +267,19 @@ house_cf_winners_combined <- bind_rows(house_cf_winners_joined_simmons_filtered_
 house_cf_winners_combined |> glimpse()
 ```
 
+## Updating uncontested primary winners
+
+When a candidate is uncontested in a primary (based ethics commission ballot data), we set them as winner of their primary based on their party (also from ballot data). This is necessary because the election returns data (different than ballot) does not included uncontested race.
+
+```{r}
+house_cf_winners_combined_uncontested <-  house_cf_winners_combined |> 
+  mutate(
+    dp_win = if_else((pc == F & political_party_cd == "DEM"), T, dp_win),
+    rp_win = if_else((pc == F & political_party_cd == "REP"), T, rp_win),
+    g_win = if_else(gc == F, T, g_win)
+  )
+```
+
 ## Creating an any `winner` flag
 
 I am going to create a `winner` flag that is `TRUE` if any of the `*_win` flags for a given candidate is equal to `TRUE`, else it will be `FALSE`.
@@ -273,7 +287,7 @@ I am going to create a `winner` flag that is `TRUE` if any of the `*_win` flags 
 ```{r}
 #| label: create-overall-winner-flag
 
-house_cf_winners_w_winner_flags <- house_cf_winners_combined |> mutate(
+house_cf_winners_w_winner_flags <- house_cf_winners_combined_uncontested |> mutate(
   primary_winner_any = coalesce(if_any(c(dp_win, rp_win), ~ .x == TRUE), FALSE),
   winner_any = coalesce(if_any(c(dp_win, dr_win, rp_win, rr_win, g_win), ~ .x == TRUE), FALSE)
   ) |>
@@ -281,7 +295,6 @@ house_cf_winners_w_winner_flags <- house_cf_winners_combined |> mutate(
 
 house_cf_winners_w_winner_flags |> glimpse()
 ```
-
 
 ## Exporting data
 

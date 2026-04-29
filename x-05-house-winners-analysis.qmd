@@ -42,6 +42,8 @@ cover_w_winners |> glimpse()
 
 ### Winner of any race in an election cycle
 
+>> let's rip this one out
+
 ```{r}
 #| label: getting-overall-winner-and-non-winner-spending
 #| include: false
@@ -140,7 +142,9 @@ plot_ly(cycle_winner_loser_spending_wo_outliers,
 
 ### Winners of the general compared to all candidates in an election cycle
 
-This time, let's compare the total expenditures of the winners of the *general* compared to the rest of the expenditures per election cycle. 
+This time, let's compare the total expenditures of the winners of the *general* compared to the rest of the expenditures per election cycle.
+
+So this is all winners in the general, compared to everyone else who ran but didn't win the general. i.e., they may have lost a primary.
 
 ```{r}
 #| label: general-winner-vs-loser-spending-per-election-cycle-graph-prep
@@ -234,13 +238,13 @@ plot_ly(cycle_general_winner_loser_spending_wo_outliers,
 
 :::
 
->>> crit: We should dig to find who the outliers are that did not win in 2024.
+>>> crit: We should dig to find who the outliers are that did not win in 2024. We think this might be because of primary challengers of those who voted against school vouchers, but need to confirm.
 
 ### Race-specific
 
 #### Winner vs. non-winner spending within just the general
 
-In contrast to the chart above, we are only going to look at spending between winners and non-winners only when candidates have made it to the general election, i.e., `g_win` is NOT equal to NA. 
+In contrast to the chart above, here we are only going to look at spending between candidates that made it to the general election, i.e., `g_win` is NOT equal to NA. i.e., if they lost a primary they would not be included. 
 
 ```{r}
 #| label: general-specific-winner-vs-loser-spending-chart-prep
@@ -248,6 +252,7 @@ In contrast to the chart above, we are only going to look at spending between wi
 
 gen_specific_winner_spending_w_outliers <- cover_w_winners |>
   filter(is.na(g_win) == F) |> # key difference
+  # filter(!is.na(g_win)) |> # crit's way
   filter(g_win == T) |>
   group_by(election_cycle) |>
   summarize(gen_specific_winner_spending_w_outliers = sum(total_expend_adjusted), .groups="drop") |>
@@ -276,6 +281,11 @@ gen_specific_loser_spending_wo_outliers <- cover_w_winners |>
 
 gen_specific_winner_loser_spending_w_outliers <- gen_specific_winner_spending_w_outliers |> inner_join(gen_specific_loser_spending_w_outliers, join_by("election_cycle")) 
 gen_specific_winner_loser_spending_wo_outliers <- gen_specific_winner_spending_wo_outliers |> inner_join(gen_specific_loser_spending_wo_outliers, join_by("election_cycle"))
+
+cover_w_winners |>
+  filter(is.na(g_win) == F) |> nrow()
+
+cover_w_winners |> count(g_win, contested)
 ```
 
 ::: panel-tabset
@@ -642,6 +652,11 @@ plot_ly(rp_winner_loser_spending_wo_outliers,
 
 ## How often do top-spenders win a race? 
 
+> crit: If we wanted to look at top spenders in primaries, we would have to create a top-spenders flag among only those in a dp or rp. Right now we have only top-spenders for all candidates in an race/cycle.
+
+> so ... we nix this for now.
+
+
 ```{r}
 #| label: getting-top-spender-winrates-per-race
 #| include: false
@@ -745,7 +760,7 @@ ts_spend_calc <- function(col_name) {
     mutate(across(starts_with("ts"), as.numeric))
 }
 
-ts_spend_calc(dr_win) |> as_tibble()
+ts_spend_calc(rp_win) |> as_tibble()
 ```
 
 This looks a different way: Percentages are calculated by row.
@@ -779,7 +794,7 @@ win_spend_calc(dp_win)
 
 ## Do incumbents need to spend less to win? 
 
-> crit: I think this has a similar issue as above. Or I just don't understand what we are after.
+We're just showing those who won their race here. This tells us that Incumbents can win without being a top spender in the cycle. Challengers, however, rarely win unless they are a top spender in their race/election cycle.
 
 ```{r}
 #| label: get-incumbency-g-win-spending
@@ -799,6 +814,7 @@ incumbency_top_spending_combined
 ```
 
 
+
 ```{r}
 #| label: incumbency-gwin-winrate-by-topspending
 
@@ -815,9 +831,10 @@ plot_ly(incumbency_top_spending_combined,
     text = ~paste0(round(win_rate_nonincumbent * 100, 2), "%")
   )  |>
   layout(
-    title = "Win rate between incumbent vs. challengers by top spending",
+    title = "General winners only: Win rate between incumbent
+    vs. challengers by top spending",
     yaxis = list(title = "Win rate (avg)"),
-    xaxis = list(title = "Was top spender in general"),
+    xaxis = list(title = "Was top spender"),
     barmode = "group"
   )
 ```
