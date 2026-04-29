@@ -716,24 +716,41 @@ plot_ly(spender_winrate_combined,
 
 Finds percentage of top spenders who also won (ts_true & dp_win == T). The remainder would be top spenders who did not win (ts_true & dp_win == F). i.e. both values come from the ts_true column.
 
+So this calculates the percentage by column.
+
 ```{r}
 cover_w_office_cycle_top_spender |> 
-  filter(!is.na(dp_win)) |> 
-  tabyl(dp_win, is_top_spender) |> 
-  rename(ts_false = `FALSE`, ts_true = `TRUE`) |> 
-  adorn_percentages("col") |> 
+  filter(!is.na(dp_win)) |> # get just dem primary
+  tabyl(dp_win, is_top_spender) |> # calculate counts
+  rename(ts_false = `FALSE`, ts_true = `TRUE`) |> # rename top spend for clarity
+  adorn_percentages("col") |> # calc percentage by row
   adorn_pct_formatting() |> 
-  adorn_ns() |> 
-  clipr::write_clip()
+  adorn_ns()
 # rows are winners/losers
 # cols are top spenders = T
+# the values we want are in ts_true
 
 ```
 
-This looks a different way:
+Can I do this as a function?
+
+```{r}
+ts_spend_calc <- function(col_name) {
+  cover_w_office_cycle_top_spender |> 
+    filter(!is.na({{ col_name }})) |> 
+    tabyl({{ col_name }}, is_top_spender) |> 
+    rename(ts_false = `FALSE`, ts_true = `TRUE`) |> 
+    adorn_percentages("col") |> 
+    adorn_pct_formatting(affix_sign = F) |> 
+    mutate(across(starts_with("ts"), as.numeric))
+}
+
+ts_spend_calc(dr_win) |> as_tibble()
+```
+
+This looks a different way: Percentages are calculated by row.
 
 Of all those who won their primary (dp_win == T), what percentage were top spenders (ts_true). The remainder is those who won their primary (dp_win == T) but were not top spenders (ts_false).
-
 
 ```{r}
 cover_w_office_cycle_top_spender |> 
@@ -743,15 +760,26 @@ cover_w_office_cycle_top_spender |>
   adorn_percentages("row") |> 
   adorn_pct_formatting() |> 
   adorn_ns() 
+
+# percentages are by row
+# This would be to get percent of row dp_win == T.
+
+win_spend_calc <- function(col_name) {
+  cover_w_office_cycle_top_spender |> 
+    filter(!is.na({{ col_name }})) |> 
+    tabyl({{ col_name }}, is_top_spender) |> 
+    rename(ts_false = `FALSE`, ts_true = `TRUE`) |> 
+    adorn_percentages("row") |> 
+    adorn_pct_formatting(affix_sign = F) |>
+    mutate(across(starts_with("ts"), as.numeric))
+}
+
+win_spend_calc(dp_win)
 ```
 
-
-
-
-
-
-
 ## Do incumbents need to spend less to win? 
+
+> crit: I think this has a similar issue as above. Or I just don't understand what we are after.
 
 ```{r}
 #| label: get-incumbency-g-win-spending
@@ -769,6 +797,7 @@ incumbency_top_spending_combined <- incumbent_top_spending_winrates |> inner_joi
 
 incumbency_top_spending_combined
 ```
+
 
 ```{r}
 #| label: incumbency-gwin-winrate-by-topspending
@@ -890,6 +919,8 @@ median_table <- combined_table |> select(election_cycle, starts_with("median"))
 ::: panel-tabset
 
 #### Median comparison
+
+> crit: is this with or w/o outliers?
 
 ```{r}
 #| label: median-candidate-exp-comparison-chart
