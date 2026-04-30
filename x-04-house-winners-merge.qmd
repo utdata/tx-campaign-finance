@@ -157,7 +157,6 @@ house_cf_winners_joined |> count(rowId, sort=T)
 ```
 
 We find there are some many-to-many exceptions matches that create duplicate rows because of same last name within the same race: 
-
 **Ronald E. Simmons** and **Kevin L. Simmons** both ran for district 65 in the 2018 Republican Primary. According to [Ballotpedia](https://ballotpedia.org/Texas_House_of_Representatives_District_65#2018), Ronald Simmons wins the Republican Primary, and Kevin Simmons loses. 
 
 We find and filter out the incorrect Simmons matches.
