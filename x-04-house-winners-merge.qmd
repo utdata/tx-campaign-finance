@@ -267,7 +267,7 @@ house_cf_winners_w_winner_flags |> glimpse()
 ## Exporting data
 
 Let's write this version out as an RDS file to be used in analysis.
-
+ 
 ```{r}
 #| label: exporting-house_cf_winners_joined_simmons_filtered
 
