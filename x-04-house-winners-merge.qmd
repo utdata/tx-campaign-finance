@@ -103,8 +103,6 @@ house_cf_w_clean_ballot_ln |>
 
 ```
 
-crit: It is not worth changing now, but we could make more matches if we converted the last names on both sides to UPPERCASE to avoid mismatches like Aragona-Hales vs Aragona-hales. I tried it and there were 27 new matches. It would not have saved us from manually checking the other non-matches.
-
 ### Fixing party labels
 
 Let's fix the party labels in `house-winners` so they correspond to the labels in `house_cf_w_ballot_ln`.
@@ -137,38 +135,6 @@ house_cf_w_clean_ballot_ln |> glimpse()
 
 ```{r}
 house_winners_party_fixed |> glimpse()
-```
-
-```{r}
-#| include: false
-
-# exploring some name matching using stringsim
-
-# match_by_context_vars <- house_cf_w_clean_ballot_ln |>
-#   left_join(house_winners_party_fixed, join_by(
-#     "seek_office_district" == "district",
-#     "election_cycle" == "year",
-#     "political_party_cd" == "party"
-#   ), relationship = "many-to-many")
-# 
-# fuzzy_match_result <- match_by_context_vars |>
-#   rowwise() |>
-#   mutate(
-#     similarity_jw = stringsim(common_ln_clean, name, method = "jw"),
-#     distance_lv = stringsim(common_ln_clean, name, method = "lv")
-#   ) |>
-#   ungroup()
-# 
-# best_matches <- fuzzy_match_result |>
-#   group_by(candidate_filer_ident, seek_office_district, election_cycle, political_party_cd) |>
-#   slice_max(similarity_jw, n = 1, with_ties = TRUE) |>
-#   mutate(
-#     ambiguous_rows = n() > 1,
-#     low_confidence_lv = similarity_jw < 0.85
-#   ) |>
-#   ungroup()
-# 
-# best_matches |> filter(low_confidence_lv == T) |> select(election_cycle, common_ln_clean, name, similarity_jw, low_confidence_lv)
 ```
 
 Now we'll join them.
