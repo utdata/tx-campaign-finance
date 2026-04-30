@@ -272,6 +272,8 @@ house_cf_winners_combined |> glimpse()
 When a candidate is uncontested in a primary (based ethics commission ballot data), we set them as winner of their primary based on their party (also from ballot data). This is necessary because the election returns data (different than ballot) does not included uncontested race.
 
 ```{r}
+#| label: updating-uncontested-primary-winners
+
 house_cf_winners_combined_uncontested <-  house_cf_winners_combined |> 
   mutate(
     dp_win = if_else((pc == F & political_party_cd == "DEM"), T, dp_win),
