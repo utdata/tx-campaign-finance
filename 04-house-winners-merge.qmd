@@ -299,14 +299,14 @@ These all have `sc` and `sr` as TRUE but not _win values. They are all special e
 
 ## Creating an any `winner` flag
 
-I am going to create a `winner` flag that is `TRUE` if any of the `*_win` flags for a given candidate is equal to `TRUE`, else it will be `FALSE`.
+I am going to create a `winner` flag that is `TRUE` if any of the `*_win` flags for a given candidate is equal to `TRUE`, else it will be `FALSE`. Also create one just for any primary win.
 
 ```{r}
 #| label: create-overall-winner-flag
 
 house_cf_winners_w_winner_flags <- house_cf_winners_combined_uncontested |> mutate(
-  primary_winner_any = coalesce(if_any(c(dp_win, rp_win), ~ .x == TRUE), FALSE),
-  winner_any = coalesce(if_any(c(dp_win, dr_win, rp_win, rr_win, g_win), ~ .x == TRUE), FALSE)
+  primary_winner_any = coalesce(if_any(c(dp_win, dr_win, rp_win, rr_win), ~ .x == TRUE), FALSE),
+  winner_any = coalesce(if_any(ends_with("_win"), ~ .x == TRUE), FALSE)
   ) |>
   select(-winners_name)
 
