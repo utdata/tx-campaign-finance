@@ -1,5 +1,5 @@
 ---
-title: "x-04-house-winners-merge"
+title: "Cleaning: House winners merge"
 author: "Diego Torrealba"
 ---
 
