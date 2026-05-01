@@ -1,0 +1,325 @@
+---
+title: "x-04-house-winners-merge"
+author: "Diego Torrealba"
+---
+
+## Goal:
+
+- Merge exported data from `03-dp-house-cover-filer.qmd` from the exported data from [`txcf-elections`'s winners output](https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds)
+
+##  Import libraries and data
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(GrpString)
+library(stringr)
+library(purrr)
+library(stringdist)
+
+house_cf <- read_rds("data-processed/cover-combined.rds")
+# manually downloaded from https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds
+house_winners <- read_rds("data-election-winners/02-house-winners.rds")
+ballot_house <- read_rds("data-processed/ballot-data-house.rds")
+unmatched_winners <- read_csv("https://docs.google.com/spreadsheets/d/e/2PACX-1vQyixYDe8VansKOkiwFN0ZdVy70WjKPyMjX9iTHnAo_QICW4xuFd3kw0Z_iL3Il3iMqVZzoLzT5GXLQ/pub?gid=428450311&single=true&output=csv")
+```
+
+Let's glimpse the two tables
+
+```{r}
+#| label: house_cf-glimpse
+
+house_cf |> glimpse()
+```
+
+```{r}
+#| label: house_winners-glimpse
+
+house_winners |> glimpse()
+```
+
+```{r}
+#| label: ballot_house-glimpse
+
+ballot_house |> glimpse()
+```
+
+## Data wrangling 
+
+Tasks:
+
+- As of now, the cover data has the filer names of the candidates, but we need the ballot name. 
+- Additionally, we need to make it where the the party labels are the same.
+
+### Adding standardized ballot last name to house financial data
+
+Since a candidate's ballot name can change both between and within a given election cycle, let's first find the common ballot last name for a candidate in each election cycle.
+
+```{r}
+#| label: finding-common-ballot-last-name-per-election-cycle
+
+# making odd years go to next even election cycle year
+
+ballot_house_w_fixed_dates <- ballot_house |>
+  mutate(election_year = year(election_dt)) |>
+  mutate(election_year = if_else(election_year %% 2 == 1, election_year+1, election_year)
+         ) 
+  
+ballot_house_w_common_ballot_last_name <- ballot_house_w_fixed_dates |> group_by(election_year, filer_ident) |> summarize(common_last_name = CommonPatt(ballot_name_last) |> slice(1) |> pull(1), .groups = "drop") # CommonPatt returns a tibble of common strings between items in a group, with the first column being the common pattern, where "data is sorted by length then frequency total in decreasing order." So, I then take the first row of the first column, which should be the longest, most common string.
+
+ballot_house_w_common_ballot_last_name |> glimpse()
+```
+
+Now we have a clean join between `house_cf` and `ballot_house_w_common_last_name`.
+
+```{r}
+#| label: join-house_cf-with-ballot_house_w_common_last_name
+
+house_cf_w_ballot_ln <- house_cf |> inner_join(ballot_house_w_common_ballot_last_name, join_by(election_cycle == election_year, candidate_filer_ident == filer_ident))
+
+house_cf_w_ballot_ln |> glimpse()
+```
+
+Let's further clean the `common_last_name` in `house_cf_w_ballot_ln` to get rid of "Jr", "III", etc.
+
+```{r}
+#| label: clean-common_last-name-column
+
+house_cf_w_clean_ballot_ln <- house_cf_w_ballot_ln |> mutate(
+  common_ln_clean = if_else((str_detect(common_last_name, "Jr") | str_detect(common_last_name, "Sr") | str_detect(common_last_name, "II")), map_chr(str_extract_all(common_last_name, "\\w+"), ~ .x[which.max(nchar(.x))]), common_last_name)
+) 
+
+house_cf_w_clean_ballot_ln |> 
+  filter(str_detect(common_last_name, "Jr") | str_detect(common_last_name, "Sr") | str_detect(common_last_name, "II")) |> 
+  select(common_last_name, common_ln_clean)
+
+# check for name problems
+house_cf_w_clean_ballot_ln |> count(common_last_name, common_ln_clean)
+
+house_cf_w_clean_ballot_ln |>
+  filter(common_last_name == "Aragona-hales") |> 
+  select(filer_name_full, contains("common"))
+
+```
+
+### Fixing party labels
+
+Let's fix the party labels in `house-winners` so they correspond to the labels in `house_cf_w_ballot_ln`.
+
+```{r}
+#| label: fixing-party-codes-in-house_winners
+
+house_winners_party_fixed <- house_winners |>
+  mutate(party = case_when(
+    party == "R" ~ "REP",
+    party == "D" ~ "DEM",
+    party == "L" ~ "LIB",
+    party == "W" ~ "W-I",
+    party == "G" ~ "GRN",
+    party == "I" ~ "IND"
+  ),
+  year = as.double(year)
+  )
+  
+house_winners_party_fixed |> glimpse()
+```
+
+### Joining winners data to finance data 
+
+With a last name field created, let's see how a join will work between `house_cf_w_clean_ballot_ln` and `house_winners_party_fixed`
+
+```{r}
+house_cf_w_clean_ballot_ln |> glimpse()
+```
+
+```{r}
+house_winners_party_fixed |> glimpse()
+```
+
+Now we'll join them.
+
+```{r}
+house_cf_winners_joined <- house_cf_w_clean_ballot_ln |> 
+  mutate(rowId = row_number()) |>
+  left_join(house_winners_party_fixed |> mutate(winners_name = name),
+                                  join_by(
+                                    election_cycle == year,
+                                    seek_office_district == district,
+                                    common_ln_clean == name,
+                                    political_party_cd == party
+                                  )) |>
+  mutate(post_join_id = row_number())
+
+house_cf_winners_joined |> filter(rowId == 461 | rowId == 646)
+
+house_cf_winners_joined |> count(rowId, sort=T)
+```
+
+We find there are some many-to-many exceptions matches that create duplicate rows because of same last name within the same race: 
+**Ronald E. Simmons** and **Kevin L. Simmons** both ran for district 65 in the 2018 Republican Primary. According to [Ballotpedia](https://ballotpedia.org/Texas_House_of_Representatives_District_65#2018), Ronald Simmons wins the Republican Primary, and Kevin Simmons loses. 
+
+We find and filter out the incorrect Simmons matches.
+
+```{r}
+house_cf_winners_joined_simmons_filtered <- house_cf_winners_joined |> 
+  filter(
+  post_join_id != 462 & post_join_id != 647
+) |>
+  select(-c(rowId, post_join_id))
+
+house_cf_winners_joined_simmons_filtered |> 
+  filter(election_cycle == 2018, common_last_name == "Simmons", seek_office_district == 65) 
+
+house_cf_winners_joined_simmons_filtered |> write_rds("data-processed/winners-and-cover-data-left-join.rds")
+```
+
+
+## Unmatched winners
+
+Upon inspection after our joins, we found there were typos and other irregularities between the ballot names and the election returns names, preventing a join to add win columns. Of the 1918 original rows, 1641 had good matches with some kind of winner, leaving 277 rows to check.
+
+To address this, after we exported `house_cf_winners_joined_simmons_filtered_wo_matches` to a CSV, Kylee Howard went through all 277 rows and looked up their information to fill in the missing columns that were originally `NA` because the two tables didn't match. 
+
+```{r}
+
+house_cf_winners_joined_simmons_filtered_w_matches <- house_cf_winners_joined_simmons_filtered |> filter(
+    if_any(c(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), 
+         ~ !is.na(.x)))
+
+house_cf_winners_joined_simmons_filtered_wo_matches <- house_cf_winners_joined_simmons_filtered |> filter(
+    if_all(c(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), 
+         ~ is.na(.x)))
+
+house_cf_winners_joined_simmons_filtered_wo_matches |> write_csv("data-export/unmatched-house-winners.csv")
+
+house_cf_winners_joined_simmons_filtered_w_matches |> glimpse()
+```
+
+Let's inspect this table now. 
+
+```{r}
+#| label: unmatched_winners-glimpse
+
+unmatched_winners |> glimpse()
+```
+
+Before joining anything, I need to change the `*_win` flags to be logical rather than character columns.
+
+```{r}
+#| label: fixing-*_win-columns-to-be-logical
+
+unmatched_winners_win_flags_fixed <- unmatched_winners |> mutate_at(
+  vars(contains("_win")), ~ case_when(
+    . == "Y" ~ T,
+    . == "N" ~ F,
+    .default = NA
+  )
+)
+
+unmatched_winners_win_flags_fixed |> glimpse()
+```
+
+Let's see what our row total is when we combine the two tables. 
+
+```{r}
+#| label: house_cf_winners_joined_simmons_filtered_w_matches-and-unmatched_winners-combine
+
+unmatched_winners_selected <- unmatched_winners_win_flags_fixed |> select(-c(`Notes (don't include in final export)`, editor))
+
+house_cf_winners_combined <- bind_rows(house_cf_winners_joined_simmons_filtered_w_matches, unmatched_winners_selected) 
+
+house_cf_winners_combined |> glimpse()
+```
+
+## Updating uncontested primary winners
+
+When a candidate is uncontested in a primary (based ethics commission ballot data), we set them as winner of their primary based on their party (also from ballot data). This is necessary because the election returns data (different than ballot) does not included uncontested race. (We should've done this before creating and checking unmatched winners, but had already done that work when we remembered this.)
+
+```{r}
+#| label: updating-uncontested-primary-winners
+
+house_cf_winners_combined_uncontested <-  house_cf_winners_combined |> 
+  mutate(
+    dp_win = if_else((pc == F & political_party_cd == "DEM"), T, dp_win),
+    rp_win = if_else((pc == F & political_party_cd == "REP"), T, rp_win),
+    g_win = if_else(gc == F, T, g_win)
+  )
+```
+
+### Checking for anomolies
+
+We considered each of this win combinations, found the anomolies and fixed them. That said, there are still some records that break conventional rules, which are accounted below.
+
+```{r}
+house_cf_winners_combined_uncontested |> 
+  count(dp_win, dr_win, rp_win, rr_win, g_win)
+```
+
+Used for checks ... 
+
+```{r}
+house_cf_winners_combined_uncontested |> 
+  # filter(if_all(c(dp_win, dr_win, rp_win, rr_win), ~ is.na(.)) & g_win == T) |> 
+  filter(if_all(ends_with("win"), ~ is.na(.))) |>
+  select(election_cycle, filer_name_full, seek_office_district, political_party_cd,
+         pc, pr, gc, sc, sr, contested,
+         ends_with("win")) |> 
+  arrange(election_cycle, seek_office_district)
+```
+
+Notes: 
+
+#### Won primary, General is NA
+
+- In 2016 [Borris Lee Miles](https://ballotpedia.org/Borris_Miles) won his primary (Dist 146), but then ran for an open Texas Senate seat (and won)
+- In 2016 [Joseph Farkus](https://ballotpedia.org/Joe_Farkus) withdrew after the Democratic Primary (Dist 108)
+- In 2018 [James Presley](https://ballotpedia.org/James_Presley) won his Dem primary (Dist 29) but was not on ballot for the general.
+- In 2018 [Yolanda Prince](https://ballotpedia.org/Yolanda_Prince), withdrew from District 6 Democratic Primary Election race. The district is not listed in official results: [2018 Democratic Primary Election](https://elections.sos.state.tx.us/elchist324_state.htm). **I'm not sure what to do with this. We could change her `dp_win` flag to NA?** 
+- In 2020 [Erasmo Castro](https://ballotpedia.org/Erasmo_Castro) (Dist 38) won the Republican Primary but did not make the ballot for the general.
+- In 2022 [Mark Hajdu](https://ballotpedia.org/Mark_Hajdu) won the Republican Primary but did not make the general ballot.
+- In 2022 [Stephen Hagerty](https://ballotpedia.org/Stephen_Hagerty) won the Republican Primary but did not make the general ballot.
+- In 2022 [Richard Varner](https://ballotpedia.org/Richard_Varner) won the Republican Primary but did not make the general ballot.
+- In 2022 [Damien Jones](https://ballotpedia.org/Damien_Thaddeus_Jones) won the Republican Primary but did not make the general ballot.
+
+#### Primaries NA, but g_win value present
+
+- In 2016 [Shawn Nicole Thierry](https://ballotpedia.org/Shawn_Thierry) was unopposed in District 146 in the General after Borris Miles dropped out.
+- In 2024 [Hubert Vo](https://ballotpedia.org/Hubert_Vo) won his Democratic primary because his opponent withdrew or was disqualified. I think because of this he was not in the results data and would not get the `dp_win` flag. He won the general. **We could perhaps fill his `dp_win` flag with TRUE**.
+
+#### All _win cols are blank
+
+These all have `sc` and `sr` as TRUE but not _win values. They are all special election candidates that lost in their runoffs and didn't run for any other Texas Rep race. Our winners results did not have special elections. **We could perhaps remove these candidates.**
+
+- 2020 [Freddie A. Rangel](https://ballotpedia.org/Fred_Rangel) ran in a 2019 special election for District 125, which he lost in the runoff.
+- 2020 [Melissa Noriega](https://ballotpedia.org/Melissa_Noriega) ran in a 2019 special election for District 145, which she lost in the runoff. Our winners results did not have special elections.
+- 2022 [John C. Wray](https://ballotpedia.org/John_Wray) ran in a 2021 special election for District 10, which he lost in the runoff.
+
+
+## Creating an any `winner` flag
+
+I am going to create a `winner` flag that is `TRUE` if any of the `*_win` flags for a given candidate is equal to `TRUE`, else it will be `FALSE`.
+
+```{r}
+#| label: create-overall-winner-flag
+
+house_cf_winners_w_winner_flags <- house_cf_winners_combined_uncontested |> mutate(
+  primary_winner_any = coalesce(if_any(c(dp_win, rp_win), ~ .x == TRUE), FALSE),
+  winner_any = coalesce(if_any(c(dp_win, dr_win, rp_win, rr_win, g_win), ~ .x == TRUE), FALSE)
+  ) |>
+  select(-winners_name)
+
+house_cf_winners_w_winner_flags |> glimpse()
+```
+
+## Exporting data
+
+Let's write this version out as an RDS file to be used in analysis.
+ 
+```{r}
+#| label: exporting-house_cf_winners_joined_simmons_filtered
+
+house_cf_winners_w_winner_flags |> write_rds("data-processed/matched-winners-and-cover-data.rds")
+```
+
