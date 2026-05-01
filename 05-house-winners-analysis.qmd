@@ -138,8 +138,6 @@ plot_ly(cycle_general_winner_loser_spending_wo_outliers,
 
 :::
 
->>> crit: We should dig to find who the outliers are that did not win in 2024. We think this might be because of primary challengers of those who voted against school vouchers, but need to confirm.
-
 ### Race-specific
 
 #### Winner vs. non-winner spending within just the general
@@ -520,6 +518,8 @@ plot_ly(rp_winner_loser_spending_w_outliers,
   )
 ```
 
+> crit: We should do the research on these republican primary challengers (non-winners) in 2024. Assuming this is related to school vouchers but we should check.
+
 ###### Without outliers
 
 ```{r}
@@ -552,151 +552,30 @@ plot_ly(rp_winner_loser_spending_wo_outliers,
 
 ## Digging into 2024 non-winner spending
 
+> We're still working on this one. We think this will be school voucher fallout, but need to confirm.
+
 If you notice in the charts above, particularly spending of general winners vs. non-winners and Republican primary winners vs. non-winners, 2024 seems to be a year where there was high non-winner spending in comparison to winner spending. Let's look into why this is the case. 
 
+One quick way to maybe look at this: Here are the "outliers" candidates (excluding $0 spenders) for 2024.
+
 ```{r}
-#| label: looking-into-2024-non-winner-spending
-
-
-cover_w_winners_2024 <- cover_w_winners |> filter(election_cycle == 2024)
-
-cover_w_winners_2024 |> 
-  filter(rp_win == F & g_win == T) |> glimpse()
+cover_w_winners |>
+  filter(election_cycle == 2024) |>
+  arrange(seek_office_district) |> 
+  filter(outlier == T & total_expend_adjusted != 0) |>
+  select(
+    name = filer_name_full,
+    dist = seek_office_district,
+    spent = total_expend_adjusted,
+    party = political_party_cd,
+    dp_win,
+    dr_win,
+    rp_win,
+    rr_win,
+    g_win
+  )
 ```
 
-
-<!-- ## How often do top-spenders win a race?  -->
-
-<!-- > crit: If we wanted to look at top spenders in primaries, we would have to create a top-spenders flag among only those in a dp or rp. Right now we have only top-spenders for all candidates in an race/cycle. -->
-
-<!-- > so ... we nix this for now. -->
-
-
-<!-- ```{r} -->
-<!-- #| label: getting-top-spender-winrates-per-race -->
-<!-- #| include: false -->
-
-<!-- win_cols <- cover_w_office_cycle_top_spender |> -->
-<!--   select(ends_with("_win")) |> -->
-<!--   names() -->
-
-<!-- spender_winrate_tables <- list() -->
-
-<!-- for (win_col in win_cols) { -->
-
-<!--   spender_winrate_tables[[win_col]] <- cover_w_office_cycle_top_spender |> -->
-<!--     filter(is.na(.data[[win_col]]) == F) |> -->
-<!--     group_by(is_top_spender) |> -->
-<!--     summarize(win_rate = mean(.data[[win_col]]), n = n()) |> -->
-<!--     mutate(race = sub("_win", "", win_col)) |> -->
-<!--     relocate(race, .before = "is_top_spender") -->
-<!-- } -->
-
-<!-- spender_winrate_combined_table <- tibble( -->
-<!--   race = character(), -->
-<!--   is_top_spender = logical(), -->
-<!--   win_rate = double(), -->
-<!--   n = integer() -->
-<!-- ) -->
-
-<!-- for (table in spender_winrate_tables) { -->
-<!--   spender_winrate_combined_table <- spender_winrate_combined_table |> rbind(table) -->
-<!-- } -->
-
-<!-- spender_winrate_top_spender_true <- spender_winrate_combined_table |> filter(is_top_spender == T) -->
-<!-- spender_winrate_top_spender_false <- spender_winrate_combined_table |> filter(is_top_spender == F) -->
-
-<!-- spender_winrate_combined <- spender_winrate_top_spender_true |> inner_join(spender_winrate_top_spender_false, join_by("race"), suffix = c("", "_not_top_spender")) -->
-<!-- ``` -->
-
-<!-- ```{r} -->
-<!-- #| label: top-spender-per-race-win-rate-graph -->
-
-<!-- plot_ly(spender_winrate_combined, -->
-<!--         x = ~race, -->
-<!--         y = ~win_rate, -->
-<!--         type = "bar", -->
-<!--         name = "Was top spender", -->
-<!--         text = ~paste0(round(win_rate * 100, 2), "%") -->
-<!-- ) |> -->
-<!--   add_trace( -->
-<!--     y = ~win_rate_not_top_spender, -->
-<!--     name = "Not top spender", -->
-<!--     text = ~paste0(round(win_rate_not_top_spender * 100, 2), "%") -->
-<!--   ) |> -->
-<!--   layout( -->
-<!--     title = "Win rate between top spenders and not top spenders per race", -->
-<!--     yaxis = list(title = "Win rate (avg)"), -->
-<!--     xaxis = list(title = "Race", categoryorder = "array", categoryarray = c("dp", "dr", "rp", "rr", "g")), -->
-<!--     barmode = "group" -->
-<!--   ) -->
-<!-- ``` -->
-
-
-<!-- ### Crit checking -->
-
-<!-- Finds percentage of top spenders who also won (ts_true & dp_win == T). The remainder would be top spenders who did not win (ts_true & dp_win == F). i.e. both values come from the ts_true column. -->
-
-<!-- So this calculates the percentage by column. -->
-
-<!-- ```{r} -->
-<!-- cover_w_office_cycle_top_spender |>  -->
-<!--   filter(!is.na(dp_win)) |> # get just dem primary -->
-<!--   tabyl(dp_win, is_top_spender) |> # calculate counts -->
-<!--   rename(ts_false = `FALSE`, ts_true = `TRUE`) |> # rename top spend for clarity -->
-<!--   adorn_percentages("col") |> # calc percentage by row -->
-<!--   adorn_pct_formatting() |>  -->
-<!--   adorn_ns() -->
-<!-- # rows are winners/losers -->
-<!-- # cols are top spenders = T -->
-<!-- # the values we want are in ts_true -->
-
-<!-- ``` -->
-
-<!-- Can I do this as a function? -->
-
-<!-- ```{r} -->
-<!-- ts_spend_calc <- function(col_name) { -->
-<!--   cover_w_office_cycle_top_spender |>  -->
-<!--     filter(!is.na({{ col_name }})) |>  -->
-<!--     tabyl({{ col_name }}, is_top_spender) |>  -->
-<!--     rename(ts_false = `FALSE`, ts_true = `TRUE`) |>  -->
-<!--     adorn_percentages("col") |>  -->
-<!--     adorn_pct_formatting(affix_sign = F) |>  -->
-<!--     mutate(across(starts_with("ts"), as.numeric)) -->
-<!-- } -->
-
-<!-- ts_spend_calc(rp_win) |> as_tibble() -->
-<!-- ``` -->
-
-<!-- This looks a different way: Percentages are calculated by row. -->
-
-<!-- Of all those who won their primary (dp_win == T), what percentage were top spenders (ts_true). The remainder is those who won their primary (dp_win == T) but were not top spenders (ts_false). -->
-
-<!-- ```{r} -->
-<!-- cover_w_office_cycle_top_spender |>  -->
-<!--   filter(!is.na(dp_win)) |>  -->
-<!--   tabyl(dp_win, is_top_spender) |>  -->
-<!--   rename(ts_false = `FALSE`, ts_true = `TRUE`) |>  -->
-<!--   adorn_percentages("row") |>  -->
-<!--   adorn_pct_formatting() |>  -->
-<!--   adorn_ns()  -->
-
-<!-- # percentages are by row -->
-<!-- # This would be to get percent of row dp_win == T. -->
-
-<!-- win_spend_calc <- function(col_name) { -->
-<!--   cover_w_office_cycle_top_spender |>  -->
-<!--     filter(!is.na({{ col_name }})) |>  -->
-<!--     tabyl({{ col_name }}, is_top_spender) |>  -->
-<!--     rename(ts_false = `FALSE`, ts_true = `TRUE`) |>  -->
-<!--     adorn_percentages("row") |>  -->
-<!--     adorn_pct_formatting(affix_sign = F) |> -->
-<!--     mutate(across(starts_with("ts"), as.numeric)) -->
-<!-- } -->
-
-<!-- win_spend_calc(dp_win) -->
-<!-- ``` -->
 
 ## Do incumbents need to spend less to win? 
 
