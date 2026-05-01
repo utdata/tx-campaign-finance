@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Diego Torrealba">
+
+<title>x-04-house-winners-merge – TX CFS</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-house-winners-merge.html">x-04-house-winners-merge</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">TX CFS</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/utdata/tx-campaign-finance">
+            Source Code
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-cfs-cleaning-cover.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cleaning: Cover</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-house-ballot-clean-and-filter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cleaning: Ballot</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-dp-house-cover-filter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cleaning: House filter</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-dp-house-single.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House districts</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-dp-house-border.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Border</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-dp-house-overall.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Overall</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-dp-house-spatial-contested.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial Contested/Uncontested Races</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-dp-house-spatial-party.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial Party Spending Per Year</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-dp-house-spatial-total-spending.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House Spatial Total Spending Per Year</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-house-winners-merge.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">x-04-house-winners-merge</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-house-winners-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: House winners</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#goal" id="toc-goal" class="nav-link active" data-scroll-target="#goal">Goal:</a></li>
+  <li><a href="#import-libraries-and-data" id="toc-import-libraries-and-data" class="nav-link" data-scroll-target="#import-libraries-and-data">Import libraries and data</a></li>
+  <li><a href="#data-wrangling" id="toc-data-wrangling" class="nav-link" data-scroll-target="#data-wrangling">Data wrangling</a>
+  <ul class="collapse">
+  <li><a href="#adding-standardized-ballot-last-name-to-house-financial-data" id="toc-adding-standardized-ballot-last-name-to-house-financial-data" class="nav-link" data-scroll-target="#adding-standardized-ballot-last-name-to-house-financial-data">Adding standardized ballot last name to house financial data</a></li>
+  <li><a href="#fixing-party-labels" id="toc-fixing-party-labels" class="nav-link" data-scroll-target="#fixing-party-labels">Fixing party labels</a></li>
+  <li><a href="#joining-winners-data-to-finance-data" id="toc-joining-winners-data-to-finance-data" class="nav-link" data-scroll-target="#joining-winners-data-to-finance-data">Joining winners data to finance data</a></li>
+  </ul></li>
+  <li><a href="#unmatched-winners" id="toc-unmatched-winners" class="nav-link" data-scroll-target="#unmatched-winners">Unmatched winners</a></li>
+  <li><a href="#updating-uncontested-primary-winners" id="toc-updating-uncontested-primary-winners" class="nav-link" data-scroll-target="#updating-uncontested-primary-winners">Updating uncontested primary winners</a>
+  <ul class="collapse">
+  <li><a href="#checking-for-anomolies" id="toc-checking-for-anomolies" class="nav-link" data-scroll-target="#checking-for-anomolies">Checking for anomolies</a></li>
+  </ul></li>
+  <li><a href="#creating-an-any-winner-flag" id="toc-creating-an-any-winner-flag" class="nav-link" data-scroll-target="#creating-an-any-winner-flag">Creating an any <code>winner</code> flag</a></li>
+  <li><a href="#exporting-data" id="toc-exporting-data" class="nav-link" data-scroll-target="#exporting-data">Exporting data</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/04-house-winners-merge.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">x-04-house-winners-merge</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Diego Torrealba </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="goal" class="level2">
+<h2 class="anchored" data-anchor-id="goal">Goal:</h2>
+<ul>
+<li>Merge exported data from <code>03-dp-house-cover-filer.qmd</code> from the exported data from <a href="https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds"><code>txcf-elections</code>’s winners output</a></li>
+</ul>
+</section>
+<section id="import-libraries-and-data" class="level2">
+<h2 class="anchored" data-anchor-id="import-libraries-and-data">Import libraries and data</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(GrpString)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(purrr)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringdist)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>house_cf <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-processed/cover-combined.rds"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># manually downloaded from https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>house_winners <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-election-winners/02-house-winners.rds"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>ballot_house <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-processed/ballot-data-house.rds"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>unmatched_winners <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://docs.google.com/spreadsheets/d/e/2PACX-1vQyixYDe8VansKOkiwFN0ZdVy70WjKPyMjX9iTHnAo_QICW4xuFd3kw0Z_iL3Il3iMqVZzoLzT5GXLQ/pub?gid=428450311&amp;single=true&amp;output=csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Let’s glimpse the two tables</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>house_cf <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,918
+Columns: 15
+$ election_cycle        &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ candidate_filer_ident &lt;chr&gt; "00010144", "00015447", "00019498", "00019673", …
+$ filer_name_full       &lt;chr&gt; "Lloyd W. Criss", "Douglas R. Miller", "Joe R. S…
+$ seek_office_district  &lt;dbl&gt; 23, 73, 121, 131, 104, 111, 147, 33, 82, 109, 15…
+$ political_party_cd    &lt;chr&gt; "DEM", "REP", "REP", "DEM", "DEM", "DEM", "DEM",…
+$ total_expend          &lt;dbl&gt; 26766.19, 1456022.20, 7503120.05, 68738.75, 1681…
+$ total_expend_adjusted &lt;dbl&gt; 34983.96, 1903050.69, 9806730.83, 89842.95, 2198…
+$ outlier               &lt;lgl&gt; FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, T…
+$ pc                    &lt;lgl&gt; FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, NA…
+$ pr                    &lt;lgl&gt; NA, TRUE, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ gc                    &lt;lgl&gt; TRUE, NA, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE,…
+$ gr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sc                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ contested             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE,…</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>house_winners <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,723
+Columns: 11
+$ year      &lt;chr&gt; "2016", "2016", "2016", "2016", "2016", "2016", "2016", "201…
+$ office    &lt;chr&gt; "State Rep 110", "State Rep 110", "State Rep 116", "State Re…
+$ district  &lt;dbl&gt; 110, 110, 116, 116, 116, 118, 118, 120, 120, 120, 120, 120, …
+$ name      &lt;chr&gt; "Rose", "Crenshaw", "Arevalo", "Golando", "Resendez", "Urest…
+$ party     &lt;chr&gt; "D", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D", …
+$ incumbent &lt;chr&gt; "Y", "N", "N", "N", "N", "N", "N", "N", "N", "N", "N", "N", …
+$ dp_win    &lt;lgl&gt; TRUE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, …
+$ dr_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, TRUE, FALSE, NA, NA, NA, NA,…
+$ rp_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ rr_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, NA, …</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ballot_house <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 3,244
+Columns: 17
+$ election_name               &lt;chr&gt; "General Election 2016", "General Election…
+$ election_type_cd            &lt;chr&gt; "GENERAL", "GENERAL", "GENERAL", "GENERAL"…
+$ election_dt                 &lt;date&gt; 2016-11-08, 2016-11-08, 2016-11-08, 2016-…
+$ filer_ident                 &lt;chr&gt; "00019673", "00019681", "00024376", "00054…
+$ filer_type_cd               &lt;chr&gt; "COH", "COH", "COH", "COH", "COH", "COH", …
+$ seek_office_name            &lt;chr&gt; "State Representative", "State Representat…
+$ seek_office_cd              &lt;chr&gt; "STATEREP", "STATEREP", "STATEREP", "STATE…
+$ seek_office_place           &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ seek_office_district        &lt;dbl&gt; 131, 104, 145, 103, 56, 105, 116, 57, 18, …
+$ seek_office_county_cd       &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ political_party_cd          &lt;chr&gt; "DEM", "DEM", "DEM", "DEM", "REP", "REP", …
+$ political_party_other_descr &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ unopposed_flag              &lt;chr&gt; "Y", "Y", "Y", "Y", "N", "N", "Y", "Y", "N…
+$ filer_name_last             &lt;chr&gt; "Allen", "Alonzo", "Alvarado", "Anchia", "…
+$ filer_name_first            &lt;chr&gt; "Alma A.", "Roberto R.", "Carol", "Rafael …
+$ ballot_name_last            &lt;chr&gt; "Allen", "Alonzo", "Alvarado", "Anchia", "…
+$ ballot_name_first           &lt;chr&gt; "Alma A.", "Roberto R.", "Carol", "Rafael …</code></pre>
+</div>
+</div>
+</section>
+<section id="data-wrangling" class="level2">
+<h2 class="anchored" data-anchor-id="data-wrangling">Data wrangling</h2>
+<p>Tasks:</p>
+<ul>
+<li>As of now, the cover data has the filer names of the candidates, but we need the ballot name.</li>
+<li>Additionally, we need to make it where the the party labels are the same.</li>
+</ul>
+<section id="adding-standardized-ballot-last-name-to-house-financial-data" class="level3">
+<h3 class="anchored" data-anchor-id="adding-standardized-ballot-last-name-to-house-financial-data">Adding standardized ballot last name to house financial data</h3>
+<p>Since a candidate’s ballot name can change both between and within a given election cycle, let’s first find the common ballot last name for a candidate in each election cycle.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># making odd years go to next even election cycle year</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>ballot_house_w_fixed_dates <span class="ot">&lt;-</span> ballot_house <span class="sc">|&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">election_year =</span> <span class="fu">year</span>(election_dt)) <span class="sc">|&gt;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">election_year =</span> <span class="fu">if_else</span>(election_year <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">1</span>, election_year<span class="sc">+</span><span class="dv">1</span>, election_year)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>         ) </span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ballot_house_w_common_ballot_last_name <span class="ot">&lt;-</span> ballot_house_w_fixed_dates <span class="sc">|&gt;</span> <span class="fu">group_by</span>(election_year, filer_ident) <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">common_last_name =</span> <span class="fu">CommonPatt</span>(ballot_name_last) <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(<span class="dv">1</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="co"># CommonPatt returns a tibble of common strings between items in a group, with the first column being the common pattern, where "data is sorted by length then frequency total in decreasing order." So, I then take the first row of the first column, which should be the longest, most common string.</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>ballot_house_w_common_ballot_last_name <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,918
+Columns: 3
+$ election_year    &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016,…
+$ filer_ident      &lt;chr&gt; "00010144", "00015447", "00019498", "00019673", "0001…
+$ common_last_name &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonzo", "Davi…</code></pre>
+</div>
+</div>
+<p>Now we have a clean join between <code>house_cf</code> and <code>ballot_house_w_common_last_name</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_ballot_ln <span class="ot">&lt;-</span> house_cf <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(ballot_house_w_common_ballot_last_name, <span class="fu">join_by</span>(election_cycle <span class="sc">==</span> election_year, candidate_filer_ident <span class="sc">==</span> filer_ident))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>house_cf_w_ballot_ln <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,918
+Columns: 16
+$ election_cycle        &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ candidate_filer_ident &lt;chr&gt; "00010144", "00015447", "00019498", "00019673", …
+$ filer_name_full       &lt;chr&gt; "Lloyd W. Criss", "Douglas R. Miller", "Joe R. S…
+$ seek_office_district  &lt;dbl&gt; 23, 73, 121, 131, 104, 111, 147, 33, 82, 109, 15…
+$ political_party_cd    &lt;chr&gt; "DEM", "REP", "REP", "DEM", "DEM", "DEM", "DEM",…
+$ total_expend          &lt;dbl&gt; 26766.19, 1456022.20, 7503120.05, 68738.75, 1681…
+$ total_expend_adjusted &lt;dbl&gt; 34983.96, 1903050.69, 9806730.83, 89842.95, 2198…
+$ outlier               &lt;lgl&gt; FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, T…
+$ pc                    &lt;lgl&gt; FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, NA…
+$ pr                    &lt;lgl&gt; NA, TRUE, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ gc                    &lt;lgl&gt; TRUE, NA, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE,…
+$ gr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sc                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ contested             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE,…
+$ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonzo", …</code></pre>
+</div>
+</div>
+<p>Let’s further clean the <code>common_last_name</code> in <code>house_cf_w_ballot_ln</code> to get rid of “Jr”, “III”, etc.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="ot">&lt;-</span> house_cf_w_ballot_ln <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">common_ln_clean =</span> <span class="fu">if_else</span>((<span class="fu">str_detect</span>(common_last_name, <span class="st">"Jr"</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(common_last_name, <span class="st">"Sr"</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(common_last_name, <span class="st">"II"</span>)), <span class="fu">map_chr</span>(<span class="fu">str_extract_all</span>(common_last_name, <span class="st">"</span><span class="sc">\\</span><span class="st">w+"</span>), <span class="sc">~</span> .x[<span class="fu">which.max</span>(<span class="fu">nchar</span>(.x))]), common_last_name)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>) </span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> </span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(common_last_name, <span class="st">"Jr"</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(common_last_name, <span class="st">"Sr"</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(common_last_name, <span class="st">"II"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(common_last_name, common_ln_clean)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["common_last_name"],"name":[1],"type":["chr"],"align":["left"]},{"label":["common_ln_clean"],"name":[2],"type":["chr"],"align":["left"]}],"data":[{"1":"Dutton, Jr.","2":"Dutton"},{"1":"Lucio III","2":"Lucio"},{"1":"Munoz, Jr.","2":"Munoz"},{"1":"Bates, Jr.","2":"Bates"},{"1":"Nevarez, Jr.","2":"Nevarez"},{"1":"Romero, Jr.","2":"Romero"},{"1":"Velasquez Jr.","2":"Velasquez"},{"1":"Aldape III","2":"Aldape"},{"1":"Ford, Jr.","2":"Ford"},{"1":"Davis III","2":"Davis"},{"1":"Bell Jr","2":"Bell"},{"1":"Vela III","2":"Vela"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># check for name problems</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> <span class="fu">count</span>(common_last_name, common_ln_clean)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["common_last_name"],"name":[1],"type":["chr"],"align":["left"]},{"label":["common_ln_clean"],"name":[2],"type":["chr"],"align":["left"]},{"label":["n"],"name":[3],"type":["int"],"align":["right"]}],"data":[{"1":"Adair","2":"Adair","3":"1"},{"1":"Adams","2":"Adams","3":"3"},{"1":"Adriatico","2":"Adriatico","3":"2"},{"1":"Akers","2":"Akers","3":"1"},{"1":"Alcorta","2":"Alcorta","3":"1"},{"1":"Aldape III","2":"Aldape","3":"1"},{"1":"Alders","2":"Alders","3":"1"},{"1":"Ali","2":"Ali","3":"1"},{"1":"Alix","2":"Alix","3":"1"},{"1":"Allen","2":"Allen","3":"9"},{"1":"Allison","2":"Allison","3":"4"},{"1":"Alonzo","2":"Alonzo","3":"3"},{"1":"Alvarado","2":"Alvarado","3":"2"},{"1":"Anchia","2":"Anchia","3":"5"},{"1":"Anderson","2":"Anderson","3":"6"},{"1":"Andino","2":"Andino","3":"1"},{"1":"Annello","2":"Annello","3":"1"},{"1":"Anotonelli","2":"Anotonelli","3":"1"},{"1":"Antoniou","2":"Antoniou","3":"1"},{"1":"Aragona-hales","2":"Aragona-hales","3":"1"},{"1":"Aramburu","2":"Aramburu","3":"1"},{"1":"Arevalo","2":"Arevalo","3":"2"},{"1":"Armstrong","2":"Armstrong","3":"1"},{"1":"Arn","2":"Arn","3":"1"},{"1":"Arnold","2":"Arnold","3":"1"},{"1":"Arredondo","2":"Arredondo","3":"2"},{"1":"Arrieta","2":"Arrieta","3":"1"},{"1":"Arturo","2":"Arturo","3":"1"},{"1":"Arévalo","2":"Arévalo","3":"1"},{"1":"Ash","2":"Ash","3":"2"},{"1":"Ashby","2":"Ashby","3":"5"},{"1":"Aylor","2":"Aylor","3":"1"},{"1":"Ayobami","2":"Ayobami","3":"1"},{"1":"Bacy","2":"Bacy","3":"1"},{"1":"Bado","2":"Bado","3":"1"},{"1":"Baggett","2":"Baggett","3":"2"},{"1":"Bailes","2":"Bailes","3":"5"},{"1":"Baker","2":"Baker","3":"2"},{"1":"Baldwin","2":"Baldwin","3":"1"},{"1":"Bar-Sela","2":"Bar-Sela","3":"1"},{"1":"Barineau","2":"Barineau","3":"1"},{"1":"Barnett","2":"Barnett","3":"2"},{"1":"Barrera","2":"Barrera","3":"1"},{"1":"Barrick","2":"Barrick","3":"1"},{"1":"Barron","2":"Barron","3":"1"},{"1":"Barry","2":"Barry","3":"1"},{"1":"Bartholomew","2":"Bartholomew","3":"1"},{"1":"Bassham","2":"Bassham","3":"1"},{"1":"Bates","2":"Bates","3":"1"},{"1":"Bates, Jr.","2":"Bates","3":"1"},{"1":"Bauknight","2":"Bauknight","3":"1"},{"1":"Baylor","2":"Baylor","3":"1"},{"1":"Bean","2":"Bean","3":"5"},{"1":"Beazley","2":"Beazley","3":"1"},{"1":"Beck","2":"Beck","3":"1"},{"1":"Beckley","2":"Beckley","3":"3"},{"1":"Bedsole","2":"Bedsole","3":"1"},{"1":"Beebe","2":"Beebe","3":"1"},{"1":"Bell","2":"Bell","3":"9"},{"1":"Bell Jr","2":"Bell","3":"1"},{"1":"Bell-Metereau","2":"Bell-Metereau","3":"1"},{"1":"Benton","2":"Benton","3":"1"},{"1":"Berlanga","2":"Berlanga","3":"2"},{"1":"Berlin","2":"Berlin","3":"1"},{"1":"Bernal","2":"Bernal","3":"5"},{"1":"Berry","2":"Berry","3":"2"},{"1":"Bess","2":"Bess","3":"1"},{"1":"Beyea","2":"Beyea","3":"2"},{"1":"Bezner","2":"Bezner","3":"1"},{"1":"Bhojani","2":"Bhojani","3":"2"},{"1":"Biedermann","2":"Biedermann","3":"4"},{"1":"Biggs","2":"Biggs","3":"1"},{"1":"Bilyeu","2":"Bilyeu","3":"2"},{"1":"Birabil","2":"Birabil","3":"1"},{"1":"Birkholz","2":"Birkholz","3":"1"},{"1":"Bishop","2":"Bishop","3":"1"},{"1":"Bius","2":"Bius","3":"2"},{"1":"Blackshear","2":"Blackshear","3":"1"},{"1":"Blair","2":"Blair","3":"1"},{"1":"Blanchard","2":"Blanchard","3":"1"},{"1":"Blanco","2":"Blanco","3":"2"},{"1":"Blankenship","2":"Blankenship","3":"1"},{"1":"Boersma","2":"Boersma","3":"1"},{"1":"Boettcher","2":"Boettcher","3":"2"},{"1":"Bogue","2":"Bogue","3":"1"},{"1":"Bohac","2":"Bohac","3":"2"},{"1":"Bohl","2":"Bohl","3":"1"},{"1":"Bohm","2":"Bohm","3":"1"},{"1":"Bohmfalk","2":"Bohmfalk","3":"3"},{"1":"Bojorquez","2":"Bojorquez","3":"1"},{"1":"Boldt","2":"Boldt","3":"1"},{"1":"Bolton","2":"Bolton","3":"1"},{"1":"Bonnen","2":"Bonnen","3":"7"},{"1":"Bonton","2":"Bonton","3":"2"},{"1":"Boos","2":"Boos","3":"2"},{"1":"Bose","2":"Bose","3":"1"},{"1":"Bostick","2":"Bostick","3":"1"},{"1":"Bosworth","2":"Bosworth","3":"1"},{"1":"Bounds","2":"Bounds","3":"1"},{"1":"Bower","2":"Bower","3":"1"},{"1":"Bowers","2":"Bowers","3":"5"},{"1":"Bowlin","2":"Bowlin","3":"1"},{"1":"Boynton","2":"Boynton","3":"1"},{"1":"Bradley","2":"Bradley","3":"1"},{"1":"Branch","2":"Branch","3":"1"},{"1":"Brannon","2":"Brannon","3":"2"},{"1":"Brassfield","2":"Brassfield","3":"1"},{"1":"Brennan","2":"Brennan","3":"1"},{"1":"Brewer","2":"Brewer","3":"3"},{"1":"Brimage","2":"Brimage","3":"1"},{"1":"Brookshire","2":"Brookshire","3":"1"},{"1":"Brown","2":"Brown","3":"2"},{"1":"Brownlee","2":"Brownlee","3":"1"},{"1":"Brummell","2":"Brummell","3":"1"},{"1":"Brunner","2":"Brunner","3":"1"},{"1":"Bryant","2":"Bryant","3":"4"},{"1":"Buckley","2":"Buckley","3":"4"},{"1":"Bucy","2":"Bucy","3":"4"},{"1":"Buggs","2":"Buggs","3":"1"},{"1":"Bulla","2":"Bulla","3":"1"},{"1":"Bumgarner","2":"Bumgarner","3":"2"},{"1":"Burgess","2":"Burgess","3":"1"},{"1":"Burke","2":"Burke","3":"1"},{"1":"Burkett","2":"Burkett","3":"1"},{"1":"Burnett","2":"Burnett","3":"1"},{"1":"Burns","2":"Burns","3":"6"},{"1":"Burrows","2":"Burrows","3":"5"},{"1":"Button","2":"Button","3":"4"},{"1":"Byrd","2":"Byrd","3":"1"},{"1":"CARTER","2":"CARTER","3":"1"},{"1":"Cadenas","2":"Cadenas","3":"1"},{"1":"Caesar","2":"Caesar","3":"1"},{"1":"Cain","2":"Cain","3":"5"},{"1":"Calanni","2":"Calanni","3":"2"},{"1":"Caldwell","2":"Caldwell","3":"1"},{"1":"Calhoun","2":"Calhoun","3":"1"},{"1":"Camacho","2":"Camacho","3":"2"},{"1":"Campbell","2":"Campbell","3":"4"},{"1":"Campos","2":"Campos","3":"4"},{"1":"Campos-O'neal","2":"Campos-O'neal","3":"1"},{"1":"Canales","2":"Canales","3":"5"},{"1":"Cannaday","2":"Cannaday","3":"1"},{"1":"Cantu","2":"Cantu","3":"2"},{"1":"Capriglione","2":"Capriglione","3":"5"},{"1":"Caraway","2":"Caraway","3":"1"},{"1":"Cardenas","2":"Cardenas","3":"1"},{"1":"Carnahan","2":"Carnahan","3":"2"},{"1":"Carnes","2":"Carnes","3":"1"},{"1":"Carnohan","2":"Carnohan","3":"1"},{"1":"Carranza","2":"Carranza","3":"1"},{"1":"Carreon","2":"Carreon","3":"2"},{"1":"Carrizales","2":"Carrizales","3":"1"},{"1":"Carroll","2":"Carroll","3":"1"},{"1":"Carson","2":"Carson","3":"1"},{"1":"Carstens","2":"Carstens","3":"1"},{"1":"Carter","2":"Carter","3":"2"},{"1":"Casarez","2":"Casarez","3":"1"},{"1":"Case","2":"Case","3":"1"},{"1":"Casias","2":"Casias","3":"1"},{"1":"Cason","2":"Cason","3":"1"},{"1":"Casteel","2":"Casteel","3":"1"},{"1":"Castellano","2":"Castellano","3":"1"},{"1":"Caston","2":"Caston","3":"1"},{"1":"Castro","2":"Castro","3":"2"},{"1":"Cattanach","2":"Cattanach","3":"2"},{"1":"Chabot","2":"Chabot","3":"1"},{"1":"Chambers","2":"Chambers","3":"2"},{"1":"Champion","2":"Champion","3":"2"},{"1":"Chan","2":"Chan","3":"2"},{"1":"Chandler","2":"Chandler","3":"1"},{"1":"Chapa","2":"Chapa","3":"1"},{"1":"Chatman","2":"Chatman","3":"1"},{"1":"Chen Button","2":"Chen Button","3":"1"},{"1":"Cherivirala","2":"Cherivirala","3":"1"},{"1":"Chowdhury","2":"Chowdhury","3":"1"},{"1":"Christal","2":"Christal","3":"1"},{"1":"Chu","2":"Chu","3":"1"},{"1":"Ch�vez","2":"Ch�vez","3":"1"},{"1":"Clardy","2":"Clardy","3":"5"},{"1":"Clark","2":"Clark","3":"1"},{"1":"Clayton","2":"Clayton","3":"2"},{"1":"Cline","2":"Cline","3":"1"},{"1":"Close","2":"Close","3":"1"},{"1":"Cocks","2":"Cocks","3":"1"},{"1":"Coffey","2":"Coffey","3":"2"},{"1":"Cole","2":"Cole","3":"4"},{"1":"Coleman","2":"Coleman","3":"4"},{"1":"Collier","2":"Collier","3":"8"},{"1":"Collins","2":"Collins","3":"2"},{"1":"Contreras","2":"Contreras","3":"2"},{"1":"Cook","2":"Cook","3":"5"},{"1":"Cooksey","2":"Cooksey","3":"1"},{"1":"Cooper","2":"Cooper","3":"1"},{"1":"Coppage","2":"Coppage","3":"2"},{"1":"Cornwallis","2":"Cornwallis","3":"1"},{"1":"Cortez","2":"Cortez","3":"8"},{"1":"Cosper","2":"Cosper","3":"2"},{"1":"Couch","2":"Couch","3":"1"},{"1":"Covey","2":"Covey","3":"1"},{"1":"Cowan","2":"Cowan","3":"1"},{"1":"Cox","2":"Cox","3":"1"},{"1":"Craddick","2":"Craddick","3":"5"},{"1":"Crain","2":"Crain","3":"1"},{"1":"Crawford","2":"Crawford","3":"1"},{"1":"Creedon","2":"Creedon","3":"1"},{"1":"Crenshaw","2":"Crenshaw","3":"5"},{"1":"Crews","2":"Crews","3":"2"},{"1":"Criado","2":"Criado","3":"1"},{"1":"Criss","2":"Criss","3":"1"},{"1":"Crockett","2":"Crockett","3":"1"},{"1":"Cuellar","2":"Cuellar","3":"1"},{"1":"Culley","2":"Culley","3":"1"},{"1":"Cunningham","2":"Cunningham","3":"2"},{"1":"Curl","2":"Curl","3":"1"},{"1":"Curry","2":"Curry","3":"1"},{"1":"Curtis","2":"Curtis","3":"2"},{"1":"Cuthbert","2":"Cuthbert","3":"1"},{"1":"Cyrier","2":"Cyrier","3":"3"},{"1":"DEMERCHANT","2":"DEMERCHANT","3":"1"},{"1":"Daggett","2":"Daggett","3":"1"},{"1":"Dale","2":"Dale","3":"2"},{"1":"Damico","2":"Damico","3":"1"},{"1":"Daniel","2":"Daniel","3":"1"},{"1":"Darby","2":"Darby","3":"5"},{"1":"Darnell","2":"Darnell","3":"1"},{"1":"David","2":"David","3":"1"},{"1":"Davila","2":"Davila","3":"1"},{"1":"Davis","2":"Davis","3":"15"},{"1":"Davis III","2":"Davis","3":"1"},{"1":"Dawson-Thomas","2":"Dawson-Thomas","3":"1"},{"1":"De La Garza","2":"De La Garza","3":"1"},{"1":"De Leon","2":"De Leon","3":"2"},{"1":"De Shazo","2":"De Shazo","3":"1"},{"1":"DeDeaux","2":"DeDeaux","3":"1"},{"1":"DeHart","2":"DeHart","3":"1"},{"1":"DeMerchant","2":"DeMerchant","3":"1"},{"1":"DeShazo","2":"DeShazo","3":"1"},{"1":"Dean","2":"Dean","3":"5"},{"1":"Deayala","2":"Deayala","3":"2"},{"1":"Deburr","2":"Deburr","3":"1"},{"1":"Defelice","2":"Defelice","3":"2"},{"1":"Delarose","2":"Delarose","3":"1"},{"1":"Delasandro","2":"Delasandro","3":"1"},{"1":"Delgado","2":"Delgado","3":"1"},{"1":"Demerchant","2":"Demerchant","3":"2"},{"1":"Denis","2":"Denis","3":"1"},{"1":"Depew","2":"Depew","3":"1"},{"1":"Deshotel","2":"Deshotel","3":"3"},{"1":"Deuvall","2":"Deuvall","3":"1"},{"1":"Devine","2":"Devine","3":"1"},{"1":"Dietrich","2":"Dietrich","3":"1"},{"1":"Dillard","2":"Dillard","3":"1"},{"1":"Dixon","2":"Dixon","3":"1"},{"1":"Dokupil","2":"Dokupil","3":"1"},{"1":"Dominguez","2":"Dominguez","3":"4"},{"1":"Donaldson","2":"Donaldson","3":"1"},{"1":"Dorazio","2":"Dorazio","3":"2"},{"1":"Douglas","2":"Douglas","3":"2"},{"1":"Downing","2":"Downing","3":"1"},{"1":"Drago","2":"Drago","3":"1"},{"1":"Drake","2":"Drake","3":"1"},{"1":"Dudding","2":"Dudding","3":"1"},{"1":"Duffy","2":"Duffy","3":"1"},{"1":"Duke","2":"Duke","3":"1"},{"1":"Dukes","2":"Dukes","3":"2"},{"1":"Dunaway","2":"Dunaway","3":"1"},{"1":"Dutton","2":"Dutton","3":"5"},{"1":"Dutton, Jr.","2":"Dutton","3":"1"},{"1":"Duval","2":"Duval","3":"1"},{"1":"Dyson","2":"Dyson","3":"1"},{"1":"Eastman","2":"Eastman","3":"1"},{"1":"Easton","2":"Easton","3":"1"},{"1":"Eby","2":"Eby","3":"1"},{"1":"Echegaray","2":"Echegaray","3":"1"},{"1":"Eden","2":"Eden","3":"2"},{"1":"Edmondson","2":"Edmondson","3":"1"},{"1":"Elkins","2":"Elkins","3":"3"},{"1":"Elliott","2":"Elliott","3":"1"},{"1":"Ellzey","2":"Ellzey","3":"1"},{"1":"Emery","2":"Emery","3":"1"},{"1":"Eriksen","2":"Eriksen","3":"1"},{"1":"Ertel","2":"Ertel","3":"1"},{"1":"Ervin","2":"Ervin","3":"1"},{"1":"Espinoza","2":"Espinoza","3":"2"},{"1":"Estrada","2":"Estrada","3":"1"},{"1":"Evans","2":"Evans","3":"3"},{"1":"Fails","2":"Fails","3":"1"},{"1":"Faircloth","2":"Faircloth","3":"2"},{"1":"Fairly","2":"Fairly","3":"1"},{"1":"Falcon","2":"Falcon","3":"1"},{"1":"Fallon","2":"Fallon","3":"1"},{"1":"Farias","2":"Farias","3":"1"},{"1":"Farkus","2":"Farkus","3":"1"},{"1":"Farmer","2":"Farmer","3":"1"},{"1":"Farney","2":"Farney","3":"1"},{"1":"Farrar","2":"Farrar","3":"2"},{"1":"Femath","2":"Femath","3":"1"},{"1":"Feuerstein","2":"Feuerstein","3":"1"},{"1":"Fields","2":"Fields","3":"2"},{"1":"Fierro","2":"Fierro","3":"3"},{"1":"Firsing","2":"Firsing","3":"1"},{"1":"Fischer","2":"Fischer","3":"6"},{"1":"Fisher","2":"Fisher","3":"1"},{"1":"Fizer","2":"Fizer","3":"2"},{"1":"Flanagan","2":"Flanagan","3":"1"},{"1":"Fleck","2":"Fleck","3":"1"},{"1":"Fletcher","2":"Fletcher","3":"1"},{"1":"Flores","2":"Flores","3":"3"},{"1":"Flowers","2":"Flowers","3":"1"},{"1":"Floyd","2":"Floyd","3":"1"},{"1":"Flynn","2":"Flynn","3":"5"},{"1":"Forbis","2":"Forbis","3":"1"},{"1":"Ford","2":"Ford","3":"4"},{"1":"Ford, Jr.","2":"Ford","3":"1"},{"1":"Forgey","2":"Forgey","3":"1"},{"1":"Fortenberry","2":"Fortenberry","3":"2"},{"1":"Fowler","2":"Fowler","3":"1"},{"1":"Francis","2":"Francis","3":"1"},{"1":"Frank","2":"Frank","3":"5"},{"1":"Franklin","2":"Franklin","3":"2"},{"1":"Franklyn","2":"Franklyn","3":"1"},{"1":"Frazier","2":"Frazier","3":"2"},{"1":"Freimarck","2":"Freimarck","3":"1"},{"1":"Frels-Henry","2":"Frels-Henry","3":"1"},{"1":"French","2":"French","3":"2"},{"1":"Frullo","2":"Frullo","3":"3"},{"1":"Fuentes","2":"Fuentes","3":"1"},{"1":"Fulton","2":"Fulton","3":"1"},{"1":"Galindo","2":"Galindo","3":"1"},{"1":"Gallo","2":"Gallo","3":"1"},{"1":"Gamboa","2":"Gamboa","3":"1"},{"1":"Gamez","2":"Gamez","3":"3"},{"1":"Garcia","2":"Garcia","3":"7"},{"1":"Garcia-Utley","2":"Garcia-Utley","3":"1"},{"1":"Garrett","2":"Garrett","3":"1"},{"1":"Garza","2":"Garza","3":"8"},{"1":"Garza Perez","2":"Garza Perez","3":"1"},{"1":"Gassaway","2":"Gassaway","3":"1"},{"1":"Gates","2":"Gates","3":"3"},{"1":"Gearing","2":"Gearing","3":"1"},{"1":"Geary","2":"Geary","3":"1"},{"1":"George","2":"George","3":"1"},{"1":"Gerdes","2":"Gerdes","3":"2"},{"1":"Geren","2":"Geren","3":"5"},{"1":"Gervin-Hawkiins","2":"Gervin-Hawkiins","3":"1"},{"1":"Gervin-Hawkins","2":"Gervin-Hawkins","3":"3"},{"1":"Gervin-hawkins","2":"Gervin-hawkins","3":"1"},{"1":"Gibson","2":"Gibson","3":"1"},{"1":"Giddings","2":"Giddings","3":"1"},{"1":"Gilani","2":"Gilani","3":"1"},{"1":"Gillig","2":"Gillig","3":"1"},{"1":"Gilmore","2":"Gilmore","3":"1"},{"1":"Ginsberg","2":"Ginsberg","3":"2"},{"1":"Glasheen","2":"Glasheen","3":"1"},{"1":"Glass","2":"Glass","3":"2"},{"1":"Gobble","2":"Gobble","3":"1"},{"1":"Golando","2":"Golando","3":"1"},{"1":"Goldman","2":"Goldman","3":"4"},{"1":"Golemon","2":"Golemon","3":"1"},{"1":"Gonzales","2":"Gonzales","3":"2"},{"1":"Gonzalez","2":"Gonzalez","3":"9"},{"1":"Gooden","2":"Gooden","3":"1"},{"1":"Goodwin","2":"Goodwin","3":"4"},{"1":"Goolsbee","2":"Goolsbee","3":"2"},{"1":"Gordon","2":"Gordon","3":"1"},{"1":"Grable","2":"Grable","3":"1"},{"1":"Grace","2":"Grace","3":"2"},{"1":"Gracia","2":"Gracia","3":"3"},{"1":"Graham","2":"Graham","3":"2"},{"1":"Grant","2":"Grant","3":"1"},{"1":"Graves","2":"Graves","3":"1"},{"1":"Gray","2":"Gray","3":"1"},{"1":"Greco","2":"Greco","3":"1"},{"1":"Greeley","2":"Greeley","3":"1"},{"1":"Green","2":"Green","3":"1"},{"1":"Greeson","2":"Greeson","3":"1"},{"1":"Gregory","2":"Gregory","3":"1"},{"1":"Griffin","2":"Griffin","3":"2"},{"1":"Grisham","2":"Grisham","3":"1"},{"1":"Guerra","2":"Guerra","3":"9"},{"1":"Guevara","2":"Guevara","3":"1"},{"1":"Guillen","2":"Guillen","3":"5"},{"1":"Guillory","2":"Guillory","3":"2"},{"1":"Guio","2":"Guio","3":"1"},{"1":"Gunn","2":"Gunn","3":"1"},{"1":"Gurski","2":"Gurski","3":"1"},{"1":"Gutierrez","2":"Gutierrez","3":"4"},{"1":"Haase","2":"Haase","3":"1"},{"1":"Hagan","2":"Hagan","3":"1"},{"1":"Hagen","2":"Hagen","3":"1"},{"1":"Hagerty","2":"Hagerty","3":"1"},{"1":"Haines","2":"Haines","3":"2"},{"1":"Hajdu","2":"Hajdu","3":"1"},{"1":"Hale","2":"Hale","3":"2"},{"1":"Hall","2":"Hall","3":"2"},{"1":"Hamilton","2":"Hamilton","3":"3"},{"1":"Hamm","2":"Hamm","3":"1"},{"1":"Hammel","2":"Hammel","3":"1"},{"1":"Handley","2":"Handley","3":"1"},{"1":"Harless","2":"Harless","3":"4"},{"1":"Harren","2":"Harren","3":"2"},{"1":"Harris","2":"Harris","3":"5"},{"1":"Harrison","2":"Harrison","3":"3"},{"1":"Hatton","2":"Hatton","3":"2"},{"1":"Hawkins","2":"Hawkins","3":"2"},{"1":"Hayes","2":"Hayes","3":"5"},{"1":"Haynes","2":"Haynes","3":"1"},{"1":"Hays","2":"Hays","3":"1"},{"1":"Hayter","2":"Hayter","3":"1"},{"1":"Heald","2":"Heald","3":"1"},{"1":"Hearn","2":"Hearn","3":"1"},{"1":"Hearn-Haynes","2":"Hearn-Haynes","3":"1"},{"1":"Hefner","2":"Hefner","3":"6"},{"1":"Henderson","2":"Henderson","3":"1"},{"1":"Hendrix","2":"Hendrix","3":"1"},{"1":"Henry","2":"Henry","3":"3"},{"1":"Herblin","2":"Herblin","3":"1"},{"1":"Hernandez","2":"Hernandez","3":"15"},{"1":"Herrera","2":"Herrera","3":"5"},{"1":"Herrero","2":"Herrero","3":"4"},{"1":"Hickland","2":"Hickland","3":"1"},{"1":"Hicks-Callaway","2":"Hicks-Callaway","3":"1"},{"1":"Hicks-callaway","2":"Hicks-callaway","3":"1"},{"1":"Hildner","2":"Hildner","3":"1"},{"1":"Hill","2":"Hill","3":"1"},{"1":"Hinch","2":"Hinch","3":"1"},{"1":"Hines","2":"Hines","3":"1"},{"1":"Hinojosa","2":"Hinojosa","3":"5"},{"1":"Hirsch","2":"Hirsch","3":"2"},{"1":"Holan","2":"Holan","3":"1"},{"1":"Holguin","2":"Holguin","3":"1"},{"1":"Holk","2":"Holk","3":"2"},{"1":"Holland","2":"Holland","3":"5"},{"1":"Holt","2":"Holt","3":"2"},{"1":"Hopkins","2":"Hopkins","3":"1"},{"1":"Hopper","2":"Hopper","3":"2"},{"1":"Horn","2":"Horn","3":"1"},{"1":"Hoskins","2":"Hoskins","3":"1"},{"1":"Houston","2":"Houston","3":"1"},{"1":"Howard","2":"Howard","3":"5"},{"1":"Howell","2":"Howell","3":"1"},{"1":"Huang","2":"Huang","3":"1"},{"1":"Hubert","2":"Hubert","3":"1"},{"1":"Huberty","2":"Huberty","3":"3"},{"1":"Huckabay","2":"Huckabay","3":"1"},{"1":"Huddleston","2":"Huddleston","3":"1"},{"1":"Hull","2":"Hull","3":"3"},{"1":"Huls","2":"Huls","3":"1"},{"1":"Hunt","2":"Hunt","3":"1"},{"1":"Hunter","2":"Hunter","3":"6"},{"1":"Hurtado","2":"Hurtado","3":"2"},{"1":"Hutto","2":"Hutto","3":"1"},{"1":"Ik-Ejiofor","2":"Ik-Ejiofor","3":"1"},{"1":"Illyes","2":"Illyes","3":"2"},{"1":"Infortunio","2":"Infortunio","3":"1"},{"1":"Inge","2":"Inge","3":"1"},{"1":"Ingram","2":"Ingram","3":"1"},{"1":"Irvin","2":"Irvin","3":"1"},{"1":"Isaac","2":"Isaac","3":"4"},{"1":"Israel","2":"Israel","3":"3"},{"1":"Jackson","2":"Jackson","3":"1"},{"1":"Jacobs","2":"Jacobs","3":"1"},{"1":"Jamrok","2":"Jamrok","3":"1"},{"1":"Jarrin","2":"Jarrin","3":"1"},{"1":"Jenkins","2":"Jenkins","3":"2"},{"1":"Jetton","2":"Jetton","3":"3"},{"1":"Jimenez","2":"Jimenez","3":"1"},{"1":"Johnson","2":"Johnson","3":"23"},{"1":"Johnston","2":"Johnston","3":"1"},{"1":"Jolly","2":"Jolly","3":"1"},{"1":"Jones","2":"Jones","3":"9"},{"1":"Jordan","2":"Jordan","3":"2"},{"1":"Judson","2":"Judson","3":"1"},{"1":"Jun","2":"Jun","3":"1"},{"1":"Kacal","2":"Kacal","3":"4"},{"1":"Kalmbach","2":"Kalmbach","3":"1"},{"1":"Kamau-imani","2":"Kamau-imani","3":"1"},{"1":"Kamel","2":"Kamel","3":"1"},{"1":"Kamkar","2":"Kamkar","3":"1"},{"1":"Kanwal","2":"Kanwal","3":"1"},{"1":"Karjeker","2":"Karjeker","3":"1"},{"1":"Katz","2":"Katz","3":"1"},{"1":"Keating","2":"Keating","3":"1"},{"1":"Keller","2":"Keller","3":"1"},{"1":"Kelly","2":"Kelly","3":"2"},{"1":"Keough","2":"Keough","3":"1"},{"1":"Kerwin","2":"Kerwin","3":"1"},{"1":"Khan","2":"Khan","3":"1"},{"1":"Kilgore","2":"Kilgore","3":"1"},{"1":"Kinard","2":"Kinard","3":"1"},{"1":"King","2":"King","3":"13"},{"1":"Kingsbery","2":"Kingsbery","3":"1"},{"1":"Kissling","2":"Kissling","3":"1"},{"1":"Kitzman","2":"Kitzman","3":"2"},{"1":"Kless","2":"Kless","3":"1"},{"1":"Klick","2":"Klick","3":"5"},{"1":"Knetsar","2":"Knetsar","3":"1"},{"1":"Knowlton","2":"Knowlton","3":"1"},{"1":"Koop","2":"Koop","3":"3"},{"1":"Kosich","2":"Kosich","3":"1"},{"1":"Kost","2":"Kost","3":"1"},{"1":"Krause","2":"Krause","3":"3"},{"1":"Kuempel","2":"Kuempel","3":"5"},{"1":"Kurtz","2":"Kurtz","3":"1"},{"1":"La Rotta","2":"La Rotta","3":"1"},{"1":"Lahood","2":"Lahood","3":"1"},{"1":"Laird","2":"Laird","3":"1"},{"1":"Lalani","2":"Lalani","3":"3"},{"1":"Lamarca","2":"Lamarca","3":"1"},{"1":"Lamb","2":"Lamb","3":"1"},{"1":"Lambert","2":"Lambert","3":"5"},{"1":"Landgraf","2":"Landgraf","3":"5"},{"1":"Landry","2":"Landry","3":"1"},{"1":"Landtroop","2":"Landtroop","3":"1"},{"1":"Lane","2":"Lane","3":"3"},{"1":"Lang","2":"Lang","3":"2"},{"1":"Laningham","2":"Laningham","3":"1"},{"1":"Largent","2":"Largent","3":"1"},{"1":"Larson","2":"Larson","3":"3"},{"1":"Lashley","2":"Lashley","3":"1"},{"1":"Laubenberg","2":"Laubenberg","3":"1"},{"1":"Lauersdorf","2":"Lauersdorf","3":"1"},{"1":"Lavender","2":"Lavender","3":"2"},{"1":"Lawson","2":"Lawson","3":"1"},{"1":"Le","2":"Le","3":"2"},{"1":"Leach","2":"Leach","3":"6"},{"1":"Leal","2":"Leal","3":"1"},{"1":"Ledbetter","2":"Ledbetter","3":"1"},{"1":"Lee","2":"Lee","3":"5"},{"1":"Lehr","2":"Lehr","3":"1"},{"1":"Leman","2":"Leman","3":"2"},{"1":"Lemond","2":"Lemond","3":"1"},{"1":"Leo-Wilson","2":"Leo-Wilson","3":"1"},{"1":"Liebbe","2":"Liebbe","3":"1"},{"1":"Liechty","2":"Liechty","3":"1"},{"1":"Litoff","2":"Litoff","3":"1"},{"1":"Little","2":"Little","3":"2"},{"1":"Littlejohn","2":"Littlejohn","3":"1"},{"1":"Livingston","2":"Livingston","3":"1"},{"1":"Lo","2":"Lo","3":"1"},{"1":"LoPachin","2":"LoPachin","3":"1"},{"1":"Lochte Ertel","2":"Lochte Ertel","3":"1"},{"1":"London","2":"London","3":"2"},{"1":"Longoria","2":"Longoria","3":"6"},{"1":"Lopez","2":"Lopez","3":"11"},{"1":"Louderback","2":"Louderback","3":"1"},{"1":"Lowder","2":"Lowder","3":"1"},{"1":"Lowe","2":"Lowe","3":"2"},{"1":"Lozano","2":"Lozano","3":"5"},{"1":"Lucas","2":"Lucas","3":"1"},{"1":"Lucio","2":"Lucio","3":"2"},{"1":"Lucio III","2":"Lucio","3":"1"},{"1":"Ludlow","2":"Ludlow","3":"2"},{"1":"Lujan","2":"Lujan","3":"4"},{"1":"Luther","2":"Luther","3":"2"},{"1":"Luton","2":"Luton","3":"1"},{"1":"Lynskey","2":"Lynskey","3":"1"},{"1":"Lytle","2":"Lytle","3":"1"},{"1":"Maarouf","2":"Maarouf","3":"1"},{"1":"Mabry","2":"Mabry","3":"1"},{"1":"Majsterski","2":"Majsterski","3":"1"},{"1":"Mali","2":"Mali","3":"1"},{"1":"Manuel","2":"Manuel","3":"1"},{"1":"Marcus","2":"Marcus","3":"1"},{"1":"Mardock","2":"Mardock","3":"1"},{"1":"Markle","2":"Markle","3":"1"},{"1":"Markowitz","2":"Markowitz","3":"1"},{"1":"Marshall","2":"Marshall","3":"1"},{"1":"Martin","2":"Martin","3":"1"},{"1":"Martinez","2":"Martinez","3":"5"},{"1":"Marvel","2":"Marvel","3":"1"},{"1":"Mathews","2":"Mathews","3":"3"},{"1":"Max-Alalibo","2":"Max-Alalibo","3":"1"},{"1":"May","2":"May","3":"1"},{"1":"McCarthy","2":"McCarthy","3":"2"},{"1":"McConnico","2":"McConnico","3":"1"},{"1":"McDaniel","2":"McDaniel","3":"2"},{"1":"McElligott","2":"McElligott","3":"1"},{"1":"McGill","2":"McGill","3":"1"},{"1":"McGunegle","2":"McGunegle","3":"1"},{"1":"McKee","2":"McKee","3":"1"},{"1":"McKernon","2":"McKernon","3":"1"},{"1":"McKinlay","2":"McKinlay","3":"1"},{"1":"McKinney","2":"McKinney","3":"1"},{"1":"McLaughlin","2":"McLaughlin","3":"1"},{"1":"McNutt","2":"McNutt","3":"2"},{"1":"Mcauliffe","2":"Mcauliffe","3":"1"},{"1":"Mccamy","2":"Mccamy","3":"1"},{"1":"Mccarthy","2":"Mccarthy","3":"2"},{"1":"Mcconnico","2":"Mcconnico","3":"1"},{"1":"Mcdaniel","2":"Mcdaniel","3":"1"},{"1":"Mcdonald","2":"Mcdonald","3":"1"},{"1":"Mcfarlane","2":"Mcfarlane","3":"1"},{"1":"Mcgill","2":"Mcgill","3":"1"},{"1":"Mcgilvrey","2":"Mcgilvrey","3":"1"},{"1":"Mcguinness","2":"Mcguinness","3":"1"},{"1":"Mclaughlin","2":"Mclaughlin","3":"1"},{"1":"Mclaurin","2":"Mclaurin","3":"1"},{"1":"Mcleon","2":"Mcleon","3":"1"},{"1":"Mcqueeney","2":"Mcqueeney","3":"1"},{"1":"Meagher","2":"Meagher","3":"1"},{"1":"Mecom","2":"Mecom","3":"1"},{"1":"Medina","2":"Medina","3":"2"},{"1":"Meis","2":"Meis","3":"1"},{"1":"Mejia","2":"Mejia","3":"1"},{"1":"Mendoza","2":"Mendoza","3":"1"},{"1":"Merugumala","2":"Merugumala","3":"1"},{"1":"Merwin","2":"Merwin","3":"1"},{"1":"Metcalf","2":"Metcalf","3":"5"},{"1":"Metzger","2":"Metzger","3":"2"},{"1":"Meyer","2":"Meyer","3":"6"},{"1":"Meza","2":"Meza","3":"5"},{"1":"Middleton","2":"Middleton","3":"3"},{"1":"Midler","2":"Midler","3":"2"},{"1":"Milasincic","2":"Milasincic","3":"1"},{"1":"Miles","2":"Miles","3":"1"},{"1":"Miller","2":"Miller","3":"11"},{"1":"Minjarez","2":"Minjarez","3":"3"},{"1":"Misenheimer","2":"Misenheimer","3":"1"},{"1":"Missick","2":"Missick","3":"2"},{"1":"Mizani","2":"Mizani","3":"1"},{"1":"Mondick","2":"Mondick","3":"1"},{"1":"Money","2":"Money","3":"1"},{"1":"Monreal","2":"Monreal","3":"1"},{"1":"Monroe","2":"Monroe","3":"1"},{"1":"Montoya","2":"Montoya","3":"2"},{"1":"Moody","2":"Moody","3":"5"},{"1":"Moon","2":"Moon","3":"1"},{"1":"Moore","2":"Moore","3":"4"},{"1":"Moquin","2":"Moquin","3":"1"},{"1":"Morales","2":"Morales","3":"8"},{"1":"Moreno","2":"Moreno","3":"1"},{"1":"Morenoff","2":"Morenoff","3":"1"},{"1":"Morgan","2":"Morgan","3":"2"},{"1":"Morris","2":"Morris","3":"2"},{"1":"Morrison","2":"Morrison","3":"5"},{"1":"Mostyn","2":"Mostyn","3":"1"},{"1":"Mulligan","2":"Mulligan","3":"1"},{"1":"Mullins","2":"Mullins","3":"2"},{"1":"Munoz","2":"Munoz","3":"4"},{"1":"Munoz, Jr.","2":"Munoz","3":"1"},{"1":"Murphy","2":"Murphy","3":"4"},{"1":"Murr","2":"Murr","3":"4"},{"1":"Nagel","2":"Nagel","3":"1"},{"1":"Narvaiz","2":"Narvaiz","3":"1"},{"1":"Neave","2":"Neave","3":"3"},{"1":"Nelson","2":"Nelson","3":"2"},{"1":"Neumann","2":"Neumann","3":"1"},{"1":"Nev?�rez","2":"Nev?�rez","3":"1"},{"1":"Nevarez, Jr.","2":"Nevarez","3":"1"},{"1":"Newsom","2":"Newsom","3":"2"},{"1":"Nichols","2":"Nichols","3":"1"},{"1":"Nila","2":"Nila","3":"2"},{"1":"Nkanga","2":"Nkanga","3":"1"},{"1":"Noble","2":"Noble","3":"4"},{"1":"Noriega","2":"Noriega","3":"1"},{"1":"Norman","2":"Norman","3":"1"},{"1":"Norris","2":"Norris","3":"1"},{"1":"Null","2":"Null","3":"1"},{"1":"Nunn","2":"Nunn","3":"1"},{"1":"Oberoi","2":"Oberoi","3":"1"},{"1":"Ocker","2":"Ocker","3":"1"},{"1":"Olcott","2":"Olcott","3":"2"},{"1":"Olfers","2":"Olfers","3":"1"},{"1":"Oliveira","2":"Oliveira","3":"2"},{"1":"Oliver","2":"Oliver","3":"1"},{"1":"Oliverson","2":"Oliverson","3":"5"},{"1":"Ordaz","2":"Ordaz","3":"1"},{"1":"Orr","2":"Orr","3":"2"},{"1":"Ortega","2":"Ortega","3":"4"},{"1":"Ortiz","2":"Ortiz","3":"1"},{"1":"Owens","2":"Owens","3":"2"},{"1":"Pacheco","2":"Pacheco","3":"3"},{"1":"Paddie","2":"Paddie","3":"3"},{"1":"Padgett","2":"Padgett","3":"2"},{"1":"Padron","2":"Padron","3":"5"},{"1":"Pallett","2":"Pallett","3":"3"},{"1":"Palmer","2":"Palmer","3":"1"},{"1":"Pape","2":"Pape","3":"1"},{"1":"Parker","2":"Parker","3":"4"},{"1":"Parks","2":"Parks","3":"1"},{"1":"Parmer","2":"Parmer","3":"1"},{"1":"Pastrano","2":"Pastrano","3":"1"},{"1":"Patterson","2":"Patterson","3":"4"},{"1":"Patton","2":"Patton","3":"1"},{"1":"Paul","2":"Paul","3":"5"},{"1":"Payne","2":"Payne","3":"3"},{"1":"Payton","2":"Payton","3":"1"},{"1":"Peacock","2":"Peacock","3":"1"},{"1":"Pearce","2":"Pearce","3":"1"},{"1":"Peeler","2":"Peeler","3":"1"},{"1":"Pena","2":"Pena","3":"2"},{"1":"Pena Raymond","2":"Pena Raymond","3":"1"},{"1":"Perez","2":"Perez","3":"9"},{"1":"Perkins","2":"Perkins","3":"1"},{"1":"Perricone","2":"Perricone","3":"1"},{"1":"Perry","2":"Perry","3":"1"},{"1":"Perry-franks","2":"Perry-franks","3":"1"},{"1":"Peterson","2":"Peterson","3":"1"},{"1":"Pe�a","2":"Pe�a","3":"1"},{"1":"Phaup","2":"Phaup","3":"1"},{"1":"Phelan","2":"Phelan","3":"5"},{"1":"Phelps","2":"Phelps","3":"1"},{"1":"Phillips","2":"Phillips","3":"3"},{"1":"Pickett","2":"Pickett","3":"2"},{"1":"Piel","2":"Piel","3":"1"},{"1":"Pierson","2":"Pierson","3":"1"},{"1":"Pina","2":"Pina","3":"1"},{"1":"Pinkard","2":"Pinkard","3":"1"},{"1":"Pitts","2":"Pitts","3":"1"},{"1":"Plesa","2":"Plesa","3":"2"},{"1":"Pollard","2":"Pollard","3":"1"},{"1":"Pool","2":"Pool","3":"2"},{"1":"Poole","2":"Poole","3":"1"},{"1":"Posada","2":"Posada","3":"1"},{"1":"Post","2":"Post","3":"1"},{"1":"Powell","2":"Powell","3":"1"},{"1":"Powers","2":"Powers","3":"1"},{"1":"Presley","2":"Presley","3":"1"},{"1":"Price","2":"Price","3":"5"},{"1":"Prince","2":"Prince","3":"2"},{"1":"Pruneda","2":"Pruneda","3":"1"},{"1":"Puente","2":"Puente","3":"1"},{"1":"Purcell","2":"Purcell","3":"1"},{"1":"Quackenbush","2":"Quackenbush","3":"1"},{"1":"Quezada","2":"Quezada","3":"1"},{"1":"Quinones","2":"Quinones","3":"1"},{"1":"Quintanilla","2":"Quintanilla","3":"1"},{"1":"REYNOLDS","2":"REYNOLDS","3":"1"},{"1":"Rader","2":"Rader","3":"1"},{"1":"Rahman","2":"Rahman","3":"1"},{"1":"Rambo","2":"Rambo","3":"1"},{"1":"Ramirez","2":"Ramirez","3":"4"},{"1":"Ramos","2":"Ramos","3":"5"},{"1":"Ramsey","2":"Ramsey","3":"1"},{"1":"Randle","2":"Randle","3":"2"},{"1":"Raney","2":"Raney","3":"4"},{"1":"Range","2":"Range","3":"1"},{"1":"Rangel","2":"Rangel","3":"1"},{"1":"Rankin","2":"Rankin","3":"1"},{"1":"Ratcliff","2":"Ratcliff","3":"1"},{"1":"Ratliff","2":"Ratliff","3":"1"},{"1":"Ray","2":"Ray","3":"2"},{"1":"Raymond","2":"Raymond","3":"8"},{"1":"Rector","2":"Rector","3":"1"},{"1":"Reed","2":"Reed","3":"1"},{"1":"Reitz","2":"Reitz","3":"1"},{"1":"Resendez","2":"Resendez","3":"1"},{"1":"Reyes-revilla","2":"Reyes-revilla","3":"1"},{"1":"Reynolds","2":"Reynolds","3":"7"},{"1":"Reza","2":"Reza","3":"1"},{"1":"Rhea","2":"Rhea","3":"1"},{"1":"Richard","2":"Richard","3":"1"},{"1":"Richardson","2":"Richardson","3":"2"},{"1":"Richerson","2":"Richerson","3":"1"},{"1":"Richter","2":"Richter","3":"1"},{"1":"Riddell","2":"Riddell","3":"2"},{"1":"Riddle","2":"Riddle","3":"2"},{"1":"Rinaldi","2":"Rinaldi","3":"2"},{"1":"Ringness","2":"Ringness","3":"1"},{"1":"Ringo","2":"Ringo","3":"1"},{"1":"Risse","2":"Risse","3":"1"},{"1":"Rivera","2":"Rivera","3":"1"},{"1":"Roberson","2":"Roberson","3":"1"},{"1":"Roberts","2":"Roberts","3":"3"},{"1":"Robertson","2":"Robertson","3":"1"},{"1":"Robinson","2":"Robinson","3":"1"},{"1":"Robnett","2":"Robnett","3":"1"},{"1":"Rocap","2":"Rocap","3":"1"},{"1":"Rocha","2":"Rocha","3":"2"},{"1":"Rodgers","2":"Rodgers","3":"1"},{"1":"Rodriguez","2":"Rodriguez","3":"6"},{"1":"Rogers","2":"Rogers","3":"7"},{"1":"Romero","2":"Romero","3":"4"},{"1":"Romero, Jr.","2":"Romero","3":"1"},{"1":"Rosa","2":"Rosa","3":"1"},{"1":"Rosal","2":"Rosal","3":"1"},{"1":"Rose","2":"Rose","3":"7"},{"1":"Rosenthal","2":"Rosenthal","3":"4"},{"1":"Ross","2":"Ross","3":"2"},{"1":"Rowe","2":"Rowe","3":"1"},{"1":"Roy","2":"Roy","3":"1"},{"1":"Ruiz","2":"Ruiz","3":"3"},{"1":"Rumsey","2":"Rumsey","3":"1"},{"1":"Russell","2":"Russell","3":"1"},{"1":"Rutledge","2":"Rutledge","3":"1"},{"1":"Ruzicka","2":"Ruzicka","3":"1"},{"1":"Ryan","2":"Ryan","3":"3"},{"1":"SCOGGINS","2":"SCOGGINS","3":"1"},{"1":"Salahuddin","2":"Salahuddin","3":"2"},{"1":"Salas","2":"Salas","3":"2"},{"1":"Salter","2":"Salter","3":"1"},{"1":"Salyer","2":"Salyer","3":"1"},{"1":"Sanchez","2":"Sanchez","3":"4"},{"1":"Sanchez Chibli","2":"Sanchez Chibli","3":"1"},{"1":"Sanders","2":"Sanders","3":"2"},{"1":"Sanford","2":"Sanford","3":"3"},{"1":"Savino","2":"Savino","3":"3"},{"1":"Sawatzki","2":"Sawatzki","3":"1"},{"1":"Sawin","2":"Sawin","3":"1"},{"1":"Sawyer","2":"Sawyer","3":"1"},{"1":"Scaief","2":"Scaief","3":"1"},{"1":"Scalf","2":"Scalf","3":"1"},{"1":"Schaab","2":"Schaab","3":"1"},{"1":"Schaefer","2":"Schaefer","3":"4"},{"1":"Schafersman","2":"Schafersman","3":"1"},{"1":"Schatzline","2":"Schatzline","3":"2"},{"1":"Schexnayder","2":"Schexnayder","3":"1"},{"1":"Schmoker","2":"Schmoker","3":"1"},{"1":"Schober","2":"Schober","3":"1"},{"1":"Schofield","2":"Schofield","3":"6"},{"1":"Schoolcraft","2":"Schoolcraft","3":"1"},{"1":"Schroppel","2":"Schroppel","3":"1"},{"1":"Schubert","2":"Schubert","3":"1"},{"1":"Schwope","2":"Schwope","3":"1"},{"1":"Scott","2":"Scott","3":"1"},{"1":"Scudder","2":"Scudder","3":"1"},{"1":"Sees","2":"Sees","3":"1"},{"1":"Seger","2":"Seger","3":"1"},{"1":"Seth","2":"Seth","3":"2"},{"1":"Sevilla","2":"Sevilla","3":"1"},{"1":"Shaheen","2":"Shaheen","3":"5"},{"1":"Shank","2":"Shank","3":"2"},{"1":"Sharma","2":"Sharma","3":"1"},{"1":"Sharp","2":"Sharp","3":"4"},{"1":"Shaw","2":"Shaw","3":"3"},{"1":"Sheena","2":"Sheena","3":"1"},{"1":"Sheets","2":"Sheets","3":"1"},{"1":"Sheffield","2":"Sheffield","3":"3"},{"1":"Sherman","2":"Sherman","3":"3"},{"1":"Sherrard","2":"Sherrard","3":"1"},{"1":"Shike","2":"Shike","3":"1"},{"1":"Shine","2":"Shine","3":"5"},{"1":"Shofner","2":"Shofner","3":"1"},{"1":"Shrum","2":"Shrum","3":"1"},{"1":"Shupp","2":"Shupp","3":"1"},{"1":"Silvey","2":"Silvey","3":"1"},{"1":"Simmons","2":"Simmons","3":"6"},{"1":"Simon","2":"Simon","3":"1"},{"1":"Simpson","2":"Simpson","3":"1"},{"1":"Sims","2":"Sims","3":"2"},{"1":"Sinha","2":"Sinha","3":"1"},{"1":"Skidonenko","2":"Skidonenko","3":"1"},{"1":"Slaton","2":"Slaton","3":"4"},{"1":"Slawson","2":"Slawson","3":"3"},{"1":"Slocum","2":"Slocum","3":"2"},{"1":"Smith","2":"Smith","3":"16"},{"1":"Smithee","2":"Smithee","3":"5"},{"1":"Soliz","2":"Soliz","3":"1"},{"1":"Soltes","2":"Soltes","3":"1"},{"1":"Sorelle","2":"Sorelle","3":"1"},{"1":"Soto","2":"Soto","3":"1"},{"1":"Soules","2":"Soules","3":"1"},{"1":"Spears","2":"Spears","3":"1"},{"1":"Spencer","2":"Spencer","3":"1"},{"1":"Spiller","2":"Spiller","3":"2"},{"1":"Spitzer","2":"Spitzer","3":"2"},{"1":"Sprabary","2":"Sprabary","3":"1"},{"1":"Springer","2":"Springer","3":"3"},{"1":"Stackhouse","2":"Stackhouse","3":"1"},{"1":"Stafford","2":"Stafford","3":"1"},{"1":"Stall","2":"Stall","3":"1"},{"1":"Stanart","2":"Stanart","3":"1"},{"1":"Stanford","2":"Stanford","3":"1"},{"1":"Stanley","2":"Stanley","3":"1"},{"1":"Steele","2":"Steele","3":"1"},{"1":"Stephenson","2":"Stephenson","3":"5"},{"1":"Stickland","2":"Stickland","3":"2"},{"1":"Story","2":"Story","3":"1"},{"1":"Strahan","2":"Strahan","3":"1"},{"1":"Strange","2":"Strange","3":"1"},{"1":"Strasser","2":"Strasser","3":"1"},{"1":"Straus","2":"Straus","3":"1"},{"1":"Strieber","2":"Strieber","3":"1"},{"1":"Stucky","2":"Stucky","3":"5"},{"1":"Subramanian","2":"Subramanian","3":"1"},{"1":"Swann","2":"Swann","3":"1"},{"1":"Swanson","2":"Swanson","3":"5"},{"1":"Swift","2":"Swift","3":"1"},{"1":"Switzer","2":"Switzer","3":"1"},{"1":"Symons","2":"Symons","3":"1"},{"1":"Talarico","2":"Talarico","3":"4"},{"1":"Talley","2":"Talley","3":"2"},{"1":"Tamayo","2":"Tamayo","3":"1"},{"1":"Tarrant","2":"Tarrant","3":"1"},{"1":"Tepper","2":"Tepper","3":"2"},{"1":"Terry","2":"Terry","3":"1"},{"1":"Texas","2":"Texas","3":"1"},{"1":"Texeira","2":"Texeira","3":"1"},{"1":"Thames","2":"Thames","3":"1"},{"1":"Thibodeaux","2":"Thibodeaux","3":"2"},{"1":"Thierry","2":"Thierry","3":"5"},{"1":"Thimesch","2":"Thimesch","3":"3"},{"1":"Thomas","2":"Thomas","3":"3"},{"1":"Thompson","2":"Thompson","3":"11"},{"1":"Thorburn","2":"Thorburn","3":"1"},{"1":"Tiedt","2":"Tiedt","3":"1"},{"1":"Timmerman","2":"Timmerman","3":"1"},{"1":"Tinderholt","2":"Tinderholt","3":"5"},{"1":"Toth","2":"Toth","3":"4"},{"1":"Trahan","2":"Trahan","3":"1"},{"1":"Travis","2":"Travis","3":"1"},{"1":"Trojacek","2":"Trojacek","3":"3"},{"1":"Trombley","2":"Trombley","3":"1"},{"1":"Troxclair","2":"Troxclair","3":"2"},{"1":"Trubenbach","2":"Trubenbach","3":"1"},{"1":"Truong","2":"Truong","3":"3"},{"1":"Tullos","2":"Tullos","3":"1"},{"1":"Turner","2":"Turner","3":"11"},{"1":"Turner-Pearson","2":"Turner-Pearson","3":"1"},{"1":"Turner-pearson","2":"Turner-pearson","3":"1"},{"1":"Unsicker","2":"Unsicker","3":"1"},{"1":"Uresti","2":"Uresti","3":"2"},{"1":"Valadez-Mata","2":"Valadez-Mata","3":"1"},{"1":"Valdez","2":"Valdez","3":"3"},{"1":"Valdivia","2":"Valdivia","3":"1"},{"1":"VanDeaver","2":"VanDeaver","3":"2"},{"1":"Vance","2":"Vance","3":"1"},{"1":"Vandeaver","2":"Vandeaver","3":"3"},{"1":"Varner","2":"Varner","3":"1"},{"1":"Vasut","2":"Vasut","3":"3"},{"1":"Vaughn","2":"Vaughn","3":"1"},{"1":"Vela III","2":"Vela","3":"1"},{"1":"Velasquez","2":"Velasquez","3":"1"},{"1":"Velasquez Jr.","2":"Velasquez","3":"1"},{"1":"Venable","2":"Venable","3":"1"},{"1":"Verdell","2":"Verdell","3":"1"},{"1":"Vicencio","2":"Vicencio","3":"1"},{"1":"Vidal","2":"Vidal","3":"1"},{"1":"Villalba","2":"Villalba","3":"2"},{"1":"Villalobos","2":"Villalobos","3":"1"},{"1":"Villarreal","2":"Villarreal","3":"3"},{"1":"Villasana","2":"Villasana","3":"1"},{"1":"Villescaz","2":"Villescaz","3":"1"},{"1":"Virdell","2":"Virdell","3":"2"},{"1":"Virippan","2":"Virippan","3":"1"},{"1":"Vo","2":"Vo","3":"5"},{"1":"Vredevelt","2":"Vredevelt","3":"1"},{"1":"WHITE","2":"WHITE","3":"1"},{"1":"Wagner","2":"Wagner","3":"2"},{"1":"Walker","2":"Walker","3":"4"},{"1":"Walle","2":"Walle","3":"5"},{"1":"Wallenstein","2":"Wallenstein","3":"1"},{"1":"Walsh","2":"Walsh","3":"1"},{"1":"Walters","2":"Walters","3":"1"},{"1":"Walton","2":"Walton","3":"2"},{"1":"Wang","2":"Wang","3":"1"},{"1":"Ward","2":"Ward","3":"2"},{"1":"Washington","2":"Washington","3":"2"},{"1":"Waters","2":"Waters","3":"1"},{"1":"Watts","2":"Watts","3":"1"},{"1":"Way","2":"Way","3":"1"},{"1":"Weatherby","2":"Weatherby","3":"1"},{"1":"Weber","2":"Weber","3":"1"},{"1":"Webster","2":"Webster","3":"2"},{"1":"Wentworth","2":"Wentworth","3":"1"},{"1":"Wernick","2":"Wernick","3":"1"},{"1":"West","2":"West","3":"3"},{"1":"Wester","2":"Wester","3":"1"},{"1":"Wharton","2":"Wharton","3":"1"},{"1":"Wheeler","2":"Wheeler","3":"1"},{"1":"White","2":"White","3":"5"},{"1":"Whitfield","2":"Whitfield","3":"1"},{"1":"Whyte","2":"Whyte","3":"1"},{"1":"Wilcox","2":"Wilcox","3":"1"},{"1":"Wiley","2":"Wiley","3":"2"},{"1":"Wilkerson","2":"Wilkerson","3":"1"},{"1":"Wilkinson","2":"Wilkinson","3":"1"},{"1":"Williams","2":"Williams","3":"6"},{"1":"Williamson","2":"Williamson","3":"1"},{"1":"Willis","2":"Willis","3":"2"},{"1":"Wilson","2":"Wilson","3":"10"},{"1":"Windmann","2":"Windmann","3":"1"},{"1":"Wingo","2":"Wingo","3":"2"},{"1":"Wolf","2":"Wolf","3":"2"},{"1":"Wolfskill","2":"Wolfskill","3":"1"},{"1":"Woodfill","2":"Woodfill","3":"1"},{"1":"Woods","2":"Woods","3":"3"},{"1":"Wooten","2":"Wooten","3":"2"},{"1":"Workman","2":"Workman","3":"2"},{"1":"Worthington","2":"Worthington","3":"2"},{"1":"Wray","2":"Wray","3":"3"},{"1":"Wright","2":"Wright","3":"1"},{"1":"Wu","2":"Wu","3":"5"},{"1":"Wyman","2":"Wyman","3":"2"},{"1":"Wymore","2":"Wymore","3":"1"},{"1":"Ybanez","2":"Ybanez","3":"1"},{"1":"York","2":"York","3":"1"},{"1":"Young","2":"Young","3":"1"},{"1":"Younger","2":"Younger","3":"1"},{"1":"Yrigollen","2":"Yrigollen","3":"1"},{"1":"Zedler","2":"Zedler","3":"2"},{"1":"Zerwas","2":"Zerwas","3":"2"},{"1":"Zimmerman","2":"Zimmerman","3":"1"},{"1":"Zolli","2":"Zolli","3":"1"},{"1":"Zwiener","2":"Zwiener","3":"4"},{"1":"gruene","2":"gruene","3":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(common_last_name <span class="sc">==</span> <span class="st">"Aragona-hales"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(filer_name_full, <span class="fu">contains</span>(<span class="st">"common"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["filer_name_full"],"name":[1],"type":["chr"],"align":["left"]},{"label":["common_last_name"],"name":[2],"type":["chr"],"align":["left"]},{"label":["common_ln_clean"],"name":[3],"type":["chr"],"align":["left"]}],"data":[{"1":"Jenai Aragona-Hales","2":"Aragona-hales","3":"Aragona-hales"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</section>
+<section id="fixing-party-labels" class="level3">
+<h3 class="anchored" data-anchor-id="fixing-party-labels">Fixing party labels</h3>
+<p>Let’s fix the party labels in <code>house-winners</code> so they correspond to the labels in <code>house_cf_w_ballot_ln</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="ot">&lt;-</span> house_winners <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">party =</span> <span class="fu">case_when</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    party <span class="sc">==</span> <span class="st">"R"</span> <span class="sc">~</span> <span class="st">"REP"</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    party <span class="sc">==</span> <span class="st">"D"</span> <span class="sc">~</span> <span class="st">"DEM"</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    party <span class="sc">==</span> <span class="st">"L"</span> <span class="sc">~</span> <span class="st">"LIB"</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    party <span class="sc">==</span> <span class="st">"W"</span> <span class="sc">~</span> <span class="st">"W-I"</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    party <span class="sc">==</span> <span class="st">"G"</span> <span class="sc">~</span> <span class="st">"GRN"</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    party <span class="sc">==</span> <span class="st">"I"</span> <span class="sc">~</span> <span class="st">"IND"</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">as.double</span>(year)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,723
+Columns: 11
+$ year      &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ office    &lt;chr&gt; "State Rep 110", "State Rep 110", "State Rep 116", "State Re…
+$ district  &lt;dbl&gt; 110, 110, 116, 116, 116, 118, 118, 120, 120, 120, 120, 120, …
+$ name      &lt;chr&gt; "Rose", "Crenshaw", "Arevalo", "Golando", "Resendez", "Urest…
+$ party     &lt;chr&gt; "DEM", "DEM", "DEM", "DEM", "DEM", "DEM", "DEM", "DEM", "DEM…
+$ incumbent &lt;chr&gt; "Y", "N", "N", "N", "N", "N", "N", "N", "N", "N", "N", "N", …
+$ dp_win    &lt;lgl&gt; TRUE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, …
+$ dr_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, TRUE, FALSE, NA, NA, NA, NA,…
+$ rp_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ rr_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, NA, …</code></pre>
+</div>
+</div>
+</section>
+<section id="joining-winners-data-to-finance-data" class="level3">
+<h3 class="anchored" data-anchor-id="joining-winners-data-to-finance-data">Joining winners data to finance data</h3>
+<p>With a last name field created, let’s see how a join will work between <code>house_cf_w_clean_ballot_ln</code> and <code>house_winners_party_fixed</code></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,918
+Columns: 17
+$ election_cycle        &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ candidate_filer_ident &lt;chr&gt; "00010144", "00015447", "00019498", "00019673", …
+$ filer_name_full       &lt;chr&gt; "Lloyd W. Criss", "Douglas R. Miller", "Joe R. S…
+$ seek_office_district  &lt;dbl&gt; 23, 73, 121, 131, 104, 111, 147, 33, 82, 109, 15…
+$ political_party_cd    &lt;chr&gt; "DEM", "REP", "REP", "DEM", "DEM", "DEM", "DEM",…
+$ total_expend          &lt;dbl&gt; 26766.19, 1456022.20, 7503120.05, 68738.75, 1681…
+$ total_expend_adjusted &lt;dbl&gt; 34983.96, 1903050.69, 9806730.83, 89842.95, 2198…
+$ outlier               &lt;lgl&gt; FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, T…
+$ pc                    &lt;lgl&gt; FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, NA…
+$ pr                    &lt;lgl&gt; NA, TRUE, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ gc                    &lt;lgl&gt; TRUE, NA, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE,…
+$ gr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sc                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ contested             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE,…
+$ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonzo", …
+$ common_ln_clean       &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonzo", …</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,723
+Columns: 11
+$ year      &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ office    &lt;chr&gt; "State Rep 110", "State Rep 110", "State Rep 116", "State Re…
+$ district  &lt;dbl&gt; 110, 110, 116, 116, 116, 118, 118, 120, 120, 120, 120, 120, …
+$ name      &lt;chr&gt; "Rose", "Crenshaw", "Arevalo", "Golando", "Resendez", "Urest…
+$ party     &lt;chr&gt; "DEM", "DEM", "DEM", "DEM", "DEM", "DEM", "DEM", "DEM", "DEM…
+$ incumbent &lt;chr&gt; "Y", "N", "N", "N", "N", "N", "N", "N", "N", "N", "N", "N", …
+$ dp_win    &lt;lgl&gt; TRUE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, …
+$ dr_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, TRUE, FALSE, NA, NA, NA, NA,…
+$ rp_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ rr_win    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, NA, …</code></pre>
+</div>
+</div>
+<p>Now we’ll join them.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="ot">&lt;-</span> house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> </span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rowId =</span> <span class="fu">row_number</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(house_winners_party_fixed <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">winners_name =</span> name),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>                                  <span class="fu">join_by</span>(</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>                                    election_cycle <span class="sc">==</span> year,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>                                    seek_office_district <span class="sc">==</span> district,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>                                    common_ln_clean <span class="sc">==</span> name,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>                                    political_party_cd <span class="sc">==</span> party</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>                                  )) <span class="sc">|&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">post_join_id =</span> <span class="fu">row_number</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in left_join(mutate(house_cf_w_clean_ballot_ln, rowId = row_number()), : Detected an unexpected many-to-many relationship between `x` and `y`.
+ℹ Row 461 of `x` matches multiple rows in `y`.
+ℹ Row 8 of `y` matches multiple rows in `x`.
+ℹ If a many-to-many relationship is expected, set `relationship =
+  "many-to-many"` to silence this warning.</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="sc">|&gt;</span> <span class="fu">filter</span>(rowId <span class="sc">==</span> <span class="dv">461</span> <span class="sc">|</span> rowId <span class="sc">==</span> <span class="dv">646</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_cycle"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["candidate_filer_ident"],"name":[2],"type":["chr"],"align":["left"]},{"label":["filer_name_full"],"name":[3],"type":["chr"],"align":["left"]},{"label":["seek_office_district"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["political_party_cd"],"name":[5],"type":["chr"],"align":["left"]},{"label":["total_expend"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["total_expend_adjusted"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["outlier"],"name":[8],"type":["lgl"],"align":["right"]},{"label":["pc"],"name":[9],"type":["lgl"],"align":["right"]},{"label":["pr"],"name":[10],"type":["lgl"],"align":["right"]},{"label":["gc"],"name":[11],"type":["lgl"],"align":["right"]},{"label":["gr"],"name":[12],"type":["lgl"],"align":["right"]},{"label":["sc"],"name":[13],"type":["lgl"],"align":["right"]},{"label":["sr"],"name":[14],"type":["lgl"],"align":["right"]},{"label":["contested"],"name":[15],"type":["lgl"],"align":["right"]},{"label":["common_last_name"],"name":[16],"type":["chr"],"align":["left"]},{"label":["common_ln_clean"],"name":[17],"type":["chr"],"align":["left"]},{"label":["rowId"],"name":[18],"type":["int"],"align":["right"]},{"label":["office"],"name":[19],"type":["chr"],"align":["left"]},{"label":["incumbent"],"name":[20],"type":["chr"],"align":["left"]},{"label":["dp_win"],"name":[21],"type":["lgl"],"align":["right"]},{"label":["dr_win"],"name":[22],"type":["lgl"],"align":["right"]},{"label":["rp_win"],"name":[23],"type":["lgl"],"align":["right"]},{"label":["rr_win"],"name":[24],"type":["lgl"],"align":["right"]},{"label":["g_win"],"name":[25],"type":["lgl"],"align":["right"]},{"label":["winners_name"],"name":[26],"type":["chr"],"align":["left"]},{"label":["post_join_id"],"name":[27],"type":["int"],"align":["right"]}],"data":[{"1":"2018","2":"00068046","3":"Ronald E. Simmons","4":"65","5":"REP","6":"726207.38","7":"907197.84","8":"TRUE","9":"TRUE","10":"NA","11":"TRUE","12":"NA","13":"NA","14":"NA","15":"TRUE","16":"Simmons","17":"Simmons","18":"461","19":"State Rep 65","20":"Y","21":"NA","22":"NA","23":"TRUE","24":"NA","25":"FALSE","26":"Simmons","27":"461"},{"1":"2018","2":"00068046","3":"Ronald E. Simmons","4":"65","5":"REP","6":"726207.38","7":"907197.84","8":"TRUE","9":"TRUE","10":"NA","11":"TRUE","12":"NA","13":"NA","14":"NA","15":"TRUE","16":"Simmons","17":"Simmons","18":"461","19":"State Rep 65","20":"N","21":"NA","22":"NA","23":"FALSE","24":"NA","25":"NA","26":"Simmons","27":"462"},{"1":"2018","2":"00082216","3":"Kevin L. Simmons","4":"65","5":"REP","6":"4992.03","7":"6236.18","8":"FALSE","9":"TRUE","10":"NA","11":"NA","12":"NA","13":"NA","14":"NA","15":"TRUE","16":"Simmons","17":"Simmons","18":"646","19":"State Rep 65","20":"Y","21":"NA","22":"NA","23":"TRUE","24":"NA","25":"FALSE","26":"Simmons","27":"647"},{"1":"2018","2":"00082216","3":"Kevin L. Simmons","4":"65","5":"REP","6":"4992.03","7":"6236.18","8":"FALSE","9":"TRUE","10":"NA","11":"NA","12":"NA","13":"NA","14":"NA","15":"TRUE","16":"Simmons","17":"Simmons","18":"646","19":"State Rep 65","20":"N","21":"NA","22":"NA","23":"FALSE","24":"NA","25":"NA","26":"Simmons","27":"648"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="sc">|&gt;</span> <span class="fu">count</span>(rowId, <span class="at">sort=</span>T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["rowId"],"name":[1],"type":["int"],"align":["right"]},{"label":["n"],"name":[2],"type":["int"],"align":["right"]}],"data":[{"1":"461","2":"2"},{"1":"646","2":"2"},{"1":"1","2":"1"},{"1":"2","2":"1"},{"1":"3","2":"1"},{"1":"4","2":"1"},{"1":"5","2":"1"},{"1":"6","2":"1"},{"1":"7","2":"1"},{"1":"8","2":"1"},{"1":"9","2":"1"},{"1":"10","2":"1"},{"1":"11","2":"1"},{"1":"12","2":"1"},{"1":"13","2":"1"},{"1":"14","2":"1"},{"1":"15","2":"1"},{"1":"16","2":"1"},{"1":"17","2":"1"},{"1":"18","2":"1"},{"1":"19","2":"1"},{"1":"20","2":"1"},{"1":"21","2":"1"},{"1":"22","2":"1"},{"1":"23","2":"1"},{"1":"24","2":"1"},{"1":"25","2":"1"},{"1":"26","2":"1"},{"1":"27","2":"1"},{"1":"28","2":"1"},{"1":"29","2":"1"},{"1":"30","2":"1"},{"1":"31","2":"1"},{"1":"32","2":"1"},{"1":"33","2":"1"},{"1":"34","2":"1"},{"1":"35","2":"1"},{"1":"36","2":"1"},{"1":"37","2":"1"},{"1":"38","2":"1"},{"1":"39","2":"1"},{"1":"40","2":"1"},{"1":"41","2":"1"},{"1":"42","2":"1"},{"1":"43","2":"1"},{"1":"44","2":"1"},{"1":"45","2":"1"},{"1":"46","2":"1"},{"1":"47","2":"1"},{"1":"48","2":"1"},{"1":"49","2":"1"},{"1":"50","2":"1"},{"1":"51","2":"1"},{"1":"52","2":"1"},{"1":"53","2":"1"},{"1":"54","2":"1"},{"1":"55","2":"1"},{"1":"56","2":"1"},{"1":"57","2":"1"},{"1":"58","2":"1"},{"1":"59","2":"1"},{"1":"60","2":"1"},{"1":"61","2":"1"},{"1":"62","2":"1"},{"1":"63","2":"1"},{"1":"64","2":"1"},{"1":"65","2":"1"},{"1":"66","2":"1"},{"1":"67","2":"1"},{"1":"68","2":"1"},{"1":"69","2":"1"},{"1":"70","2":"1"},{"1":"71","2":"1"},{"1":"72","2":"1"},{"1":"73","2":"1"},{"1":"74","2":"1"},{"1":"75","2":"1"},{"1":"76","2":"1"},{"1":"77","2":"1"},{"1":"78","2":"1"},{"1":"79","2":"1"},{"1":"80","2":"1"},{"1":"81","2":"1"},{"1":"82","2":"1"},{"1":"83","2":"1"},{"1":"84","2":"1"},{"1":"85","2":"1"},{"1":"86","2":"1"},{"1":"87","2":"1"},{"1":"88","2":"1"},{"1":"89","2":"1"},{"1":"90","2":"1"},{"1":"91","2":"1"},{"1":"92","2":"1"},{"1":"93","2":"1"},{"1":"94","2":"1"},{"1":"95","2":"1"},{"1":"96","2":"1"},{"1":"97","2":"1"},{"1":"98","2":"1"},{"1":"99","2":"1"},{"1":"100","2":"1"},{"1":"101","2":"1"},{"1":"102","2":"1"},{"1":"103","2":"1"},{"1":"104","2":"1"},{"1":"105","2":"1"},{"1":"106","2":"1"},{"1":"107","2":"1"},{"1":"108","2":"1"},{"1":"109","2":"1"},{"1":"110","2":"1"},{"1":"111","2":"1"},{"1":"112","2":"1"},{"1":"113","2":"1"},{"1":"114","2":"1"},{"1":"115","2":"1"},{"1":"116","2":"1"},{"1":"117","2":"1"},{"1":"118","2":"1"},{"1":"119","2":"1"},{"1":"120","2":"1"},{"1":"121","2":"1"},{"1":"122","2":"1"},{"1":"123","2":"1"},{"1":"124","2":"1"},{"1":"125","2":"1"},{"1":"126","2":"1"},{"1":"127","2":"1"},{"1":"128","2":"1"},{"1":"129","2":"1"},{"1":"130","2":"1"},{"1":"131","2":"1"},{"1":"132","2":"1"},{"1":"133","2":"1"},{"1":"134","2":"1"},{"1":"135","2":"1"},{"1":"136","2":"1"},{"1":"137","2":"1"},{"1":"138","2":"1"},{"1":"139","2":"1"},{"1":"140","2":"1"},{"1":"141","2":"1"},{"1":"142","2":"1"},{"1":"143","2":"1"},{"1":"144","2":"1"},{"1":"145","2":"1"},{"1":"146","2":"1"},{"1":"147","2":"1"},{"1":"148","2":"1"},{"1":"149","2":"1"},{"1":"150","2":"1"},{"1":"151","2":"1"},{"1":"152","2":"1"},{"1":"153","2":"1"},{"1":"154","2":"1"},{"1":"155","2":"1"},{"1":"156","2":"1"},{"1":"157","2":"1"},{"1":"158","2":"1"},{"1":"159","2":"1"},{"1":"160","2":"1"},{"1":"161","2":"1"},{"1":"162","2":"1"},{"1":"163","2":"1"},{"1":"164","2":"1"},{"1":"165","2":"1"},{"1":"166","2":"1"},{"1":"167","2":"1"},{"1":"168","2":"1"},{"1":"169","2":"1"},{"1":"170","2":"1"},{"1":"171","2":"1"},{"1":"172","2":"1"},{"1":"173","2":"1"},{"1":"174","2":"1"},{"1":"175","2":"1"},{"1":"176","2":"1"},{"1":"177","2":"1"},{"1":"178","2":"1"},{"1":"179","2":"1"},{"1":"180","2":"1"},{"1":"181","2":"1"},{"1":"182","2":"1"},{"1":"183","2":"1"},{"1":"184","2":"1"},{"1":"185","2":"1"},{"1":"186","2":"1"},{"1":"187","2":"1"},{"1":"188","2":"1"},{"1":"189","2":"1"},{"1":"190","2":"1"},{"1":"191","2":"1"},{"1":"192","2":"1"},{"1":"193","2":"1"},{"1":"194","2":"1"},{"1":"195","2":"1"},{"1":"196","2":"1"},{"1":"197","2":"1"},{"1":"198","2":"1"},{"1":"199","2":"1"},{"1":"200","2":"1"},{"1":"201","2":"1"},{"1":"202","2":"1"},{"1":"203","2":"1"},{"1":"204","2":"1"},{"1":"205","2":"1"},{"1":"206","2":"1"},{"1":"207","2":"1"},{"1":"208","2":"1"},{"1":"209","2":"1"},{"1":"210","2":"1"},{"1":"211","2":"1"},{"1":"212","2":"1"},{"1":"213","2":"1"},{"1":"214","2":"1"},{"1":"215","2":"1"},{"1":"216","2":"1"},{"1":"217","2":"1"},{"1":"218","2":"1"},{"1":"219","2":"1"},{"1":"220","2":"1"},{"1":"221","2":"1"},{"1":"222","2":"1"},{"1":"223","2":"1"},{"1":"224","2":"1"},{"1":"225","2":"1"},{"1":"226","2":"1"},{"1":"227","2":"1"},{"1":"228","2":"1"},{"1":"229","2":"1"},{"1":"230","2":"1"},{"1":"231","2":"1"},{"1":"232","2":"1"},{"1":"233","2":"1"},{"1":"234","2":"1"},{"1":"235","2":"1"},{"1":"236","2":"1"},{"1":"237","2":"1"},{"1":"238","2":"1"},{"1":"239","2":"1"},{"1":"240","2":"1"},{"1":"241","2":"1"},{"1":"242","2":"1"},{"1":"243","2":"1"},{"1":"244","2":"1"},{"1":"245","2":"1"},{"1":"246","2":"1"},{"1":"247","2":"1"},{"1":"248","2":"1"},{"1":"249","2":"1"},{"1":"250","2":"1"},{"1":"251","2":"1"},{"1":"252","2":"1"},{"1":"253","2":"1"},{"1":"254","2":"1"},{"1":"255","2":"1"},{"1":"256","2":"1"},{"1":"257","2":"1"},{"1":"258","2":"1"},{"1":"259","2":"1"},{"1":"260","2":"1"},{"1":"261","2":"1"},{"1":"262","2":"1"},{"1":"263","2":"1"},{"1":"264","2":"1"},{"1":"265","2":"1"},{"1":"266","2":"1"},{"1":"267","2":"1"},{"1":"268","2":"1"},{"1":"269","2":"1"},{"1":"270","2":"1"},{"1":"271","2":"1"},{"1":"272","2":"1"},{"1":"273","2":"1"},{"1":"274","2":"1"},{"1":"275","2":"1"},{"1":"276","2":"1"},{"1":"277","2":"1"},{"1":"278","2":"1"},{"1":"279","2":"1"},{"1":"280","2":"1"},{"1":"281","2":"1"},{"1":"282","2":"1"},{"1":"283","2":"1"},{"1":"284","2":"1"},{"1":"285","2":"1"},{"1":"286","2":"1"},{"1":"287","2":"1"},{"1":"288","2":"1"},{"1":"289","2":"1"},{"1":"290","2":"1"},{"1":"291","2":"1"},{"1":"292","2":"1"},{"1":"293","2":"1"},{"1":"294","2":"1"},{"1":"295","2":"1"},{"1":"296","2":"1"},{"1":"297","2":"1"},{"1":"298","2":"1"},{"1":"299","2":"1"},{"1":"300","2":"1"},{"1":"301","2":"1"},{"1":"302","2":"1"},{"1":"303","2":"1"},{"1":"304","2":"1"},{"1":"305","2":"1"},{"1":"306","2":"1"},{"1":"307","2":"1"},{"1":"308","2":"1"},{"1":"309","2":"1"},{"1":"310","2":"1"},{"1":"311","2":"1"},{"1":"312","2":"1"},{"1":"313","2":"1"},{"1":"314","2":"1"},{"1":"315","2":"1"},{"1":"316","2":"1"},{"1":"317","2":"1"},{"1":"318","2":"1"},{"1":"319","2":"1"},{"1":"320","2":"1"},{"1":"321","2":"1"},{"1":"322","2":"1"},{"1":"323","2":"1"},{"1":"324","2":"1"},{"1":"325","2":"1"},{"1":"326","2":"1"},{"1":"327","2":"1"},{"1":"328","2":"1"},{"1":"329","2":"1"},{"1":"330","2":"1"},{"1":"331","2":"1"},{"1":"332","2":"1"},{"1":"333","2":"1"},{"1":"334","2":"1"},{"1":"335","2":"1"},{"1":"336","2":"1"},{"1":"337","2":"1"},{"1":"338","2":"1"},{"1":"339","2":"1"},{"1":"340","2":"1"},{"1":"341","2":"1"},{"1":"342","2":"1"},{"1":"343","2":"1"},{"1":"344","2":"1"},{"1":"345","2":"1"},{"1":"346","2":"1"},{"1":"347","2":"1"},{"1":"348","2":"1"},{"1":"349","2":"1"},{"1":"350","2":"1"},{"1":"351","2":"1"},{"1":"352","2":"1"},{"1":"353","2":"1"},{"1":"354","2":"1"},{"1":"355","2":"1"},{"1":"356","2":"1"},{"1":"357","2":"1"},{"1":"358","2":"1"},{"1":"359","2":"1"},{"1":"360","2":"1"},{"1":"361","2":"1"},{"1":"362","2":"1"},{"1":"363","2":"1"},{"1":"364","2":"1"},{"1":"365","2":"1"},{"1":"366","2":"1"},{"1":"367","2":"1"},{"1":"368","2":"1"},{"1":"369","2":"1"},{"1":"370","2":"1"},{"1":"371","2":"1"},{"1":"372","2":"1"},{"1":"373","2":"1"},{"1":"374","2":"1"},{"1":"375","2":"1"},{"1":"376","2":"1"},{"1":"377","2":"1"},{"1":"378","2":"1"},{"1":"379","2":"1"},{"1":"380","2":"1"},{"1":"381","2":"1"},{"1":"382","2":"1"},{"1":"383","2":"1"},{"1":"384","2":"1"},{"1":"385","2":"1"},{"1":"386","2":"1"},{"1":"387","2":"1"},{"1":"388","2":"1"},{"1":"389","2":"1"},{"1":"390","2":"1"},{"1":"391","2":"1"},{"1":"392","2":"1"},{"1":"393","2":"1"},{"1":"394","2":"1"},{"1":"395","2":"1"},{"1":"396","2":"1"},{"1":"397","2":"1"},{"1":"398","2":"1"},{"1":"399","2":"1"},{"1":"400","2":"1"},{"1":"401","2":"1"},{"1":"402","2":"1"},{"1":"403","2":"1"},{"1":"404","2":"1"},{"1":"405","2":"1"},{"1":"406","2":"1"},{"1":"407","2":"1"},{"1":"408","2":"1"},{"1":"409","2":"1"},{"1":"410","2":"1"},{"1":"411","2":"1"},{"1":"412","2":"1"},{"1":"413","2":"1"},{"1":"414","2":"1"},{"1":"415","2":"1"},{"1":"416","2":"1"},{"1":"417","2":"1"},{"1":"418","2":"1"},{"1":"419","2":"1"},{"1":"420","2":"1"},{"1":"421","2":"1"},{"1":"422","2":"1"},{"1":"423","2":"1"},{"1":"424","2":"1"},{"1":"425","2":"1"},{"1":"426","2":"1"},{"1":"427","2":"1"},{"1":"428","2":"1"},{"1":"429","2":"1"},{"1":"430","2":"1"},{"1":"431","2":"1"},{"1":"432","2":"1"},{"1":"433","2":"1"},{"1":"434","2":"1"},{"1":"435","2":"1"},{"1":"436","2":"1"},{"1":"437","2":"1"},{"1":"438","2":"1"},{"1":"439","2":"1"},{"1":"440","2":"1"},{"1":"441","2":"1"},{"1":"442","2":"1"},{"1":"443","2":"1"},{"1":"444","2":"1"},{"1":"445","2":"1"},{"1":"446","2":"1"},{"1":"447","2":"1"},{"1":"448","2":"1"},{"1":"449","2":"1"},{"1":"450","2":"1"},{"1":"451","2":"1"},{"1":"452","2":"1"},{"1":"453","2":"1"},{"1":"454","2":"1"},{"1":"455","2":"1"},{"1":"456","2":"1"},{"1":"457","2":"1"},{"1":"458","2":"1"},{"1":"459","2":"1"},{"1":"460","2":"1"},{"1":"462","2":"1"},{"1":"463","2":"1"},{"1":"464","2":"1"},{"1":"465","2":"1"},{"1":"466","2":"1"},{"1":"467","2":"1"},{"1":"468","2":"1"},{"1":"469","2":"1"},{"1":"470","2":"1"},{"1":"471","2":"1"},{"1":"472","2":"1"},{"1":"473","2":"1"},{"1":"474","2":"1"},{"1":"475","2":"1"},{"1":"476","2":"1"},{"1":"477","2":"1"},{"1":"478","2":"1"},{"1":"479","2":"1"},{"1":"480","2":"1"},{"1":"481","2":"1"},{"1":"482","2":"1"},{"1":"483","2":"1"},{"1":"484","2":"1"},{"1":"485","2":"1"},{"1":"486","2":"1"},{"1":"487","2":"1"},{"1":"488","2":"1"},{"1":"489","2":"1"},{"1":"490","2":"1"},{"1":"491","2":"1"},{"1":"492","2":"1"},{"1":"493","2":"1"},{"1":"494","2":"1"},{"1":"495","2":"1"},{"1":"496","2":"1"},{"1":"497","2":"1"},{"1":"498","2":"1"},{"1":"499","2":"1"},{"1":"500","2":"1"},{"1":"501","2":"1"},{"1":"502","2":"1"},{"1":"503","2":"1"},{"1":"504","2":"1"},{"1":"505","2":"1"},{"1":"506","2":"1"},{"1":"507","2":"1"},{"1":"508","2":"1"},{"1":"509","2":"1"},{"1":"510","2":"1"},{"1":"511","2":"1"},{"1":"512","2":"1"},{"1":"513","2":"1"},{"1":"514","2":"1"},{"1":"515","2":"1"},{"1":"516","2":"1"},{"1":"517","2":"1"},{"1":"518","2":"1"},{"1":"519","2":"1"},{"1":"520","2":"1"},{"1":"521","2":"1"},{"1":"522","2":"1"},{"1":"523","2":"1"},{"1":"524","2":"1"},{"1":"525","2":"1"},{"1":"526","2":"1"},{"1":"527","2":"1"},{"1":"528","2":"1"},{"1":"529","2":"1"},{"1":"530","2":"1"},{"1":"531","2":"1"},{"1":"532","2":"1"},{"1":"533","2":"1"},{"1":"534","2":"1"},{"1":"535","2":"1"},{"1":"536","2":"1"},{"1":"537","2":"1"},{"1":"538","2":"1"},{"1":"539","2":"1"},{"1":"540","2":"1"},{"1":"541","2":"1"},{"1":"542","2":"1"},{"1":"543","2":"1"},{"1":"544","2":"1"},{"1":"545","2":"1"},{"1":"546","2":"1"},{"1":"547","2":"1"},{"1":"548","2":"1"},{"1":"549","2":"1"},{"1":"550","2":"1"},{"1":"551","2":"1"},{"1":"552","2":"1"},{"1":"553","2":"1"},{"1":"554","2":"1"},{"1":"555","2":"1"},{"1":"556","2":"1"},{"1":"557","2":"1"},{"1":"558","2":"1"},{"1":"559","2":"1"},{"1":"560","2":"1"},{"1":"561","2":"1"},{"1":"562","2":"1"},{"1":"563","2":"1"},{"1":"564","2":"1"},{"1":"565","2":"1"},{"1":"566","2":"1"},{"1":"567","2":"1"},{"1":"568","2":"1"},{"1":"569","2":"1"},{"1":"570","2":"1"},{"1":"571","2":"1"},{"1":"572","2":"1"},{"1":"573","2":"1"},{"1":"574","2":"1"},{"1":"575","2":"1"},{"1":"576","2":"1"},{"1":"577","2":"1"},{"1":"578","2":"1"},{"1":"579","2":"1"},{"1":"580","2":"1"},{"1":"581","2":"1"},{"1":"582","2":"1"},{"1":"583","2":"1"},{"1":"584","2":"1"},{"1":"585","2":"1"},{"1":"586","2":"1"},{"1":"587","2":"1"},{"1":"588","2":"1"},{"1":"589","2":"1"},{"1":"590","2":"1"},{"1":"591","2":"1"},{"1":"592","2":"1"},{"1":"593","2":"1"},{"1":"594","2":"1"},{"1":"595","2":"1"},{"1":"596","2":"1"},{"1":"597","2":"1"},{"1":"598","2":"1"},{"1":"599","2":"1"},{"1":"600","2":"1"},{"1":"601","2":"1"},{"1":"602","2":"1"},{"1":"603","2":"1"},{"1":"604","2":"1"},{"1":"605","2":"1"},{"1":"606","2":"1"},{"1":"607","2":"1"},{"1":"608","2":"1"},{"1":"609","2":"1"},{"1":"610","2":"1"},{"1":"611","2":"1"},{"1":"612","2":"1"},{"1":"613","2":"1"},{"1":"614","2":"1"},{"1":"615","2":"1"},{"1":"616","2":"1"},{"1":"617","2":"1"},{"1":"618","2":"1"},{"1":"619","2":"1"},{"1":"620","2":"1"},{"1":"621","2":"1"},{"1":"622","2":"1"},{"1":"623","2":"1"},{"1":"624","2":"1"},{"1":"625","2":"1"},{"1":"626","2":"1"},{"1":"627","2":"1"},{"1":"628","2":"1"},{"1":"629","2":"1"},{"1":"630","2":"1"},{"1":"631","2":"1"},{"1":"632","2":"1"},{"1":"633","2":"1"},{"1":"634","2":"1"},{"1":"635","2":"1"},{"1":"636","2":"1"},{"1":"637","2":"1"},{"1":"638","2":"1"},{"1":"639","2":"1"},{"1":"640","2":"1"},{"1":"641","2":"1"},{"1":"642","2":"1"},{"1":"643","2":"1"},{"1":"644","2":"1"},{"1":"645","2":"1"},{"1":"647","2":"1"},{"1":"648","2":"1"},{"1":"649","2":"1"},{"1":"650","2":"1"},{"1":"651","2":"1"},{"1":"652","2":"1"},{"1":"653","2":"1"},{"1":"654","2":"1"},{"1":"655","2":"1"},{"1":"656","2":"1"},{"1":"657","2":"1"},{"1":"658","2":"1"},{"1":"659","2":"1"},{"1":"660","2":"1"},{"1":"661","2":"1"},{"1":"662","2":"1"},{"1":"663","2":"1"},{"1":"664","2":"1"},{"1":"665","2":"1"},{"1":"666","2":"1"},{"1":"667","2":"1"},{"1":"668","2":"1"},{"1":"669","2":"1"},{"1":"670","2":"1"},{"1":"671","2":"1"},{"1":"672","2":"1"},{"1":"673","2":"1"},{"1":"674","2":"1"},{"1":"675","2":"1"},{"1":"676","2":"1"},{"1":"677","2":"1"},{"1":"678","2":"1"},{"1":"679","2":"1"},{"1":"680","2":"1"},{"1":"681","2":"1"},{"1":"682","2":"1"},{"1":"683","2":"1"},{"1":"684","2":"1"},{"1":"685","2":"1"},{"1":"686","2":"1"},{"1":"687","2":"1"},{"1":"688","2":"1"},{"1":"689","2":"1"},{"1":"690","2":"1"},{"1":"691","2":"1"},{"1":"692","2":"1"},{"1":"693","2":"1"},{"1":"694","2":"1"},{"1":"695","2":"1"},{"1":"696","2":"1"},{"1":"697","2":"1"},{"1":"698","2":"1"},{"1":"699","2":"1"},{"1":"700","2":"1"},{"1":"701","2":"1"},{"1":"702","2":"1"},{"1":"703","2":"1"},{"1":"704","2":"1"},{"1":"705","2":"1"},{"1":"706","2":"1"},{"1":"707","2":"1"},{"1":"708","2":"1"},{"1":"709","2":"1"},{"1":"710","2":"1"},{"1":"711","2":"1"},{"1":"712","2":"1"},{"1":"713","2":"1"},{"1":"714","2":"1"},{"1":"715","2":"1"},{"1":"716","2":"1"},{"1":"717","2":"1"},{"1":"718","2":"1"},{"1":"719","2":"1"},{"1":"720","2":"1"},{"1":"721","2":"1"},{"1":"722","2":"1"},{"1":"723","2":"1"},{"1":"724","2":"1"},{"1":"725","2":"1"},{"1":"726","2":"1"},{"1":"727","2":"1"},{"1":"728","2":"1"},{"1":"729","2":"1"},{"1":"730","2":"1"},{"1":"731","2":"1"},{"1":"732","2":"1"},{"1":"733","2":"1"},{"1":"734","2":"1"},{"1":"735","2":"1"},{"1":"736","2":"1"},{"1":"737","2":"1"},{"1":"738","2":"1"},{"1":"739","2":"1"},{"1":"740","2":"1"},{"1":"741","2":"1"},{"1":"742","2":"1"},{"1":"743","2":"1"},{"1":"744","2":"1"},{"1":"745","2":"1"},{"1":"746","2":"1"},{"1":"747","2":"1"},{"1":"748","2":"1"},{"1":"749","2":"1"},{"1":"750","2":"1"},{"1":"751","2":"1"},{"1":"752","2":"1"},{"1":"753","2":"1"},{"1":"754","2":"1"},{"1":"755","2":"1"},{"1":"756","2":"1"},{"1":"757","2":"1"},{"1":"758","2":"1"},{"1":"759","2":"1"},{"1":"760","2":"1"},{"1":"761","2":"1"},{"1":"762","2":"1"},{"1":"763","2":"1"},{"1":"764","2":"1"},{"1":"765","2":"1"},{"1":"766","2":"1"},{"1":"767","2":"1"},{"1":"768","2":"1"},{"1":"769","2":"1"},{"1":"770","2":"1"},{"1":"771","2":"1"},{"1":"772","2":"1"},{"1":"773","2":"1"},{"1":"774","2":"1"},{"1":"775","2":"1"},{"1":"776","2":"1"},{"1":"777","2":"1"},{"1":"778","2":"1"},{"1":"779","2":"1"},{"1":"780","2":"1"},{"1":"781","2":"1"},{"1":"782","2":"1"},{"1":"783","2":"1"},{"1":"784","2":"1"},{"1":"785","2":"1"},{"1":"786","2":"1"},{"1":"787","2":"1"},{"1":"788","2":"1"},{"1":"789","2":"1"},{"1":"790","2":"1"},{"1":"791","2":"1"},{"1":"792","2":"1"},{"1":"793","2":"1"},{"1":"794","2":"1"},{"1":"795","2":"1"},{"1":"796","2":"1"},{"1":"797","2":"1"},{"1":"798","2":"1"},{"1":"799","2":"1"},{"1":"800","2":"1"},{"1":"801","2":"1"},{"1":"802","2":"1"},{"1":"803","2":"1"},{"1":"804","2":"1"},{"1":"805","2":"1"},{"1":"806","2":"1"},{"1":"807","2":"1"},{"1":"808","2":"1"},{"1":"809","2":"1"},{"1":"810","2":"1"},{"1":"811","2":"1"},{"1":"812","2":"1"},{"1":"813","2":"1"},{"1":"814","2":"1"},{"1":"815","2":"1"},{"1":"816","2":"1"},{"1":"817","2":"1"},{"1":"818","2":"1"},{"1":"819","2":"1"},{"1":"820","2":"1"},{"1":"821","2":"1"},{"1":"822","2":"1"},{"1":"823","2":"1"},{"1":"824","2":"1"},{"1":"825","2":"1"},{"1":"826","2":"1"},{"1":"827","2":"1"},{"1":"828","2":"1"},{"1":"829","2":"1"},{"1":"830","2":"1"},{"1":"831","2":"1"},{"1":"832","2":"1"},{"1":"833","2":"1"},{"1":"834","2":"1"},{"1":"835","2":"1"},{"1":"836","2":"1"},{"1":"837","2":"1"},{"1":"838","2":"1"},{"1":"839","2":"1"},{"1":"840","2":"1"},{"1":"841","2":"1"},{"1":"842","2":"1"},{"1":"843","2":"1"},{"1":"844","2":"1"},{"1":"845","2":"1"},{"1":"846","2":"1"},{"1":"847","2":"1"},{"1":"848","2":"1"},{"1":"849","2":"1"},{"1":"850","2":"1"},{"1":"851","2":"1"},{"1":"852","2":"1"},{"1":"853","2":"1"},{"1":"854","2":"1"},{"1":"855","2":"1"},{"1":"856","2":"1"},{"1":"857","2":"1"},{"1":"858","2":"1"},{"1":"859","2":"1"},{"1":"860","2":"1"},{"1":"861","2":"1"},{"1":"862","2":"1"},{"1":"863","2":"1"},{"1":"864","2":"1"},{"1":"865","2":"1"},{"1":"866","2":"1"},{"1":"867","2":"1"},{"1":"868","2":"1"},{"1":"869","2":"1"},{"1":"870","2":"1"},{"1":"871","2":"1"},{"1":"872","2":"1"},{"1":"873","2":"1"},{"1":"874","2":"1"},{"1":"875","2":"1"},{"1":"876","2":"1"},{"1":"877","2":"1"},{"1":"878","2":"1"},{"1":"879","2":"1"},{"1":"880","2":"1"},{"1":"881","2":"1"},{"1":"882","2":"1"},{"1":"883","2":"1"},{"1":"884","2":"1"},{"1":"885","2":"1"},{"1":"886","2":"1"},{"1":"887","2":"1"},{"1":"888","2":"1"},{"1":"889","2":"1"},{"1":"890","2":"1"},{"1":"891","2":"1"},{"1":"892","2":"1"},{"1":"893","2":"1"},{"1":"894","2":"1"},{"1":"895","2":"1"},{"1":"896","2":"1"},{"1":"897","2":"1"},{"1":"898","2":"1"},{"1":"899","2":"1"},{"1":"900","2":"1"},{"1":"901","2":"1"},{"1":"902","2":"1"},{"1":"903","2":"1"},{"1":"904","2":"1"},{"1":"905","2":"1"},{"1":"906","2":"1"},{"1":"907","2":"1"},{"1":"908","2":"1"},{"1":"909","2":"1"},{"1":"910","2":"1"},{"1":"911","2":"1"},{"1":"912","2":"1"},{"1":"913","2":"1"},{"1":"914","2":"1"},{"1":"915","2":"1"},{"1":"916","2":"1"},{"1":"917","2":"1"},{"1":"918","2":"1"},{"1":"919","2":"1"},{"1":"920","2":"1"},{"1":"921","2":"1"},{"1":"922","2":"1"},{"1":"923","2":"1"},{"1":"924","2":"1"},{"1":"925","2":"1"},{"1":"926","2":"1"},{"1":"927","2":"1"},{"1":"928","2":"1"},{"1":"929","2":"1"},{"1":"930","2":"1"},{"1":"931","2":"1"},{"1":"932","2":"1"},{"1":"933","2":"1"},{"1":"934","2":"1"},{"1":"935","2":"1"},{"1":"936","2":"1"},{"1":"937","2":"1"},{"1":"938","2":"1"},{"1":"939","2":"1"},{"1":"940","2":"1"},{"1":"941","2":"1"},{"1":"942","2":"1"},{"1":"943","2":"1"},{"1":"944","2":"1"},{"1":"945","2":"1"},{"1":"946","2":"1"},{"1":"947","2":"1"},{"1":"948","2":"1"},{"1":"949","2":"1"},{"1":"950","2":"1"},{"1":"951","2":"1"},{"1":"952","2":"1"},{"1":"953","2":"1"},{"1":"954","2":"1"},{"1":"955","2":"1"},{"1":"956","2":"1"},{"1":"957","2":"1"},{"1":"958","2":"1"},{"1":"959","2":"1"},{"1":"960","2":"1"},{"1":"961","2":"1"},{"1":"962","2":"1"},{"1":"963","2":"1"},{"1":"964","2":"1"},{"1":"965","2":"1"},{"1":"966","2":"1"},{"1":"967","2":"1"},{"1":"968","2":"1"},{"1":"969","2":"1"},{"1":"970","2":"1"},{"1":"971","2":"1"},{"1":"972","2":"1"},{"1":"973","2":"1"},{"1":"974","2":"1"},{"1":"975","2":"1"},{"1":"976","2":"1"},{"1":"977","2":"1"},{"1":"978","2":"1"},{"1":"979","2":"1"},{"1":"980","2":"1"},{"1":"981","2":"1"},{"1":"982","2":"1"},{"1":"983","2":"1"},{"1":"984","2":"1"},{"1":"985","2":"1"},{"1":"986","2":"1"},{"1":"987","2":"1"},{"1":"988","2":"1"},{"1":"989","2":"1"},{"1":"990","2":"1"},{"1":"991","2":"1"},{"1":"992","2":"1"},{"1":"993","2":"1"},{"1":"994","2":"1"},{"1":"995","2":"1"},{"1":"996","2":"1"},{"1":"997","2":"1"},{"1":"998","2":"1"},{"1":"999","2":"1"},{"1":"1000","2":"1"},{"1":"1001","2":"1"},{"1":"1002","2":"1"},{"1":"1003","2":"1"},{"1":"1004","2":"1"},{"1":"1005","2":"1"},{"1":"1006","2":"1"},{"1":"1007","2":"1"},{"1":"1008","2":"1"},{"1":"1009","2":"1"},{"1":"1010","2":"1"},{"1":"1011","2":"1"},{"1":"1012","2":"1"},{"1":"1013","2":"1"},{"1":"1014","2":"1"},{"1":"1015","2":"1"},{"1":"1016","2":"1"},{"1":"1017","2":"1"},{"1":"1018","2":"1"},{"1":"1019","2":"1"},{"1":"1020","2":"1"},{"1":"1021","2":"1"},{"1":"1022","2":"1"},{"1":"1023","2":"1"},{"1":"1024","2":"1"},{"1":"1025","2":"1"},{"1":"1026","2":"1"},{"1":"1027","2":"1"},{"1":"1028","2":"1"},{"1":"1029","2":"1"},{"1":"1030","2":"1"},{"1":"1031","2":"1"},{"1":"1032","2":"1"},{"1":"1033","2":"1"},{"1":"1034","2":"1"},{"1":"1035","2":"1"},{"1":"1036","2":"1"},{"1":"1037","2":"1"},{"1":"1038","2":"1"},{"1":"1039","2":"1"},{"1":"1040","2":"1"},{"1":"1041","2":"1"},{"1":"1042","2":"1"},{"1":"1043","2":"1"},{"1":"1044","2":"1"},{"1":"1045","2":"1"},{"1":"1046","2":"1"},{"1":"1047","2":"1"},{"1":"1048","2":"1"},{"1":"1049","2":"1"},{"1":"1050","2":"1"},{"1":"1051","2":"1"},{"1":"1052","2":"1"},{"1":"1053","2":"1"},{"1":"1054","2":"1"},{"1":"1055","2":"1"},{"1":"1056","2":"1"},{"1":"1057","2":"1"},{"1":"1058","2":"1"},{"1":"1059","2":"1"},{"1":"1060","2":"1"},{"1":"1061","2":"1"},{"1":"1062","2":"1"},{"1":"1063","2":"1"},{"1":"1064","2":"1"},{"1":"1065","2":"1"},{"1":"1066","2":"1"},{"1":"1067","2":"1"},{"1":"1068","2":"1"},{"1":"1069","2":"1"},{"1":"1070","2":"1"},{"1":"1071","2":"1"},{"1":"1072","2":"1"},{"1":"1073","2":"1"},{"1":"1074","2":"1"},{"1":"1075","2":"1"},{"1":"1076","2":"1"},{"1":"1077","2":"1"},{"1":"1078","2":"1"},{"1":"1079","2":"1"},{"1":"1080","2":"1"},{"1":"1081","2":"1"},{"1":"1082","2":"1"},{"1":"1083","2":"1"},{"1":"1084","2":"1"},{"1":"1085","2":"1"},{"1":"1086","2":"1"},{"1":"1087","2":"1"},{"1":"1088","2":"1"},{"1":"1089","2":"1"},{"1":"1090","2":"1"},{"1":"1091","2":"1"},{"1":"1092","2":"1"},{"1":"1093","2":"1"},{"1":"1094","2":"1"},{"1":"1095","2":"1"},{"1":"1096","2":"1"},{"1":"1097","2":"1"},{"1":"1098","2":"1"},{"1":"1099","2":"1"},{"1":"1100","2":"1"},{"1":"1101","2":"1"},{"1":"1102","2":"1"},{"1":"1103","2":"1"},{"1":"1104","2":"1"},{"1":"1105","2":"1"},{"1":"1106","2":"1"},{"1":"1107","2":"1"},{"1":"1108","2":"1"},{"1":"1109","2":"1"},{"1":"1110","2":"1"},{"1":"1111","2":"1"},{"1":"1112","2":"1"},{"1":"1113","2":"1"},{"1":"1114","2":"1"},{"1":"1115","2":"1"},{"1":"1116","2":"1"},{"1":"1117","2":"1"},{"1":"1118","2":"1"},{"1":"1119","2":"1"},{"1":"1120","2":"1"},{"1":"1121","2":"1"},{"1":"1122","2":"1"},{"1":"1123","2":"1"},{"1":"1124","2":"1"},{"1":"1125","2":"1"},{"1":"1126","2":"1"},{"1":"1127","2":"1"},{"1":"1128","2":"1"},{"1":"1129","2":"1"},{"1":"1130","2":"1"},{"1":"1131","2":"1"},{"1":"1132","2":"1"},{"1":"1133","2":"1"},{"1":"1134","2":"1"},{"1":"1135","2":"1"},{"1":"1136","2":"1"},{"1":"1137","2":"1"},{"1":"1138","2":"1"},{"1":"1139","2":"1"},{"1":"1140","2":"1"},{"1":"1141","2":"1"},{"1":"1142","2":"1"},{"1":"1143","2":"1"},{"1":"1144","2":"1"},{"1":"1145","2":"1"},{"1":"1146","2":"1"},{"1":"1147","2":"1"},{"1":"1148","2":"1"},{"1":"1149","2":"1"},{"1":"1150","2":"1"},{"1":"1151","2":"1"},{"1":"1152","2":"1"},{"1":"1153","2":"1"},{"1":"1154","2":"1"},{"1":"1155","2":"1"},{"1":"1156","2":"1"},{"1":"1157","2":"1"},{"1":"1158","2":"1"},{"1":"1159","2":"1"},{"1":"1160","2":"1"},{"1":"1161","2":"1"},{"1":"1162","2":"1"},{"1":"1163","2":"1"},{"1":"1164","2":"1"},{"1":"1165","2":"1"},{"1":"1166","2":"1"},{"1":"1167","2":"1"},{"1":"1168","2":"1"},{"1":"1169","2":"1"},{"1":"1170","2":"1"},{"1":"1171","2":"1"},{"1":"1172","2":"1"},{"1":"1173","2":"1"},{"1":"1174","2":"1"},{"1":"1175","2":"1"},{"1":"1176","2":"1"},{"1":"1177","2":"1"},{"1":"1178","2":"1"},{"1":"1179","2":"1"},{"1":"1180","2":"1"},{"1":"1181","2":"1"},{"1":"1182","2":"1"},{"1":"1183","2":"1"},{"1":"1184","2":"1"},{"1":"1185","2":"1"},{"1":"1186","2":"1"},{"1":"1187","2":"1"},{"1":"1188","2":"1"},{"1":"1189","2":"1"},{"1":"1190","2":"1"},{"1":"1191","2":"1"},{"1":"1192","2":"1"},{"1":"1193","2":"1"},{"1":"1194","2":"1"},{"1":"1195","2":"1"},{"1":"1196","2":"1"},{"1":"1197","2":"1"},{"1":"1198","2":"1"},{"1":"1199","2":"1"},{"1":"1200","2":"1"},{"1":"1201","2":"1"},{"1":"1202","2":"1"},{"1":"1203","2":"1"},{"1":"1204","2":"1"},{"1":"1205","2":"1"},{"1":"1206","2":"1"},{"1":"1207","2":"1"},{"1":"1208","2":"1"},{"1":"1209","2":"1"},{"1":"1210","2":"1"},{"1":"1211","2":"1"},{"1":"1212","2":"1"},{"1":"1213","2":"1"},{"1":"1214","2":"1"},{"1":"1215","2":"1"},{"1":"1216","2":"1"},{"1":"1217","2":"1"},{"1":"1218","2":"1"},{"1":"1219","2":"1"},{"1":"1220","2":"1"},{"1":"1221","2":"1"},{"1":"1222","2":"1"},{"1":"1223","2":"1"},{"1":"1224","2":"1"},{"1":"1225","2":"1"},{"1":"1226","2":"1"},{"1":"1227","2":"1"},{"1":"1228","2":"1"},{"1":"1229","2":"1"},{"1":"1230","2":"1"},{"1":"1231","2":"1"},{"1":"1232","2":"1"},{"1":"1233","2":"1"},{"1":"1234","2":"1"},{"1":"1235","2":"1"},{"1":"1236","2":"1"},{"1":"1237","2":"1"},{"1":"1238","2":"1"},{"1":"1239","2":"1"},{"1":"1240","2":"1"},{"1":"1241","2":"1"},{"1":"1242","2":"1"},{"1":"1243","2":"1"},{"1":"1244","2":"1"},{"1":"1245","2":"1"},{"1":"1246","2":"1"},{"1":"1247","2":"1"},{"1":"1248","2":"1"},{"1":"1249","2":"1"},{"1":"1250","2":"1"},{"1":"1251","2":"1"},{"1":"1252","2":"1"},{"1":"1253","2":"1"},{"1":"1254","2":"1"},{"1":"1255","2":"1"},{"1":"1256","2":"1"},{"1":"1257","2":"1"},{"1":"1258","2":"1"},{"1":"1259","2":"1"},{"1":"1260","2":"1"},{"1":"1261","2":"1"},{"1":"1262","2":"1"},{"1":"1263","2":"1"},{"1":"1264","2":"1"},{"1":"1265","2":"1"},{"1":"1266","2":"1"},{"1":"1267","2":"1"},{"1":"1268","2":"1"},{"1":"1269","2":"1"},{"1":"1270","2":"1"},{"1":"1271","2":"1"},{"1":"1272","2":"1"},{"1":"1273","2":"1"},{"1":"1274","2":"1"},{"1":"1275","2":"1"},{"1":"1276","2":"1"},{"1":"1277","2":"1"},{"1":"1278","2":"1"},{"1":"1279","2":"1"},{"1":"1280","2":"1"},{"1":"1281","2":"1"},{"1":"1282","2":"1"},{"1":"1283","2":"1"},{"1":"1284","2":"1"},{"1":"1285","2":"1"},{"1":"1286","2":"1"},{"1":"1287","2":"1"},{"1":"1288","2":"1"},{"1":"1289","2":"1"},{"1":"1290","2":"1"},{"1":"1291","2":"1"},{"1":"1292","2":"1"},{"1":"1293","2":"1"},{"1":"1294","2":"1"},{"1":"1295","2":"1"},{"1":"1296","2":"1"},{"1":"1297","2":"1"},{"1":"1298","2":"1"},{"1":"1299","2":"1"},{"1":"1300","2":"1"},{"1":"1301","2":"1"},{"1":"1302","2":"1"},{"1":"1303","2":"1"},{"1":"1304","2":"1"},{"1":"1305","2":"1"},{"1":"1306","2":"1"},{"1":"1307","2":"1"},{"1":"1308","2":"1"},{"1":"1309","2":"1"},{"1":"1310","2":"1"},{"1":"1311","2":"1"},{"1":"1312","2":"1"},{"1":"1313","2":"1"},{"1":"1314","2":"1"},{"1":"1315","2":"1"},{"1":"1316","2":"1"},{"1":"1317","2":"1"},{"1":"1318","2":"1"},{"1":"1319","2":"1"},{"1":"1320","2":"1"},{"1":"1321","2":"1"},{"1":"1322","2":"1"},{"1":"1323","2":"1"},{"1":"1324","2":"1"},{"1":"1325","2":"1"},{"1":"1326","2":"1"},{"1":"1327","2":"1"},{"1":"1328","2":"1"},{"1":"1329","2":"1"},{"1":"1330","2":"1"},{"1":"1331","2":"1"},{"1":"1332","2":"1"},{"1":"1333","2":"1"},{"1":"1334","2":"1"},{"1":"1335","2":"1"},{"1":"1336","2":"1"},{"1":"1337","2":"1"},{"1":"1338","2":"1"},{"1":"1339","2":"1"},{"1":"1340","2":"1"},{"1":"1341","2":"1"},{"1":"1342","2":"1"},{"1":"1343","2":"1"},{"1":"1344","2":"1"},{"1":"1345","2":"1"},{"1":"1346","2":"1"},{"1":"1347","2":"1"},{"1":"1348","2":"1"},{"1":"1349","2":"1"},{"1":"1350","2":"1"},{"1":"1351","2":"1"},{"1":"1352","2":"1"},{"1":"1353","2":"1"},{"1":"1354","2":"1"},{"1":"1355","2":"1"},{"1":"1356","2":"1"},{"1":"1357","2":"1"},{"1":"1358","2":"1"},{"1":"1359","2":"1"},{"1":"1360","2":"1"},{"1":"1361","2":"1"},{"1":"1362","2":"1"},{"1":"1363","2":"1"},{"1":"1364","2":"1"},{"1":"1365","2":"1"},{"1":"1366","2":"1"},{"1":"1367","2":"1"},{"1":"1368","2":"1"},{"1":"1369","2":"1"},{"1":"1370","2":"1"},{"1":"1371","2":"1"},{"1":"1372","2":"1"},{"1":"1373","2":"1"},{"1":"1374","2":"1"},{"1":"1375","2":"1"},{"1":"1376","2":"1"},{"1":"1377","2":"1"},{"1":"1378","2":"1"},{"1":"1379","2":"1"},{"1":"1380","2":"1"},{"1":"1381","2":"1"},{"1":"1382","2":"1"},{"1":"1383","2":"1"},{"1":"1384","2":"1"},{"1":"1385","2":"1"},{"1":"1386","2":"1"},{"1":"1387","2":"1"},{"1":"1388","2":"1"},{"1":"1389","2":"1"},{"1":"1390","2":"1"},{"1":"1391","2":"1"},{"1":"1392","2":"1"},{"1":"1393","2":"1"},{"1":"1394","2":"1"},{"1":"1395","2":"1"},{"1":"1396","2":"1"},{"1":"1397","2":"1"},{"1":"1398","2":"1"},{"1":"1399","2":"1"},{"1":"1400","2":"1"},{"1":"1401","2":"1"},{"1":"1402","2":"1"},{"1":"1403","2":"1"},{"1":"1404","2":"1"},{"1":"1405","2":"1"},{"1":"1406","2":"1"},{"1":"1407","2":"1"},{"1":"1408","2":"1"},{"1":"1409","2":"1"},{"1":"1410","2":"1"},{"1":"1411","2":"1"},{"1":"1412","2":"1"},{"1":"1413","2":"1"},{"1":"1414","2":"1"},{"1":"1415","2":"1"},{"1":"1416","2":"1"},{"1":"1417","2":"1"},{"1":"1418","2":"1"},{"1":"1419","2":"1"},{"1":"1420","2":"1"},{"1":"1421","2":"1"},{"1":"1422","2":"1"},{"1":"1423","2":"1"},{"1":"1424","2":"1"},{"1":"1425","2":"1"},{"1":"1426","2":"1"},{"1":"1427","2":"1"},{"1":"1428","2":"1"},{"1":"1429","2":"1"},{"1":"1430","2":"1"},{"1":"1431","2":"1"},{"1":"1432","2":"1"},{"1":"1433","2":"1"},{"1":"1434","2":"1"},{"1":"1435","2":"1"},{"1":"1436","2":"1"},{"1":"1437","2":"1"},{"1":"1438","2":"1"},{"1":"1439","2":"1"},{"1":"1440","2":"1"},{"1":"1441","2":"1"},{"1":"1442","2":"1"},{"1":"1443","2":"1"},{"1":"1444","2":"1"},{"1":"1445","2":"1"},{"1":"1446","2":"1"},{"1":"1447","2":"1"},{"1":"1448","2":"1"},{"1":"1449","2":"1"},{"1":"1450","2":"1"},{"1":"1451","2":"1"},{"1":"1452","2":"1"},{"1":"1453","2":"1"},{"1":"1454","2":"1"},{"1":"1455","2":"1"},{"1":"1456","2":"1"},{"1":"1457","2":"1"},{"1":"1458","2":"1"},{"1":"1459","2":"1"},{"1":"1460","2":"1"},{"1":"1461","2":"1"},{"1":"1462","2":"1"},{"1":"1463","2":"1"},{"1":"1464","2":"1"},{"1":"1465","2":"1"},{"1":"1466","2":"1"},{"1":"1467","2":"1"},{"1":"1468","2":"1"},{"1":"1469","2":"1"},{"1":"1470","2":"1"},{"1":"1471","2":"1"},{"1":"1472","2":"1"},{"1":"1473","2":"1"},{"1":"1474","2":"1"},{"1":"1475","2":"1"},{"1":"1476","2":"1"},{"1":"1477","2":"1"},{"1":"1478","2":"1"},{"1":"1479","2":"1"},{"1":"1480","2":"1"},{"1":"1481","2":"1"},{"1":"1482","2":"1"},{"1":"1483","2":"1"},{"1":"1484","2":"1"},{"1":"1485","2":"1"},{"1":"1486","2":"1"},{"1":"1487","2":"1"},{"1":"1488","2":"1"},{"1":"1489","2":"1"},{"1":"1490","2":"1"},{"1":"1491","2":"1"},{"1":"1492","2":"1"},{"1":"1493","2":"1"},{"1":"1494","2":"1"},{"1":"1495","2":"1"},{"1":"1496","2":"1"},{"1":"1497","2":"1"},{"1":"1498","2":"1"},{"1":"1499","2":"1"},{"1":"1500","2":"1"},{"1":"1501","2":"1"},{"1":"1502","2":"1"},{"1":"1503","2":"1"},{"1":"1504","2":"1"},{"1":"1505","2":"1"},{"1":"1506","2":"1"},{"1":"1507","2":"1"},{"1":"1508","2":"1"},{"1":"1509","2":"1"},{"1":"1510","2":"1"},{"1":"1511","2":"1"},{"1":"1512","2":"1"},{"1":"1513","2":"1"},{"1":"1514","2":"1"},{"1":"1515","2":"1"},{"1":"1516","2":"1"},{"1":"1517","2":"1"},{"1":"1518","2":"1"},{"1":"1519","2":"1"},{"1":"1520","2":"1"},{"1":"1521","2":"1"},{"1":"1522","2":"1"},{"1":"1523","2":"1"},{"1":"1524","2":"1"},{"1":"1525","2":"1"},{"1":"1526","2":"1"},{"1":"1527","2":"1"},{"1":"1528","2":"1"},{"1":"1529","2":"1"},{"1":"1530","2":"1"},{"1":"1531","2":"1"},{"1":"1532","2":"1"},{"1":"1533","2":"1"},{"1":"1534","2":"1"},{"1":"1535","2":"1"},{"1":"1536","2":"1"},{"1":"1537","2":"1"},{"1":"1538","2":"1"},{"1":"1539","2":"1"},{"1":"1540","2":"1"},{"1":"1541","2":"1"},{"1":"1542","2":"1"},{"1":"1543","2":"1"},{"1":"1544","2":"1"},{"1":"1545","2":"1"},{"1":"1546","2":"1"},{"1":"1547","2":"1"},{"1":"1548","2":"1"},{"1":"1549","2":"1"},{"1":"1550","2":"1"},{"1":"1551","2":"1"},{"1":"1552","2":"1"},{"1":"1553","2":"1"},{"1":"1554","2":"1"},{"1":"1555","2":"1"},{"1":"1556","2":"1"},{"1":"1557","2":"1"},{"1":"1558","2":"1"},{"1":"1559","2":"1"},{"1":"1560","2":"1"},{"1":"1561","2":"1"},{"1":"1562","2":"1"},{"1":"1563","2":"1"},{"1":"1564","2":"1"},{"1":"1565","2":"1"},{"1":"1566","2":"1"},{"1":"1567","2":"1"},{"1":"1568","2":"1"},{"1":"1569","2":"1"},{"1":"1570","2":"1"},{"1":"1571","2":"1"},{"1":"1572","2":"1"},{"1":"1573","2":"1"},{"1":"1574","2":"1"},{"1":"1575","2":"1"},{"1":"1576","2":"1"},{"1":"1577","2":"1"},{"1":"1578","2":"1"},{"1":"1579","2":"1"},{"1":"1580","2":"1"},{"1":"1581","2":"1"},{"1":"1582","2":"1"},{"1":"1583","2":"1"},{"1":"1584","2":"1"},{"1":"1585","2":"1"},{"1":"1586","2":"1"},{"1":"1587","2":"1"},{"1":"1588","2":"1"},{"1":"1589","2":"1"},{"1":"1590","2":"1"},{"1":"1591","2":"1"},{"1":"1592","2":"1"},{"1":"1593","2":"1"},{"1":"1594","2":"1"},{"1":"1595","2":"1"},{"1":"1596","2":"1"},{"1":"1597","2":"1"},{"1":"1598","2":"1"},{"1":"1599","2":"1"},{"1":"1600","2":"1"},{"1":"1601","2":"1"},{"1":"1602","2":"1"},{"1":"1603","2":"1"},{"1":"1604","2":"1"},{"1":"1605","2":"1"},{"1":"1606","2":"1"},{"1":"1607","2":"1"},{"1":"1608","2":"1"},{"1":"1609","2":"1"},{"1":"1610","2":"1"},{"1":"1611","2":"1"},{"1":"1612","2":"1"},{"1":"1613","2":"1"},{"1":"1614","2":"1"},{"1":"1615","2":"1"},{"1":"1616","2":"1"},{"1":"1617","2":"1"},{"1":"1618","2":"1"},{"1":"1619","2":"1"},{"1":"1620","2":"1"},{"1":"1621","2":"1"},{"1":"1622","2":"1"},{"1":"1623","2":"1"},{"1":"1624","2":"1"},{"1":"1625","2":"1"},{"1":"1626","2":"1"},{"1":"1627","2":"1"},{"1":"1628","2":"1"},{"1":"1629","2":"1"},{"1":"1630","2":"1"},{"1":"1631","2":"1"},{"1":"1632","2":"1"},{"1":"1633","2":"1"},{"1":"1634","2":"1"},{"1":"1635","2":"1"},{"1":"1636","2":"1"},{"1":"1637","2":"1"},{"1":"1638","2":"1"},{"1":"1639","2":"1"},{"1":"1640","2":"1"},{"1":"1641","2":"1"},{"1":"1642","2":"1"},{"1":"1643","2":"1"},{"1":"1644","2":"1"},{"1":"1645","2":"1"},{"1":"1646","2":"1"},{"1":"1647","2":"1"},{"1":"1648","2":"1"},{"1":"1649","2":"1"},{"1":"1650","2":"1"},{"1":"1651","2":"1"},{"1":"1652","2":"1"},{"1":"1653","2":"1"},{"1":"1654","2":"1"},{"1":"1655","2":"1"},{"1":"1656","2":"1"},{"1":"1657","2":"1"},{"1":"1658","2":"1"},{"1":"1659","2":"1"},{"1":"1660","2":"1"},{"1":"1661","2":"1"},{"1":"1662","2":"1"},{"1":"1663","2":"1"},{"1":"1664","2":"1"},{"1":"1665","2":"1"},{"1":"1666","2":"1"},{"1":"1667","2":"1"},{"1":"1668","2":"1"},{"1":"1669","2":"1"},{"1":"1670","2":"1"},{"1":"1671","2":"1"},{"1":"1672","2":"1"},{"1":"1673","2":"1"},{"1":"1674","2":"1"},{"1":"1675","2":"1"},{"1":"1676","2":"1"},{"1":"1677","2":"1"},{"1":"1678","2":"1"},{"1":"1679","2":"1"},{"1":"1680","2":"1"},{"1":"1681","2":"1"},{"1":"1682","2":"1"},{"1":"1683","2":"1"},{"1":"1684","2":"1"},{"1":"1685","2":"1"},{"1":"1686","2":"1"},{"1":"1687","2":"1"},{"1":"1688","2":"1"},{"1":"1689","2":"1"},{"1":"1690","2":"1"},{"1":"1691","2":"1"},{"1":"1692","2":"1"},{"1":"1693","2":"1"},{"1":"1694","2":"1"},{"1":"1695","2":"1"},{"1":"1696","2":"1"},{"1":"1697","2":"1"},{"1":"1698","2":"1"},{"1":"1699","2":"1"},{"1":"1700","2":"1"},{"1":"1701","2":"1"},{"1":"1702","2":"1"},{"1":"1703","2":"1"},{"1":"1704","2":"1"},{"1":"1705","2":"1"},{"1":"1706","2":"1"},{"1":"1707","2":"1"},{"1":"1708","2":"1"},{"1":"1709","2":"1"},{"1":"1710","2":"1"},{"1":"1711","2":"1"},{"1":"1712","2":"1"},{"1":"1713","2":"1"},{"1":"1714","2":"1"},{"1":"1715","2":"1"},{"1":"1716","2":"1"},{"1":"1717","2":"1"},{"1":"1718","2":"1"},{"1":"1719","2":"1"},{"1":"1720","2":"1"},{"1":"1721","2":"1"},{"1":"1722","2":"1"},{"1":"1723","2":"1"},{"1":"1724","2":"1"},{"1":"1725","2":"1"},{"1":"1726","2":"1"},{"1":"1727","2":"1"},{"1":"1728","2":"1"},{"1":"1729","2":"1"},{"1":"1730","2":"1"},{"1":"1731","2":"1"},{"1":"1732","2":"1"},{"1":"1733","2":"1"},{"1":"1734","2":"1"},{"1":"1735","2":"1"},{"1":"1736","2":"1"},{"1":"1737","2":"1"},{"1":"1738","2":"1"},{"1":"1739","2":"1"},{"1":"1740","2":"1"},{"1":"1741","2":"1"},{"1":"1742","2":"1"},{"1":"1743","2":"1"},{"1":"1744","2":"1"},{"1":"1745","2":"1"},{"1":"1746","2":"1"},{"1":"1747","2":"1"},{"1":"1748","2":"1"},{"1":"1749","2":"1"},{"1":"1750","2":"1"},{"1":"1751","2":"1"},{"1":"1752","2":"1"},{"1":"1753","2":"1"},{"1":"1754","2":"1"},{"1":"1755","2":"1"},{"1":"1756","2":"1"},{"1":"1757","2":"1"},{"1":"1758","2":"1"},{"1":"1759","2":"1"},{"1":"1760","2":"1"},{"1":"1761","2":"1"},{"1":"1762","2":"1"},{"1":"1763","2":"1"},{"1":"1764","2":"1"},{"1":"1765","2":"1"},{"1":"1766","2":"1"},{"1":"1767","2":"1"},{"1":"1768","2":"1"},{"1":"1769","2":"1"},{"1":"1770","2":"1"},{"1":"1771","2":"1"},{"1":"1772","2":"1"},{"1":"1773","2":"1"},{"1":"1774","2":"1"},{"1":"1775","2":"1"},{"1":"1776","2":"1"},{"1":"1777","2":"1"},{"1":"1778","2":"1"},{"1":"1779","2":"1"},{"1":"1780","2":"1"},{"1":"1781","2":"1"},{"1":"1782","2":"1"},{"1":"1783","2":"1"},{"1":"1784","2":"1"},{"1":"1785","2":"1"},{"1":"1786","2":"1"},{"1":"1787","2":"1"},{"1":"1788","2":"1"},{"1":"1789","2":"1"},{"1":"1790","2":"1"},{"1":"1791","2":"1"},{"1":"1792","2":"1"},{"1":"1793","2":"1"},{"1":"1794","2":"1"},{"1":"1795","2":"1"},{"1":"1796","2":"1"},{"1":"1797","2":"1"},{"1":"1798","2":"1"},{"1":"1799","2":"1"},{"1":"1800","2":"1"},{"1":"1801","2":"1"},{"1":"1802","2":"1"},{"1":"1803","2":"1"},{"1":"1804","2":"1"},{"1":"1805","2":"1"},{"1":"1806","2":"1"},{"1":"1807","2":"1"},{"1":"1808","2":"1"},{"1":"1809","2":"1"},{"1":"1810","2":"1"},{"1":"1811","2":"1"},{"1":"1812","2":"1"},{"1":"1813","2":"1"},{"1":"1814","2":"1"},{"1":"1815","2":"1"},{"1":"1816","2":"1"},{"1":"1817","2":"1"},{"1":"1818","2":"1"},{"1":"1819","2":"1"},{"1":"1820","2":"1"},{"1":"1821","2":"1"},{"1":"1822","2":"1"},{"1":"1823","2":"1"},{"1":"1824","2":"1"},{"1":"1825","2":"1"},{"1":"1826","2":"1"},{"1":"1827","2":"1"},{"1":"1828","2":"1"},{"1":"1829","2":"1"},{"1":"1830","2":"1"},{"1":"1831","2":"1"},{"1":"1832","2":"1"},{"1":"1833","2":"1"},{"1":"1834","2":"1"},{"1":"1835","2":"1"},{"1":"1836","2":"1"},{"1":"1837","2":"1"},{"1":"1838","2":"1"},{"1":"1839","2":"1"},{"1":"1840","2":"1"},{"1":"1841","2":"1"},{"1":"1842","2":"1"},{"1":"1843","2":"1"},{"1":"1844","2":"1"},{"1":"1845","2":"1"},{"1":"1846","2":"1"},{"1":"1847","2":"1"},{"1":"1848","2":"1"},{"1":"1849","2":"1"},{"1":"1850","2":"1"},{"1":"1851","2":"1"},{"1":"1852","2":"1"},{"1":"1853","2":"1"},{"1":"1854","2":"1"},{"1":"1855","2":"1"},{"1":"1856","2":"1"},{"1":"1857","2":"1"},{"1":"1858","2":"1"},{"1":"1859","2":"1"},{"1":"1860","2":"1"},{"1":"1861","2":"1"},{"1":"1862","2":"1"},{"1":"1863","2":"1"},{"1":"1864","2":"1"},{"1":"1865","2":"1"},{"1":"1866","2":"1"},{"1":"1867","2":"1"},{"1":"1868","2":"1"},{"1":"1869","2":"1"},{"1":"1870","2":"1"},{"1":"1871","2":"1"},{"1":"1872","2":"1"},{"1":"1873","2":"1"},{"1":"1874","2":"1"},{"1":"1875","2":"1"},{"1":"1876","2":"1"},{"1":"1877","2":"1"},{"1":"1878","2":"1"},{"1":"1879","2":"1"},{"1":"1880","2":"1"},{"1":"1881","2":"1"},{"1":"1882","2":"1"},{"1":"1883","2":"1"},{"1":"1884","2":"1"},{"1":"1885","2":"1"},{"1":"1886","2":"1"},{"1":"1887","2":"1"},{"1":"1888","2":"1"},{"1":"1889","2":"1"},{"1":"1890","2":"1"},{"1":"1891","2":"1"},{"1":"1892","2":"1"},{"1":"1893","2":"1"},{"1":"1894","2":"1"},{"1":"1895","2":"1"},{"1":"1896","2":"1"},{"1":"1897","2":"1"},{"1":"1898","2":"1"},{"1":"1899","2":"1"},{"1":"1900","2":"1"},{"1":"1901","2":"1"},{"1":"1902","2":"1"},{"1":"1903","2":"1"},{"1":"1904","2":"1"},{"1":"1905","2":"1"},{"1":"1906","2":"1"},{"1":"1907","2":"1"},{"1":"1908","2":"1"},{"1":"1909","2":"1"},{"1":"1910","2":"1"},{"1":"1911","2":"1"},{"1":"1912","2":"1"},{"1":"1913","2":"1"},{"1":"1914","2":"1"},{"1":"1915","2":"1"},{"1":"1916","2":"1"},{"1":"1917","2":"1"},{"1":"1918","2":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>We find there are some many-to-many exceptions matches that create duplicate rows because of same last name within the same race: <strong>Ronald E. Simmons</strong> and <strong>Kevin L. Simmons</strong> both ran for district 65 in the 2018 Republican Primary. According to <a href="https://ballotpedia.org/Texas_House_of_Representatives_District_65#2018">Ballotpedia</a>, Ronald Simmons wins the Republican Primary, and Kevin Simmons loses.</p>
+<p>We find and filter out the incorrect Simmons matches.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered <span class="ot">&lt;-</span> house_cf_winners_joined <span class="sc">|&gt;</span> </span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  post_join_id <span class="sc">!=</span> <span class="dv">462</span> <span class="sc">&amp;</span> post_join_id <span class="sc">!=</span> <span class="dv">647</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(rowId, post_join_id))</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> </span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(election_cycle <span class="sc">==</span> <span class="dv">2018</span>, common_last_name <span class="sc">==</span> <span class="st">"Simmons"</span>, seek_office_district <span class="sc">==</span> <span class="dv">65</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_cycle"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["candidate_filer_ident"],"name":[2],"type":["chr"],"align":["left"]},{"label":["filer_name_full"],"name":[3],"type":["chr"],"align":["left"]},{"label":["seek_office_district"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["political_party_cd"],"name":[5],"type":["chr"],"align":["left"]},{"label":["total_expend"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["total_expend_adjusted"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["outlier"],"name":[8],"type":["lgl"],"align":["right"]},{"label":["pc"],"name":[9],"type":["lgl"],"align":["right"]},{"label":["pr"],"name":[10],"type":["lgl"],"align":["right"]},{"label":["gc"],"name":[11],"type":["lgl"],"align":["right"]},{"label":["gr"],"name":[12],"type":["lgl"],"align":["right"]},{"label":["sc"],"name":[13],"type":["lgl"],"align":["right"]},{"label":["sr"],"name":[14],"type":["lgl"],"align":["right"]},{"label":["contested"],"name":[15],"type":["lgl"],"align":["right"]},{"label":["common_last_name"],"name":[16],"type":["chr"],"align":["left"]},{"label":["common_ln_clean"],"name":[17],"type":["chr"],"align":["left"]},{"label":["office"],"name":[18],"type":["chr"],"align":["left"]},{"label":["incumbent"],"name":[19],"type":["chr"],"align":["left"]},{"label":["dp_win"],"name":[20],"type":["lgl"],"align":["right"]},{"label":["dr_win"],"name":[21],"type":["lgl"],"align":["right"]},{"label":["rp_win"],"name":[22],"type":["lgl"],"align":["right"]},{"label":["rr_win"],"name":[23],"type":["lgl"],"align":["right"]},{"label":["g_win"],"name":[24],"type":["lgl"],"align":["right"]},{"label":["winners_name"],"name":[25],"type":["chr"],"align":["left"]}],"data":[{"1":"2018","2":"00068046","3":"Ronald E. Simmons","4":"65","5":"REP","6":"726207.38","7":"907197.84","8":"TRUE","9":"TRUE","10":"NA","11":"TRUE","12":"NA","13":"NA","14":"NA","15":"TRUE","16":"Simmons","17":"Simmons","18":"State Rep 65","19":"Y","20":"NA","21":"NA","22":"TRUE","23":"NA","24":"FALSE","25":"Simmons"},{"1":"2018","2":"00082216","3":"Kevin L. Simmons","4":"65","5":"REP","6":"4992.03","7":"6236.18","8":"FALSE","9":"TRUE","10":"NA","11":"NA","12":"NA","13":"NA","14":"NA","15":"TRUE","16":"Simmons","17":"Simmons","18":"State Rep 65","19":"N","20":"NA","21":"NA","22":"FALSE","23":"NA","24":"NA","25":"Simmons"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/winners-and-cover-data-left-join.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+</section>
+<section id="unmatched-winners" class="level2">
+<h2 class="anchored" data-anchor-id="unmatched-winners">Unmatched winners</h2>
+<p>Upon inspection after our joins, we found there were typos and other irregularities between the ballot names and the election returns names, preventing a join to add win columns. Of the 1918 original rows, 1641 had good matches with some kind of winner, leaving 277 rows to check.</p>
+<p>To address this, after we exported <code>house_cf_winners_joined_simmons_filtered_wo_matches</code> to a CSV, Kylee Howard went through all 277 rows and looked up their information to fill in the missing columns that were originally <code>NA</code> because the two tables didn’t match.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_w_matches <span class="ot">&lt;-</span> house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> <span class="fu">filter</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if_any</span>(<span class="fu">c</span>(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), </span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>         <span class="sc">~</span> <span class="sc">!</span><span class="fu">is.na</span>(.x)))</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_wo_matches <span class="ot">&lt;-</span> house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> <span class="fu">filter</span>(</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if_all</span>(<span class="fu">c</span>(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), </span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>         <span class="sc">~</span> <span class="fu">is.na</span>(.x)))</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_wo_matches <span class="sc">|&gt;</span> <span class="fu">write_csv</span>(<span class="st">"data-export/unmatched-house-winners.csv"</span>)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_w_matches <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,641
+Columns: 25
+$ election_cycle        &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ candidate_filer_ident &lt;chr&gt; "00010144", "00015447", "00019498", "00019673", …
+$ filer_name_full       &lt;chr&gt; "Lloyd W. Criss", "Douglas R. Miller", "Joe R. S…
+$ seek_office_district  &lt;dbl&gt; 23, 73, 121, 131, 111, 147, 33, 109, 150, 37, 46…
+$ political_party_cd    &lt;chr&gt; "DEM", "REP", "REP", "DEM", "DEM", "DEM", "LIB",…
+$ total_expend          &lt;dbl&gt; 26766.19, 1456022.20, 7503120.05, 68738.75, 2246…
+$ total_expend_adjusted &lt;dbl&gt; 34983.96, 1903050.69, 9806730.83, 89842.95, 2936…
+$ outlier               &lt;lgl&gt; FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FA…
+$ pc                    &lt;lgl&gt; FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, NA, FALSE…
+$ pr                    &lt;lgl&gt; NA, TRUE, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ gc                    &lt;lgl&gt; TRUE, NA, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, …
+$ gr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sc                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ contested             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, …
+$ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis", "…
+$ common_ln_clean       &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis", "…
+$ office                &lt;chr&gt; "State Rep 23", "State Rep 73", "State Rep 121",…
+$ incumbent             &lt;chr&gt; "N", "Y", "Y", "Y", "Y", "Y", "N", "Y", "N", "Y"…
+$ dp_win                &lt;lgl&gt; NA, NA, NA, TRUE, NA, NA, NA, NA, NA, TRUE, NA, …
+$ dr_win                &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ rp_win                &lt;lgl&gt; NA, FALSE, TRUE, NA, NA, NA, NA, NA, FALSE, NA, …
+$ rr_win                &lt;lgl&gt; NA, FALSE, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ g_win                 &lt;lgl&gt; FALSE, NA, NA, NA, TRUE, TRUE, FALSE, TRUE, NA, …
+$ winners_name          &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis", "…</code></pre>
+</div>
+</div>
+<p>Let’s inspect this table now.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 277
+Columns: 27
+$ election_cycle                          &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, …
+$ candidate_filer_ident                   &lt;chr&gt; "00054318", "00067786", "00057…
+$ filer_name_full                         &lt;chr&gt; "Abel Herrero", "Alfonso Nevar…
+$ seek_office_district                    &lt;dbl&gt; 34, 74, 143, 39, 140, 120, 146…
+$ political_party_cd                      &lt;chr&gt; "DEM", "DEM", "DEM", "DEM", "D…
+$ total_expend                            &lt;dbl&gt; 163020.76, 137179.83, 122533.6…
+$ total_expend_adjusted                   &lt;dbl&gt; 213071.46, 179296.83, 160154.0…
+$ outlier                                 &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FA…
+$ pc                                      &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FA…
+$ pr                                      &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, …
+$ gc                                      &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FA…
+$ gr                                      &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ sc                                      &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ sr                                      &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ contested                               &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FA…
+$ common_last_name                        &lt;chr&gt; "Herrero", "Nevarez, Jr.", "He…
+$ common_ln_clean                         &lt;chr&gt; "Herrero", "Nevarez", "Hernand…
+$ office                                  &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ incumbent                               &lt;chr&gt; "Y", "Y", "Y", "Y", "Y", "N", …
+$ dp_win                                  &lt;chr&gt; "Y", "Y", "Y", "Y", "Y", "N", …
+$ dr_win                                  &lt;chr&gt; NA, NA, NA, NA, NA, "Y", NA, N…
+$ rp_win                                  &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ rr_win                                  &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ g_win                                   &lt;chr&gt; "Y", "Y", "Y", "Y", "Y", "Y", …
+$ winners_name                            &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ editor                                  &lt;chr&gt; "Kylee", "Kylee", "Kylee", "Ky…
+$ `Notes (don't include in final export)` &lt;chr&gt; NA, NA, NA, NA, NA, "special e…</code></pre>
+</div>
+</div>
+<p>Before joining anything, I need to change the <code>*_win</code> flags to be logical rather than character columns.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners_win_flags_fixed <span class="ot">&lt;-</span> unmatched_winners <span class="sc">|&gt;</span> <span class="fu">mutate_at</span>(</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">vars</span>(<span class="fu">contains</span>(<span class="st">"_win"</span>)), <span class="sc">~</span> <span class="fu">case_when</span>(</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    . <span class="sc">==</span> <span class="st">"Y"</span> <span class="sc">~</span> T,</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    . <span class="sc">==</span> <span class="st">"N"</span> <span class="sc">~</span> F,</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.default =</span> <span class="cn">NA</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>unmatched_winners_win_flags_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 277
+Columns: 27
+$ election_cycle                          &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, …
+$ candidate_filer_ident                   &lt;chr&gt; "00054318", "00067786", "00057…
+$ filer_name_full                         &lt;chr&gt; "Abel Herrero", "Alfonso Nevar…
+$ seek_office_district                    &lt;dbl&gt; 34, 74, 143, 39, 140, 120, 146…
+$ political_party_cd                      &lt;chr&gt; "DEM", "DEM", "DEM", "DEM", "D…
+$ total_expend                            &lt;dbl&gt; 163020.76, 137179.83, 122533.6…
+$ total_expend_adjusted                   &lt;dbl&gt; 213071.46, 179296.83, 160154.0…
+$ outlier                                 &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FA…
+$ pc                                      &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FA…
+$ pr                                      &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, …
+$ gc                                      &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FA…
+$ gr                                      &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ sc                                      &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ sr                                      &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ contested                               &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FA…
+$ common_last_name                        &lt;chr&gt; "Herrero", "Nevarez, Jr.", "He…
+$ common_ln_clean                         &lt;chr&gt; "Herrero", "Nevarez", "Hernand…
+$ office                                  &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ incumbent                               &lt;chr&gt; "Y", "Y", "Y", "Y", "Y", "N", …
+$ dp_win                                  &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, …
+$ dr_win                                  &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, …
+$ rp_win                                  &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ rr_win                                  &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ g_win                                   &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, …
+$ winners_name                            &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA…
+$ editor                                  &lt;chr&gt; "Kylee", "Kylee", "Kylee", "Ky…
+$ `Notes (don't include in final export)` &lt;chr&gt; NA, NA, NA, NA, NA, "special e…</code></pre>
+</div>
+</div>
+<p>Let’s see what our row total is when we combine the two tables.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners_selected <span class="ot">&lt;-</span> unmatched_winners_win_flags_fixed <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(<span class="st">`</span><span class="at">Notes (don't include in final export)</span><span class="st">`</span>, editor))</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(house_cf_winners_joined_simmons_filtered_w_matches, unmatched_winners_selected) </span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,918
+Columns: 25
+$ election_cycle        &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ candidate_filer_ident &lt;chr&gt; "00010144", "00015447", "00019498", "00019673", …
+$ filer_name_full       &lt;chr&gt; "Lloyd W. Criss", "Douglas R. Miller", "Joe R. S…
+$ seek_office_district  &lt;dbl&gt; 23, 73, 121, 131, 111, 147, 33, 109, 150, 37, 46…
+$ political_party_cd    &lt;chr&gt; "DEM", "REP", "REP", "DEM", "DEM", "DEM", "LIB",…
+$ total_expend          &lt;dbl&gt; 26766.19, 1456022.20, 7503120.05, 68738.75, 2246…
+$ total_expend_adjusted &lt;dbl&gt; 34983.96, 1903050.69, 9806730.83, 89842.95, 2936…
+$ outlier               &lt;lgl&gt; FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FA…
+$ pc                    &lt;lgl&gt; FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, NA, FALSE…
+$ pr                    &lt;lgl&gt; NA, TRUE, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ gc                    &lt;lgl&gt; TRUE, NA, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, …
+$ gr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sc                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ contested             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, …
+$ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis", "…
+$ common_ln_clean       &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis", "…
+$ office                &lt;chr&gt; "State Rep 23", "State Rep 73", "State Rep 121",…
+$ incumbent             &lt;chr&gt; "N", "Y", "Y", "Y", "Y", "Y", "N", "Y", "N", "Y"…
+$ dp_win                &lt;lgl&gt; NA, NA, NA, TRUE, NA, NA, NA, NA, NA, TRUE, NA, …
+$ dr_win                &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ rp_win                &lt;lgl&gt; NA, FALSE, TRUE, NA, NA, NA, NA, NA, FALSE, NA, …
+$ rr_win                &lt;lgl&gt; NA, FALSE, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ g_win                 &lt;lgl&gt; FALSE, NA, NA, NA, TRUE, TRUE, FALSE, TRUE, NA, …
+$ winners_name          &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis", "…</code></pre>
+</div>
+</div>
+</section>
+<section id="updating-uncontested-primary-winners" class="level2">
+<h2 class="anchored" data-anchor-id="updating-uncontested-primary-winners">Updating uncontested primary winners</h2>
+<p>When a candidate is uncontested in a primary (based ethics commission ballot data), we set them as winner of their primary based on their party (also from ballot data). This is necessary because the election returns data (different than ballot) does not included uncontested race. (We should’ve done this before creating and checking unmatched winners, but had already done that work when we remembered this.)</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="ot">&lt;-</span>  house_cf_winners_combined <span class="sc">|&gt;</span> </span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">dp_win =</span> <span class="fu">if_else</span>((pc <span class="sc">==</span> F <span class="sc">&amp;</span> political_party_cd <span class="sc">==</span> <span class="st">"DEM"</span>), T, dp_win),</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rp_win =</span> <span class="fu">if_else</span>((pc <span class="sc">==</span> F <span class="sc">&amp;</span> political_party_cd <span class="sc">==</span> <span class="st">"REP"</span>), T, rp_win),</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">g_win =</span> <span class="fu">if_else</span>(gc <span class="sc">==</span> F, T, g_win)</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<section id="checking-for-anomolies" class="level3">
+<h3 class="anchored" data-anchor-id="checking-for-anomolies">Checking for anomolies</h3>
+<p>We considered each of this win combinations, found the anomolies and fixed them. That said, there are still some records that break conventional rules, which are accounted below.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> </span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(dp_win, dr_win, rp_win, rr_win, g_win)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["dp_win"],"name":[1],"type":["lgl"],"align":["right"]},{"label":["dr_win"],"name":[2],"type":["lgl"],"align":["right"]},{"label":["rp_win"],"name":[3],"type":["lgl"],"align":["right"]},{"label":["rr_win"],"name":[4],"type":["lgl"],"align":["right"]},{"label":["g_win"],"name":[5],"type":["lgl"],"align":["right"]},{"label":["n"],"name":[6],"type":["int"],"align":["right"]}],"data":[{"1":"FALSE","2":"FALSE","3":"NA","4":"NA","5":"NA","6":"27"},{"1":"FALSE","2":"TRUE","3":"NA","4":"NA","5":"FALSE","6":"9"},{"1":"FALSE","2":"TRUE","3":"NA","4":"NA","5":"TRUE","6":"21"},{"1":"FALSE","2":"NA","3":"NA","4":"NA","5":"NA","6":"218"},{"1":"TRUE","2":"NA","3":"NA","4":"NA","5":"FALSE","6":"258"},{"1":"TRUE","2":"NA","3":"NA","4":"NA","5":"TRUE","6":"290"},{"1":"TRUE","2":"NA","3":"NA","4":"NA","5":"NA","6":"4"},{"1":"NA","2":"NA","3":"FALSE","4":"FALSE","5":"NA","6":"50"},{"1":"NA","2":"NA","3":"FALSE","4":"TRUE","5":"FALSE","6":"5"},{"1":"NA","2":"NA","3":"FALSE","4":"TRUE","5":"TRUE","6":"44"},{"1":"NA","2":"NA","3":"FALSE","4":"NA","5":"FALSE","6":"1"},{"1":"NA","2":"NA","3":"FALSE","4":"NA","5":"NA","6":"313"},{"1":"NA","2":"NA","3":"TRUE","4":"TRUE","5":"TRUE","6":"1"},{"1":"NA","2":"NA","3":"TRUE","4":"NA","5":"FALSE","6":"138"},{"1":"NA","2":"NA","3":"TRUE","4":"NA","5":"TRUE","6":"386"},{"1":"NA","2":"NA","3":"TRUE","4":"NA","5":"NA","6":"5"},{"1":"NA","2":"NA","3":"NA","4":"NA","5":"FALSE","6":"143"},{"1":"NA","2":"NA","3":"NA","4":"NA","5":"TRUE","6":"2"},{"1":"NA","2":"NA","3":"NA","4":"NA","5":"NA","6":"3"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Used for checks …</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> </span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(if_all(c(dp_win, dr_win, rp_win, rr_win), ~ is.na(.)) &amp; g_win == T) |&gt; </span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">if_all</span>(<span class="fu">ends_with</span>(<span class="st">"win"</span>), <span class="sc">~</span> <span class="fu">is.na</span>(.))) <span class="sc">|&gt;</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(election_cycle, filer_name_full, seek_office_district, political_party_cd,</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>         pc, pr, gc, sc, sr, contested,</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>         <span class="fu">ends_with</span>(<span class="st">"win"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(election_cycle, seek_office_district)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["election_cycle"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["filer_name_full"],"name":[2],"type":["chr"],"align":["left"]},{"label":["seek_office_district"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["political_party_cd"],"name":[4],"type":["chr"],"align":["left"]},{"label":["pc"],"name":[5],"type":["lgl"],"align":["right"]},{"label":["pr"],"name":[6],"type":["lgl"],"align":["right"]},{"label":["gc"],"name":[7],"type":["lgl"],"align":["right"]},{"label":["sc"],"name":[8],"type":["lgl"],"align":["right"]},{"label":["sr"],"name":[9],"type":["lgl"],"align":["right"]},{"label":["contested"],"name":[10],"type":["lgl"],"align":["right"]},{"label":["dp_win"],"name":[11],"type":["lgl"],"align":["right"]},{"label":["dr_win"],"name":[12],"type":["lgl"],"align":["right"]},{"label":["rp_win"],"name":[13],"type":["lgl"],"align":["right"]},{"label":["rr_win"],"name":[14],"type":["lgl"],"align":["right"]},{"label":["g_win"],"name":[15],"type":["lgl"],"align":["right"]}],"data":[{"1":"2020","2":"Freddie A. Rangel","3":"125","4":"REP","5":"NA","6":"NA","7":"NA","8":"TRUE","9":"TRUE","10":"TRUE","11":"NA","12":"NA","13":"NA","14":"NA","15":"NA"},{"1":"2020","2":"Melissa Noriega","3":"145","4":"DEM","5":"NA","6":"NA","7":"NA","8":"TRUE","9":"TRUE","10":"TRUE","11":"NA","12":"NA","13":"NA","14":"NA","15":"NA"},{"1":"2022","2":"John C. Wray","3":"10","4":"REP","5":"NA","6":"NA","7":"NA","8":"TRUE","9":"TRUE","10":"TRUE","11":"NA","12":"NA","13":"NA","14":"NA","15":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Notes:</p>
+<section id="won-primary-general-is-na" class="level4">
+<h4 class="anchored" data-anchor-id="won-primary-general-is-na">Won primary, General is NA</h4>
+<ul>
+<li>In 2016 <a href="https://ballotpedia.org/Borris_Miles">Borris Lee Miles</a> won his primary (Dist 146), but then ran for an open Texas Senate seat (and won)</li>
+<li>In 2016 <a href="https://ballotpedia.org/Joe_Farkus">Joseph Farkus</a> withdrew after the Democratic Primary (Dist 108)</li>
+<li>In 2018 <a href="https://ballotpedia.org/James_Presley">James Presley</a> won his Dem primary (Dist 29) but was not on ballot for the general.</li>
+<li>In 2018 <a href="https://ballotpedia.org/Yolanda_Prince">Yolanda Prince</a>, withdrew from District 6 Democratic Primary Election race. The district is not listed in official results: <a href="https://elections.sos.state.tx.us/elchist324_state.htm">2018 Democratic Primary Election</a>. <strong>I’m not sure what to do with this. We could change her <code>dp_win</code> flag to NA?</strong></li>
+<li>In 2020 <a href="https://ballotpedia.org/Erasmo_Castro">Erasmo Castro</a> (Dist 38) won the Republican Primary but did not make the ballot for the general.</li>
+<li>In 2022 <a href="https://ballotpedia.org/Mark_Hajdu">Mark Hajdu</a> won the Republican Primary but did not make the general ballot.</li>
+<li>In 2022 <a href="https://ballotpedia.org/Stephen_Hagerty">Stephen Hagerty</a> won the Republican Primary but did not make the general ballot.</li>
+<li>In 2022 <a href="https://ballotpedia.org/Richard_Varner">Richard Varner</a> won the Republican Primary but did not make the general ballot.</li>
+<li>In 2022 <a href="https://ballotpedia.org/Damien_Thaddeus_Jones">Damien Jones</a> won the Republican Primary but did not make the general ballot.</li>
+</ul>
+</section>
+<section id="primaries-na-but-g_win-value-present" class="level4">
+<h4 class="anchored" data-anchor-id="primaries-na-but-g_win-value-present">Primaries NA, but g_win value present</h4>
+<ul>
+<li>In 2016 <a href="https://ballotpedia.org/Shawn_Thierry">Shawn Nicole Thierry</a> was unopposed in District 146 in the General after Borris Miles dropped out.</li>
+<li>In 2024 <a href="https://ballotpedia.org/Hubert_Vo">Hubert Vo</a> won his Democratic primary because his opponent withdrew or was disqualified. I think because of this he was not in the results data and would not get the <code>dp_win</code> flag. He won the general. <strong>We could perhaps fill his <code>dp_win</code> flag with TRUE</strong>.</li>
+</ul>
+</section>
+<section id="all-_win-cols-are-blank" class="level4">
+<h4 class="anchored" data-anchor-id="all-_win-cols-are-blank">All _win cols are blank</h4>
+<p>These all have <code>sc</code> and <code>sr</code> as TRUE but not _win values. They are all special election candidates that lost in their runoffs and didn’t run for any other Texas Rep race. Our winners results did not have special elections. <strong>We could perhaps remove these candidates.</strong></p>
+<ul>
+<li>2020 <a href="https://ballotpedia.org/Fred_Rangel">Freddie A. Rangel</a> ran in a 2019 special election for District 125, which he lost in the runoff.</li>
+<li>2020 <a href="https://ballotpedia.org/Melissa_Noriega">Melissa Noriega</a> ran in a 2019 special election for District 145, which she lost in the runoff. Our winners results did not have special elections.</li>
+<li>2022 <a href="https://ballotpedia.org/John_Wray">John C. Wray</a> ran in a 2021 special election for District 10, which he lost in the runoff.</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="creating-an-any-winner-flag" class="level2">
+<h2 class="anchored" data-anchor-id="creating-an-any-winner-flag">Creating an any <code>winner</code> flag</h2>
+<p>I am going to create a <code>winner</code> flag that is <code>TRUE</code> if any of the <code>*_win</code> flags for a given candidate is equal to <code>TRUE</code>, else it will be <code>FALSE</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="ot">&lt;-</span> house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">primary_winner_any =</span> <span class="fu">coalesce</span>(<span class="fu">if_any</span>(<span class="fu">c</span>(dp_win, rp_win), <span class="sc">~</span> .x <span class="sc">==</span> <span class="cn">TRUE</span>), <span class="cn">FALSE</span>),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">winner_any =</span> <span class="fu">coalesce</span>(<span class="fu">if_any</span>(<span class="fu">c</span>(dp_win, dr_win, rp_win, rr_win, g_win), <span class="sc">~</span> .x <span class="sc">==</span> <span class="cn">TRUE</span>), <span class="cn">FALSE</span>)</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>winners_name)</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1,918
+Columns: 26
+$ election_cycle        &lt;dbl&gt; 2016, 2016, 2016, 2016, 2016, 2016, 2016, 2016, …
+$ candidate_filer_ident &lt;chr&gt; "00010144", "00015447", "00019498", "00019673", …
+$ filer_name_full       &lt;chr&gt; "Lloyd W. Criss", "Douglas R. Miller", "Joe R. S…
+$ seek_office_district  &lt;dbl&gt; 23, 73, 121, 131, 111, 147, 33, 109, 150, 37, 46…
+$ political_party_cd    &lt;chr&gt; "DEM", "REP", "REP", "DEM", "DEM", "DEM", "LIB",…
+$ total_expend          &lt;dbl&gt; 26766.19, 1456022.20, 7503120.05, 68738.75, 2246…
+$ total_expend_adjusted &lt;dbl&gt; 34983.96, 1903050.69, 9806730.83, 89842.95, 2936…
+$ outlier               &lt;lgl&gt; FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FA…
+$ pc                    &lt;lgl&gt; FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, NA, FALSE…
+$ pr                    &lt;lgl&gt; NA, TRUE, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ gc                    &lt;lgl&gt; TRUE, NA, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, …
+$ gr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sc                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ sr                    &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ contested             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, …
+$ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis", "…
+$ common_ln_clean       &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis", "…
+$ office                &lt;chr&gt; "State Rep 23", "State Rep 73", "State Rep 121",…
+$ incumbent             &lt;chr&gt; "N", "Y", "Y", "Y", "Y", "Y", "N", "Y", "N", "Y"…
+$ dp_win                &lt;lgl&gt; TRUE, NA, NA, TRUE, TRUE, TRUE, NA, TRUE, NA, TR…
+$ dr_win                &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ rp_win                &lt;lgl&gt; NA, FALSE, TRUE, NA, NA, NA, NA, NA, FALSE, NA, …
+$ rr_win                &lt;lgl&gt; NA, FALSE, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ g_win                 &lt;lgl&gt; FALSE, NA, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, …
+$ primary_winner_any    &lt;lgl&gt; TRUE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE…
+$ winner_any            &lt;lgl&gt; TRUE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE…</code></pre>
+</div>
+</div>
+</section>
+<section id="exporting-data" class="level2">
+<h2 class="anchored" data-anchor-id="exporting-data">Exporting data</h2>
+<p>Let’s write this version out as an RDS file to be used in analysis.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/matched-winners-and-cover-data.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/utdata\.github\.io\/tx-campaign-finance\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/04-house-winners-merge.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
