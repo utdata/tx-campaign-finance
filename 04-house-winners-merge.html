@@ -8,7 +8,7 @@
 
 <meta name="author" content="Diego Torrealba">
 
-<title>x-04-house-winners-merge – TX CFS</title>
+<title>Cleaning: House winners merge – TX CFS</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -119,7 +119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-house-winners-merge.html">x-04-house-winners-merge</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-house-winners-merge.html">Cleaning: House winners merge</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -219,7 +219,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-house-winners-merge.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">x-04-house-winners-merge</span></a>
+ <span class="menu-text">Cleaning: House winners merge</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -261,7 +261,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">x-04-house-winners-merge</h1>
+<h1 class="title">Cleaning: House winners merge</h1>
 </div>
 
 
@@ -839,11 +839,11 @@ $ winners_name          &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis
 </section>
 <section id="creating-an-any-winner-flag" class="level2">
 <h2 class="anchored" data-anchor-id="creating-an-any-winner-flag">Creating an any <code>winner</code> flag</h2>
-<p>I am going to create a <code>winner</code> flag that is <code>TRUE</code> if any of the <code>*_win</code> flags for a given candidate is equal to <code>TRUE</code>, else it will be <code>FALSE</code>.</p>
+<p>I am going to create a <code>winner</code> flag that is <code>TRUE</code> if any of the <code>*_win</code> flags for a given candidate is equal to <code>TRUE</code>, else it will be <code>FALSE</code>. Also create one just for any primary win.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="ot">&lt;-</span> house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">primary_winner_any =</span> <span class="fu">coalesce</span>(<span class="fu">if_any</span>(<span class="fu">c</span>(dp_win, rp_win), <span class="sc">~</span> .x <span class="sc">==</span> <span class="cn">TRUE</span>), <span class="cn">FALSE</span>),</span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">winner_any =</span> <span class="fu">coalesce</span>(<span class="fu">if_any</span>(<span class="fu">c</span>(dp_win, dr_win, rp_win, rr_win, g_win), <span class="sc">~</span> .x <span class="sc">==</span> <span class="cn">TRUE</span>), <span class="cn">FALSE</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">primary_winner_any =</span> <span class="fu">coalesce</span>(<span class="fu">if_any</span>(<span class="fu">c</span>(dp_win, dr_win, rp_win, rr_win), <span class="sc">~</span> .x <span class="sc">==</span> <span class="cn">TRUE</span>), <span class="cn">FALSE</span>),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">winner_any =</span> <span class="fu">coalesce</span>(<span class="fu">if_any</span>(<span class="fu">ends_with</span>(<span class="st">"_win"</span>), <span class="sc">~</span> .x <span class="sc">==</span> <span class="cn">TRUE</span>), <span class="cn">FALSE</span>)</span>
 <span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>winners_name)</span>
 <span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a></span>
