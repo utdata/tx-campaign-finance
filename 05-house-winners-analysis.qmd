@@ -51,25 +51,27 @@ So this is all winners in the general, compared to everyone else who ran but did
 #| label: general-winner-vs-loser-spending-per-election-cycle-graph-prep
 #| include: false
 
-general_winner_spending_w_outliers <- cover_w_winners |>
+cover_contested <- cover_w_winners |> filter(contested == T)
+
+general_winner_spending_w_outliers <- cover_contested |>
   filter(g_win == T) |>
   group_by(election_cycle) |>
   summarize(general_winner_total_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-general_winner_spending_wo_outliers <- cover_w_winners |>
+general_winner_spending_wo_outliers <- cover_contested |>
   filter(g_win == T & outlier == F) |>
   group_by(election_cycle) |>
   summarize(general_winner_total_spending_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-general_loser_spending_w_outliers <- cover_w_winners |>
+general_loser_spending_w_outliers <- cover_contested |>
   filter(g_win != T | is.na(g_win) == T) |>
   group_by(election_cycle) |>
   summarize(general_loser_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-general_loser_spending_wo_outliers <- cover_w_winners |>
+general_loser_spending_wo_outliers <- cover_contested |>
   filter((g_win != T | is.na(g_win) == T) & outlier == F) |>
   group_by(election_cycle) |>
   summarize(general_loser_spending_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
@@ -149,7 +151,7 @@ In contrast to the chart above, here we are only going to look at spending betwe
 #| label: general-specific-winner-vs-loser-spending-chart-prep
 #| include: false
 
-gen_specific_winner_spending_w_outliers <- cover_w_winners |>
+gen_specific_winner_spending_w_outliers <- cover_contested |>
   filter(is.na(g_win) == F) |> # key difference
   # filter(!is.na(g_win)) |> # crit's way
   filter(g_win == T) |>
@@ -157,21 +159,21 @@ gen_specific_winner_spending_w_outliers <- cover_w_winners |>
   summarize(gen_specific_winner_spending_w_outliers = sum(total_expend_adjusted), .groups="drop") |>
   arrange(election_cycle)
 
-gen_specific_winner_spending_wo_outliers <- cover_w_winners |>
+gen_specific_winner_spending_wo_outliers <- cover_contested |>
   filter(is.na(g_win) == F) |> 
   filter(g_win == T & outlier == F) |>
   group_by(election_cycle) |>
   summarize(gen_specific_winner_spending_wo_outliers = sum(total_expend_adjusted), .groups="drop") |>
   arrange(election_cycle)
 
-gen_specific_loser_spending_w_outliers <- cover_w_winners |>
+gen_specific_loser_spending_w_outliers <- cover_contested |>
   filter(is.na(g_win) == F) |> 
   filter(g_win == F) |>
   group_by(election_cycle) |>
   summarize(gen_specific_loser_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-gen_specific_loser_spending_wo_outliers <- cover_w_winners |>
+gen_specific_loser_spending_wo_outliers <- cover_contested |>
   filter(is.na(g_win) == F) |> 
   filter(g_win == F & outlier == F) |>
   group_by(election_cycle) |>
@@ -257,26 +259,26 @@ This is whether someone won any primary (Democrat or Republican) vs. those who a
 #| label: overall-primary-winner-loser-spending-chart-prep
 #| include: false
 
-overall_primary_winner_spending_w_outliers <- cover_w_winners |>
+overall_primary_winner_spending_w_outliers <- cover_contested |>
   filter(primary_winner_any == T) |>
   group_by(election_cycle) |>
   summarize(overall_primary_winner_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-overall_primary_winner_spending_wo_outliers <- cover_w_winners |>
+overall_primary_winner_spending_wo_outliers <- cover_contested |>
   filter(primary_winner_any == T & outlier == F) |>
   group_by(election_cycle) |>
   summarize(overall_primary_winner_spending_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-overall_primary_loser_spending_w_outliers <- cover_w_winners |>
+overall_primary_loser_spending_w_outliers <- cover_contested |>
   filter(if_any(c(dp_win, rp_win), ~ !is.na(.x))) |>
   filter(primary_winner_any == F) |>
   group_by(election_cycle) |>
   summarize(overall_primary_loser_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-overall_primary_loser_spending_wo_outliers <- cover_w_winners |>
+overall_primary_loser_spending_wo_outliers <- cover_contested |>
   filter(if_any(c(dp_win, rp_win), ~ !is.na(.x))) |>
   filter(primary_winner_any == F & outlier == F) |>
   group_by(election_cycle) |>
@@ -357,26 +359,26 @@ This shows total spending among candidates who were in a Democratic primary.
 #| label: dem-primary-winner-loser-spending-chart-prep
 #| include: false
 
-dp_winner_spending_w_outliers <- cover_w_winners |> 
+dp_winner_spending_w_outliers <- cover_contested |> 
   filter(dp_win == T) |>
   group_by(election_cycle) |>
   summarize(dp_winner_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-dp_winner_spending_wo_outliers <- cover_w_winners |>
+dp_winner_spending_wo_outliers <- cover_contested |>
   filter(dp_win == T & outlier == F) |>
   group_by(election_cycle) |>
   summarize(dp_winner_spending_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-dp_loser_spending_w_outliers <- cover_w_winners |> 
+dp_loser_spending_w_outliers <- cover_contested |> 
   filter(is.na(dp_win) == F) |>
   filter(dp_win == F) |>
   group_by(election_cycle) |>
   summarize(dp_loser_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-dp_loser_spending_wo_outliers <- cover_w_winners |>
+dp_loser_spending_wo_outliers <- cover_contested |>
   filter(is.na(dp_win) == F) |>
   filter(dp_win == F & outlier == F) |>
   group_by(election_cycle) |>
@@ -457,26 +459,26 @@ This is spending among candidates who were in a Republican primary.
 #| label: rep-primary-winner-loser-spending-chart-prep
 #| include: false
 
-rp_winner_spending_w_outliers <- cover_w_winners |>
+rp_winner_spending_w_outliers <- cover_contested |>
   filter(rp_win == T) |>
   group_by(election_cycle) |>
   summarize(rp_winner_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-rp_winner_spending_wo_outliers <- cover_w_winners |>
+rp_winner_spending_wo_outliers <- cover_contested |>
   filter(rp_win == T & outlier == F) |>
   group_by(election_cycle) |>
   summarize(rp_winner_spending_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-rp_loser_spending_w_outliers <- cover_w_winners |>
+rp_loser_spending_w_outliers <- cover_contested |>
   filter(is.na(rp_win) == F) |>
   filter(rp_win == F) |>
   group_by(election_cycle) |>
   summarize(rp_loser_spending_w_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   arrange(election_cycle)
 
-rp_loser_spending_wo_outliers <- cover_w_winners |>
+rp_loser_spending_wo_outliers <- cover_contested |>
   filter(is.na(rp_win) == F) |>
   filter(rp_win == F & outlier == F) |>
   group_by(election_cycle) |>
@@ -577,7 +579,6 @@ cover_w_winners |>
   )
 ```
 
-
 ## Do incumbents need to spend less to win? 
 
 We're just showing those who won their race here. This tells us that Incumbents can win without being a top spender in the cycle. Challengers, however, rarely win unless they are a top spender in their race/election cycle.
@@ -586,8 +587,7 @@ We're just showing those who won their race here. This tells us that Incumbents 
 #| label: get-incumbency-g-win-spending
 #| include: false
 
-cover_w_office_cycle_top_spender <- cover_w_winners |>
-  filter(contested == T) |>
+cover_w_office_cycle_top_spender <- cover_contested |>
   group_by(election_cycle, seek_office_district) |>
   mutate(
     spending_rank = rank(desc(total_expend_adjusted), ties.method = "min"),
@@ -668,7 +668,9 @@ So, of the data that's available, there's no clear relationship with incumbents 
 #| label: getting-total-median-expenditures-per-year
 #| include: false
 
-total_median_exp_per_year <- cover |>
+cover_contested_wo_outliers <- cover_w_winners |> filter(outlier == F & contested == T)
+
+total_median_exp_per_year <- cover_contested |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
   group_by(election_cycle) |>
@@ -679,8 +681,7 @@ total_median_exp_per_year <- cover |>
   ) |>
   arrange(election_cycle)
 
-total_median_exp_per_year_wo_outliers <- cover |>
-  filter(outlier == F) |>
+total_median_exp_per_year_wo_outliers <- cover_contested_wo_outliers |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
   group_by(election_cycle) |>
@@ -698,7 +699,7 @@ total_median_exp_per_year_wo_outliers <- cover |>
 #| label: primary-winner-vs-non-winner-median-exp-data-prep
 #| include: false
 
-primary_winner_median_exp_per_year <- cover_w_winners |>
+primary_winner_median_exp_per_year <- cover_contested |>
   filter(primary_winner_any == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(primary_winner_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
@@ -710,7 +711,7 @@ primary_winner_median_exp_per_year <- cover_w_winners |>
   ) |> 
   arrange(election_cycle)
 
-primary_loser_median_exp_per_year <- cover_w_winners |>
+primary_loser_median_exp_per_year <- cover_contested |>
   filter(if_any(c(dp_win, rp_win), ~ !is.na(.x))) |>
   filter(primary_winner_any == F) |>
   group_by(election_cycle, candidate_filer_ident) |>
@@ -736,7 +737,7 @@ median_primary_table <- combined_primary_table |> select(election_cycle, starts_
 #| label: primary-winner-vs-non-winner-median-exp-wo-outliers-data-prep
 #| include: false
 
-primary_winner_median_exp_per_year_wo_outliers <- cover_w_winners |>
+primary_winner_median_exp_per_year_wo_outliers <- cover_contested |>
   filter(outlier == F) |>
   filter(primary_winner_any == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
@@ -749,7 +750,7 @@ primary_winner_median_exp_per_year_wo_outliers <- cover_w_winners |>
   ) |>
   arrange(election_cycle)
 
-primary_loser_median_exp_per_year_wo_outliers <- cover_w_winners |>
+primary_loser_median_exp_per_year_wo_outliers <- cover_contested |>
   filter(outlier == F) |>
   filter(if_any(c(dp_win, rp_win), ~ !is.na(.x))) |>
   filter(primary_winner_any == F) |>
@@ -940,7 +941,7 @@ plot_ly(
 #| label: general-winner-vs-non-winner-median-exp-data-prep
 #| include: false
 
-general_winner_median_exp_per_year <- cover_w_winners |>
+general_winner_median_exp_per_year <- cover_contested |>
   filter(g_win == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(general_winner_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
@@ -952,7 +953,7 @@ general_winner_median_exp_per_year <- cover_w_winners |>
   ) |>
   arrange(election_cycle)
 
-general_loser_median_exp_per_year <- cover_w_winners |>
+general_loser_median_exp_per_year <- cover_contested |>
   filter(is.na(g_win) == F) |>
   filter(g_win == F) |>
   group_by(election_cycle, candidate_filer_ident) |>
@@ -978,7 +979,7 @@ median_general_table <- combined_general_table |>
 #| label: general-winner-vs-non-winner-median-exp-wo-outliers-data-prep
 #| include: false
 
-general_winner_median_exp_per_year_wo_outliers <- cover_w_winners |>
+general_winner_median_exp_per_year_wo_outliers <- cover_contested |>
   filter(outlier == F) |>
   filter(g_win == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
@@ -991,7 +992,7 @@ general_winner_median_exp_per_year_wo_outliers <- cover_w_winners |>
   ) |>
   arrange(election_cycle)
 
-general_loser_median_exp_per_year_wo_outliers <- cover_w_winners |>
+general_loser_median_exp_per_year_wo_outliers <- cover_contested |>
   filter(outlier == F) |>
   filter(is.na(g_win) == F) |>
   filter(g_win == F) |>
@@ -1184,8 +1185,6 @@ The goal here is to create a table with various rates showing the median, *non-o
 #| label: overall-median-spending-contested-wo-outliers-data-prep
 #| include: false
 
-cover_contested_wo_outliers <- cover_w_winners |> filter(outlier == F & contested == T)
-
 overall_median_spending_contested_wo_outliers <- cover_contested_wo_outliers |> 
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
@@ -1254,16 +1253,14 @@ combined_median_spending_contested_wo_outliers <- overall_median_spending_contes
 #| label: overall-median-spending-contested-w-outliers-data-prep
 #| include: false
 
-cover_contested_w_outliers <- cover_w_winners |> filter(contested == T)
-
-overall_median_spending_contested_w_outliers <- cover_contested_w_outliers |> 
+overall_median_spending_contested_w_outliers <- cover_contested |> 
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
   group_by(election_cycle) |>
   summarize(overall_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
   arrange(election_cycle)
 
-primary_winners_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+primary_winners_median_spending_contested_w_outliers <- cover_contested |>
   filter(primary_winner_any == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
@@ -1271,7 +1268,7 @@ primary_winners_median_spending_contested_w_outliers <- cover_contested_w_outlie
   summarize(primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
   arrange(election_cycle)
 
-dem_primary_winner_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+dem_primary_winner_median_spending_contested_w_outliers <- cover_contested |>
   filter(dp_win == T | dr_win == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
@@ -1279,7 +1276,7 @@ dem_primary_winner_median_spending_contested_w_outliers <- cover_contested_w_out
   summarize(dem_primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
   arrange(election_cycle)
 
-rep_primary_winner_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+rep_primary_winner_median_spending_contested_w_outliers <- cover_contested |>
   filter(rp_win == T | rr_win == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
@@ -1287,7 +1284,7 @@ rep_primary_winner_median_spending_contested_w_outliers <- cover_contested_w_out
   summarize(rep_primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
   arrange(election_cycle)
 
-general_winners_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+general_winners_median_spending_contested_w_outliers <- cover_contested |>
   filter(g_win == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
@@ -1295,7 +1292,7 @@ general_winners_median_spending_contested_w_outliers <- cover_contested_w_outlie
   summarize(general_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
   arrange(election_cycle) 
 
-dem_general_winner_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+dem_general_winner_median_spending_contested_w_outliers <- cover_contested |>
   filter(political_party_cd == "DEM" & g_win == T) |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
@@ -1303,7 +1300,7 @@ dem_general_winner_median_spending_contested_w_outliers <- cover_contested_w_out
   summarize(dem_general_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
   arrange(election_cycle)
 
-rep_general_winner_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+rep_general_winner_median_spending_contested_w_outliers <- cover_contested |>
   filter(political_party_cd == "REP" & g_win == T) |>
   group_by(election_cycle , candidate_filer_ident) |>
   summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
