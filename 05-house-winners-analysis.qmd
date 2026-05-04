@@ -22,6 +22,7 @@ library(tidyverse)
 library(plotly)
 library(scales)
 library(janitor)
+library(DT)
 
 cover <- read_rds("data-processed/cover-combined.rds")
 cover_w_winners <- read_rds("data-processed/matched-winners-and-cover-data.rds")
@@ -586,6 +587,7 @@ We're just showing those who won their race here. This tells us that Incumbents 
 #| include: false
 
 cover_w_office_cycle_top_spender <- cover_w_winners |>
+  filter(contested == T) |>
   group_by(election_cycle, seek_office_district) |>
   mutate(
     spending_rank = rank(desc(total_expend_adjusted), ties.method = "min"),
@@ -884,7 +886,8 @@ plot_ly(avg_primary_table,
     marker = list(color = "#111184")
   ) |> 
   layout(
-    title = "Average expenditure comparison between total, primary winners and primary non-winners",
+    title = "Average expenditure comparison between 
+    total, primary winners and primary non-winners",
     yaxis = list(title = "Average expenditures per candidate"),
     xaxis = list(title = "Election Cycle")
   )
@@ -1045,7 +1048,8 @@ plot_ly(median_general_table,
     marker = list(color = "#111184")
   ) |>
   layout(
-    title = "Median expenditure comparison between total, general winners and general non-winners",
+    title = "Median expenditure comparison between
+    total, general winners and general non-winners",
     yaxis = list(title = "Median expenditures per candidate"),
     xaxis = list(title = "Election Cycle")
   )
@@ -1171,3 +1175,404 @@ plot_ly(
 
 
 :::
+
+## Median spending per election for all candidates, primary winners and general winners in contested districts without outliers
+
+The goal here is to create a table with various rates showing the median, *non-outlier* spending in *contested* districts per election cycle by: overall, primary winners, general winners. 
+
+```{r}
+#| label: overall-median-spending-contested-wo-outliers-data-prep
+#| include: false
+
+cover_contested_wo_outliers <- cover_w_winners |> filter(outlier == F & contested == T)
+
+overall_median_spending_contested_wo_outliers <- cover_contested_wo_outliers |> 
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(overall_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+primary_winners_median_spending_contested_wo_outliers <- cover_contested_wo_outliers |>
+  filter(primary_winner_any == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+dem_primary_winner_median_spending_contested_wo_outliers <- cover_contested_wo_outliers |>
+  filter(dp_win == T | dr_win == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(dem_primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+rep_primary_winner_median_spending_contested_wo_outliers <- cover_contested_wo_outliers |>
+  filter(rp_win == T | rr_win == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(rep_primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+general_winners_median_spending_contested_wo_outliers <- cover_contested_wo_outliers |>
+  filter(g_win == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(general_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle) 
+
+dem_general_winner_median_spending_contested_wo_outliers <- cover_contested_wo_outliers |>
+  filter(political_party_cd == "DEM" & g_win == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(dem_general_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+rep_general_winner_median_spending_contested_wo_outliers <- cover_contested_wo_outliers |>
+  filter(political_party_cd == "REP" & g_win == T) |>
+  group_by(election_cycle , candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(rep_general_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+combined_median_spending_contested_wo_outliers <- overall_median_spending_contested_wo_outliers |> 
+  inner_join(primary_winners_median_spending_contested_wo_outliers, join_by("election_cycle")) |>
+  inner_join(dem_primary_winner_median_spending_contested_wo_outliers, join_by("election_cycle")) |>
+  inner_join(rep_primary_winner_median_spending_contested_wo_outliers, join_by("election_cycle")) |>
+  inner_join(general_winners_median_spending_contested_wo_outliers, join_by("election_cycle")) |>
+  inner_join(dem_general_winner_median_spending_contested_wo_outliers, join_by("election_cycle")) |>
+  inner_join(rep_general_winner_median_spending_contested_wo_outliers, join_by("election_cycle")) 
+```
+
+```{r}
+#| label: overall-median-spending-contested-w-outliers-data-prep
+#| include: false
+
+cover_contested_w_outliers <- cover_w_winners |> filter(contested == T)
+
+overall_median_spending_contested_w_outliers <- cover_contested_w_outliers |> 
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(overall_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+primary_winners_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+  filter(primary_winner_any == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+dem_primary_winner_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+  filter(dp_win == T | dr_win == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(dem_primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+rep_primary_winner_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+  filter(rp_win == T | rr_win == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(rep_primary_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+general_winners_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+  filter(g_win == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(general_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle) 
+
+dem_general_winner_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+  filter(political_party_cd == "DEM" & g_win == T) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(dem_general_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+rep_general_winner_median_spending_contested_w_outliers <- cover_contested_w_outliers |>
+  filter(political_party_cd == "REP" & g_win == T) |>
+  group_by(election_cycle , candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(rep_general_winner_median_cand_spending = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+combined_median_spending_contested_w_outliers <- overall_median_spending_contested_w_outliers |> 
+  inner_join(primary_winners_median_spending_contested_w_outliers, join_by("election_cycle")) |>
+  inner_join(dem_primary_winner_median_spending_contested_w_outliers, join_by("election_cycle")) |>
+  inner_join(rep_primary_winner_median_spending_contested_w_outliers, join_by("election_cycle")) |>
+  inner_join(general_winners_median_spending_contested_w_outliers, join_by("election_cycle")) |>
+  inner_join(dem_general_winner_median_spending_contested_w_outliers, join_by("election_cycle")) |>
+  inner_join(rep_general_winner_median_spending_contested_w_outliers, join_by("election_cycle")) 
+```
+
+### Overall table
+
+```{r}
+#| label: median-cand-spending-contested-tables
+
+combined_median_spending_contested_wo_outliers_formatted <- combined_median_spending_contested_wo_outliers |> 
+  mutate(across(contains("median"), ~ dollar(.))) 
+
+combined_median_spending_contested_w_outliers_formatted <- combined_median_spending_contested_w_outliers |>
+  mutate(across(contains("median"), ~ dollar(.)))
+
+
+combined_median_spending_contested_w_outliers_formatted
+combined_median_spending_contested_wo_outliers_formatted
+```
+
+### Overall vs. overall primary vs. overall general median spending
+
+::: panel-tabset
+
+#### With outliers
+
+```{r}
+#| label: median-cand-spending-contested-w-outliers-graph
+
+plot_ly(combined_median_spending_contested_w_outliers,
+        x = ~election_cycle,
+        y = ~overall_median_cand_spending,
+        type = "scatter",
+        mode = "lines+markers", 
+        name = "All candidates",
+        text = ~dollar(overall_median_cand_spending),
+        line = list(color = "#4F7942"),
+        marker = list(color = "#4F7942")
+  ) |>
+  add_trace(
+    y = ~primary_winner_median_cand_spending,
+    name = "Primary winner",
+    text = ~dollar(primary_winner_median_cand_spending),
+    line = list(color = "#7E33FF"),
+    marker = list(color = "#7E33FF")
+  ) |>
+  add_trace(
+    y = ~general_winner_median_cand_spending,
+    name = "General winner",
+    text = ~dollar(general_winner_median_cand_spending),
+    line = list(color = "#EFBF04"),
+    marker = list(color = "#EFBF04")
+  ) |> 
+  layout(
+    title = "Median spending comparison among all candidates, primary winners 
+    and general winners in contested races and with outliers",
+    yaxis = list(title = "Median candidate spending"),
+    xaxis = list(title = "Election Cycle")
+  )
+```
+
+#### Without outliers
+
+```{r}
+#| label: median-cand-spending-contested-wo-outliers-graph
+
+plot_ly(combined_median_spending_contested_wo_outliers,
+        x = ~election_cycle,
+        y = ~overall_median_cand_spending,
+        type = "scatter",
+        mode = "lines+markers", 
+        name = "All candidates",
+        text = ~dollar(overall_median_cand_spending),
+        line = list(color = "#4F7942"),
+        marker = list(color = "#4F7942")
+  ) |>
+  add_trace(
+    y = ~primary_winner_median_cand_spending,
+    name = "Primary winner",
+    text = ~dollar(primary_winner_median_cand_spending),
+    line = list(color = "#7E33FF"),
+    marker = list(color = "#7E33FF")
+  ) |>
+  add_trace(
+    y = ~general_winner_median_cand_spending,
+    name = "General winner",
+    text = ~dollar(general_winner_median_cand_spending),
+    line = list(color = "#EFBF04"),
+    marker = list(color = "#EFBF04")
+  ) |> 
+  layout(
+    title = "Median spending comparison among all candidates, primary winners 
+    and general winners in contested races and without outliers",
+    yaxis = list(title = "Median candidate spending"),
+    xaxis = list(title = "Election Cycle")
+  )
+```
+
+
+:::
+
+### Overall primary vs. Democratic primary vs. Republican primary median spending
+
+::: panel-tabset
+
+#### With outliers
+
+```{r}
+#| label: median-cand-spending-primary-contested-w-outliers-graph
+
+plot_ly(combined_median_spending_contested_w_outliers,
+        x = ~election_cycle,
+        y = ~primary_winner_median_cand_spending,
+        type = "scatter",
+        mode = "lines+markers", 
+        name = "All Primary winners",
+        text = ~dollar(primary_winner_median_cand_spending),
+        line = list(color = "#4F7942"),
+        marker = list(color = "#4F7942")
+  ) |>
+  add_trace(
+    y = ~dem_primary_winner_median_cand_spending,
+    name = "Democratic Primary winners",
+    text = ~dollar(dem_primary_winner_median_cand_spending),
+    line = list(color = "#009ACD"),
+    marker = list(color = "#009ACD")
+  ) |>
+  add_trace(
+    y = ~rep_primary_winner_median_cand_spending,
+    name = "Republican Primary winners",
+    text = ~dollar(rep_primary_winner_median_cand_spending),
+    line = list(color = "#CD0000"),
+    marker = list(color = "#CD0000")
+  ) |> 
+  layout(
+    title = "Median spending comparison among all primary winners, Democratic primary winners 
+    and Republican primary winners in contested races and with outliers",
+    yaxis = list(title = "Median candidate spending"),
+    xaxis = list(title = "Election Cycle")
+  )
+```
+
+#### Without outliers
+
+```{r}
+#| label: median-cand-spending-primary-contested-wo-outliers-graph
+
+plot_ly(combined_median_spending_contested_wo_outliers,
+        x = ~election_cycle,
+        y = ~primary_winner_median_cand_spending,
+        type = "scatter",
+        mode = "lines+markers", 
+        name = "All Primary winners",
+        text = ~dollar(primary_winner_median_cand_spending),
+        line = list(color = "#4F7942"),
+        marker = list(color = "#4F7942")
+  ) |>
+  add_trace(
+    y = ~dem_primary_winner_median_cand_spending,
+    name = "Democratic Primary winners",
+    text = ~dollar(dem_primary_winner_median_cand_spending),
+    line = list(color = "#009ACD"),
+    marker = list(color = "#009ACD")
+  ) |>
+  add_trace(
+    y = ~rep_primary_winner_median_cand_spending,
+    name = "Republican Primary winners",
+    text = ~dollar(rep_primary_winner_median_cand_spending),
+    line = list(color = "#CD0000"),
+    marker = list(color = "#CD0000")
+  ) |> 
+  layout(
+    title = "Median spending comparison among all primary winners, Democratic primary winners 
+    and Republican primary winners in contested races and without outliers",
+    yaxis = list(title = "Median candidate spending"),
+    xaxis = list(title = "Election Cycle")
+  )
+```
+
+:::
+
+### Overall general winners vs. Democratic general winners vs. Republican general winners median spending
+
+::: panel-tabset
+
+#### With outliers
+
+```{r}
+#| label: median-cand-spending-general-contested-w-outliers-graph
+
+plot_ly(combined_median_spending_contested_w_outliers,
+        x = ~election_cycle,
+        y = ~general_winner_median_cand_spending,
+        type = "scatter",
+        mode = "lines+markers", 
+        name = "All General winners",
+        text = ~dollar(general_winner_median_cand_spending),
+        line = list(color = "#4F7942"),
+        marker = list(color = "#4F7942")
+  ) |>
+  add_trace(
+    y = ~dem_general_winner_median_cand_spending,
+    name = "Democratic General winners",
+    text = ~dollar(dem_general_winner_median_cand_spending),
+    line = list(color = "#009ACD"),
+    marker = list(color = "#009ACD")
+  ) |>
+  add_trace(
+    y = ~rep_general_winner_median_cand_spending,
+    name = "Republican General winners",
+    text = ~dollar(rep_general_winner_median_cand_spending),
+    line = list(color = "#CD0000"),
+    marker = list(color = "#CD0000")
+  ) |> 
+  layout(
+    title = "Median spending comparison among all general winners, Democratic general winners 
+    and Republican general winners in contested races and with outliers",
+    yaxis = list(title = "Median candidate spending"),
+    xaxis = list(title = "Election Cycle")
+  )
+```
+
+#### Without outliers
+
+```{r}
+#| label: median-cand-spending-general-contested-wo-outliers-graph
+
+plot_ly(combined_median_spending_contested_wo_outliers,
+        x = ~election_cycle,
+        y = ~general_winner_median_cand_spending,
+        type = "scatter",
+        mode = "lines+markers", 
+        name = "All General winners",
+        text = ~dollar(general_winner_median_cand_spending),
+        line = list(color = "#4F7942"),
+        marker = list(color = "#4F7942")
+  ) |>
+  add_trace(
+    y = ~dem_general_winner_median_cand_spending,
+    name = "Democratic General winners",
+    text = ~dollar(dem_general_winner_median_cand_spending),
+    line = list(color = "#009ACD"),
+    marker = list(color = "#009ACD")
+  ) |>
+  add_trace(
+    y = ~rep_general_winner_median_cand_spending,
+    name = "Republican General winners",
+    text = ~dollar(rep_general_winner_median_cand_spending),
+    line = list(color = "#CD0000"),
+    marker = list(color = "#CD0000")
+  ) |> 
+  layout(
+    title = "Median spending comparison among all general winners, Democratic general winners 
+    and Republican general winners in contested races and without outliers",
+    yaxis = list(title = "Median candidate spending"),
+    xaxis = list(title = "Election Cycle")
+  )
+```
+
+::: 
