@@ -1,0 +1,2430 @@
+---
+title: "Analysis: House Overall"
+author: "Diego Torrealba"
+code-fold: true
+code-summary: "Expand this to see code"
+editor_options: 
+  chunk_output_type: inline
+---
+
+{{< include _note-inflation.qmd >}}
+
+**NOTE**: Most of my changes for just looking at contested races will take place in [contested vs. uncontested districts section](#contested-vs.-uncontested-districts). 
+
+## Load libraries and import data
+
+Let's import:
+
+- `data-processed/cover-combined.rds`
+- `data-processed/ballot-data-house.rds`
+- `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp`
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+#| include: false
+
+library(tidyverse)
+library(plotly)
+library(scales)
+library(janitor)
+library(DT)
+
+house_cover <- read_rds("data-processed/cover-combined.rds")
+ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
+```
+
+## Overall numbers
+
+```{r}
+#| label: getting-avg-for-all-years-of-data
+#| include: false
+
+overall_house_avg_spending <- house_cover |> summarize(
+  avg_total_spending_w_outliers = mean(total_expend)
+) |> cbind(
+  house_cover |> filter(outlier == F) |> summarize(avg_total_spending_wo_outliers = mean(total_expend))
+)
+
+avg_total_spending_w_outliers <- overall_house_avg_spending[[1, 1]] |> dollar()
+avg_total_spending_wo_outliers <- overall_house_avg_spending[[1, 2]] |> dollar()
+```
+
+Over the last five election cycles, it cost candidates on average `r avg_total_spending_w_outliers`, with all expenditures adjusted in today's dollars, to run for Texas House.
+
+Without outliers, it cost candidates over the last five election cycles on average `r avg_total_spending_wo_outliers`, with all expenditures adjusted in today's dollars, to run for Texas House.
+
+## Looking at total spending for the House per election cycle
+
+```{r}
+#| label: total-house-spending-w-outliers
+#| include: false
+
+total_house_spending_w_outliers <- house_cover |> 
+  group_by(election_cycle) |>
+  summarize(total_spending = sum(total_expend_adjusted),
+            total_num_of_rows = n()) |>
+  arrange(election_cycle)
+
+total_house_spending_wo_outliers <- house_cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle) |>
+  summarize(total_spending_wo_outliers = sum(total_expend_adjusted)) |>
+  arrange(election_cycle)
+
+house_cover_nrows <- house_cover |> nrow() 
+house_cover_nrows_string <- house_cover_nrows |> paste0()
+house_cover_nrows_wo_outliers <- house_cover |> filter(outlier == F) |> nrow()
+house_cover_nrows_wo_outliers_string <- house_cover_nrows_wo_outliers |> paste0()
+house_cover_nrows_difference_string <- (house_cover_nrows - house_cover_nrows_wo_outliers) |> paste0()
+
+house_cover_non_zero_outliers <- house_cover |> filter((outlier == T) & (total_expend_adjusted > 0))
+
+house_cover_zero_outliers <- house_cover |>
+  filter((outlier == T) & (total_expend_adjusted == 0))
+
+total_house_spending_nonzero_outliers <- house_cover_non_zero_outliers |> 
+  group_by(election_cycle) |>
+  summarize(total_spending_nonzero_outliers = sum(total_expend_adjusted),
+            num_of_nonzero_outlier_rows = n()) |>
+  arrange(election_cycle)
+
+total_house_spending_zero_counts <- house_cover_zero_outliers |>
+  group_by(election_cycle) |>
+  summarize(num_of_zero_outlier_rows = n()) |>
+  arrange(election_cycle)
+
+total_house_spending_combined <- total_house_spending_w_outliers |>
+  inner_join(total_house_spending_wo_outliers) |>
+  inner_join(total_house_spending_nonzero_outliers) |>
+  inner_join(total_house_spending_zero_counts) |>
+  mutate(total_outlier_rows = num_of_nonzero_outlier_rows + num_of_zero_outlier_rows)
+
+formatted_strings <- vector()
+
+for (i in 1:nrow(total_house_spending_combined)) {
+  curr_row <- total_house_spending_combined |> slice(i) |> unlist()
+  curr_year <- curr_row[[1]]
+  curr_total_spending_w_outliers <- curr_row[[2]]
+  curr_total_rows <- curr_row[[3]]
+  curr_total_spending_wo_outliers <- curr_row[[4]]
+  curr_total_spending_nonzero_outliers <- curr_row[[5]]
+  curr_num_of_nonzero_outliers <- curr_row[[6]]
+  curr_num_of_zero_outliers <- curr_row[[7]]
+  curr_total_outliers <- curr_row[[8]]
+  curr_percentage <- round(((curr_total_spending_nonzero_outliers / curr_total_spending_w_outliers ) * 100), 2)
+  
+  formatted_strings[[i]] <- paste0("In ", curr_year, ", there were ", curr_total_rows, " candidate records, and ", curr_total_outliers, " are considered outliers (", curr_num_of_nonzero_outliers, " non-zero outliers and ", curr_num_of_zero_outliers, " are zero-spending outliers). As a result, $", formatC(curr_total_spending_nonzero_outliers, format="f", big.mark = ",", digits=0), " is considered with the outliers, compared to the total of $", formatC(curr_total_spending_w_outliers, format="f", big.mark = ",", digits=0), ". That is, ", curr_percentage, "% of the spending of that year is outlier spending.")
+}
+```
+
+Number of rows in house cover: `r house_cover_nrows_string`
+
+Number of rows in house cover without outliers: `r house_cover_nrows_wo_outliers_string` (meaning there are `r house_cover_nrows - house_cover_nrows_wo_outliers` outliers).
+
+`r formatted_strings[[1]]`
+
+`r formatted_strings[[2]]`
+
+`r formatted_strings[[3]]`
+
+`r formatted_strings[[4]]`
+
+`r formatted_strings[[5]]`
+
+::: panel-tabset
+### With Outliers
+
+```{r}
+#| label: total-spending-house-w-outliers-bar-chart
+
+total_house_spending_w_outliers_bar_chart <- plot_ly(
+  data = total_house_spending_w_outliers,
+  x = ~election_cycle,
+  y = ~total_spending,
+  type = 'bar',
+  text = ~paste0("$", formatC(total_spending, format='f', big.mark = ",", digits=0))
+) |> 
+  layout(
+    title = "Total House Spending Over Election Cycles with Outliers (2016-2024)",
+    margin = list(t = 80),
+    xaxis = list(title = "Election Cycle"),
+    yaxis = list(title = "Total Spending (in dollars)")
+  )
+
+total_house_spending_w_outliers_bar_chart
+```
+
+### Without Outliers
+
+```{r}
+#| label: total-spending-house-wo-outliers-bar-chart
+
+total_house_spending_wo_outliers_bar_chart <- plot_ly(
+  data = total_house_spending_wo_outliers,
+  x = ~election_cycle,
+  y = ~total_spending_wo_outliers,
+  type = "bar",
+  text = ~paste("$", formatC(total_spending_wo_outliers, format = "f", big.mark = ",", digits = 0))
+) |>
+  layout(
+    title = "Total House Spending Over Election Cycles without Outliers (2016-2024)",
+    margin = list(t = 80),
+    xaxis = list(title = "Election Cycle"),
+    yaxis = list(title = "Total Spending (in dollars)")
+  )
+
+total_house_spending_wo_outliers_bar_chart
+```
+:::
+
+How are these outliers determined?
+
+We used different methodologies for the upper and lower bound to decide whether a candidate's total spending for that election cycle was skewing the data.
+
+For the *lower bound*, we simply made anything equal to \$0 an outlier, which means the candidate reported any non-zero expenditure amount for a given election cycle.
+
+- These typically represent candidates who are unchallenged or do not plan on running again. (CONFIRM THIS WITH SPOT CHECKING).
+
+For the *upper bound*, we used a statistical technique that's resistant to outliers to determine an upper bound number for each election cycle. This was done instead of using the entire data from 2016 to 2024 to make the bound, which would not represent how spending changes each election cycle.
+
+<details>
+
+<summary>Mathematical explanation of Tukey's Fences</summary>
+
+The statistical method we used is the upper bound formula of Tukey's Fences, which is $$Q3 + IQR \cdot 1.5$$ where
+
+- $Q3$ is the third quartile value for the given election cycle.
+- $IQR$ is the interquartile range of the election cycle expenditures.
+
+Anything that was equal or above to this amount was then given a label of outlier.
+
+</details>
+
+<details>
+
+<summary>Dataframe of outlier rows</summary>
+
+Here's an interactive dataframe for you to explore the outlier data and their respective attributes.
+
+```{r}
+#| label: determining-outlier-total-spending
+#| include: false
+
+
+outlier_expend <- house_cover |> filter((outlier == T) & (total_expend_adjusted > 0)) |> summarize(total_expend_adjusted = sum(total_expend_adjusted)) |> pull(total_expend_adjusted)
+
+outlier_expend <- outlier_expend[[1]]
+```
+
+There are `r house_cover |> filter((outlier == T) & (total_expend_adjusted > 0)) |> nrow()` rows considered non-zero outliers, and their expenditures total `r  paste0("$", formatC(outlier_expend, format="f", big.mark = ",", digits=0))`.
+
+```{r}
+#| label: outlier-dt-table
+
+house_cover |>
+  filter(outlier == T) |>
+  datatable()
+```
+
+</details>
+
+### Number of candidates in each type of race
+
+```{r}
+#| label: getting-number-of-cands-in-each-election-type
+#| include: false
+
+election_type_yr_counts <- ballot |>
+  group_by(election_year, election_type_cd) |>
+  summarize(cand_count = n_distinct(filer_ident), .groups = "drop") |>
+  arrange(election_year, election_type_cd, cand_count) |>
+  mutate(election_year = as.character(election_year))
+
+election_name_yr_counts <- ballot |>
+  group_by(election_year, election_name) |>
+  summarize(cand_count = n_distinct(filer_ident), .groups = "drop") |>
+  arrange(election_year, election_name, cand_count) |>
+  mutate(election_year = as.character(election_year))
+
+election_type_yr_counts_w_policd <- ballot |>
+  group_by(election_year, election_type_cd, political_party_cd) |>
+  summarize(cand_count = n_distinct(filer_ident), .groups="drop") |>
+  arrange(election_year, election_type_cd, political_party_cd) |>
+  mutate(election_year = as.character(election_year))
+```
+
+```{r}
+#| label: number-of-cands-in-election-type-by-election-cycle-graph
+
+ggplot(election_type_yr_counts, 
+       aes(
+         fill = election_type_cd,
+         x = election_year,
+         y = cand_count 
+       )) + 
+  geom_bar(position="stack", stat="identity") +
+  geom_text(
+    aes(label = cand_count), 
+    position = position_stack(vjust = 0.8)
+  ) + 
+  labs(
+    title = "Number of candidates in each election type by election cycle",
+    x = "Election Cycle",
+    y = "Number of Candidates",
+    fill = "Election Type"
+  ) + 
+  theme_minimal()
+```
+
+### How does the median cost of an election cycle compare to the number of candidates running in a single year?
+
+```{r}
+#| label: prep-for-median-cost-to-number-of-candidates-graph
+#| include: false
+
+cand_counts <- house_cover |>
+  group_by(election_cycle) |>
+  summarize(total_cands = n_distinct(candidate_filer_ident)) |>
+  arrange(election_cycle)
+
+cand_counts_wo_outliers <- house_cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle) |>
+  summarize(total_cands = n_distinct(candidate_filer_ident)) |>
+  arrange(election_cycle)
+
+election_cycle_median_expend_w_outliers <- house_cover |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+  arrange(election_cycle) |>
+  group_by(election_cycle) |>
+  summarize(median_expend = median(total_expend_adjusted)) |>
+  arrange(election_cycle)
+
+election_cycle_median_expend_wo_outliers <- house_cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+  arrange(election_cycle) |>
+  group_by(election_cycle) |>
+  summarize(median_expend = median(total_expend_adjusted)) |>
+  arrange(election_cycle)
+
+election_cycle_total_cands_median_cost_w_outliers <- cand_counts |> 
+  left_join(election_cycle_median_expend_w_outliers, by="election_cycle") 
+
+election_cycle_total_cands_median_cost_wo_outliers <- cand_counts_wo_outliers |> 
+  left_join(election_cycle_median_expend_wo_outliers, by="election_cycle")
+```
+
+Number of candidates with outliers: `r cand_counts |> summarize(sum(total_cands))`
+
+Number of candidates without outliers: `r cand_counts_wo_outliers |> summarize(sum(total_cands))`
+
+::: panel-tabset
+#### With outliers
+
+```{r}
+#| label: median-cost-to-number-of-cands-graph-w-outliers
+
+ggplot(election_cycle_total_cands_median_cost_w_outliers,
+       aes(
+         x = election_cycle,
+         y = median_expend
+       )) +
+  geom_line() +
+  geom_point(aes(size = total_cands,
+                 fill = total_cands),
+             shape = 21,
+             color = "black") + 
+  scale_size_continuous(
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  scale_fill_viridis_c(
+    direction = -1,
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  labs(
+    title = str_wrap("Median Cost Per Election Cycle With Total Count of Candidates with Outliers"),
+    y = "Median Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(80000, 150000, 10000),
+                     limits = c(78000, 150000)
+                     ) +
+  theme_minimal()
+```
+
+#### Without outliers
+
+```{r}
+#| label: median-cost-to-number-of-cands-graph-wo-outliers
+
+ggplot(election_cycle_total_cands_median_cost_wo_outliers,
+       aes(
+         x = election_cycle,
+         y = median_expend
+       )) +
+  geom_line() +
+  geom_point(aes(size = total_cands,
+                 fill = total_cands),
+             shape = 21,
+             color = "black") + 
+  scale_size_continuous(
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  scale_fill_viridis_c(
+    direction = -1,
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  labs(
+    title = "Median Cost Per Election Cycle With Total Count of Candidates without Outliers",
+    y = "Median Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(80000, 150000, 10000),
+                     limits = c(78000, 150000)
+                     ) + 
+  theme_minimal()
+```
+:::
+
+### How does the total cost of an election cycle compare to the number of candidates running?
+
+```{r}
+#| label: prepping-data-for-total-cost-to-number-of-candidates-per-election-cycle
+#| include: false
+
+election_cycle_total_expend_adjusted_w_outliers <- house_cover |>
+  group_by(election_cycle) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle) 
+
+election_cycle_total_expend_adjusted_wo_outliers <- house_cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle) 
+
+election_cycle_total_cands_total_expend_adjusted_w_outliers <- election_cycle_total_expend_adjusted_w_outliers |>
+  left_join(cand_counts, by="election_cycle")
+
+election_cycle_total_cands_total_expend_adjusted_wo_outliers <- election_cycle_total_expend_adjusted_wo_outliers |>
+  left_join(cand_counts_wo_outliers, by="election_cycle")
+```
+
+::: panel-tabset
+#### With outliers
+
+```{r}
+#| label: total-cost-to-number-of-cands-graph-w-outliers
+
+ggplot(election_cycle_total_cands_total_expend_adjusted_w_outliers,
+       aes(
+         x = election_cycle,
+         y = total_expend_adjusted
+       )) +
+  geom_line() +
+  geom_point(
+    aes(
+      size = total_cands,
+      fill = total_cands
+    ),
+    shape = 21,
+    color = "black"
+  ) + 
+  scale_size_continuous(
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  scale_fill_viridis_c(
+    direction = -1, 
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  labs(
+    title = str_wrap("Total Cost Per Election Cycle With Total Count of Candidates with Outliers"),
+    y = "Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+scale_y_continuous(labels = scales::dollar,
+                      breaks = seq(40000000, 140000000, 10000000),
+                     limits = c(40000000, 140000000)) + 
+  theme_minimal()
+```
+
+#### Without outliers
+
+```{r}
+#| label: total-cost-to-number-of-cands-graph-wo-outliers
+
+ggplot(election_cycle_total_cands_total_expend_adjusted_wo_outliers,
+       aes(
+         x = election_cycle,
+         y = total_expend_adjusted
+       )) +
+  geom_line() +
+  geom_point(
+    aes(
+      size = total_cands,
+      fill = total_cands
+    ),
+    shape = 21,
+    color = "black"
+  ) + 
+  scale_size_continuous(
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  scale_fill_viridis_c(
+    direction = -1, 
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  labs(
+    title = str_wrap("Total Cost Per Election Cycle With Total Count of Candidates without Outliers"),
+    y = "Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+scale_y_continuous(labels = scales::dollar,
+                      breaks = seq(40000000, 140000000, 10000000),
+                     limits = c(40000000, 140000000)) + 
+  theme_minimal()
+```
+:::
+
+## Political Parties
+
+A look at the number of candidates and their spending by party each year
+
+### Number of candidates
+
+```{r}
+#| label: cand_represen_party_year
+#| include: false
+
+cand_ids <- house_cover |>
+  distinct(candidate_filer_ident) |>
+  pull(candidate_filer_ident)
+
+party_year_data <- house_cover |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(candidate_count = n_distinct(candidate_filer_ident), .groups="drop") 
+
+party_year_data |> glimpse()
+```
+
+```{r}
+#| label: cand-representation-stacked-bar
+
+party_colors = c("DEM" = "deepskyblue3",
+                 "REP" = "red3",
+                 "LIB" = "gold2",
+                 "GRN" = "green3",
+                 "IND" = "purple3",
+                 "W-I" = "pink2")
+
+ggplot(party_year_data, aes(x = factor(election_cycle), y = candidate_count, fill=political_party_cd)) +
+  geom_bar(stat = "identity") +
+  scale_fill_manual(values = party_colors) + 
+  labs(
+    title = "Candidate Representation by Party and Year",
+    x = "Election Cycle",
+    y = "Number of Candidates",
+    fill = "Party"
+  ) +
+  theme_minimal()
+```
+
+### Number of candidates by election type
+
+```{r}
+#| label: num-of-cands-by-election-type-by-election-yr-by-policd-prep
+
+republicans_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "REP")
+
+democrats_election_type_yr_counts <- 
+  election_type_yr_counts_w_policd |> filter(political_party_cd == "DEM")
+
+independent_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "IND")
+
+lib_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "LIB")
+
+wi_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "W-I")
+
+green_election_type_yr_counts <- election_type_yr_counts_w_policd |> filter(political_party_cd == "GRN")
+```
+
+::: panel-tabset
+#### Republicans
+
+```{r}
+#| label: republicans-election-type-yr-counts-graph
+
+ggplot(republicans_election_type_yr_counts, 
+       aes(
+         fill = election_type_cd,
+         x = election_year,
+         y = cand_count
+       )) + 
+  geom_bar(position = "stack", stat="identity") + 
+  geom_text(aes(
+    label = cand_count
+  ), position = position_stack(vjust = 0.8)) + 
+  labs(
+    title = "Number of Republican candidates in each election type since 2016",
+    x = "Election Cycle",
+    y = "Number of Candidates",
+    fill = "Election Type"
+  ) + 
+  theme_minimal()
+```
+
+#### Democrats
+
+```{r}
+#| label: democrats-election-type-yr-counts-graph
+
+ggplot(democrats_election_type_yr_counts, 
+       aes(
+         fill = election_type_cd,
+         x = election_year,
+         y = cand_count
+       )) + 
+  geom_bar(position = "stack", stat="identity") + 
+  geom_text(aes(
+    label = cand_count
+  ), position = position_stack(vjust = 0.8)) + 
+  labs(
+    title = "Number of Democratic candidates in each election type since 2016",
+    x = "Election Cycle",
+    y = "Number of Candidates",
+    fill = "Election Type"
+  ) + 
+  theme_minimal()
+```
+
+<!-- #### Independents -->
+
+<!-- ```{r} -->
+
+<!-- #| label: independent-election-type-yr-counts-graph -->
+
+<!-- ggplot(independent_election_type_yr_counts,  -->
+
+<!--        aes( -->
+
+<!--          fill = election_type_cd, -->
+
+<!--          x = election_year, -->
+
+<!--          y = cand_count -->
+
+<!--        )) +  -->
+
+<!--   geom_bar(position = "stack", stat="identity") +  -->
+
+<!--   geom_text(aes( -->
+
+<!--     label = cand_count -->
+
+<!--   ), position = position_stack(vjust = 0.8)) +  -->
+
+<!--   labs( -->
+
+<!--     title = "Number of Independent candidates in each election type since 2016", -->
+
+<!--     x = "Election Cycle", -->
+
+<!--     y = "Number of Candidates", -->
+
+<!--     fill = "Election Type" -->
+
+<!--   ) +  -->
+
+<!--   theme_minimal() -->
+
+<!-- ``` -->
+
+<!-- #### Libertarians -->
+
+<!-- ```{r} -->
+
+<!-- #| label: libertarian-election-type-yr-counts-graph -->
+
+<!-- ggplot(lib_election_type_yr_counts,  -->
+
+<!--        aes( -->
+
+<!--          fill = election_type_cd, -->
+
+<!--          x = election_year, -->
+
+<!--          y = cand_count -->
+
+<!--        )) +  -->
+
+<!--   geom_bar(position = "stack", stat="identity") +  -->
+
+<!--   geom_text(aes( -->
+
+<!--     label = cand_count -->
+
+<!--   ), position = position_stack(vjust = 0.8)) +  -->
+
+<!--   labs( -->
+
+<!--     title = "Number of Libertarian candidates in each election type since 2016", -->
+
+<!--     x = "Election Cycle", -->
+
+<!--     y = "Number of Candidates", -->
+
+<!--     fill = "Election Type" -->
+
+<!--   ) +  -->
+
+<!--   theme_minimal() -->
+
+<!-- ``` -->
+
+<!-- #### Write-Ins -->
+
+<!-- ```{r} -->
+
+<!-- #| label: write-in-election-type-yr-counts-graph -->
+
+<!-- ggplot(wi_election_type_yr_counts,  -->
+
+<!--        aes( -->
+
+<!--          fill = election_type_cd, -->
+
+<!--          x = election_year, -->
+
+<!--          y = cand_count -->
+
+<!--        )) +  -->
+
+<!--   geom_bar(position = "stack", stat="identity") +  -->
+
+<!--   geom_text(aes( -->
+
+<!--     label = cand_count -->
+
+<!--   ), position = position_stack(vjust = 0.8)) +  -->
+
+<!--   labs( -->
+
+<!--     title = "Number of Write-In candidates in each election type since 2016", -->
+
+<!--     x = "Election Cycle", -->
+
+<!--     y = "Number of Candidates", -->
+
+<!--     fill = "Election Type" -->
+
+<!--   ) +  -->
+
+<!--   theme_minimal() -->
+
+<!-- ``` -->
+
+<!-- #### Green -->
+
+<!-- ```{r} -->
+
+<!-- #| label: green-election-type-yr-counts-graph -->
+
+<!-- ggplot(green_election_type_yr_counts,  -->
+
+<!--        aes( -->
+
+<!--          fill = election_type_cd, -->
+
+<!--          x = election_year, -->
+
+<!--          y = cand_count -->
+
+<!--        )) +  -->
+
+<!--   geom_bar(position = "stack", stat="identity") +  -->
+
+<!--   geom_text(aes( -->
+
+<!--     label = cand_count -->
+
+<!--   ), position = position_stack(vjust = 0.8)) +  -->
+
+<!--   labs( -->
+
+<!--     title = "Number of Green Party candidates in each election type since 2016", -->
+
+<!--     x = "Election Cycle", -->
+
+<!--     y = "Number of Candidates", -->
+
+<!--     fill = "Election Type" -->
+
+<!--   ) +  -->
+
+<!--   theme_minimal() -->
+
+<!-- ``` -->
+:::
+
+### Party Expenditures by Election Cycle
+
+```{r}
+#| label: total-expend-election-party-w-outliers
+#| include: false
+
+house_party_w_outliers <- house_cover |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop")
+
+house_party_wo_outliers <- house_cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop")
+
+house_party_both <- house_party_w_outliers |> 
+  left_join(house_party_wo_outliers,
+            join_by(
+              election_cycle == election_cycle,
+              political_party_cd == political_party_cd
+            ), 
+            suffix = c("", "_wo_outlier")) |>
+  mutate(expend_diff = total_expend_adjusted - total_expend_adjusted_wo_outlier) 
+
+house_party_both |> glimpse()
+```
+
+::: panel-tabset
+#### With Outliers
+
+```{r}
+#| label: party-spending-trends-chart-w-outliers
+#| warning: false
+
+ggplot(house_party_both, aes(
+  x = election_cycle,
+  y = total_expend_adjusted,
+  group = political_party_cd,
+  color = political_party_cd
+)) + 
+  geom_line(size = 1) + 
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Total Expenditures by Election Cycle for Each Party with Outliers"),
+    x = "Election Cycle",
+    y = "Total Spending (in dollars)",
+    color = "Political Party"
+  ) +
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 110000000, 10000000)) +
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
+```
+
+#### Without Outliers
+
+```{r}
+#| label: party-spending-trends-chart-wo-outliers
+
+ggplot(house_party_both, aes(
+  x = election_cycle,
+  y = total_expend_adjusted_wo_outlier,
+  group = political_party_cd,
+  color = political_party_cd
+)) + 
+  geom_line(size = 1) + 
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Total Expenditures by Election Cycle for Each Party with Outliers"),
+    x = "Election Cycle",
+    y = "Total Spending (in dollars)",
+    color = "Political Party"
+  ) +
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 110000000, 10000000),
+                     limits = c(0, 110000000)) +
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
+```
+
+#### Residuals between outlier and non-outlier points
+
+```{r}
+#| label: party-spending-trends-chart-residuals
+
+ggplot(house_party_both, aes(
+  x = election_cycle,
+  y = expend_diff,
+  group = political_party_cd,
+  color = political_party_cd
+)) + 
+  geom_line(size = 1) + 
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Residual Expenditures by Election Cycle for Each Party with Outliers"),
+    x = "Election Cycle",
+    y = "Total Spending (in dollars)",
+    color = "Political Party"
+  ) +
+  scale_y_continuous(labels = scales::dollar) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
+```
+:::
+
+### Which parties are spending more per candidate during each election cycle?
+
+```{r}
+#| label: getting-median-and-avg-spending-for-candidates-for-each-election-cycle
+#| include: false
+
+party_cycle_avgmed_spending_w_outliers <- house_cover |>
+  group_by(election_cycle, political_party_cd, candidate_filer_ident) |>
+  summarize(
+    cand_total_spending = sum(total_expend_adjusted),
+    .groups = "drop"
+  ) |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(
+    avg_spending_per_cand = mean(cand_total_spending),
+    med_spending_per_cand = median(cand_total_spending),
+    .groups = "drop"
+  ) |>
+  arrange(election_cycle, desc(med_spending_per_cand))
+
+party_cycle_avgmed_spending_wo_outliers <- house_cover |>
+  filter(outlier==F) |>
+  group_by(election_cycle, political_party_cd, candidate_filer_ident) |>
+  summarize(
+    cand_total_spending = sum(total_expend_adjusted),
+    .groups = "drop"
+  ) |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(
+    avg_spending_per_cand = mean(cand_total_spending),
+    med_spending_per_cand = median(cand_total_spending),
+    .groups = "drop"
+  ) |>
+  arrange(election_cycle, desc(med_spending_per_cand))
+
+```
+
+#### With outliers
+
+::: panel-tabset
+##### Median Party Spending Per Candidate
+
+```{r}
+#| label: median-spending-party-chart-w-outliers
+
+ggplot(party_cycle_avgmed_spending_w_outliers, 
+       aes(
+         x = election_cycle,
+         y = med_spending_per_cand,
+         group = political_party_cd,
+         color = political_party_cd
+       )) +
+  geom_line(size=1) +
+  geom_point(size=2) +
+  labs(
+    title = "Political Party House Median Spending per Election Cycle with Outliers",
+    x = "Election Cycle",
+    y = "Median Spending (in Dollars)",
+    color = "Political Party"
+  ) +
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 250000, 20000),
+                     limits = c(0, 250000)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) +
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+```
+
+##### Average Party Spending Per Candidate
+
+```{r}
+#| label: average-spending-party-chart-w-outliers
+
+ggplot(party_cycle_avgmed_spending_w_outliers, 
+       aes(
+         x = election_cycle,
+         y = avg_spending_per_cand,
+         group = political_party_cd,
+         color = political_party_cd
+       )) +
+  geom_line(size=1) +
+  geom_point(size=2) +
+  labs(
+    title = "Political Party House Average Spending per Election Cycle with Outliers",
+    x = "Election Cycle",
+    y = "Average Spending (in Dollars)",
+    color = "Political Party"
+  ) +
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 550000, 50000),
+                     limits = c(0, 550000)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) +
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+```
+:::
+
+#### Without outliers
+
+::: panel-tabset
+##### Median Party Spending Per Candidate
+
+```{r}
+#| label: median-spending-party-chart-wo-outliers
+
+ggplot(party_cycle_avgmed_spending_wo_outliers, 
+       aes(
+         x = election_cycle,
+         y = med_spending_per_cand,
+         group = political_party_cd,
+         color = political_party_cd
+       )) +
+  geom_line(size=1) +
+  geom_point(size=2) +
+  labs(
+    title = str_wrap("Political Party House Median Spending per Election Cycle without Outliers"),
+    x = "Election Cycle",
+    y = "Median Spending (in Dollars)",
+    color = "Political Party"
+  ) +
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 250000, 20000),
+                     limits = c(0, 250000)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) +
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+```
+
+##### Average Party Spending Per Candidate
+
+```{r}
+#| label: average-spending-party-chart-wo-outliers
+
+ggplot(party_cycle_avgmed_spending_wo_outliers, 
+       aes(
+         x = election_cycle,
+         y = avg_spending_per_cand,
+         group = political_party_cd,
+         color = political_party_cd
+       )) +
+  geom_line(size=1) +
+  geom_point(size=2) +
+  labs(
+    title = str_wrap("Political Party House Average Spending per Election Cycle without Outliers"),
+    x = "Election Cycle",
+    y = "Average Spending (in Dollars)",
+    color = "Political Party"
+  ) +
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 550000, 50000),
+                     limits = c(0, 550000)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) +
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+```
+:::
+
+## Districts
+
+### Which districts have had the most candidates run for office?
+
+Let's see the top-10 districts that have had the most candidates run for them between 2016 and 2024.
+
+```{r}
+#| label: creating-top-10-sound-districts
+#| include: false
+
+top_10_districts <- house_cover |>
+  group_by(seek_office_district) |>
+  summarize(total_candidates = n_distinct(candidate_filer_ident), .groups = "drop") |>
+  arrange(desc(total_candidates)) |>
+  mutate(seek_office_district = as.character(seek_office_district)) |>
+  head(10)
+
+top_10_districts
+```
+
+```{r}
+ggplot(top_10_districts,
+       aes(
+         y = fct_reorder(seek_office_district, total_candidates),
+         x = total_candidates
+       )) + 
+  geom_col() + 
+  geom_text(aes(label = total_candidates), hjust = 2, color="white") + 
+  labs(
+    title = "Texas House Districts with most candidates running between 2016-2024",
+    y = "District",
+    x = "Number of candidates"
+  ) + 
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+### Which districts have the most expenditures?
+
+Let's look at the top-10 spending districts across all election cycles (2016-2024), both with and without outliers.
+
+```{r}
+#| label: district-expenditure-setup 
+#| include: false
+
+top_10_spending_districts_w_outliers <- house_cover |>
+  group_by(seek_office_district) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+  arrange(desc(total_expend_adjusted)) |>
+  mutate(seek_office_district = as.character(seek_office_district)) |> 
+  head(10)
+
+top_10_spending_districts_wo_outliers <- house_cover |> 
+  filter(outlier == F) |>
+  group_by(seek_office_district) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+  arrange(desc(total_expend_adjusted)) |>
+  mutate(seek_office_district = as.character(seek_office_district)) |> 
+  head(10)
+  
+top_10_spending_districts_w_outliers |> glimpse()
+top_10_spending_districts_wo_outliers |> glimpse()
+```
+
+::: panel-tabset
+#### With outliers
+
+```{r}
+#| label: top10-spending-districts-w-outliers-bar-chart
+
+ggplot(top_10_spending_districts_w_outliers, 
+       aes(
+         y = fct_reorder(seek_office_district, total_expend_adjusted),
+         x = total_expend_adjusted
+       )) +
+  geom_col() +
+  geom_text(aes(label=paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0))), hjust=1.2, color = "white") + 
+  labs(
+    title = str_wrap("Top 10 Texas House Districts Candidates Spent the Most On between 2016-2024 with Outliers"),
+    y = "District",
+    x = "Total Spending (in dollars)"
+  ) + 
+  scale_x_continuous(labels = scales::dollar) + 
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+#### Without outliers
+
+```{r}
+#| label: top10-spending-districts-wo-outliers-bar-chart
+
+ggplot(top_10_spending_districts_wo_outliers, 
+       aes(
+         y = fct_reorder(seek_office_district, total_expend_adjusted),
+         x = total_expend_adjusted
+       )) +
+  geom_col() +
+  geom_text(aes(label=paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0))), hjust=1.2, color="white") + 
+  labs(
+    title = str_wrap("Top 10 Texas House Districts Candidates Spent the Most On between 2016-2024 without Outliers"),
+    y = "District",
+    x = "Total Spending (in dollars)"
+  ) + 
+  scale_x_continuous(labels = scales::dollar) + 
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+:::
+
+### Time series of top-10 district spending
+
+Let's make a time-series line graph that has the yearly expenditures for the top-10 districts we displayed above, one for totals with outliers and another for totals without outliers.
+
+```{r}
+#| label: top10-spending-districts-ts-prep
+#| include: false
+
+t10_districts_w_outliers <- top_10_spending_districts_w_outliers$seek_office_district
+t10_districts_wo_outliers <- top_10_spending_districts_wo_outliers$seek_office_district
+
+top_10_districts_w_outliers_ts <- house_cover |>
+  filter(seek_office_district %in% t10_districts_w_outliers) |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+  mutate(seek_office_district = as.character(seek_office_district)) |>
+  arrange(election_cycle, desc(total_expend_adjusted))
+
+
+top_10_districts_wo_outliers_ts <- house_cover |>
+  filter(seek_office_district %in% t10_districts_wo_outliers) |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+  mutate(seek_office_district = as.character(seek_office_district)) |> 
+  arrange(election_cycle, desc(total_expend_adjusted))
+
+top_10_districts_w_outliers_ts |> glimpse() 
+top_10_districts_wo_outliers_ts |> glimpse()
+```
+
+::: panel-tabset
+#### With outliers
+
+```{r}
+#| label: time-series-of-top-10-spending-districts-w-outliers
+#| warning: false
+
+plot_ly(
+  data = top_10_districts_w_outliers_ts,
+  x = ~election_cycle,
+  y = ~total_expend_adjusted,
+  color = ~seek_office_district,
+  type = "scatter",
+  mode = "lines+markers",
+  orientation = "h",
+  hovertemplate = ~paste(
+    "<br>Total Spending: $", total_expend_adjusted,
+    "<br>District: ", seek_office_district,
+    "<br>Election Cycle: ", election_cycle,
+    "<extra></extra>"
+  ),
+  hoverinfo = "none"
+) |>
+  layout(
+    title = "Top 10 Spending Districts Between 2016-2024 with Outliers",
+    margin = list(t = 60),
+    xaxis = list(
+      title = "Election Cycle",
+      tickmode = "array",
+      tickvals = c(2016, 2018, 2020, 2022, 2024),
+      ticktext = c("2016", "2018", "2020", "2022", "2024")
+    ),
+    yaxis = list(
+      title = "Total spending (in dollars)",
+      categoryorder = "total ascending"
+    )
+  )
+
+```
+
+#### Without Outliers
+
+```{r}
+#| label: time-series-of-top-10-spending-districts-wo-outliers
+#| warning: false
+
+plot_ly(
+  data = top_10_districts_wo_outliers_ts,
+  x = ~election_cycle,
+  y = ~total_expend_adjusted,
+  color = ~seek_office_district,
+  type = "scatter",
+  mode = "lines+markers",
+  orientation = "h",
+  hovertemplate = ~paste(
+    "<br>Total Spending: $", total_expend_adjusted,
+    "<br>District: ", seek_office_district,
+    "<br>Election Cycle: ", election_cycle,
+    "<extra></extra>"
+  ),
+  hoverinfo = "none"
+) |>
+  layout(
+    title = "Top 10 Spending Districts Between 2016-2024 without Outliers",
+    margin = list(t = 60),
+    xaxis = list(
+      title = "Election Cycle",
+      tickmode = "array",
+      tickvals = c(2016, 2018, 2020, 2022, 2024),
+      ticktext = c("2016", "2018", "2020", "2022", "2024")
+    ),
+    yaxis = list(
+      title = "Total spending (in dollars)",
+      categoryorder = "total ascending"
+    )
+  )
+
+```
+:::
+
+### Which district spent the most in each election cycle?
+
+```{r}
+#| label: getting-most-expensive-districts-per-cycle
+#| include: false
+
+most_exp_districts_per_cycle_w_outliers <- house_cover |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_spending = sum(total_expend_adjusted)) |>
+  slice_max(total_spending) |>
+  arrange(election_cycle) |>
+  mutate(seek_office_district = as.character(seek_office_district))
+
+most_exp_districts_per_cycle_wo_outliers <- house_cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle, seek_office_district) |>
+  summarize(total_spending = sum(total_expend_adjusted)) |>
+  slice_max(total_spending) |>
+  arrange(election_cycle) |>
+  mutate(seek_office_district = as.character(seek_office_district))
+
+```
+
+::: panel-tabset
+#### With Outliers
+
+```{r}
+#| label: bar-most-exp-districts-per-cycle-w-outliers
+
+ggplot(most_exp_districts_per_cycle_w_outliers,
+       aes(
+         y = factor(election_cycle),
+         x = total_spending,
+         fill = seek_office_district
+       )) + 
+  geom_col() + 
+  geom_text(aes(label=paste0("$", formatC(total_spending, format="f", big.mark = ",", digits=0))), hjust=1., size = 2.5) + 
+  labs(
+    title = "Most Expensive District Per Cycle with Outliers",
+    y = "Election Cycle",
+    x = "Total Spent",
+    fill = "District"
+  ) + 
+  scale_x_continuous(labels = scales::dollar) +
+  theme_minimal()
+```
+
+#### Without Outliers
+
+```{r}
+#| label: bar-most-exp-districts-per-cycle-wo-outliers
+
+ggplot(most_exp_districts_per_cycle_wo_outliers,
+       aes(
+         y = factor(election_cycle),
+         x = total_spending,
+         fill = seek_office_district
+       )) + 
+  geom_col() + 
+  geom_text(aes(label=paste0("$", formatC(total_spending, format="f", big.mark = ",", digits=0))), hjust=1.2) + 
+  labs(
+    title = "Most Expensive District Per Cycle without Outliers",
+    y = "Election Cycle",
+    x = "Total Spent",
+    fill = "District"
+  ) + 
+  scale_x_continuous(labels = scales::dollar) +
+  theme_minimal()
+```
+:::
+
+### Top 10 districts that spent the most in each election cycle
+
+```{r}
+#| label: top-district-spending-pages-setup
+
+create_top_district_plot <- function(year, df, includeOutliers) {
+  
+  top_districts <- df |>
+    filter(election_cycle == year) |> 
+    arrange(desc(total_expend_adjusted)) |>
+    head(10)
+  
+  if (includeOutliers == T) {
+    title_text = paste("Top 10 District Spending in Election", year, "with Outliers")
+  } else {
+    title_text = paste("Top 10 District Spending in Election", year, "without Outliers")
+  }
+  
+  plot_ly(
+    data = top_districts,
+    x = ~total_expend_adjusted,
+    y = ~reorder(seek_office_district, total_expend_adjusted),
+    type = "bar",
+    orientation = "h",
+    text = ~paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0)),
+    hovertemplate = ~paste0("District: ", seek_office_district,
+                           "<br>Total Spending: $", scales::comma(total_expend_adjusted), 
+                           "<extra></extra>"),
+    hoverinfo = "none"
+  ) |> 
+    layout(
+      title = title_text,
+      margin = list(t = 60),
+      xaxis = list(title = "Total Spending (in dollars)", tickformat = "$,.0f"),
+      yaxis = list(title = "District",
+                   categoryorder = 'total ascending')
+    )
+}
+
+house_district_spending_w_outliers <- house_cover |> 
+  group_by(seek_office_district, election_cycle) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend_adjusted))
+
+house_district_spending_wo_outliers <- house_cover |>
+  filter(outlier==F) |>
+  group_by(seek_office_district, election_cycle) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend_adjusted))
+
+top_district_pages_w_outliers <- list()
+top_district_pages_wo_outliers <- list()
+
+for (year in unique(house_district_spending_w_outliers$election_cycle)) {
+  top_district_pages_w_outliers[[paste0("Election", year)]] <- create_top_district_plot(year, house_district_spending_w_outliers, includeOutliers = T)
+  
+  top_district_pages_wo_outliers[[paste0("Election", year)]] <- create_top_district_plot(year, house_district_spending_wo_outliers, includeOutliers = F)
+}
+```
+
+#### With outliers
+
+::: panel-tabset
+##### Election 2016
+
+```{r}
+#| label: top-district-spending-w-outliers-pages-render-2016
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_w_outliers[["Election2016"]]
+```
+
+##### Election 2018
+
+```{r}
+#| label: top-district-spending-w-outliers-pages-render-2018
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_w_outliers[["Election2018"]]
+```
+
+##### Election 2020
+
+```{r}
+#| label: top-district-spending-w-outliers-pages-render-2020
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_w_outliers[["Election2020"]]
+```
+
+##### Election 2022
+
+```{r}
+#| label: top-district-spending-w-outliers-pages-render-2022
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_w_outliers[["Election2022"]]
+```
+
+##### Election 2024
+
+```{r}
+#| label: top-district-spending-w-outliers-pages-render-2024
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_w_outliers[["Election2024"]]
+```
+:::
+
+#### Without outliers
+
+::: panel-tabset
+##### Election 2016
+
+```{r}
+#| label: top-district-spending-wo-outliers-pages-render-2016
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_wo_outliers[["Election2016"]]
+```
+
+##### Election 2018
+
+```{r}
+#| label: top-district-spending-wo-outliers-pages-render-2018
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_wo_outliers[["Election2018"]]
+```
+
+##### Election 2020
+
+```{r}
+#| label: top-district-spending-wo-outliers-pages-render-2020
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_wo_outliers[["Election2020"]]
+```
+
+##### Election 2022
+
+```{r}
+#| label: top-district-spending-wo-outliers-pages-render-2022
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_wo_outliers[["Election2022"]]
+```
+
+##### Election 2024
+
+```{r}
+#| label: top-district-spending-wo-outliers-pages-render-2024
+#| echo: false
+#| message: false
+#| warning: false
+
+top_district_pages_wo_outliers[["Election2024"]]
+```
+:::
+
+### Contested vs. uncontested districts {#contested-vs.-uncontested-districts}
+
+It's important to define how we are categorizing "contested" versus "uncontested."
+
+First, we are using the `contested` flag that we received from the Texas Ethics Commission's ballot data. In the original ballot data, `contested==T` if the given race has another candidate also in that race; otherwise, `contested==F`.
+
+When we cleaned the ballot data (and reduced it to one row for a candidate for a given election year), we made `contested==T` if ANY of the races (i.e., primary, runoff, general) that candidate had that year had a `contested==T`; otherwise, `contested==F`.
+
+Thus, this analysis shows spending for the <u>election cycle</u> of the given candidate, and whether that <u>entire election cycle</u> for that candidate had any contested race.
+
+So, to show the difference in contested and uncontested spending, when grouping by district, we will determine whether that <u>entire district</u> was competitive by seeing whether any of the candidates in the district group for that election cycle had a `contested==T`.
+
+```{r}
+#| label: finding-competitive-districts-by-election-year
+#| include: false
+
+house_contested_info <- house_cover |> 
+  group_by(election_cycle, seek_office_district) |>
+  summarize(
+    district_contested = if_else((any(contested == T)), T, F), 
+    total_spending = sum(total_expend_adjusted),
+    .groups = "drop"
+    ) |>
+  arrange(election_cycle, seek_office_district) 
+
+house_contested_info
+```
+
+#### Number of contested vs. uncontested districts per year
+
+First, let's just see the number of contested races vs. uncontested races per election cycle.
+
+```{r}
+#| label: num-contested-districts-graph-prep
+#| include: false
+
+districts_contested_election_cycle <- house_contested_info |>
+  group_by(election_cycle) |>
+  summarize(
+    num_contested_districts = sum(district_contested == T),
+            
+    num_uncontested_districts = sum(district_contested == F)) |>
+  mutate(
+    rate_contested_districts = round(((num_contested_districts / 150) * 100), 1),
+    rate_uncontested_districts = round(((num_uncontested_districts / 150) * 100), 1)
+  )
+
+districts_contested_election_cycle
+```
+
+```{r}
+#| label: num-contested-vs-uncontested-graph
+
+plot_ly(districts_contested_election_cycle,
+        x = ~election_cycle,
+        y = ~num_contested_districts,
+        type = "bar",
+        name = "Contested",
+        text = ~num_contested_districts
+        ) |>
+  add_trace(y = ~num_uncontested_districts, name = "Uncontested", text = ~num_uncontested_districts) |>
+  layout(
+    title = "Number of contested vs. uncontested districts per election cycle",
+    margin = list(t = 60),
+    yaxis = list(title = "Number of Districts"), 
+    barmode = "stack",
+    xaxis = list(title = "Election Cycle", tickmode = "array", tickvals = c(2016, 2018, 2020, 2022, 2024))
+  )
+```
+
+#### Contested vs. uncontested district spending per election cycle
+
+```{r}
+#| label: districts-contested-spending-chart-prep
+
+districts_contested_spending_info <- house_contested_info |>
+  group_by(election_cycle) |>
+  summarize(
+    contested_total_spending = sum(total_spending[district_contested == T]),
+    uncontested_total_spending = sum(total_spending[district_contested == F])) |>
+  mutate(total_spending = contested_total_spending + uncontested_total_spending) |>
+  mutate(contested_rate = round(((contested_total_spending / total_spending) * 100), 2),
+         uncontested_rate = round(((uncontested_total_spending / total_spending) * 100), 2))
+
+districts_contested_spending_info
+```
+
+```{r}
+plot_ly(districts_contested_spending_info,
+        y = ~election_cycle,
+        x = ~contested_total_spending,
+        type = "bar",
+        orientation = "h",
+        name = "Contested",
+        text = ~dollar(contested_total_spending)
+        ) |>
+  add_trace(
+    x=~uncontested_total_spending,
+    name = "Uncontested",
+    text = ~dollar(uncontested_total_spending)
+  ) |>
+  layout(
+    title = "Spending of contested vs. uncontested districts per election cycle",
+    margin = list(t = 60),
+    yaxis = list(title = "Election Cycle", tickmode = "array", tickvals = c(2016, 2018, 2020, 2022, 2024)),
+    barmode = "group",
+    xaxis = list(title = "Total Spending")
+  )
+```
+
+#### Versions of previous charts only with contested districts
+
+This section will recalculate some of the previous charts but only considered candidates whose `contested` flag is equal to `true`, where it is relevant (i.e., not just total candidate count charts). 
+
+##### How does the median cost for a candidate in an election compare to the number of candidates running in contested races in a single year? 
+
+```{r}
+#| label: prep-for-median-cost-to-number-of-candidates-contested-graph
+#| include: false
+
+house_cover_contested <- house_cover |> filter(contested == T)
+
+contested_cand_counts <- house_cover_contested |>
+  group_by(election_cycle) |>
+  summarize(total_cands = n_distinct(candidate_filer_ident), .groups = "drop") |>
+  arrange(election_cycle)
+
+contested_cand_counts_wo_outliers <- house_cover_contested |>
+  filter(outlier == F) |>
+  group_by(election_cycle) |>
+  summarize(total_cands_wo_outliers = n_distinct(candidate_filer_ident), .groups = "drop") |>
+  arrange(election_cycle)
+
+election_cycle_median_expend_contested_w_outliers <- house_cover_contested |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(median_expend_contested = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+election_cycle_median_expend_contested_wo_outliers <- house_cover_contested |>
+  filter(outlier == F) |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle) |>
+  summarize(median_expend_contested_wo_outliers = median(cand_total_spending), .groups = "drop") |>
+  arrange(election_cycle)
+
+election_cycle_total_cands_median_cost_contested_w_outliers <- contested_cand_counts |>
+  left_join(election_cycle_median_expend_contested_w_outliers, join_by("election_cycle")) |>
+  mutate(ratio = round(median_expend_contested / total_cands, 2))
+
+election_cycle_total_cands_median_cost_contested_wo_outliers <- contested_cand_counts_wo_outliers |>
+  left_join(election_cycle_median_expend_contested_wo_outliers, join_by("election_cycle")) |>
+  mutate(ratio = round(median_expend_contested_wo_outliers / total_cands_wo_outliers, 2))
+```
+
+::: panel-tabset
+
+###### With outliers
+
+```{r}
+#| label: median-cost-to-number-of-cands-contested-graph-w-outliers
+
+ggplot(election_cycle_total_cands_median_cost_contested_w_outliers, aes(
+  x = election_cycle,
+  y = median_expend_contested
+)) + 
+  geom_line() +
+  geom_point(aes(size = total_cands,
+                 fill = total_cands),
+             shape = 21,
+             color = "black"
+             ) + 
+  scale_size_continuous(
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  scale_fill_viridis_c(
+    direction = -1,
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  labs(
+    title = str_wrap("Median Cost Per Election Cycle with Total Count of Candidates with Outliers for Contested Races"),
+    y = "Median Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(80000, 150000, 10000),
+                     limits = c(78000, 150000)
+                     ) +
+  theme_minimal()
+```
+
+###### Without outliers
+
+```{r}
+#| label: median-cost-to-number-of-cands-contested-graph-wo-outliers
+
+ggplot(election_cycle_total_cands_median_cost_contested_wo_outliers, aes(
+  x = election_cycle,
+  y = median_expend_contested_wo_outliers
+)) + 
+  geom_line() +
+  geom_point(aes(size = total_cands_wo_outliers,
+                 fill = total_cands_wo_outliers),
+             shape = 21,
+             color = "black") +
+  scale_size_continuous(
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  scale_fill_viridis_c(
+    direction = -1,
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  labs(
+    title = str_wrap("Median Cost Per Election Cycle with Total Count of Candidates without Outliers for Contested Races"),
+    y = "Median Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(80000, 150000, 10000),
+                     limits = c(78000, 150000)
+                     ) +
+  theme_minimal()
+```
+
+:::
+
+##### How does the total cost of an election cycle compared to the number of candidates running, only considering contested races?
+
+```{r}
+#| label: total-cost-to-number-of-candidates-per-election-cycle-contested-races-data-prep
+#| include: false
+
+election_cycle_total_expend_contested_w_outliers <- house_cover_contested |>
+  group_by(election_cycle) |>
+  summarize(cycle_total_expend = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle)
+
+election_cycle_total_expend_contested_wo_outliers <- house_cover_contested |>
+  filter(outlier == F) |>
+  group_by(election_cycle) |>
+  summarize(cycle_total_expend_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle)
+
+election_cycle_total_cands_total_expend_contested_w_outliers <- election_cycle_total_expend_contested_w_outliers |> 
+  left_join(contested_cand_counts, join_by("election_cycle"))
+
+election_cycle_total_cands_total_expend_contested_wo_outliers <- election_cycle_total_expend_contested_wo_outliers |>
+  left_join(contested_cand_counts_wo_outliers, join_by("election_cycle"))
+```
+
+::: panel-tabset
+
+###### With outliers
+
+```{r}
+#| label: total-cost-to-number-of-cands-contested-graph-w-outliers
+
+ggplot(election_cycle_total_cands_total_expend_contested_w_outliers, aes(
+  x = election_cycle,
+  y = cycle_total_expend
+)) + 
+  geom_line() +
+  geom_point(
+    aes(
+      size = total_cands,
+      fill = total_cands
+    ),
+    shape = 21,
+    color = "black"
+  ) + 
+  scale_size_continuous(
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  scale_fill_viridis_c(
+    direction = -1,
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  labs(
+    title = str_wrap("Total Cost Per Election Cycle with Total Count of Candidates with Outliers for Contested Races"),
+    y = "Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+scale_y_continuous(labels = scales::dollar,
+                      breaks = seq(40000000, 140000000, 10000000),
+                     limits = c(40000000, 140000000)) + 
+  theme_minimal()
+```
+
+###### Without outliers
+
+```{r}
+#| label: total-cost-to-number-of-cands-contested-graph-wo-outliers
+
+ggplot(election_cycle_total_cands_total_expend_contested_wo_outliers,
+       aes(
+         x = election_cycle,
+         y = cycle_total_expend_wo_outliers
+       )) + 
+  geom_line() +
+  geom_point(
+    aes(
+      size = total_cands_wo_outliers,
+      fill = total_cands_wo_outliers
+    ),
+    shape = 21,
+    color = "black"
+  ) + 
+  scale_size_continuous(
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  scale_fill_viridis_c(
+    direction = -1,
+    name = "Number of Candidates",
+    breaks = seq(240, 420, 20),
+    limits = c(240, 420),
+    guide = "legend"
+  ) + 
+  labs(
+    title = str_wrap("Total Cost Per Election Cycle with Total Count of Candidates without Outliers for Contested Races"),
+    y = "Total Expenditures (in dollars)",
+    x = "Election Cycle"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                      breaks = seq(40000000, 140000000, 10000000),
+                     limits = c(40000000, 140000000)) + 
+  theme_minimal()
+```
+
+:::
+
+##### Contested Party Expenditures by Election Cycle
+
+```{r}
+#| label: contested-party-spending-charts-prep
+#| include: false
+
+contested_house_party_w_outliers <- house_cover_contested |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(contested_total_expend = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle)
+
+contested_house_party_wo_outliers <- house_cover_contested |>
+  filter(outlier == F) |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(contested_total_expend_wo_outliers = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle)
+
+contested_house_party_both <- contested_house_party_w_outliers |>
+  left_join(contested_house_party_wo_outliers,
+            join_by(
+              election_cycle == election_cycle,
+              political_party_cd == political_party_cd
+            ),
+            suffix = c("", "_wo_outlier"))
+```
+
+::: panel-tabset
+
+###### With outliers
+
+```{r}
+#| label: contested-party-spending-trends-chart-w-outliers
+
+ggplot(contested_house_party_both, aes(
+  x = election_cycle,
+  y = contested_total_expend,
+  group = political_party_cd,
+  color = political_party_cd
+)) + 
+  geom_line(size = 1) + 
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Total Expenditures by Election Cycle for Each Party with Outliers for Contested Races"),
+    x = "Election Cycle",
+    y = "Total Spending (in dollars)",
+    color = "Political Party"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 110000000, 10000000),
+                     limits = c(0, 110000000)) +
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
+```
+
+###### Without outliers
+
+```{r}
+#| label: contested-party-spending-trends-chart-wo-outliers
+
+ggplot(contested_house_party_both, aes(
+  x = election_cycle,
+  y = contested_total_expend_wo_outliers,
+  group = political_party_cd,
+  color = political_party_cd
+)) + 
+  geom_line(size = 1) + 
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Total Expenditures by Election Cycle for Each Party without Outliers for Contested Races"),
+    x = "Election Cycle",
+    y = "Total Spending (in dollars)",
+    color = "Political Party"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 110000000, 10000000),
+                     limits = c(0, 110000000)) +
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
+```
+
+:::
+
+##### Which parties are spending more per candidate during each election cycle for contested races?
+
+```{r}
+#| label: getting-median-and-avg-spending-for-candidates-for-each-election-cycle-for-contested-races
+#| include: false
+
+party_cycle_avgmed_contested_spending_w_outliers <- house_cover_contested |>
+  group_by(election_cycle, political_party_cd, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(contested_avg_spending_per_cand = mean(cand_total_spending),
+            contested_median_spending_per_cand = median(cand_total_spending),
+            .groups = "drop") |>
+  arrange(election_cycle, desc(contested_median_spending_per_cand))
+
+party_cycle_avgmed_contested_spending_wo_outliers <- house_cover_contested |> 
+  filter(outlier == F) |>
+  group_by(election_cycle, political_party_cd, candidate_filer_ident) |>
+  summarize(cand_total_spending = sum(total_expend_adjusted), .groups = "drop") |>
+  group_by(election_cycle, political_party_cd) |>
+  summarize(
+    contested_avg_spending_per_cand_wo_outliers = mean(cand_total_spending),
+    contested_median_spending_per_cand_wo_outliers = median(cand_total_spending),
+    .groups = "drop"
+  ) |>
+  arrange(election_cycle, desc(contested_median_spending_per_cand_wo_outliers))
+```
+
+::: panel-tabset
+
+###### With outliers
+
+```{r}
+#| label: median-contested-spending-party-chart-w-outliers
+
+ggplot(party_cycle_avgmed_contested_spending_w_outliers,
+       aes(
+         x = election_cycle,
+         y = contested_median_spending_per_cand,
+         group = political_party_cd,
+         color = political_party_cd
+       )) + 
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Political Party House Median Spending per Election Cycle with Outliers for Contested Races"),
+    x = "Election Cycle",
+    y = "Median Spending (in Dollars)",
+    color = "Political Party"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 250000, 20000),
+                     limits = c(0, 250000)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+```
+
+```{r}
+#| label: avg-contested-spending-party-chart-w-outliers
+
+ggplot(party_cycle_avgmed_contested_spending_w_outliers,
+       aes(
+         x = election_cycle,
+         y = contested_avg_spending_per_cand,
+         group = political_party_cd,
+         color = political_party_cd
+       )) + 
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Political Party House Average Spending per Election Cycle with Outliers for Contested Races"),
+    x = "Election Cycle",
+    y = "Average Spending (in Dollars)",
+    color = "Political Party"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 550000, 50000),
+                     limits = c(0, 550000)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+```
+
+###### Without outliers
+
+```{r}
+#| label: median-contested-spending-party-chart-wo-outliers
+
+ggplot(party_cycle_avgmed_contested_spending_wo_outliers,
+       aes(
+         x = election_cycle,
+         y = contested_median_spending_per_cand_wo_outliers,
+         group = political_party_cd,
+         color = political_party_cd
+       )) + 
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Political Party House Median Spending per Election Cycle without Outliers for Contested Races"),
+    x = "Election Cycle",
+    y = "Median Spending (in Dollars)",
+    color = "Political Party"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 250000, 20000),
+                     limits = c(0, 250000)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+```
+
+```{r}
+#| label: avg-contested-spending-party-chart-wo-outliers
+
+ggplot(party_cycle_avgmed_contested_spending_wo_outliers,
+       aes(
+         x = election_cycle,
+         y = contested_avg_spending_per_cand_wo_outliers,
+         group = political_party_cd,
+         color = political_party_cd
+       )) + 
+  geom_line(size = 1) +
+  geom_point(size = 2) +
+  labs(
+    title = str_wrap("Political Party House Average Spending per Election Cycle without Outliers for Contested Races"),
+    x = "Election Cycle",
+    y = "Average Spending (in Dollars)",
+    color = "Political Party"
+  ) + 
+  scale_y_continuous(labels = scales::dollar,
+                     breaks = seq(0, 550000, 50000),
+                     limits = c(0, 550000)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_color_manual(values = party_colors) + 
+  theme_minimal() + 
+  theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+```
+
+:::
+
+## Individual Spenders
+
+### Top spenders across all years
+
+```{r}
+#| label: top-cand-spending-overall-year-chart-prep
+#| include: false
+
+cand_year_spending_w_outliers <- house_cover |>
+  group_by(election_cycle, candidate_filer_ident, filer_name_full) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") 
+
+cand_year_spending_wo_outliers <- house_cover |>
+  filter(outlier == F) |>
+  group_by(election_cycle, candidate_filer_ident, filer_name_full) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") 
+
+max_year_per_cand_w_outliers <- cand_year_spending_w_outliers |>
+  group_by(candidate_filer_ident, filer_name_full) |>
+  slice_max(order_by = total_expend_adjusted, n=1) |>
+  select(filer_name_full, election_cycle)
+
+max_year_per_cand_wo_outliers <- cand_year_spending_wo_outliers |>
+  group_by(candidate_filer_ident, filer_name_full) |>
+  slice_max(order_by = total_expend_adjusted, n=1) |>
+  select(filer_name_full, election_cycle)
+
+top_10_overall_w_outliers <- house_cover |>
+  group_by(filer_name_full) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(desc(total_expend_adjusted)) |>
+  slice_head(n=10)
+
+top_10_overall_wo_outliers <- house_cover |>
+  filter(outlier == F) |>
+  group_by(filer_name_full) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups="drop") |>
+    arrange(desc(total_expend_adjusted)) |>
+    slice_head(n=10)
+
+top_10_overall_w_outliers <- top_10_overall_w_outliers |>
+  left_join(max_year_per_cand_w_outliers, by="filer_name_full") |>
+  mutate(label = paste0(filer_name_full, " "))
+
+top_10_overall_wo_outliers <- top_10_overall_wo_outliers |>
+  left_join(max_year_per_cand_wo_outliers, by="filer_name_full") |>
+  mutate(label = paste0(filer_name_full, " "))
+
+```
+
+::: panel-tabset
+#### With outliers
+
+```{r}
+#| label: top-cand-spending-overall-year-bar-chart-w-outliers
+
+plot_ly(
+  data = top_10_overall_w_outliers,
+  x = ~total_expend_adjusted,
+  y = ~reorder(label, total_expend_adjusted),
+  type = "bar",
+  orientation = "h", 
+  text = ~paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0)),
+  textposition = "auto", 
+  hovertemplate = ~paste("Candidate: ", filer_name_full,
+                         "<br>Peak Year: ", election_cycle,
+                         "<br>Total Spending: $", formatC(total_expend_adjusted, big.mark = ",", format = "f", digits=0),
+                         "<extra></extra>") 
+) |>
+  layout(
+    title = "Top 10 Candidate Spending between 2016-2024 with Outliers",
+    margin = list(t = 60),
+    xaxis = list(title = "Total Spending (in dollars)"),
+    yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")
+  )
+```
+
+#### Without outliers
+
+```{r}
+#| label: top-cand-spending-overall-year-bar-chart-wo-outliers
+
+plot_ly(
+  data = top_10_overall_wo_outliers,
+  x = ~total_expend_adjusted,
+  y = ~reorder(label, total_expend_adjusted),
+  type = "bar",
+  orientation = "h", 
+  text = ~paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0)),
+  textposition = "auto", 
+  hovertemplate = ~paste("Candidate: ", filer_name_full,
+                         "<br>Peak Year: ", election_cycle,
+                         "<br>Total Spending: $", formatC(total_expend_adjusted, big.mark = ",", format = "f", digits=0),
+                         "<extra></extra>") 
+) |>
+  layout(
+    title = "Top 10 Candidate Spending between 2016-2024 without Outliers",
+    margin = list(t = 60),
+    xaxis = list(title = "Total Spending (in dollars)"),
+    yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")
+  )
+```
+:::
+
+### Top candidates per election cycle
+
+```{r}
+#| label: top-spending-primary-prep
+#| include: false
+
+house_sep_bar_charts_w_outliers <- house_cover |>
+  group_by(election_cycle, candidate_filer_ident, filer_name_full, seek_office_district) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend_adjusted))
+
+house_sep_bar_charts_wo_outliers <- house_cover |>
+  filter(outlier==F) |>
+  group_by(election_cycle, candidate_filer_ident, filer_name_full, seek_office_district) |>
+  summarize(total_expend_adjusted = sum(total_expend_adjusted), .groups = "drop") |>
+  arrange(election_cycle, desc(total_expend_adjusted))
+```
+
+```{r}
+#| label: top-cand-spending-function
+#| include: false
+
+create_top_candidate_chart <- function(year_data, year_label, includeOutliers) {
+  
+  top_10 <- year_data |>
+    arrange(desc(total_expend_adjusted)) |>
+    mutate(seek_office_district = as.character(seek_office_district)) |> 
+    head(10)
+  
+  if (includeOutliers == T) {
+    title_text = paste("Top 10 Candidate Spending in Election", year_label, "with Outliers")
+  } else {
+    title_text = paste("Top 10 Candidate Spending in Election", year_label, "without Outliers")
+  }
+  
+  plot_ly(
+    data = top_10,
+    x = ~total_expend_adjusted,
+    y = ~reorder(filer_name_full, total_expend_adjusted),
+    color = ~seek_office_district,
+    type = "bar",
+    orientation = "h",
+    text = ~paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0)),
+    textfont = list(color = "black"),
+    hovertemplate = ~paste0(
+      "District: ", seek_office_district,
+      "<br>Total Spending: $", formatC(total_expend_adjusted, big.mark = ",", format = "f", digits=0),
+      "<br>Candidate: ", filer_name_full,
+      "<extra></extra>"
+    ),
+    hoverinfo = "none"
+  ) |>
+    layout(
+      title = title_text,
+      margin = list(t = 60),
+      xaxis = list(title = "Total Spending (in dollars)"),
+      yaxis = list(title = "Candidate", categoryorder = "total ascending")
+      # height = 500,
+      # width = 800
+    )
+}
+```
+
+```{r}
+#| label: top-cand-spending-paged-prep
+#| include: false
+#| warning: false
+#| message: false
+
+election_years <- unique(house_sep_bar_charts_w_outliers$election_cycle)
+
+election_plots_w_outliers <- list()
+election_plots_wo_outliers <- list()
+
+for (yr in election_years) {
+  year_data_w_outliers <- house_sep_bar_charts_w_outliers |> filter(election_cycle == yr)
+  
+  year_data_wo_outliers <- house_sep_bar_charts_wo_outliers |>
+    filter(election_cycle == yr)
+  
+  election_plots_w_outliers[[paste0("Election ", yr)]] <- create_top_candidate_chart(year_data_w_outliers, yr, includeOutliers = T)
+  
+  election_plots_wo_outliers[[paste0("Election ", yr)]] <- create_top_candidate_chart(year_data_wo_outliers, yr, includeOutliers = F)
+}
+```
+
+#### With outliers
+
+::: panel-tabset
+##### Election 2016
+
+```{r}
+#| label: top-cand-spending-2016-w-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_w_outliers[['Election 2016']]
+```
+
+##### Election 2018
+
+```{r}
+#| label: top-cand-spending-2018-w-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_w_outliers[['Election 2018']]
+```
+
+##### Election 2020
+
+```{r}
+#| label: top-cand-spending-2020-w-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_w_outliers[['Election 2020']]
+```
+
+##### Election 2022
+
+```{r}
+#| label: top-cand-spending-2022-w-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_w_outliers[['Election 2022']]
+```
+
+##### Election 2024
+
+```{r}
+#| label: top-cand-spending-2024-w-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_w_outliers[['Election 2024']]
+```
+:::
+
+#### Without outliers
+
+::: panel-tabset
+##### Election 2016
+
+```{r}
+#| label: top-cand-spending-2016-wo-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_wo_outliers[['Election 2016']]
+```
+
+##### Election 2018
+
+```{r}
+#| label: top-cand-spending-2018-wo-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_wo_outliers[['Election 2018']]
+```
+
+##### Election 2020
+
+```{r}
+#| label: top-cand-spending-2020-wo-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_wo_outliers[['Election 2020']]
+```
+
+##### Election 2022
+
+```{r}
+#| label: top-cand-spending-2022-wo-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_wo_outliers[['Election 2022']]
+```
+
+##### Election 2024
+
+```{r}
+#| label: top-cand-spending-2024-wo-outliers
+#| echo: false
+#| message: false
+#| warning: false
+
+election_plots_wo_outliers[['Election 2024']]
+```
+:::
