@@ -148,6 +148,7 @@ total_house_spending_w_outliers_bar_chart <- plot_ly(
 ) |> 
   layout(
     title = "Total House Spending Over Election Cycles with Outliers (2016-2024)",
+    margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
     yaxis = list(title = "Total Spending (in dollars)")
   )
@@ -169,6 +170,7 @@ total_house_spending_wo_outliers_bar_chart <- plot_ly(
 ) |>
   layout(
     title = "Total House Spending Over Election Cycles without Outliers (2016-2024)",
+    margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
     yaxis = list(title = "Total Spending (in dollars)")
   )
@@ -181,7 +183,7 @@ How are these outliers determined?
 
 We used different methodologies for the upper and lower bound to decide whether a candidate's total spending for that election cycle was skewing the data.
 
-For the *lower bound*, we simply made anything equal to \$0 an outier, which means the candidate reported any non-zero expenditure amount for a given election cycle.
+For the *lower bound*, we simply made anything equal to \$0 an outlier, which means the candidate reported any non-zero expenditure amount for a given election cycle.
 
 - These typically represent candidates who are unchallenged or do not plan on running again. (CONFIRM THIS WITH SPOT CHECKING).
 
@@ -1232,6 +1234,7 @@ plot_ly(
 ) |>
   layout(
     title = "Top 10 Spending Districts Between 2016-2024 with Outliers",
+    margin = list(t = 60),
     xaxis = list(
       title = "Election Cycle",
       tickmode = "array",
@@ -1270,6 +1273,7 @@ plot_ly(
 ) |>
   layout(
     title = "Top 10 Spending Districts Between 2016-2024 without Outliers",
+    margin = list(t = 60),
     xaxis = list(
       title = "Election Cycle",
       tickmode = "array",
@@ -1388,6 +1392,7 @@ create_top_district_plot <- function(year, df, includeOutliers) {
   ) |> 
     layout(
       title = title_text,
+      margin = list(t = 60),
       xaxis = list(title = "Total Spending (in dollars)", tickformat = "$,.0f"),
       yaxis = list(title = "District",
                    categoryorder = 'total ascending')
@@ -1970,7 +1975,7 @@ ggplot(contested_house_party_both, aes(
 
 :::
 
-##### Which parties are psending more per candidate during each election cycle for contested races?
+##### Which parties are spending more per candidate during each election cycle for contested races?
 
 ```{r}
 #| label: getting-median-and-avg-spending-for-candidates-for-each-election-cycle-for-contested-races
