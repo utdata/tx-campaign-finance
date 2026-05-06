@@ -1601,6 +1601,7 @@ plot_ly(districts_contested_election_cycle,
   add_trace(y = ~num_uncontested_districts, name = "Uncontested", text = ~num_uncontested_districts) |>
   layout(
     title = "Number of contested vs. uncontested districts per election cycle",
+    margin = list(t = 60),
     yaxis = list(title = "Number of Districts"), 
     barmode = "stack",
     xaxis = list(title = "Election Cycle", tickmode = "array", tickvals = c(2016, 2018, 2020, 2022, 2024))
@@ -1640,6 +1641,7 @@ plot_ly(districts_contested_spending_info,
   ) |>
   layout(
     title = "Spending of contested vs. uncontested districts per election cycle",
+    margin = list(t = 60),
     yaxis = list(title = "Election Cycle", tickmode = "array", tickvals = c(2016, 2018, 2020, 2022, 2024)),
     barmode = "group",
     xaxis = list(title = "Total Spending")
@@ -2190,6 +2192,7 @@ plot_ly(
 ) |>
   layout(
     title = "Top 10 Candidate Spending between 2016-2024 with Outliers",
+    margin = list(t = 60),
     xaxis = list(title = "Total Spending (in dollars)"),
     yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")
   )
@@ -2215,6 +2218,7 @@ plot_ly(
 ) |>
   layout(
     title = "Top 10 Candidate Spending between 2016-2024 without Outliers",
+    margin = list(t = 60),
     xaxis = list(title = "Total Spending (in dollars)"),
     yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")
   )
@@ -2275,6 +2279,7 @@ create_top_candidate_chart <- function(year_data, year_label, includeOutliers) {
   ) |>
     layout(
       title = title_text,
+      margin = list(t = 60),
       xaxis = list(title = "Total Spending (in dollars)"),
       yaxis = list(title = "Candidate", categoryorder = "total ascending")
       # height = 500,
