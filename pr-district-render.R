@@ -29,3 +29,5 @@ file_move(hd_files, "_site/")
 if (dir_exists("_site/pr-district-template_files")) {file_delete("_site/pr-district-template_files")}
 file_move("pr-district-template_files", "_site/")
 
+#KH:: Okay, as far as I know this worked just fine, but I got this error message: Length of `path` must equal length of `new_path`
+
