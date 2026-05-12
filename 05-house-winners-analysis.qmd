@@ -1335,18 +1335,32 @@ combined_median_spending_contested_w_outliers <- overall_median_spending_contest
 ### Overall table
 
 ```{r}
-#| label: median-cand-spending-contested-tables
+#| label: median-cand-spending-contested-tables-prep
 
 combined_median_spending_contested_wo_outliers_formatted <- combined_median_spending_contested_wo_outliers |> 
   mutate(across(contains("median"), ~ dollar(.))) 
 
 combined_median_spending_contested_w_outliers_formatted <- combined_median_spending_contested_w_outliers |>
   mutate(across(contains("median"), ~ dollar(.)))
+```
 
+#### With outliers
+
+```{r}
+#| label: median-cand-spending-contested-tables-w-outliers
 
 combined_median_spending_contested_w_outliers_formatted
+```
+
+
+#### Without outliers
+
+```{r}
+#| label: median-cand-spending-contested-tables-wo-outliers
+
 combined_median_spending_contested_wo_outliers_formatted
 ```
+
 
 ### Overall vs. overall primary vs. overall general median spending
 
