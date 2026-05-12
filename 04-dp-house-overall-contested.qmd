@@ -150,7 +150,12 @@ total_house_spending_w_outliers_bar_chart <- plot_ly(
     title = "Total House Spending Over Election Cycles with Outliers (2016-2024)",
     margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
-    yaxis = list(title = "Total Spending (in dollars)")
+    yaxis = list(title = "Total Spending (in dollars)",
+                 tickprefix = "$",
+                 range = c(0, 140000000),
+                 tick0 = 0,
+                 dtick = 20000000
+                 )
   )
 
 total_house_spending_w_outliers_bar_chart
@@ -172,7 +177,11 @@ total_house_spending_wo_outliers_bar_chart <- plot_ly(
     title = "Total House Spending Over Election Cycles without Outliers (2016-2024)",
     margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
-    yaxis = list(title = "Total Spending (in dollars)")
+    yaxis = list(title = "Total Spending (in dollars)",
+                 tickprefix = "$",
+                 range = c(0, 140000000),
+                 tick0 = 0,
+                 dtick = 20000000)
   )
 
 total_house_spending_wo_outliers_bar_chart
@@ -601,6 +610,8 @@ ggplot(republicans_election_type_yr_counts,
     y = "Number of Candidates",
     fill = "Election Type"
   ) + 
+  scale_y_continuous(limits = c(0, 400),
+                     breaks = seq(0, 400, 100)) + 
   theme_minimal()
 ```
 
@@ -625,6 +636,8 @@ ggplot(democrats_election_type_yr_counts,
     y = "Number of Candidates",
     fill = "Election Type"
   ) + 
+  scale_y_continuous(limits = c(0, 400),
+                     breaks = seq(0, 400, 100)) + 
   theme_minimal()
 ```
 

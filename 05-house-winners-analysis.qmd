@@ -114,7 +114,11 @@ cycle_general_winner_loser_spending_w_outliers_plot <-
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 range = c(0, 75000000),
+                 tickvals = list(0, 20000000, 40000000, 60000000),
+                 tickprefix = "$"
+                 )
   )
 
 cycle_general_winner_loser_spending_w_outliers_plot
@@ -147,7 +151,10 @@ plot_ly(cycle_general_winner_loser_spending_wo_outliers,
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 range = c(0, 75000000),
+                tickvals = list(0, 20000000, 40000000, 60000000),
+                 tickprefix = "$")
 
   )
 ```
@@ -230,7 +237,11 @@ plot_ly(gen_specific_winner_loser_spending_w_outliers,
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 57000000),
+                 tickvals = list(0, 10000000, 20000000, 30000000, 40000000, 50000000)
+                 )
   )
 ```
 
@@ -260,7 +271,10 @@ plot_ly(gen_specific_winner_loser_spending_wo_outliers,
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 57000000),
+                 tickvals = list(0, 10000000, 20000000, 30000000, 40000000, 50000000))
   )
 ```
 
@@ -338,7 +352,10 @@ plot_ly(overall_primary_winner_loser_spending_w_outliers,
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 62000000),
+                 tickvals = list(0, 10000000, 20000000, 30000000, 40000000, 50000000, 60000000))
   )
 ```
 
@@ -368,7 +385,11 @@ plot_ly(overall_primary_winner_loser_spending_wo_outliers,
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 62000000),
+                 tickvals = list(0, 10000000, 20000000, 30000000, 40000000, 50000000, 60000000) 
+                 )
   )
 ```
 
@@ -441,7 +462,10 @@ plot_ly(dp_winner_loser_spending_w_outliers,
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 57000000),
+                 tickvals = list(0, 10000000, 20000000, 30000000, 40000000, 50000000))
   )
 ```
 
@@ -472,7 +496,10 @@ plot_ly(dp_winner_loser_spending_wo_outliers,
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 57000000),
+                 tickvals = list(0, 10000000, 20000000, 30000000, 40000000, 50000000))
   )
 ```
 
@@ -546,7 +573,10 @@ plot_ly(rp_winner_loser_spending_w_outliers,
     margin = list(t = 80),  # increase this (default ~60-80)
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 57000000),
+                 tickvals = list(0, 10000000, 20000000, 30000000, 40000000, 50000000))
   )
 ```
 
@@ -578,7 +608,10 @@ plot_ly(rp_winner_loser_spending_wo_outliers,
     margin = list(t = 80),
     yaxis = list(title = "Election Cycle"),
     barmode = "group",
-    xaxis = list(title = "Total Spending")
+    xaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 57000000),
+                 tickvals = list(0, 10000000, 20000000, 30000000, 40000000, 50000000))
   )
 ```
 
@@ -815,7 +848,12 @@ plot_ly(median_primary_table,
     title = "Median expenditure comparison between
     total, primary winners and primary non-winners",
     margin = list(t = 80),
-    yaxis = list(title = "Median expenditures per candidate"),
+    yaxis = list(title = "Median expenditures per candidate",
+                 tickprefix = "$",
+                 range = c(0, 515000),
+                 tick0 = 0, 
+                 dtick = 50000
+                 ),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -853,7 +891,11 @@ plot_ly(median_primary_table_wo_outliers,
     title = "Median expenditure (without outliers) comparison between
     total, primary winners and primary non-winners",
     margin = list(t = 80),
-    yaxis = list(title = "Median expenditures per candidate (without outliers)"),
+    yaxis = list(title = "Median expenditures per candidate (without outliers)",
+                 tickprefix = "$",
+                 range = c(0, 515000),
+                 tick0 = 0, 
+                 dtick = 50000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -898,7 +940,11 @@ plot_ly(avg_primary_table,
     title = "Average expenditure comparison between 
     total, primary winners and primary non-winners",
     margin = list(t = 80),
-    yaxis = list(title = "Average expenditures per candidate"),
+    yaxis = list(title = "Average expenditures per candidate",
+                 tickprefix = "$",
+                 range = c(0, 629000),
+                 tick0 = 0, 
+                 dtick = 100000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -937,7 +983,11 @@ plot_ly(
     title = "Average expenditure (without outliers) comparison between
     total, primary winners and primary non-winners",
     margin = list(t = 80),
-    yaxis = list(title = "Average expenditures per candidate (without outliers)"),
+    yaxis = list(title = "Average expenditures per candidate (without outliers)",
+                 tickprefix = "$",
+                 range = c(0, 629000),
+                 tick0 = 0, 
+                 dtick = 100000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1062,7 +1112,11 @@ plot_ly(median_general_table,
     title = "Median expenditure comparison between
     total, general winners and general non-winners",
     margin = list(t = 80),
-    yaxis = list(title = "Median expenditures per candidate"),
+    yaxis = list(title = "Median expenditures per candidate",
+                 tickprefix = "$",
+                 range = c(0, 450000),
+                 tick0 = 0, 
+                 dtick = 50000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1101,7 +1155,11 @@ plot_ly(
     title = "Median expenditure (without outliers) comparison 
     between total, general winners and general non-winners",
     margin = list(t = 80),
-    yaxis = list(title = "Median expenditures per candidate (without outliers)"),
+    yaxis = list(title = "Median expenditures per candidate (without outliers)",
+                 tickprefix = "$",
+                 range = c(0, 450000),
+                 tick0 = 0, 
+                 dtick = 50000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1145,7 +1203,11 @@ plot_ly(avg_general_table,
     title = "Average expenditure comparison between total,
     general winners and general non-winners",
     margin = list(t = 80),
-    yaxis = list(title = "Average expenditures per candidate"),
+    yaxis = list(title = "Average expenditures per candidate",
+                 tickprefix = "$",
+                 range = c(0, 600000),
+                 tick0 = 0, 
+                 dtick = 100000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1184,7 +1246,11 @@ plot_ly(
     title = "Average expenditure (without outliers) comparison
     between total, general winners and general non-winners",
     margin = list(t = 80),
-    yaxis = list(title = "Average expenditures per candidate (without outliers)"),
+    yaxis = list(title = "Average expenditures per candidate (without outliers)",
+                 tickprefix = "$",
+                 range = c(0, 600000),
+                 tick0 = 0, 
+                 dtick = 100000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1399,7 +1465,11 @@ plot_ly(combined_median_spending_contested_w_outliers,
     title = "Median spending comparison among all candidates, primary winners 
     and general winners in contested races and with outliers",
     margin = list(t = 80),
-    yaxis = list(title = "Median candidate spending"),
+    yaxis = list(title = "Median candidate spending",
+                 tickprefix = "$",
+                 range = c(50000, 550000),
+                 tick0 = 50000, 
+                 dtick = 50000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1437,7 +1507,11 @@ plot_ly(combined_median_spending_contested_wo_outliers,
     title = "Median spending comparison among all candidates, primary winners 
     and general winners in contested races and without outliers",
     margin = list(t = 80),
-    yaxis = list(title = "Median candidate spending"),
+    yaxis = list(title = "Median candidate spending",
+                 tickprefix = "$",
+                 range = c(50000, 550000),
+                 tick0 = 50000, 
+                 dtick = 50000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1482,7 +1556,11 @@ plot_ly(combined_median_spending_contested_w_outliers,
     title = "Median spending comparison among all primary winners, Democratic primary winners 
     and Republican primary winners in contested races and with outliers",
     margin = list(t = 80),
-    yaxis = list(title = "Median candidate spending"),
+    yaxis = list(title = "Median candidate spending",
+                 tickprefix = "$",
+                 range = c(100000, 700000),
+                 tick0 = 100000, 
+                 dtick = 100000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1520,7 +1598,11 @@ plot_ly(combined_median_spending_contested_wo_outliers,
     title = "Median spending comparison among all primary winners, Democratic primary winners 
     and Republican primary winners in contested races and without outliers",
     margin = list(t = 80),
-    yaxis = list(title = "Median candidate spending"),
+    yaxis = list(title = "Median candidate spending",
+                 tickprefix = "$",
+                 range = c(100000, 700000),
+                 tick0 = 100000, 
+                 dtick = 100000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1564,7 +1646,11 @@ plot_ly(combined_median_spending_contested_w_outliers,
     title = "Median spending comparison among all general winners, Democratic general winners 
     and Republican general winners in contested races and with outliers",
     margin = list(t = 80),
-    yaxis = list(title = "Median candidate spending"),
+    yaxis = list(title = "Median candidate spending",
+                 tickprefix = "$",
+                 range = c(150000, 560000),
+                 tick0 = 150000, 
+                 dtick = 50000),
     xaxis = list(title = "Election Cycle")
   )
 ```
@@ -1602,7 +1688,11 @@ plot_ly(combined_median_spending_contested_wo_outliers,
     title = "Median spending comparison among all general winners, Democratic general winners 
     and Republican general winners in contested races and without outliers",
     margin = list(t = 80),
-    yaxis = list(title = "Median candidate spending"),
+    yaxis = list(title = "Median candidate spending",
+                 tickprefix = "$",
+                 range = c(150000, 560000),
+                 tick0 = 150000, 
+                 dtick = 50000),
     xaxis = list(title = "Election Cycle")
   )
 ```
