@@ -30,7 +30,7 @@ library(plotly)
 library(scales)
 library(janitor)
 library(DT)
-library(webshot)
+#library(webshot)
 
 house_cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
@@ -187,15 +187,17 @@ total_house_spending_wo_outliers_bar_chart <- plot_ly(
   )
 
 total_house_spending_wo_outliers_bar_chart
-
-# KH: exporting as png for index
-
-htmlwidgets::saveWidget(
-  total_house_spending_wo_outliers_bar_chart,
-  "figures/more_money.html"
-)
 ```
 :::
+
+```{r}
+#| label: saving-total-spending-house-wo-outliers-bar-chart
+#| include: false
+
+# KH: exporting as png for index
+save_image(total_house_spending_wo_outliers_bar_chart, "figures/more_money.png")
+```
+
 
 How are these outliers determined?
 

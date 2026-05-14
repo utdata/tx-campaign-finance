@@ -1,5 +1,6 @@
 project:
   type: website
+  pre-render: venv-setup.R
   render: 
     - "!x-*.qmd"
     - "!resources/"

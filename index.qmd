@@ -37,7 +37,7 @@ From our analysis, we found various patterns and trends that make sense when con
 
 Since 2016, [*there seems to be no strong trend of increasing expenditures*](https://utdata.github.io/tx-campaign-finance/04-dp-house-overall-contested.html#looking-at-total-spending-for-the-house-per-election-cycle). There does seem to be more money flowing into campaigns, with *\$18,342,607* more funds spent in 2024 compared to 2016.
 
-[![](figures/more_money.html){width="206" height="18"}](https://utdata.github.io/tx-campaign-finance/04-dp-house-overall-contested.html#looking-at-total-spending-for-the-house-per-election-cycle)
+[![](figures/more_money.png){width="574"}](https://utdata.github.io/tx-campaign-finance/04-dp-house-overall-contested.html#looking-at-total-spending-for-the-house-per-election-cycle)
 
 ### Republicans on Top
 
@@ -65,4 +65,4 @@ House District 21, home to Dade Phelan, is the [**most expensive district in Tex
 
 [**Money and incumbency cannot overtake each other.**](https://utdata.github.io/tx-campaign-finance/05-house-winners-analysis.html#do-incumbents-need-to-spend-less-to-win) When not the top spender in their race, incumbents still won *71.43%* of the time. Challengers who were not the top spenders only won *10.92%* of the time. Conversely, challengers who did happen to spend the most in their respective races won *78.89%* of the time.
 
-[![](figures/incumbents.html)](https://utdata.github.io/tx-campaign-finance/05-house-winners-analysis.html#do-incumbents-need-to-spend-less-to-win)
+[![](figures/incumbents.png){width="574"}](https://utdata.github.io/tx-campaign-finance/05-house-winners-analysis.html#do-incumbents-need-to-spend-less-to-win)
