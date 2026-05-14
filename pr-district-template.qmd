@@ -200,6 +200,8 @@ house_districts_candidates |> datatable()
 
 Then let's look show spending has changed over time.
 
+*ADD WINNERS FLAG HERE*
+
 ```{r}
 house_line_chart <- ggplot(house_districts_candidates, 
                            aes(x = election_cycle, 
@@ -295,7 +297,7 @@ winners_table |> datatable()
 winners <- winners_table |> 
   ggplot(
     aes(x = total_spending, #I double checked that this is the adjusted spending
-        y = reorder(paste(filer_name_full, election_cycle),total_spending)
+        y = (paste(filer_name_full, election_cycle))
   )) + geom_col() + 
   scale_x_continuous(labels = dollar_format()) + 
   labs(x = "Spending", 
@@ -331,8 +333,9 @@ candidates |> ggplotly(tooltip = "total_expend_adjusted")
   
 ```
 
-
 ### Democratic Primaries
+
+*SWAP OUT FOR LINE CHARTS?* -- winners flag
 
 ```{r}
 primary_colors <- c("Democrat Winner" = "deepskyblue4", "Republican Winner" = "red4", "Democrat Losers" = "deepskyblue", "Republican Losers" = "red")

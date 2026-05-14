@@ -363,13 +363,17 @@ dist_42_plot
 
 In 2023, during the 88th Texas State Legislature, Gov. Greg Abbott made passing education savings accounts, or school vouchers, a top priority for the legislative session that year. These types of programs sets aside [funding from the state to help parents pay for private school](https://www.raiseyourhandtexas.org/school-vouchers-101/) for their children. Amid tension between the chambers and the governor's office, many forms of a bill that included a school voucher clause [died in committee](https://www.texastribune.org/2023/05/17/texas-legislature-school-choice-vouchers/), or never made it to a final vote. The final blow to school vouchers came when the Texas House voted to [strike out a school voucher program](https://www.texastribune.org/2023/11/16/texas-house-school-vouchers/) from a wide-ranging education bill during the final day of the session. [All sitting Democrats and 21 Republicans](https://www.texastribune.org/2023/11/17/school-vouchers-texas-house-vote/), most of whom represent rural districts, voted in favor of striking out the clause. 
 
-However, Abbott "[vowed to rain fiar on the primary campaigns](https://www.texastribune.org/2024/03/01/greg-abbott-texas-house-vouchers-revenge/)" of the Republicans who voted against his voucher bill, according to the Texas Tribune. During the 2024 election, Abbott dished out [over $6.1 million to GOP challengers or defending pro-voucher incumbents](https://www.texastribune.org/2024/02/27/greg-abbott-tim-dunn-paxton-vouchers-republican-primary-texas/). By all metrics, the governor's plan worked. The day after election night, [five anti-voucher Republicans lost their seats and four headed into runoffs](https://www.houstonpublicmedia.org/articles/news/politics/election-2024/2024/03/06/479954/the-big-winner-in-tuesdays-primaries-gov-abbott-and-his-school-voucher-push/). This, combined with the impeachment drama with then-state attorney general Ken Paxton, many long-time Republican House members either [lost their primary, or like former-Texas House Speaker, Dade Phelan, out-raised Abbott-backed challengers to win in runoffs](https://www.texastribune.org/2024/03/06/greg-abbott-ken-paxton-texas-house-incumbents-lose/).
+Abbott "[vowed to rain fire on the primary campaigns](https://www.texastribune.org/2024/03/01/greg-abbott-texas-house-vouchers-revenge/)" of the Republicans who voted against his voucher bill, according to the Texas Tribune. During the 2024 election, Abbott dished out [over $6.1 million to GOP challengers or defending pro-voucher incumbents](https://www.texastribune.org/2024/02/27/greg-abbott-tim-dunn-paxton-vouchers-republican-primary-texas/). By all metrics, the governor's plan worked. The day after election night, [five anti-voucher Republicans lost their seats and four headed into runoffs](https://www.houstonpublicmedia.org/articles/news/politics/election-2024/2024/03/06/479954/the-big-winner-in-tuesdays-primaries-gov-abbott-and-his-school-voucher-push/). This, combined with the impeachment drama with then-state attorney general Ken Paxton, many long-time Republican House members either [lost their primary, or like former-Texas House Speaker, Dade Phelan, out-raised Abbott-backed challengers to win in runoffs](https://www.texastribune.org/2024/03/06/greg-abbott-ken-paxton-texas-house-incumbents-lose/). And during the 89th legislture in 2025, lawmakers passed 
 
 This analysis will hope to answer a few lingering questions, and open discussion on the following quests: 
   - What is the history of contested races, or races where there was at least two candidates in the running, in these districts?
-  - How much money did those 21 Republicans, and Speaker Dade Phelan, had to raise in their races, compared to other years?
+  - start with line chart of all incumbents, how many of them won/loss, how many of them outspent their opponent.
+  - How much money did those 21 Republicans had to raise in their races, compared to other years?
+    - How does this compare to the whole?
+    - filtering for candidates, not races
   - How much did challengers spend and did they win that election?
-  - How much influence does endorsement, party discipline and money have in Texas elections?
+    - How many of the districts were in the top spending?
+    - these districts accounted for X% of spending in the year, over time
   
 ### Getting the data
 
@@ -379,7 +383,7 @@ First, I will be loaded in our list of districts, then bringing in our data from
 
 ```{r}
 # download our border districts data
-# download.file("https://docs.google.com/spreadsheets/d/1OKPpHKX3Wajydy8X1OpjeFRLRl-2P47J4z1q-gmu_dE/edit?usp=sharing", "data-processed/no_vouchers.csv")
+# download.file("https://docs.google.com/spreadsheets/d/e/2PACX-1vQamQA7HdWcqiGObboHeG6nh2y8CRtRLUJ9NMDBsmJQjzNTAXojxW7vjRc5jYvnKKDHKhe-ima0roaq/pub?gid=0&single=true&output=csv", "data-processed/no_vouchers.csv")
 
 rural_reps <- read_csv("data-processed/no_vouchers.csv") |> pull(district) #creates list of districts for filtering
 
@@ -431,7 +435,7 @@ cr_chart |> ggplotly()
 ```{r}
 spending_scatter <- house_spending |> group_by(election_cycle, seek_office_district) |> 
   mutate(seek_office_district = as.character(seek_office_district)) |> # line chart looks bad unless you do this
-  summarize("district_total" = sum(total_expend_adjusted)) |> 
+  summarize("district_total" = sum(total_expend_adjusted), .groups = "drop") |> 
   ggplot(
     aes(
       x = election_cycle, 
@@ -441,7 +445,7 @@ spending_scatter <- house_spending |> group_by(election_cycle, seek_office_distr
   ) + geom_point(aes(color = seek_office_district)) + 
   scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale()),
                      limits = c(0,4000000)) + 
-  labs
+  labs(x = "Election year")
 
 spending_scatter |> ggplotly(tooltip = "seek_office_district")
   
@@ -544,7 +548,7 @@ avg_spending_overall <- house_spending |> group_by(election_cycle) |>
     ),
     color  = "District")
 
-avg_spending_overall |>
+avg_spending_overall
 ```
 ```{r}
 avg_percentages <- house_spending |> group_by(election_cycle) |> 
@@ -588,5 +592,8 @@ winners <- starter |>
 
 spending_24 <- bind_rows(winners, incumbents) |> 
   distinct() # getting rid of duplicates
+
+spending_24
 ```
 *KH: Unsure on how to show this... was doing research online and it seems like it would be a dumbell chart but idk...*
+

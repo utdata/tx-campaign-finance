@@ -30,6 +30,7 @@ library(plotly)
 library(scales)
 library(janitor)
 library(DT)
+library(webshot)
 
 house_cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
@@ -154,6 +155,7 @@ total_house_spending_w_outliers_bar_chart <- plot_ly(
   )
 
 total_house_spending_w_outliers_bar_chart
+
 ```
 
 ### Without Outliers
@@ -176,6 +178,13 @@ total_house_spending_wo_outliers_bar_chart <- plot_ly(
   )
 
 total_house_spending_wo_outliers_bar_chart
+
+# KH: exporting as png for index
+
+htmlwidgets::saveWidget(
+  total_house_spending_wo_outliers_bar_chart,
+  "figures/more_money.html"
+)
 ```
 :::
 
@@ -858,7 +867,7 @@ ggplot(house_party_both, aes(
 ```{r}
 #| label: party-spending-trends-chart-wo-outliers
 
-ggplot(house_party_both, aes(
+with_outliers <- ggplot(house_party_both, aes(
   x = election_cycle,
   y = total_expend_adjusted_wo_outlier,
   group = political_party_cd,
@@ -879,6 +888,11 @@ ggplot(house_party_both, aes(
   scale_color_manual(values = party_colors) + 
   theme_minimal() + 
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
+
+with_outliers
+
+# KH: saving this chart 
+ggsave("figures/reps_1.png", with_outliers)
 ```
 
 #### Residuals between outlier and non-outlier points
@@ -953,7 +967,7 @@ party_cycle_avgmed_spending_wo_outliers <- house_cover |>
 ```{r}
 #| label: median-spending-party-chart-w-outliers
 
-ggplot(party_cycle_avgmed_spending_w_outliers, 
+med_spending <- ggplot(party_cycle_avgmed_spending_w_outliers, 
        aes(
          x = election_cycle,
          y = med_spending_per_cand,
@@ -975,6 +989,11 @@ ggplot(party_cycle_avgmed_spending_w_outliers,
   scale_color_manual(values = party_colors) + 
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
+
+med_spending
+
+#kh: saving this chart for index 
+ggsave("figures/reps_1.png", med_spending)
 ```
 
 ##### Average Party Spending Per Candidate
@@ -1139,7 +1158,7 @@ top_10_spending_districts_wo_outliers |> glimpse()
 ```{r}
 #| label: top10-spending-districts-w-outliers-bar-chart
 
-ggplot(top_10_spending_districts_w_outliers, 
+top_districts <- ggplot(top_10_spending_districts_w_outliers, 
        aes(
          y = fct_reorder(seek_office_district, total_expend_adjusted),
          x = total_expend_adjusted
@@ -1154,6 +1173,12 @@ ggplot(top_10_spending_districts_w_outliers,
   scale_x_continuous(labels = scales::dollar) + 
   theme_minimal() +
   theme(legend.position = "none")
+
+top_districts
+
+#KH: Saving this chart for index 
+
+ggsave("figures/districts.png", top_districts)
 ```
 
 #### Without outliers
