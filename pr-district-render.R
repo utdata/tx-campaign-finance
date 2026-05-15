@@ -3,7 +3,7 @@ library(tidyverse)
 library(fs)
 
 # List of district inputs
-district_inputs <- 1:150 |> as.character()
+district_inputs <- 1:2 |> as.character()
 
 
 # Create tibble for rendering reports
