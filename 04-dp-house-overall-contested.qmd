@@ -30,7 +30,7 @@ library(plotly)
 library(scales)
 library(janitor)
 library(DT)
-library(webshot)
+#library(webshot)
 
 house_cover <- read_rds("data-processed/cover-combined.rds")
 ballot <- read_rds("data-processed/ballot-data-house-simplified.rds")
@@ -151,7 +151,12 @@ total_house_spending_w_outliers_bar_chart <- plot_ly(
     title = "Total House Spending Over Election Cycles with Outliers (2016-2024)",
     margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
-    yaxis = list(title = "Total Spending (in dollars)")
+    yaxis = list(title = "Total Spending (in dollars)",
+                 tickprefix = "$",
+                 range = c(0, 140000000),
+                 tick0 = 0,
+                 dtick = 20000000
+                 )
   )
 
 total_house_spending_w_outliers_bar_chart
@@ -174,19 +179,25 @@ total_house_spending_wo_outliers_bar_chart <- plot_ly(
     title = "Total House Spending Over Election Cycles without Outliers (2016-2024)",
     margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
-    yaxis = list(title = "Total Spending (in dollars)")
+    yaxis = list(title = "Total Spending (in dollars)",
+                 tickprefix = "$",
+                 range = c(0, 140000000),
+                 tick0 = 0,
+                 dtick = 20000000)
   )
 
 total_house_spending_wo_outliers_bar_chart
-
-# KH: exporting as png for index
-
-htmlwidgets::saveWidget(
-  total_house_spending_wo_outliers_bar_chart,
-  "figures/more_money.html"
-)
 ```
 :::
+
+```{r}
+#| label: saving-total-spending-house-wo-outliers-bar-chart
+#| include: false
+
+# KH: exporting as png for index
+save_image(total_house_spending_wo_outliers_bar_chart, "figures/more_money.png")
+```
+
 
 How are these outliers determined?
 
@@ -610,6 +621,8 @@ ggplot(republicans_election_type_yr_counts,
     y = "Number of Candidates",
     fill = "Election Type"
   ) + 
+  scale_y_continuous(limits = c(0, 400),
+                     breaks = seq(0, 400, 100)) + 
   theme_minimal()
 ```
 
@@ -634,6 +647,8 @@ ggplot(democrats_election_type_yr_counts,
     y = "Number of Candidates",
     fill = "Election Type"
   ) + 
+  scale_y_continuous(limits = c(0, 400),
+                     breaks = seq(0, 400, 100)) + 
   theme_minimal()
 ```
 

@@ -562,7 +562,6 @@ cand_expend_per_year_final_adjusted <- cand_expend_per_year_final |>
       election_cycle == 2018 ~ adjust_inflation(total_expend, 2018, "USD", to_year = target_year),
       election_cycle == 2020 ~ adjust_inflation(total_expend, 2020, "USD", to_year = target_year),
       election_cycle == 2022 ~ adjust_inflation(total_expend, 2022, "USD", to_year = target_year),
-      # election_cycle == 2024 ~ total_expend
       election_cycle == 2024 ~ adjust_inflation(total_expend, 2024, "USD", to_year = target_year)
     )
   ) |>
