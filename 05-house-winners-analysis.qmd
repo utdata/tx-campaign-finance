@@ -652,7 +652,7 @@ incumbency_top_spending_combined
 ```{r}
 #| label: incumbency-gwin-winrate-by-topspending
 
-plot_ly(incumbency_top_spending_combined,
+incumbents <- plot_ly(incumbency_top_spending_combined,
         x = ~is_top_spender,
         y = ~win_rate,
         type = "bar",
@@ -672,7 +672,17 @@ plot_ly(incumbency_top_spending_combined,
     xaxis = list(title = "Was top spender"),
     barmode = "group"
   )
+
+incumbents
 ```
+
+```{r}
+#| label: saving-incumbency-gwin-winrate-by-topspending
+#| include: false
+
+save_image(incumbents, "figures/incumbents.png")
+```
+
 
 ## When incumbents lose, do they get outspent? 
 

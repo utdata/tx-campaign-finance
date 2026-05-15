@@ -134,3 +134,7 @@ $RECYCLE.BIN/
 
 **/*.quarto_ipynb
 .positai
+
+
+# Python virtual environment
+.venv/

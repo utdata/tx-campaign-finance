@@ -3,7 +3,7 @@ library(tidyverse)
 library(fs)
 
 # List of district inputs
-district_inputs <- 1:150 |> as.character()
+district_inputs <- 1:2 |> as.character()
 
 
 # Create tibble for rendering reports
@@ -28,4 +28,6 @@ file_move(hd_files, "_site/")
 # before moving in the new one.
 if (dir_exists("_site/pr-district-template_files")) {file_delete("_site/pr-district-template_files")}
 file_move("pr-district-template_files", "_site/")
+
+#KH:: Okay, as far as I know this worked just fine, but I got this error message: Length of `path` must equal length of `new_path`
 
