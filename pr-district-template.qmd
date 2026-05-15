@@ -191,7 +191,10 @@ Now we'll look at individual candidates within the district.
 We'll first look at this as a table that can be sorted and searched.
 
 ```{r}
-house_districts_candidates <- house_districts |> group_by(election_cycle, filer_name_full) |>  summarize(
+house_districts_candidates <- 
+  house_districts |>
+  group_by(election_cycle, filer_name_full) |>
+  summarize(
     total_spending = sum(total_expend_adjusted, na.rm = TRUE),
     .groups = "drop") 
 
@@ -200,7 +203,7 @@ house_districts_candidates |> datatable()
 
 Then let's look show spending has changed over time.
 
-*ADD WINNERS FLAG HERE*
+**NOTE:** We could improve this by marking which candidate won the election, but need more time to do so cleanly.
 
 ```{r}
 house_line_chart <- ggplot(house_districts_candidates, 
@@ -236,9 +239,11 @@ ggplotly(house_line_chart, tooltip = c("x", "y", "color"))
 
 ## Summarizing per candidate spending
 
-Finally, we will take a look at spending on the candidate level. These includes the median, or the middle value, and the avereage spending per election cycle. 
+Here we look at the median and average spending per candidate per election cycle. 
 
-### Median cost per candidate each election cycle
+::: panel-tabset
+
+### Median
 
 ```{r}
 median_cost <- house_districts |> group_by(election_cycle) |>
@@ -259,7 +264,7 @@ median_cost_plot |> ggplotly()
 
 ```
 
-### Average cost per candidate each election cycle
+### Average
 
 ```{r}
 median_cost <- house_districts |> group_by(election_cycle) |>
@@ -279,9 +284,13 @@ median_cost_plot <- median_cost |> ggplot(
 median_cost_plot |> ggplotly()
 ```
 
+:::
+
 ## Looking at Winners vs Losers spending
 
-### Winners table
+Here we compare the amount spent by the winner of the general election vs the other contenders in that election cycle.
+
+First, a list of the candidate who won each cycle.
 
 ```{r}
 winners_table <- house_districts |> filter(g_win == TRUE) |>
@@ -291,13 +300,14 @@ group_by(election_cycle, filer_name_full) |>  summarize(
 
 winners_table |> datatable()
 ```
-### Winning Chart
+
+How much the winner spent in each election cycle.
 
 ```{r}
 winners <- winners_table |> 
   ggplot(
     aes(x = total_spending, #I double checked that this is the adjusted spending
-        y = (paste(filer_name_full, election_cycle))
+        y = (paste(election_cycle, filer_name_full))
   )) + geom_col() + 
   scale_x_continuous(labels = dollar_format()) + 
   labs(x = "Spending", 
@@ -307,8 +317,9 @@ winners <- winners_table |>
 
 winners |> ggplotly(tooltip = "total_spending"
 )
-  
 ```
+
+And then how much that winner spent vs the rest of the field.
 
 ```{r}
 candidates <- house_districts |> 
@@ -325,7 +336,8 @@ candidates <- house_districts |>
     )
   ) +
   geom_point() + geom_line() +
-  scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale())) + scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale())) +
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
   labs(
     title = "Total Spending by Winners and losers over time", 
     y = "Money spent",
@@ -335,7 +347,7 @@ candidates <- house_districts |>
     color = str_wrap("Election Winner")
   )
 
-candidates
+candidates |> ggplotly()
 
 ```
 

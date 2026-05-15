@@ -1,0 +1,282 @@
+---
+title: "Analysis: School Vouchers"
+format: html
+author: "Kylee Howard"
+code-fold: true
+code-summary: "Expand this to see code"
+---
+
+{{< include _note-inflation.qmd >}}
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+#| include: false
+
+library(tidyverse)
+library(plotly)
+library(scales)
+library(clipr)
+library(janitor)
+library(DT)
+```
+
+
+In 2023, during the 88th Texas State Legislature, Gov. Greg Abbott made passing education savings accounts, or school vouchers, a top priority for the legislative session that year. These types of programs sets aside [funding from the state to help parents pay for private school](https://www.raiseyourhandtexas.org/school-vouchers-101/) for their children. Amid tension between the chambers and the governor's office, many forms of a bill that included a school voucher clause [died in committee](https://www.texastribune.org/2023/05/17/texas-legislature-school-choice-vouchers/), or never made it to a final vote. The final blow to school vouchers came when the Texas House voted to [strike out a school voucher program](https://www.texastribune.org/2023/11/16/texas-house-school-vouchers/) from a wide-ranging education bill during the final day of the session. [All sitting Democrats and 21 Republicans](https://www.texastribune.org/2023/11/17/school-vouchers-texas-house-vote/), most of whom represent rural districts, voted in favor of striking out the clause. 
+
+Abbott "[vowed to rain fire on the primary campaigns](https://www.texastribune.org/2024/03/01/greg-abbott-texas-house-vouchers-revenge/)" of the Republicans who voted against his voucher bill, according to the Texas Tribune. During the 2024 election, Abbott dished out [over $6.1 million to GOP challengers or defending pro-voucher incumbents](https://www.texastribune.org/2024/02/27/greg-abbott-tim-dunn-paxton-vouchers-republican-primary-texas/). By all metrics, the governor's plan worked. The day after election night, [five anti-voucher Republicans lost their seats and four headed into runoffs](https://www.houstonpublicmedia.org/articles/news/politics/election-2024/2024/03/06/479954/the-big-winner-in-tuesdays-primaries-gov-abbott-and-his-school-voucher-push/). This, combined with the impeachment drama with then-state attorney general Ken Paxton, many long-time Republican House members either [lost their primary, or like former-Texas House Speaker, Dade Phelan, out-raised Abbott-backed challengers to win in runoffs](https://www.texastribune.org/2024/03/06/greg-abbott-ken-paxton-texas-house-incumbents-lose/). And during the 89th Legislature in 2025, lawmakers passed [Senate Bill 2](https://www.texastribune.org/2025/05/03/texas-school-vouchers-greg-abbott-signs/) supporting school vouchers, which became law in May.
+
+This analysis will hope to answer a few lingering questions, and open discussion on the following quests: 
+
+  - What is the history of contested races, or races where there was at least two candidates in the running, in these districts?
+  - start with line chart of all incumbents, how many of them won/loss, how many of them outspent their opponent.
+  - How much money did those 21 Republicans had to raise in their races, compared to other years?
+    - How does this compare to the whole?
+    - filtering for candidates, not races
+  - How much did challengers spend and did they win that election?
+    - How many of the districts were in the top spending?
+    - these districts accounted for X% of spending in the year, over time
+  
+## Getting the data
+
+To get a list of the Republicans Abbott could have targeted, we used [voting records](https://journals.house.texas.gov/hjrnl/884/pdf/88C4DAY05CFINAL.PDF#page=20&seqNum=151) for [House Bill 1](https://capitol.texas.gov/BillLookup/History.aspx?LegSess=884&Bill=HB1), the final school voucher bill filed during the fourth special session of the 88th Texas State legislature. We then checked the district numbers with the [Texas Legislators look up tool on the Legislative Reference Library of Texas](https://lrl.texas.gov/legeleaders/members/lrlhome.cfm).
+
+First, I will be loaded in our list of districts, then bringing in our data from [House Winners Merge](https://utdata.github.io/tx-campaign-finance/04-house-winners-merge.html). 
+```{r}
+#| message: false
+#| warning: false
+
+# download our border districts data
+# download.file("https://docs.google.com/spreadsheets/d/e/2PACX-1vQamQA7HdWcqiGObboHeG6nh2y8CRtRLUJ9NMDBsmJQjzNTAXojxW7vjRc5jYvnKKDHKhe-ima0roaq/pub?gid=0&single=true&output=csv", "data-processed/no_vouchers.csv")
+
+# nickname bc many of the representatives came from rural districts
+rural_reps <- read_csv("data-processed/no_vouchers.csv") |> pull(district) #creates list of districts for filtering
+
+house_spending <-
+  read_rds("data-processed/matched-winners-and-cover-data.rds") |>
+  mutate("anti_voucher" = if_else(
+    seek_office_district %in% rural_reps,
+    TRUE,
+    FALSE
+  ))
+
+house_spending_voucher <- house_spending |>
+  filter(seek_office_district %in% rural_reps)
+```
+
+This is the list of districts considered:
+
+```{r}
+rural_reps
+```
+
+And a list of the candidates and spending:
+
+```{r}
+house_spending_voucher |> datatable()
+```
+
+
+## Contested Races
+
+Among these districts, we wanted to know how often these races were contested before the 2024 election cycle. i.e. did incumbents usually face competition before the school voucher issue came up.
+
+```{r}
+#| include: false
+
+contested_races <- house_spending_voucher |> 
+  
+  #group_by(seek_office_district) |>, used this with filter function to confirm no contested races in 2024
+  count(election_cycle, contested, name = "race_count")
+
+# |> filter(election_cycle == "2024")
+
+contested_races
+```
+
+```{r}
+cr_chart <- contested_races |> ggplot(
+  aes(x = election_cycle, 
+      y = race_count,
+      fill = contested)
+) + geom_col() + 
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  labs(
+    title = str_wrap("Number of Contested Races Each Cycle"),
+    x = "Election Year",
+    y = "Number of Races",
+    caption = str_wrap("By the Media Innovation Group"
+    ),
+    fill  = "Contested races")
+
+cr_chart |> ggplotly()
+
+## thinking about this and wondering if we should take the time to filter out people who did not seek reelection?
+```
+
+## Candidate Spending Overall
+
+Let's get the headline number here. Again, I will be considering averages for this.
+
+**Note:** Joe Straus' $9.8 million in 2016 is an included outlier that really skews the 2016 measure.
+
+```{r}
+avg_spending_voucher <- 
+  house_spending_voucher |>
+  group_by(election_cycle) |> 
+  summarise("avg_spending" = mean(total_expend_adjusted),
+            .groups = "drop") |> mutate(anti_voucher = TRUE)
+
+avg_spending_voucher |> ggplot(aes(
+    x = election_cycle,
+    y = avg_spending
+  )) + geom_col() + 
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  scale_y_continuous(labels = dollar_format()) +
+  labs(
+    title = str_wrap("Average Spending in Anti-Voucher Districts"),
+    x = "Election Year",
+    y = "Average spent per candidate",
+    caption = str_wrap("By the Media Innovation Group"
+    ))
+```
+
+Knowing the percentage change between years here would also be important.
+
+```{r}
+house_spending_voucher |> group_by(election_cycle) |> 
+  summarise("avg_spending" = mean(total_expend_adjusted),
+            .groups = "drop") |> 
+  mutate(pct_change = (avg_spending - lag(avg_spending)) / lag(avg_spending) * 100)
+```
+
+Alright, so the average amount a candidate spent in the selected 21 districts increased by almost 61% in between 2022 and 2024. 
+
+## Comparing border districts to non-border districts
+
+First we'll calculate average and median spending per cycle for anti-voucher districts and all the other districts.
+
+```{r}
+#| warning: false
+#| message: false
+
+sum_house_spending <- 
+  house_spending |> 
+    group_by(election_cycle, anti_voucher) |> 
+    summarize(
+      avg_spending = mean(total_expend_adjusted),
+      med_spending = median(total_expend_adjusted),
+      .groups = "drop"
+    )
+
+sum_house_spending
+```
+
+### Percent change for non-border districts
+
+```{r}
+sum_house_spending |> 
+  filter(anti_voucher == F) |> 
+  select(election_cycle, avg_spending) |> 
+  mutate(pct_change = (avg_spending - lag(avg_spending)) / lag(avg_spending) * 100)
+```
+
+Okay, so in the same time frame as spending in the 21 districts increased by 60.7%, spending increased only by 35.3% in the other 129 districts. 
+
+### Charting the differences
+
+Now, I want to chart the average and median spending for each class of district over time. Both the average spending and median spending went up in districts where Republican representatives voted against vouchers in 2023.
+
+::: panel-tabset
+
+#### Average Spending
+
+```{r}
+vouchers <- c("TRUE" = "orange", "FALSE" = "green4")
+
+sum_house_spending |>
+  ggplot(
+    aes(
+      x = election_cycle,
+      y = avg_spending,
+      group = anti_voucher,
+      color = anti_voucher
+    )
+  ) +
+  geom_point() + geom_line() +
+  scale_color_manual(values = vouchers) + 
+  scale_y_continuous(
+    labels = dollar_format(scale_cut = cut_long_scale()),
+    limits = c(0,500000)
+  ) +
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  labs(
+    title = "Average Spending in Republican Anti-voucher Districts vs everyone else", 
+    y = "Average spent per candidate",
+    x = "Year",
+    caption = "By Media Innovation Group",
+    color = str_wrap("Voted against vouchers in 2023")
+  )
+
+```
+
+#### Median Spending 
+
+```{r}
+sum_house_spending |>
+  ggplot(
+    aes(
+      x = election_cycle,
+      y = med_spending,
+      group = anti_voucher,
+      color = anti_voucher
+    )
+  ) +
+  geom_point() + geom_line() +
+  scale_color_manual(values = vouchers) + 
+  scale_y_continuous(
+    labels = dollar_format(scale_cut = cut_long_scale()),
+    limits = c(0,500000)
+  ) +
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  labs(
+    title = "Median Spending in Republican Anti-voucher Districts vs everyone else", 
+    y = "Median spent per candidate",
+    x = "Year",
+    caption = "By Media Innovation Group",
+    color = str_wrap("Voted against vouchers in 2023")
+  )
+
+```
+:::
+
+### Winners 
+
+Of candidates who won their general election, we look at the median spending of those 21 districts where Republican candidates voted against vouchers in 2023 (TRUE) to all other districts (FALSE). 
+
+```{r}
+winner_spending <- house_spending |>
+  filter(g_win == TRUE) |> 
+  group_by(election_cycle, anti_voucher) |> 
+  summarise("median_spending" = median(total_expend_adjusted),
+            .groups = "drop")
+
+
+winner_spending  |> ggplot(
+  aes(x = election_cycle, 
+      y = median_spending,
+      fill = anti_voucher)
+) + geom_col(position = "dodge") + 
+  scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale())) +
+  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  labs(
+    title = str_wrap("Median spending by Winners of each General Election"),
+    x = "Election Year",
+    y = "Median Spending per candidate",
+    caption = str_wrap("By the Media Innovation Group"
+    ),
+    fill  = "Voted against vouchers in 2024")
+```
+
+

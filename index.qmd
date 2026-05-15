@@ -7,9 +7,47 @@ The goal of this project was to use the electronic [database of campaign finance
 
 The original data files are not stored in our repo because they are too large, but all the files that we use to process them are in [Github](https://github.com/utdata/tx-campaign-finance).
 
+While mostly coded in R, there is some Python used to process some charts. To render pages, users must have Python installed and run `source("venv-setup.R")` in the **R console** to run or render the website.
+
 ## Texas House Analysis
 
 We wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade. The campaign finance database does not have a consistent record of a candidates office sought, but the Texas Ethics Commission does have a record of candidates with their filing IDs, which was essential for this analysis. This list only goes back to 2016.
+
+## Key Takeaways
+
+From our analysis, we found various patterns and trends that make sense when considering how Texas politics works. Here are our main takeaways.
+
+### More Money
+
+Since 2016, [**there seems to be no strong trend of increasing expenditures**](04-dp-house-overall-contested.qmd#looking-at-total-spending-for-the-house-per-election-cycle). There does seem to be more money flowing into campaigns, with *\$18,342,607* more funds spent in 2024 compared to 2016.
+
+![](figures/more_money.png){width="574"}
+
+### Republicans on Top
+
+Republicans are [**consistently leading on spending across all races**](04-dp-house-overall-contested.qmd#party-expenditures-by-election-cycle) and Republican candidates spend more per race every cycle since 2016.
+
+- By *68.23%* in overall spending in 2024
+
+![](figures/reps_1.png){width="543"}
+
+- By *108.5%* in median spending in 2024.
+
+![](figures/reps_2.png){width="574"}
+
+### The Dade Phelan Affect
+
+House District 21, home to Dade Phelan, is the [**most expensive district in Texas in between 2016 and 2024**](04-dp-house-overall-contested.qmd#which-districts-have-the-most-expenditures), with candidates spending a combined *\$29,406,081* compared to second-place district 121’s *\$19,233,511*. Most of that money came from the 2022 and 2024 elections. Additionally, Phelan is the largest spender in between 2016 and 2024 at *\$26,956,226*, compared to Joe R. Straus’ — who is second place — *\$9,806,731*. Both candidates were Speakers of the House at some point during their political careers.
+
+![](figures/districts.png){width="527"}
+
+**Note:** In this analysis, the Media Innovation Group categorized Straus' 2016 race and Phelan’s races in 2022 and 2024 as outliers based on their spending as Speaker of the House. They are not included when only considering “normal” races (i.e., without outliers).
+
+### The Power of Incumbency
+
+[**Money and incumbency cannot overtake each other.**](05-house-winners-analysis.qmd#do-incumbents-need-to-spend-less-to-win) When not the top spender in their race, incumbents still won *71.43%* of the time. Challengers who were not the top spenders only won *10.92%* of the time. Conversely, challengers who did happen to spend the most in their respective races won *78.89%* of the time.
+
+![](figures/incumbents.png){width="574"}
 
 ## Contributors
 
@@ -28,41 +66,3 @@ In the 2024-2025 academic year:
 - Aislyn Gaddis
 - Yasmin Garcia
 - Isabella Zeff
-
-## Key Takeaways
-
-From our analysis, we found various patterns and trends that make sense when considering how Texas politics works. Here are our main takeaways.
-
-### More Money
-
-Since 2016, [*there seems to be no strong trend of increasing expenditures*](https://utdata.github.io/tx-campaign-finance/04-dp-house-overall-contested.html#looking-at-total-spending-for-the-house-per-election-cycle). There does seem to be more money flowing into campaigns, with *\$18,342,607* more funds spent in 2024 compared to 2016.
-
-[![](figures/more_money.png){width="574"}](https://utdata.github.io/tx-campaign-finance/04-dp-house-overall-contested.html#looking-at-total-spending-for-the-house-per-election-cycle)
-
-### Republicans on Top
-
-Republicans are [**consistently leading on spending across all races**](https://utdata.github.io/tx-campaign-finance/04-dp-house-overall-contested.html#party-expenditures-by-election-cycle) and Republican candidates spend more per race every cycle since 2016.
-
-- By *68.23%* in overall spending in 2024
-
-  ![](figures/reps_1.png){width="543"}
-
-- By *108.5%* in median spending in 2024.
-
-![](figures/reps_2.png){width="574"}
-
-*KH: Am I crazy or are these headlines not showing up?*
-
-### The Dade Phelan Affect
-
-House District 21, home to Dade Phelan, is the [**most expensive district in Texas in between 2016 and 2024**](https://utdata.github.io/tx-campaign-finance/04-dp-house-overall-contested.html#which-districts-have-the-most-expenditures), with candidates spending a combined *\$29,406,081* compared to second-place district 121’s *\$19,233,511*. Most of that money came from the 2022 and 2024 elections. Additionally, Phelan is the largest spender in between 2016 and 2024 at *\$26,956,226*, compared to Joe R. Straus’ — who is second place — *\$9,806,731*. Both candidates were Speakers of the House at some point during their political careers.
-
-![](figures/districts.png){width="527"}
-
-(Note: in this analysis, the Media Innovation Group categorized Phelan’s races in 2022 and 2024 as an outlier, Straus takes first place when only considering “normal” (or representative) races.)\
-
-### The Power of Incumbency
-
-[**Money and incumbency cannot overtake each other.**](https://utdata.github.io/tx-campaign-finance/05-house-winners-analysis.html#do-incumbents-need-to-spend-less-to-win) When not the top spender in their race, incumbents still won *71.43%* of the time. Challengers who were not the top spenders only won *10.92%* of the time. Conversely, challengers who did happen to spend the most in their respective races won *78.89%* of the time.
-
-[![](figures/incumbents.png){width="574"}](https://utdata.github.io/tx-campaign-finance/05-house-winners-analysis.html#do-incumbents-need-to-spend-less-to-win)
