@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.9.37">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -10,6 +10,9 @@
 
 <title>Texas Campaign Finance – TX CFS</title>
 <style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -37,10 +40,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -182,13 +185,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-house-winners-merge.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Cleaning: House winners merge</span></a>
+ <span class="menu-text">Cleaning: Add winners</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dp-house-vouchers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: School Vouchers</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05-house-winners-analysis.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Analysis: House winners</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Methodology</span></a>
   </div>
 </li>
     </ul>
@@ -202,6 +217,13 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#texas-house-analysis" id="toc-texas-house-analysis" class="nav-link active" data-scroll-target="#texas-house-analysis">Texas House Analysis</a></li>
+  <li><a href="#key-takeaways" id="toc-key-takeaways" class="nav-link" data-scroll-target="#key-takeaways">Key Takeaways</a>
+  <ul class="collapse">
+  <li><a href="#more-money" id="toc-more-money" class="nav-link" data-scroll-target="#more-money">More Money</a></li>
+  <li><a href="#republicans-on-top" id="toc-republicans-on-top" class="nav-link" data-scroll-target="#republicans-on-top">Republicans on Top</a></li>
+  <li><a href="#the-dade-phelan-affect" id="toc-the-dade-phelan-affect" class="nav-link" data-scroll-target="#the-dade-phelan-affect">The Dade Phelan Affect</a></li>
+  <li><a href="#the-power-of-incumbency" id="toc-the-power-of-incumbency" class="nav-link" data-scroll-target="#the-power-of-incumbency">The Power of Incumbency</a></li>
+  </ul></li>
   <li><a href="#contributors" id="toc-contributors" class="nav-link" data-scroll-target="#contributors">Contributors</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/utdata/tx-campaign-finance/edit/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/utdata/tx-campaign-finance/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -236,9 +258,42 @@ ul.task-list li input[type="checkbox"] {
 
 <p>The goal of this project was to use the electronic <a href="https://www.ethics.state.tx.us/search/cf/">database of campaign finance reports</a> supplied by the Texas Ethics Commission to find and tell stories about elections in our state. Our first analysis uses only the cover sheets from campaign finance reports.</p>
 <p>The original data files are not stored in our repo because they are too large, but all the files that we use to process them are in <a href="https://github.com/utdata/tx-campaign-finance">Github</a>.</p>
+<p>While mostly coded in R, there is some Python used to process some charts. To render pages, users must have Python installed and run <code>source("venv-setup.R")</code> in the <strong>R console</strong> to run or render the website.</p>
 <section id="texas-house-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="texas-house-analysis">Texas House Analysis</h2>
 <p>We wanted to explore the cost of running for a seat in the Texas House of Representatives over the past decade. The campaign finance database does not have a consistent record of a candidates office sought, but the Texas Ethics Commission does have a record of candidates with their filing IDs, which was essential for this analysis. This list only goes back to 2016.</p>
+</section>
+<section id="key-takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="key-takeaways">Key Takeaways</h2>
+<p>From our analysis, we found various patterns and trends that make sense when considering how Texas politics works. Here are our main takeaways.</p>
+<section id="more-money" class="level3">
+<h3 class="anchored" data-anchor-id="more-money">More Money</h3>
+<p>Since 2016, <a href="./04-dp-house-overall-contested.html#looking-at-total-spending-for-the-house-per-election-cycle"><strong>there seems to be no strong trend of increasing expenditures</strong></a>. There does seem to be more money flowing into campaigns, with <em>$18,342,607</em> more funds spent in 2024 compared to 2016.</p>
+<p><img src="figures/more_money.png" class="img-fluid" width="574"></p>
+</section>
+<section id="republicans-on-top" class="level3">
+<h3 class="anchored" data-anchor-id="republicans-on-top">Republicans on Top</h3>
+<p>Republicans are <a href="./04-dp-house-overall-contested.html#party-expenditures-by-election-cycle"><strong>consistently leading on spending across all races</strong></a> and Republican candidates spend more per race every cycle since 2016.</p>
+<ul>
+<li>By <em>68.23%</em> in overall spending in 2024</li>
+</ul>
+<p><img src="figures/reps_1.png" class="img-fluid" width="543"></p>
+<ul>
+<li>By <em>108.5%</em> in median spending in 2024.</li>
+</ul>
+<p><img src="figures/reps_2.png" class="img-fluid" width="574"></p>
+</section>
+<section id="the-dade-phelan-affect" class="level3">
+<h3 class="anchored" data-anchor-id="the-dade-phelan-affect">The Dade Phelan Affect</h3>
+<p>House District 21, home to Dade Phelan, is the <a href="./04-dp-house-overall-contested.html#which-districts-have-the-most-expenditures"><strong>most expensive district in Texas in between 2016 and 2024</strong></a>, with candidates spending a combined <em>$29,406,081</em> compared to second-place district 121’s <em>$19,233,511</em>. Most of that money came from the 2022 and 2024 elections. Additionally, Phelan is the largest spender in between 2016 and 2024 at <em>$26,956,226</em>, compared to Joe R. Straus’ — who is second place — <em>$9,806,731</em>. Both candidates were Speakers of the House at some point during their political careers.</p>
+<p><img src="figures/districts.png" class="img-fluid" width="527"></p>
+<p><strong>Note:</strong> In this analysis, the Media Innovation Group categorized Straus’ 2016 race and Phelan’s races in 2022 and 2024 as outliers based on their spending as Speaker of the House. They are not included when only considering “normal” races (i.e., without outliers).</p>
+</section>
+<section id="the-power-of-incumbency" class="level3">
+<h3 class="anchored" data-anchor-id="the-power-of-incumbency">The Power of Incumbency</h3>
+<p><a href="./05-house-winners-analysis.html#do-incumbents-need-to-spend-less-to-win"><strong>Money and incumbency cannot overtake each other.</strong></a> When not the top spender in their race, incumbents still won <em>71.43%</em> of the time. Challengers who were not the top spenders only won <em>10.92%</em> of the time. Conversely, challengers who did happen to spend the most in their respective races won <em>78.89%</em> of the time.</p>
+<p><img src="figures/incumbents.png" class="img-fluid" width="574"></p>
+</section>
 </section>
 <section id="contributors" class="level2">
 <h2 class="anchored" data-anchor-id="contributors">Contributors</h2>
@@ -312,13 +367,14 @@ ul.task-list li input[type="checkbox"] {
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy

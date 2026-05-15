@@ -2,14 +2,17 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.9.37">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Diego Torrealba">
 
-<title>Cleaning: House winners merge – TX CFS</title>
+<title>Cleaning: Add winners – TX CFS</title>
 <style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -72,10 +75,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -119,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-house-winners-merge.html">Cleaning: House winners merge</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-house-winners-merge.html">Cleaning: Add winners</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -219,13 +222,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-house-winners-merge.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Cleaning: House winners merge</span></a>
+ <span class="menu-text">Cleaning: Add winners</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-dp-house-vouchers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analysis: School Vouchers</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05-house-winners-analysis.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Analysis: House winners</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index-methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Methodology</span></a>
   </div>
 </li>
     </ul>
@@ -261,7 +276,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Cleaning: House winners merge</h1>
+<h1 class="title">Cleaning: Add winners</h1>
 </div>
 
 
@@ -286,14 +301,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="goal" class="level2">
 <h2 class="anchored" data-anchor-id="goal">Goal:</h2>
-<ul>
-<li>Merge exported data from <code>03-dp-house-cover-filer.qmd</code> from the exported data from <a href="https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds"><code>txcf-elections</code>’s winners output</a></li>
-</ul>
+<p>To merge exported data from <code>03-dp-house-cover-filer.qmd</code> with exported data from <a href="https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds"><code>txcf-elections</code>’s winners output</a>. With this we can see election outcomes for primaries, runoffs and the general election for each cycle.</p>
 </section>
 <section id="import-libraries-and-data" class="level2">
 <h2 class="anchored" data-anchor-id="import-libraries-and-data">Import libraries and data</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(GrpString)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(purrr)</span>
@@ -303,11 +316,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># manually downloaded from https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>house_winners <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-election-winners/02-house-winners.rds"</span>)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>ballot_house <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="st">"data-processed/ballot-data-house.rds"</span>)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>unmatched_winners <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://docs.google.com/spreadsheets/d/e/2PACX-1vQyixYDe8VansKOkiwFN0ZdVy70WjKPyMjX9iTHnAo_QICW4xuFd3kw0Z_iL3Il3iMqVZzoLzT5GXLQ/pub?gid=428450311&amp;single=true&amp;output=csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>unmatched_winners <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://docs.google.com/spreadsheets/d/e/2PACX-1vQyixYDe8VansKOkiwFN0ZdVy70WjKPyMjX9iTHnAo_QICW4xuFd3kw0Z_iL3Il3iMqVZzoLzT5GXLQ/pub?gid=428450311&amp;single=true&amp;output=csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Let’s glimpse the two tables</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>house_cf <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>house_cf <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,918
 Columns: 15
@@ -329,7 +342,7 @@ $ contested             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, T
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>house_winners <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>house_winners <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,723
 Columns: 11
@@ -347,7 +360,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ballot_house <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ballot_house <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 3,244
 Columns: 17
@@ -382,7 +395,7 @@ $ ballot_name_first           &lt;chr&gt; "Alma A.", "Roberto R.", "Carol", "Raf
 <h3 class="anchored" data-anchor-id="adding-standardized-ballot-last-name-to-house-financial-data">Adding standardized ballot last name to house financial data</h3>
 <p>Since a candidate’s ballot name can change both between and within a given election cycle, let’s first find the common ballot last name for a candidate in each election cycle.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># making odd years go to next even election cycle year</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># making odd years go to next even election cycle year</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>ballot_house_w_fixed_dates <span class="ot">&lt;-</span> ballot_house <span class="sc">|&gt;</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">election_year =</span> <span class="fu">year</span>(election_dt)) <span class="sc">|&gt;</span></span>
@@ -391,7 +404,7 @@ $ ballot_name_first           &lt;chr&gt; "Alma A.", "Roberto R.", "Carol", "Raf
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  </span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>ballot_house_w_common_ballot_last_name <span class="ot">&lt;-</span> ballot_house_w_fixed_dates <span class="sc">|&gt;</span> <span class="fu">group_by</span>(election_year, filer_ident) <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">common_last_name =</span> <span class="fu">CommonPatt</span>(ballot_name_last) <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(<span class="dv">1</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="co"># CommonPatt returns a tibble of common strings between items in a group, with the first column being the common pattern, where "data is sorted by length then frequency total in decreasing order." So, I then take the first row of the first column, which should be the longest, most common string.</span></span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>ballot_house_w_common_ballot_last_name <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>ballot_house_w_common_ballot_last_name <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,918
 Columns: 3
@@ -402,9 +415,9 @@ $ common_last_name &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonzo", "
 </div>
 <p>Now we have a clean join between <code>house_cf</code> and <code>ballot_house_w_common_last_name</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_ballot_ln <span class="ot">&lt;-</span> house_cf <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(ballot_house_w_common_ballot_last_name, <span class="fu">join_by</span>(election_cycle <span class="sc">==</span> election_year, candidate_filer_ident <span class="sc">==</span> filer_ident))</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_ballot_ln <span class="ot">&lt;-</span> house_cf <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(ballot_house_w_common_ballot_last_name, <span class="fu">join_by</span>(election_cycle <span class="sc">==</span> election_year, candidate_filer_ident <span class="sc">==</span> filer_ident))</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>house_cf_w_ballot_ln <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>house_cf_w_ballot_ln <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,918
 Columns: 16
@@ -428,13 +441,13 @@ $ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonz
 </div>
 <p>Let’s further clean the <code>common_last_name</code> in <code>house_cf_w_ballot_ln</code> to get rid of “Jr”, “III”, etc.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="ot">&lt;-</span> house_cf_w_ballot_ln <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="ot">&lt;-</span> house_cf_w_ballot_ln <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">common_ln_clean =</span> <span class="fu">if_else</span>((<span class="fu">str_detect</span>(common_last_name, <span class="st">"Jr"</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(common_last_name, <span class="st">"Sr"</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(common_last_name, <span class="st">"II"</span>)), <span class="fu">map_chr</span>(<span class="fu">str_extract_all</span>(common_last_name, <span class="st">"</span><span class="sc">\\</span><span class="st">w+"</span>), <span class="sc">~</span> .x[<span class="fu">which.max</span>(<span class="fu">nchar</span>(.x))]), common_last_name)</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>) </span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> </span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(common_last_name, <span class="st">"Jr"</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(common_last_name, <span class="st">"Sr"</span>) <span class="sc">|</span> <span class="fu">str_detect</span>(common_last_name, <span class="st">"II"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(common_last_name, common_ln_clean)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(common_last_name, common_ln_clean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -442,8 +455,8 @@ $ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonz
   </script>
 </div>
 </div>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># check for name problems</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> <span class="fu">count</span>(common_last_name, common_ln_clean)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># check for name problems</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> <span class="fu">count</span>(common_last_name, common_ln_clean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -451,9 +464,9 @@ $ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonz
   </script>
 </div>
 </div>
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(common_last_name <span class="sc">==</span> <span class="st">"Aragona-hales"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(filer_name_full, <span class="fu">contains</span>(<span class="st">"common"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(filer_name_full, <span class="fu">contains</span>(<span class="st">"common"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -467,7 +480,7 @@ $ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonz
 <h3 class="anchored" data-anchor-id="fixing-party-labels">Fixing party labels</h3>
 <p>Let’s fix the party labels in <code>house-winners</code> so they correspond to the labels in <code>house_cf_w_ballot_ln</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="ot">&lt;-</span> house_winners <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="ot">&lt;-</span> house_winners <span class="sc">|&gt;</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">party =</span> <span class="fu">case_when</span>(</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    party <span class="sc">==</span> <span class="st">"R"</span> <span class="sc">~</span> <span class="st">"REP"</span>,</span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    party <span class="sc">==</span> <span class="st">"D"</span> <span class="sc">~</span> <span class="st">"DEM"</span>,</span>
@@ -479,7 +492,7 @@ $ common_last_name      &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonz
 <span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">as.double</span>(year)</span>
 <span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,723
 Columns: 11
@@ -501,7 +514,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
 <h3 class="anchored" data-anchor-id="joining-winners-data-to-finance-data">Joining winners data to finance data</h3>
 <p>With a last name field created, let’s see how a join will work between <code>house_cf_w_clean_ballot_ln</code> and <code>house_winners_party_fixed</code></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,918
 Columns: 17
@@ -525,7 +538,7 @@ $ common_ln_clean       &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Alonz
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>house_winners_party_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,723
 Columns: 11
@@ -544,7 +557,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
 </div>
 <p>Now we’ll join them.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="ot">&lt;-</span> house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="ot">&lt;-</span> house_cf_w_clean_ballot_ln <span class="sc">|&gt;</span> </span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rowId =</span> <span class="fu">row_number</span>()) <span class="sc">|&gt;</span></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(house_winners_party_fixed <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">winners_name =</span> name),</span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>                                  <span class="fu">join_by</span>(</span>
@@ -553,7 +566,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>                                    common_ln_clean <span class="sc">==</span> name,</span>
 <span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>                                    political_party_cd <span class="sc">==</span> party</span>
 <span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>                                  )) <span class="sc">|&gt;</span></span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">post_join_id =</span> <span class="fu">row_number</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">post_join_id =</span> <span class="fu">row_number</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning in left_join(mutate(house_cf_w_clean_ballot_ln, rowId = row_number()), : Detected an unexpected many-to-many relationship between `x` and `y`.
 ℹ Row 461 of `x` matches multiple rows in `y`.
@@ -561,7 +574,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
 ℹ If a many-to-many relationship is expected, set `relationship =
   "many-to-many"` to silence this warning.</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="sc">|&gt;</span> <span class="fu">filter</span>(rowId <span class="sc">==</span> <span class="dv">461</span> <span class="sc">|</span> rowId <span class="sc">==</span> <span class="dv">646</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="sc">|&gt;</span> <span class="fu">filter</span>(rowId <span class="sc">==</span> <span class="dv">461</span> <span class="sc">|</span> rowId <span class="sc">==</span> <span class="dv">646</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -569,7 +582,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
   </script>
 </div>
 </div>
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="sc">|&gt;</span> <span class="fu">count</span>(rowId, <span class="at">sort=</span>T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined <span class="sc">|&gt;</span> <span class="fu">count</span>(rowId, <span class="at">sort=</span>T)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -581,14 +594,14 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
 <p>We find there are some many-to-many exceptions matches that create duplicate rows because of same last name within the same race: <strong>Ronald E. Simmons</strong> and <strong>Kevin L. Simmons</strong> both ran for district 65 in the 2018 Republican Primary. According to <a href="https://ballotpedia.org/Texas_House_of_Representatives_District_65#2018">Ballotpedia</a>, Ronald Simmons wins the Republican Primary, and Kevin Simmons loses.</p>
 <p>We find and filter out the incorrect Simmons matches.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered <span class="ot">&lt;-</span> house_cf_winners_joined <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered <span class="ot">&lt;-</span> house_cf_winners_joined <span class="sc">|&gt;</span> </span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  post_join_id <span class="sc">!=</span> <span class="dv">462</span> <span class="sc">&amp;</span> post_join_id <span class="sc">!=</span> <span class="dv">647</span></span>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(rowId, post_join_id))</span>
 <span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> </span>
-<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(election_cycle <span class="sc">==</span> <span class="dv">2018</span>, common_last_name <span class="sc">==</span> <span class="st">"Simmons"</span>, seek_office_district <span class="sc">==</span> <span class="dv">65</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(election_cycle <span class="sc">==</span> <span class="dv">2018</span>, common_last_name <span class="sc">==</span> <span class="st">"Simmons"</span>, seek_office_district <span class="sc">==</span> <span class="dv">65</span>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -596,7 +609,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
   </script>
 </div>
 </div>
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/winners-and-cover-data-left-join.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/winners-and-cover-data-left-join.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 </section>
@@ -605,7 +618,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
 <p>Upon inspection after our joins, we found there were typos and other irregularities between the ballot names and the election returns names, preventing a join to add win columns. Of the 1918 original rows, 1641 had good matches with some kind of winner, leaving 277 rows to check.</p>
 <p>To address this, after we exported <code>house_cf_winners_joined_simmons_filtered_wo_matches</code> to a CSV, Kylee Howard went through all 277 rows and looked up their information to fill in the missing columns that were originally <code>NA</code> because the two tables didn’t match.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_w_matches <span class="ot">&lt;-</span> house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> <span class="fu">filter</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_w_matches <span class="ot">&lt;-</span> house_cf_winners_joined_simmons_filtered <span class="sc">|&gt;</span> <span class="fu">filter</span>(</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if_any</span>(<span class="fu">c</span>(office, incumbent, dp_win, dr_win, rp_win, rr_win, g_win, winners_name), </span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>         <span class="sc">~</span> <span class="sc">!</span><span class="fu">is.na</span>(.x)))</span>
 <span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -615,7 +628,7 @@ $ g_win     &lt;lgl&gt; NA, NA, NA, NA, NA, TRUE, NA, NA, TRUE, NA, NA, NA, NA, 
 <span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_wo_matches <span class="sc">|&gt;</span> <span class="fu">write_csv</span>(<span class="st">"data-export/unmatched-house-winners.csv"</span>)</span>
 <span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_w_matches <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>house_cf_winners_joined_simmons_filtered_w_matches <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,641
 Columns: 25
@@ -648,7 +661,7 @@ $ winners_name          &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis
 </div>
 <p>Let’s inspect this table now.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 277
 Columns: 27
@@ -683,7 +696,7 @@ $ `Notes (don't include in final export)` &lt;chr&gt; NA, NA, NA, NA, NA, "speci
 </div>
 <p>Before joining anything, I need to change the <code>*_win</code> flags to be logical rather than character columns.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners_win_flags_fixed <span class="ot">&lt;-</span> unmatched_winners <span class="sc">|&gt;</span> <span class="fu">mutate_at</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners_win_flags_fixed <span class="ot">&lt;-</span> unmatched_winners <span class="sc">|&gt;</span> <span class="fu">mutate_at</span>(</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">vars</span>(<span class="fu">contains</span>(<span class="st">"_win"</span>)), <span class="sc">~</span> <span class="fu">case_when</span>(</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    . <span class="sc">==</span> <span class="st">"Y"</span> <span class="sc">~</span> T,</span>
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    . <span class="sc">==</span> <span class="st">"N"</span> <span class="sc">~</span> F,</span>
@@ -691,7 +704,7 @@ $ `Notes (don't include in final export)` &lt;chr&gt; NA, NA, NA, NA, NA, "speci
 <span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>unmatched_winners_win_flags_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>unmatched_winners_win_flags_fixed <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 277
 Columns: 27
@@ -726,11 +739,11 @@ $ `Notes (don't include in final export)` &lt;chr&gt; NA, NA, NA, NA, NA, "speci
 </div>
 <p>Let’s see what our row total is when we combine the two tables.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners_selected <span class="ot">&lt;-</span> unmatched_winners_win_flags_fixed <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(<span class="st">`</span><span class="at">Notes (don't include in final export)</span><span class="st">`</span>, editor))</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>unmatched_winners_selected <span class="ot">&lt;-</span> unmatched_winners_win_flags_fixed <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(<span class="st">`</span><span class="at">Notes (don't include in final export)</span><span class="st">`</span>, editor))</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(house_cf_winners_joined_simmons_filtered_w_matches, unmatched_winners_selected) </span>
 <span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,918
 Columns: 25
@@ -766,19 +779,19 @@ $ winners_name          &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis
 <h2 class="anchored" data-anchor-id="updating-uncontested-primary-winners">Updating uncontested primary winners</h2>
 <p>When a candidate is uncontested in a primary (based ethics commission ballot data), we set them as winner of their primary based on their party (also from ballot data). This is necessary because the election returns data (different than ballot) does not included uncontested race. (We should’ve done this before creating and checking unmatched winners, but had already done that work when we remembered this.)</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="ot">&lt;-</span>  house_cf_winners_combined <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="ot">&lt;-</span>  house_cf_winners_combined <span class="sc">|&gt;</span> </span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">dp_win =</span> <span class="fu">if_else</span>((pc <span class="sc">==</span> F <span class="sc">&amp;</span> political_party_cd <span class="sc">==</span> <span class="st">"DEM"</span>), T, dp_win),</span>
 <span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rp_win =</span> <span class="fu">if_else</span>((pc <span class="sc">==</span> F <span class="sc">&amp;</span> political_party_cd <span class="sc">==</span> <span class="st">"REP"</span>), T, rp_win),</span>
 <span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">g_win =</span> <span class="fu">if_else</span>(gc <span class="sc">==</span> F, T, g_win)</span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <section id="checking-for-anomolies" class="level3">
 <h3 class="anchored" data-anchor-id="checking-for-anomolies">Checking for anomolies</h3>
 <p>We considered each of this win combinations, found the anomolies and fixed them. That said, there are still some records that break conventional rules, which are accounted below.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> </span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(dp_win, dr_win, rp_win, rr_win, g_win)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> </span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(dp_win, dr_win, rp_win, rr_win, g_win)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -789,13 +802,13 @@ $ winners_name          &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis
 </div>
 <p>Used for checks …</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> </span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># filter(if_all(c(dp_win, dr_win, rp_win, rr_win), ~ is.na(.)) &amp; g_win == T) |&gt; </span></span>
 <span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">if_all</span>(<span class="fu">ends_with</span>(<span class="st">"win"</span>), <span class="sc">~</span> <span class="fu">is.na</span>(.))) <span class="sc">|&gt;</span></span>
 <span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(election_cycle, filer_name_full, seek_office_district, political_party_cd,</span>
 <span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>         pc, pr, gc, sc, sr, contested,</span>
 <span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>         <span class="fu">ends_with</span>(<span class="st">"win"</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(election_cycle, seek_office_district)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(election_cycle, seek_office_district)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
@@ -841,13 +854,13 @@ $ winners_name          &lt;chr&gt; "Criss", "Miller", "Straus", "Allen", "Davis
 <h2 class="anchored" data-anchor-id="creating-an-any-winner-flag">Creating an any <code>winner</code> flag</h2>
 <p>I am going to create a <code>winner</code> flag that is <code>TRUE</code> if any of the <code>*_win</code> flags for a given candidate is equal to <code>TRUE</code>, else it will be <code>FALSE</code>. Also create one just for any primary win.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="ot">&lt;-</span> house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="ot">&lt;-</span> house_cf_winners_combined_uncontested <span class="sc">|&gt;</span> <span class="fu">mutate</span>(</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">primary_winner_any =</span> <span class="fu">coalesce</span>(<span class="fu">if_any</span>(<span class="fu">c</span>(dp_win, dr_win, rp_win, rr_win), <span class="sc">~</span> .x <span class="sc">==</span> <span class="cn">TRUE</span>), <span class="cn">FALSE</span>),</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">winner_any =</span> <span class="fu">coalesce</span>(<span class="fu">if_any</span>(<span class="fu">ends_with</span>(<span class="st">"_win"</span>), <span class="sc">~</span> .x <span class="sc">==</span> <span class="cn">TRUE</span>), <span class="cn">FALSE</span>)</span>
 <span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>winners_name)</span>
 <span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 1,918
 Columns: 26
@@ -884,7 +897,7 @@ $ winner_any            &lt;lgl&gt; TRUE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, 
 <h2 class="anchored" data-anchor-id="exporting-data">Exporting data</h2>
 <p>Let’s write this version out as an RDS file to be used in analysis.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/matched-winners-and-cover-data.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>house_cf_winners_w_winner_flags <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/matched-winners-and-cover-data.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 
@@ -942,13 +955,14 @@ $ winner_any            &lt;lgl&gt; TRUE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, 
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
