@@ -1008,7 +1008,7 @@ med_spending <- ggplot(party_cycle_avgmed_spending_w_outliers,
 med_spending
 
 #kh: saving this chart for index 
-ggsave("figures/reps_1.png", med_spending)
+ggsave("figures/reps_2.png", med_spending)
 ```
 
 ##### Average Party Spending Per Candidate

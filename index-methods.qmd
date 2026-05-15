@@ -1,0 +1,22 @@
+---
+title: "Methodology"
+format: html
+---
+
+New data analysis from the [Media Innovation Group at the University of Texas at Austin](https://journalism.utexas.edu/innovation/dallas-morning-news-journalism-innovation-endowment) found that it will take [around $100,000 to run for a Texas State House of Representatives seat](04-dp-house-overall-contested.qmd), in a first of its kind holistic analysis of campaign finance data. Analysis was reviewed by experts in public policy polling and a former state house representative. 
+
+The [campaign finance data](https://www.ethics.state.tx.us/search/cf/) used in this analysis is publicly available through the Texas Ethics Commission. We focused specifically on total expenditures reported by candidates to identify trends in spending since 2016.
+
+A candidate is only required to fill out their name, how much money they spent and how much their contributions, such as donations, added up too, according to the commission. While there is a field for filers to fill out which office they are running for, it is not required and therefore inconsistently used. To determine who ran specifically for the Texas House, we requested from the state Ethics Commission ballot data with connecting fields to the finance database, which only goes back to 2016. 
+
+Some candidates spend exceptionally more or less money, so to make comparisons among "normal" candidate spending, we classified some records as outliers. We determined that anyone who reported $0 in total spending in a given election cycle would be an outlier. To identify high spending outliers, we used [Tukey’s Fences](https://community.ibm.com/community/user/blogs/moloy-de1/2021/03/23/points-to-ponder), a statistical method for identifying outliers in highly skewed data. Outliers were determined per election cycle.  Once identified, we could choose to include or exclude outliers as needed for each analysis. All values were then adjusted for inflation to 2024 values using [World Bank data](https://cran.r-project.org/web/packages/inflateR/readme/README.html). 
+
+The final enhancement we made to the data was combining our expenditure data with [Texas Legislative Council election results](https://data.capitol.texas.gov/dataset?groups=elections) to identify race winners. Because of different data structures, not every candidate matched. For these cases, we checked and updated them using Ballotpedia as our source. 
+
+This project diving into state house finance has been a work in progress since spring 2024. Students involved with the project include: Diego Torrelaba, Kylee Howard, Ella Barnes, Aislyn Gaddis, Yasmin Garcia and Isabella Zeff.
+
+For any further questions on the analysis, please contact [Christian McDonald](mailto:christian.mcdonald@austin.utexas.edu), associate professor of practice at the University of Texas at Austin.
+
+## About the Media Innovation Group
+
+The [Media Innovation Group](https://journalism.utexas.edu/innovation/dallas-morning-news-journalism-innovation-endowment) is an experiential learning project within the School of Journalism and Media at the University of Texas at Austin. The group is funded by the Dallas Morning News Journalism Innovation Endowment. It is supervised by Innovation Director Christian McDonald, who also serves as an associate professor of practice, and Professor of Practice Robert Quigley.
