@@ -311,89 +311,35 @@ winners |> ggplotly(tooltip = "total_spending"
 ```
 
 ```{r}
-candidates <- house_districts |> select(filer_name_full, total_expend_adjusted, political_party_cd, election_cycle, g_win) |> filter(total_expend_adjusted >= mean(total_expend_adjusted)) |> # okay, the first time I did this chart it showed like a billion results that spent so much less than the others, unsure if this works...
-  ggplot(aes(
-    x = total_expend_adjusted, 
-    y = reorder(paste(filer_name_full, election_cycle),total_expend_adjusted), 
-    group = political_party_cd,
-    fill = political_party_cd
-  )) + 
-  geom_col(position = "dodge") +   
-  scale_x_continuous(labels = dollar_format()) + 
-  scale_fill_manual(values = party_colors) +
-  labs(x = "Spending", 
-       y = "Candidate", 
-       title = "Winners and Losers Spending by Party", 
-       subtitle = str_wrap("Only includes candidates that spent an amount greater than or equal to the mean of all candidates"), #bruh did this pop up for yall?
-       caption = str_wrap("By the Media Innovation Group"))
-
-candidates |> ggplotly(tooltip = "total_expend_adjusted")
-
-#wondering how to add a winner's flag to this? I did this later for primary elections, but unsure how to replicate that... any special designation I can give on the y-axis?
-  
-```
-
-### Democratic Primaries
-
-*SWAP OUT FOR LINE CHARTS?* -- winners flag
-
-```{r}
-primary_colors <- c("Democrat Winner" = "deepskyblue4", "Republican Winner" = "red4", "Democrat Losers" = "deepskyblue", "Republican Losers" = "red")
-
-d_primary <- house_districts |>
-  filter(political_party_cd == "DEM") |>
-  group_by(dp_win, election_cycle) |> 
-  summarize(total_expend_adjusted = sum(total_expend_adjusted, na.rm = TRUE))|>
-  mutate(
-    outcome = if_else(dp_win, "Democrat Winner", "Democrat Losers")
-  ) |>   
-  ggplot(
+candidates <- house_districts |> 
+  select(filer_name_full, total_expend_adjusted, political_party_cd, election_cycle, g_win) |> 
+  group_by(election_cycle, g_win) |>
+  summarise("total_spending" = median(total_expend_adjusted),
+            .groups = "drop") |> 
+   ggplot(
     aes(
       x = election_cycle,
-      y = total_expend_adjusted, 
-      group = outcome,
-      fill = outcome
+      y = total_spending,
+      group = g_win,
+      color = g_win
     )
-  ) + geom_col(position = "dodge") + 
-  scale_fill_manual(values = primary_colors) +
-  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
-  scale_y_continuous(labels = dollar_format()) + 
-  labs(x = "Year", 
-       y = "Expenditures", 
-       title = "Spending in elections over time by Democrat candidates",
-       subtitle = str_wrap("Totals include amounts spent by primary winners running in the general election."),
-       caption = str_wrap("By the Media Innovation Group"))
+  ) +
+  geom_point() + geom_line() +
+  scale_y_continuous(labels = dollar_format(scale_cut = cut_long_scale())) + scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  labs(
+    title = "Total Spending by Winners and losers over time", 
+    y = "Money spent",
+    x = "Year",
+    caption = "By Media Innovation Group",
+    subtitle = str_wrap("NA values represent candidates who did not appear in the final ballot in November"),
+    color = str_wrap("Election Winner")
+  )
 
-d_primary
+candidates
 
 ```
 
-### Republican Primaries
 
-```{r}
-# there's something weird in this chart... (at least for district 121)
-r_primary <- house_districts |>
-  filter(political_party_cd == "REP") |>
-  group_by(rp_win, election_cycle) |> 
-  summarize(total_expend_adjusted = sum(total_expend_adjusted, na.rm = TRUE))|> 
-  mutate(
-    outcome = if_else(rp_win, "Republican Winner", "Republican Losers")
-  ) |>  ggplot(
-    aes(
-      x = election_cycle,
-      y = total_expend_adjusted, 
-      group = outcome,
-      fill = outcome
-    )
-  ) + geom_col(position = "dodge") + 
-  scale_fill_manual(values = primary_colors) +
-  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
-  scale_y_continuous(labels = dollar_format()) + 
-  labs(x = "Year", 
-       y = "Expenditures", 
-       title = "Spending in elections over time by Republican candidates",
-       subtitle = str_wrap("Totals include amounts spent by primary winners running in the general election."),
-       caption = str_wrap("By the Media Innovation Group"))
-r_primary
-```
+
+
 
