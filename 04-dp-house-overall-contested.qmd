@@ -118,6 +118,14 @@ for (i in 1:nrow(total_house_spending_combined)) {
   
   formatted_strings[[i]] <- paste0("In ", curr_year, ", there were ", curr_total_rows, " candidate records, and ", curr_total_outliers, " are considered outliers (", curr_num_of_nonzero_outliers, " non-zero outliers and ", curr_num_of_zero_outliers, " are zero-spending outliers). As a result, $", formatC(curr_total_spending_nonzero_outliers, format="f", big.mark = ",", digits=0), " is considered with the outliers, compared to the total of $", formatC(curr_total_spending_w_outliers, format="f", big.mark = ",", digits=0), ". That is, ", curr_percentage, "% of the spending of that year is outlier spending.")
 }
+
+# exports
+total_house_spending_w_outliers |>
+  select(-total_num_of_rows) |> 
+  write_csv("data-export/total_house_spending_w_outliers.csv")
+
+total_house_spending_wo_outliers |> 
+  write_csv("data-export/total_house_spending_wo_outliers.csv")
 ```
 
 Number of rows in house cover: `r house_cover_nrows_string`
@@ -135,6 +143,7 @@ Number of rows in house cover without outliers: `r house_cover_nrows_wo_outliers
 `r formatted_strings[[5]]`
 
 ::: panel-tabset
+
 ### With Outliers
 
 ```{r}
@@ -337,6 +346,13 @@ election_cycle_total_cands_median_cost_w_outliers <- cand_counts |>
 
 election_cycle_total_cands_median_cost_wo_outliers <- cand_counts_wo_outliers |> 
   left_join(election_cycle_median_expend_wo_outliers, by="election_cycle")
+
+# exports
+election_cycle_median_expend_w_outliers |> 
+  write_csv("data-export/election_cycle_median_expend_w_outliers.csv")
+
+election_cycle_median_expend_wo_outliers |> 
+  write_csv("data-export/election_cycle_median_expend_wo_outliers.csv")
 ```
 
 Number of candidates with outliers: `r cand_counts |> summarize(sum(total_cands))`
@@ -556,6 +572,10 @@ party_year_data <- house_cover |>
   summarize(candidate_count = n_distinct(candidate_filer_ident), .groups="drop") 
 
 party_year_data |> glimpse()
+
+# export
+party_year_data |> 
+  write_csv("data-export/party_year_data.csv")
 ```
 
 ```{r}
@@ -846,6 +866,10 @@ house_party_both <- house_party_w_outliers |>
   mutate(expend_diff = total_expend_adjusted - total_expend_adjusted_wo_outlier) 
 
 house_party_both |> glimpse()
+
+# export
+house_party_both |> 
+  write_csv("data-export/house_party_both.csv")
 ```
 
 ::: panel-tabset
@@ -972,6 +996,9 @@ party_cycle_avgmed_spending_wo_outliers <- house_cover |>
   ) |>
   arrange(election_cycle, desc(med_spending_per_cand))
 
+# export
+party_cycle_avgmed_spending_wo_outliers |> 
+  write_csv("data-export/party_cycle_avgmed_spending_wo_outliers.csv")
 ```
 
 #### With outliers
