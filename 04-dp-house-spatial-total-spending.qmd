@@ -131,6 +131,12 @@ for (yr in election_cycles) {
       title = paste0("Overall Texas State House Spending by District<br>in ", as.character(yr), " without outliers")
     )
 }
+
+# exports
+spending_districts_over_time_w_outliers_w_shape_post_2022 |> 
+  write_csv("data-export/spending_districts_over_time_w_outliers_w_shape_post_2022.csv")
+spending_districts_over_time_wo_outliers_w_shape_post_2022 |> 
+  write_csv("data-export/spending_districts_over_time_wo_outliers_w_shape_post_2022.csv")
 ```
 
 ### Election 2016
