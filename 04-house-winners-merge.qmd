@@ -3,6 +3,12 @@ title: "Cleaning: Add winners"
 author: "Diego Torrealba"
 ---
 
+
+{{< include _note-inflation.qmd >}}
+
+{{< include _note-partial-year.qmd >}}
+
+
 ## Goal:
 
 To merge exported data from `03-dp-house-cover-filer.qmd` with exported data from [`txcf-elections`'s winners output](https://github.com/utdata/txcf-elections/blob/main/data-processed/02-house-winners.rds). With this we can see election outcomes for primaries, runoffs and the general election for each cycle.

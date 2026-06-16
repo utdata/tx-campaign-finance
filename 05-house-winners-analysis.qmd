@@ -12,6 +12,7 @@ editor_options:
 Use the combined cover and winners House representative data to find difference in spending between winners and non-winners.
 
 {{< include _note-inflation.qmd >}}
+{{< include _note-partial-year.qmd >}}
 
 ## Load libraries and data
 

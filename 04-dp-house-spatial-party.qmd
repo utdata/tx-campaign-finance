@@ -9,6 +9,8 @@ editor_options:
 
 {{< include _note-inflation.qmd >}}
 
+{{< include _note-partial-year.qmd >}}
+
 ## Load libraries and import data
 
 Let's import the following data:

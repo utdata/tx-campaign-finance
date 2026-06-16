@@ -8,6 +8,8 @@ code-summary: "Expand this to see code"
 
 {{< include _note-inflation.qmd >}}
 
+{{< include _note-partial-year.qmd >}}
+
 ```{r}
 #| label: setup
 #| message: false
@@ -65,7 +67,7 @@ cover_house <- read_rds("data-processed/cover-combined.rds") |>
 # cover_house
 
 # download our border districts data
-# download.file("https://docs.google.com/spreadsheets/d/e/2PACX-1vTgCfDBQYoEKC5_lhosf0gRJwhfGnu1LDKKOQ0qsuRuGc_UOz087rAF7WHihszJbx0hhL9Idy4wW--6/pub?output=csv", "data-processed/border_districts.csv")
+download.file("https://docs.google.com/spreadsheets/d/e/2PACX-1vTgCfDBQYoEKC5_lhosf0gRJwhfGnu1LDKKOQ0qsuRuGc_UOz087rAF7WHihszJbx0hhL9Idy4wW--6/pub?output=csv", "data-processed/border_districts.csv")
 
 border_districts <- read_csv("data-processed/border_districts.csv") |>
   clean_names()
@@ -85,7 +87,7 @@ List of districts 2016-2020:
 bd_pre
 ```
 
-List of districts 2022-2024
+List of districts 2022-2026
 
 ```{r}
 bd_post
@@ -239,7 +241,7 @@ bd_cands_chart <- bd_spending |>
 bd_cands_plot <- bd_cands_chart |>
   ggplot(aes(x = election_cycle, y = total_cands)) +
   geom_col(fill = "grey", color = NA) + 
-  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  scale_x_continuous(breaks = seq(2016, 2026, by = 2)) +
   geom_text(aes(label = total_cands), size = 4, vjust = -1) +
   labs(
     title = str_wrap("Number of candidates in border districts"),
@@ -260,7 +262,7 @@ party_cands <- bd_spending |>
   summarise(total_cands = n(), .groups = "drop") 
 
 #bringing in party colors from previous templates: 
-party_colors <- c("DEM" = "deepskyblue3", "REP" = "red3", "LIB" = "gold4",	"GRN" = "green4", "IND" = "grey6", "W-I" = "orange")
+party_colors <- c("DEM" = "deepskyblue3", "LIB" = "gold4", "REP" = "red3",	"GRN" = "green4", "IND" = "grey6", "W-I" = "orange")
 
 
 party_cands_chart <- party_cands |>  ggplot(aes(x = election_cycle, y = total_cands,
@@ -268,7 +270,7 @@ party_cands_chart <- party_cands |>  ggplot(aes(x = election_cycle, y = total_ca
                            group = political_party_cd)) +
   geom_col() + 
   scale_fill_manual(values = party_colors) + 
-  scale_x_continuous(breaks = seq(2016, 2024, by = 2)) +
+  scale_x_continuous(breaks = seq(2016, 2026, by = 2)) +
   labs(
     title = str_wrap("Number of candidates in border districts by party"),
     x = "Election Year",
@@ -296,7 +298,7 @@ tops_chart <- top_bd_spenders |>
   geom_col() + 
   scale_x_continuous(labels = dollar_format(scale_cut = cut_long_scale())) + 
   labs(
-    title = "Top spenders (w/ District) 2016-24", 
+    title = "Top spenders (w/ District) 2016-26", 
     subtitle = str_wrap("Includes data from each candidate over the entire time series (2016-2024)"), 
     x = "Total Money Spent", 
     y = "Candidate"
