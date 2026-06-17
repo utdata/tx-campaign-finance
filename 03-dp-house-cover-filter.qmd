@@ -417,6 +417,16 @@ cover_combined_uni_cand_col <- cover_combined_sel_report_codes |> mutate(
 cover_combined_uni_cand_col |> glimpse()
 ```
 
+### Export combined covers
+
+```{r}
+cover_combined_uni_cand_col |> 
+  write_rds("data-processed/cover-with-spacs.rds")
+```
+
+
+### Aggregating per cycle
+
 With this unified column, we can now group rows by `candidate_filer_ident` and `election_cycle` to get what each candidate spent in a year, including their SPAC(s) spending, if applicable. 
 
 ```{r}

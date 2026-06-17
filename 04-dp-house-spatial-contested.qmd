@@ -22,7 +22,7 @@ Let's import the libraries necessary and the data
 ```{r}
 #| label: setup
 #| message: false
-#| include: false
+#| warning: false
 
 library(tidyverse)
 library(sf)
