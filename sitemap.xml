@@ -2,58 +2,62 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/index.html</loc>
-    <lastmod>2026-05-15T14:54:22.059Z</lastmod>
+    <lastmod>2026-06-16T16:38:49.360Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/05-house-winners-analysis.html</loc>
-    <lastmod>2026-05-15T14:54:22.038Z</lastmod>
+    <lastmod>2026-06-16T23:36:04.750Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/04-house-winners-merge.html</loc>
-    <lastmod>2026-05-15T14:54:22.034Z</lastmod>
+    <lastmod>2026-06-16T20:08:25.552Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/04-dp-house-spatial-party.html</loc>
-    <lastmod>2026-04-29T13:12:41.545Z</lastmod>
+    <lastmod>2026-06-16T23:21:50.813Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/04-dp-house-overall-contested.html</loc>
-    <lastmod>2026-05-15T14:54:22.033Z</lastmod>
+    <lastmod>2026-06-16T21:01:57.217Z</lastmod>
   </url>
   <url>
-    <loc>https://utdata.github.io/tx-campaign-finance/03-dp-house-single.html</loc>
-    <lastmod>2026-05-15T14:54:22.029Z</lastmod>
-  </url>
-  <url>
-    <loc>https://utdata.github.io/tx-campaign-finance/02-house-ballot-clean-and-filter.html</loc>
-    <lastmod>2026-04-29T13:12:41.542Z</lastmod>
-  </url>
-  <url>
-    <loc>https://utdata.github.io/tx-campaign-finance/01-cfs-cleaning-cover.html</loc>
-    <lastmod>2026-04-29T13:12:41.542Z</lastmod>
+    <loc>https://utdata.github.io/tx-campaign-finance/04-dp-house-2026.html</loc>
+    <lastmod>2026-06-17T22:45:34.024Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/03-dp-house-cover-filter.html</loc>
-    <lastmod>2026-05-15T10:39:07.296Z</lastmod>
+    <lastmod>2026-06-17T00:09:47.812Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/01-cfs-cleaning-cover.html</loc>
+    <lastmod>2026-06-16T16:38:49.155Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/02-house-ballot-clean-and-filter.html</loc>
+    <lastmod>2026-06-16T19:15:01.198Z</lastmod>
+  </url>
+  <url>
+    <loc>https://utdata.github.io/tx-campaign-finance/03-dp-house-single.html</loc>
+    <lastmod>2026-06-16T16:38:49.155Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/04-dp-house-border.html</loc>
-    <lastmod>2026-05-15T14:54:22.030Z</lastmod>
+    <lastmod>2026-06-16T20:30:45.566Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/04-dp-house-spatial-contested.html</loc>
-    <lastmod>2026-04-29T13:12:41.544Z</lastmod>
+    <lastmod>2026-06-16T23:21:38.567Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/04-dp-house-spatial-total-spending.html</loc>
-    <lastmod>2026-04-29T13:12:41.545Z</lastmod>
+    <lastmod>2026-06-16T23:22:01.290Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/05-dp-house-vouchers.html</loc>
-    <lastmod>2026-05-15T14:54:22.035Z</lastmod>
+    <lastmod>2026-06-16T23:34:34.535Z</lastmod>
   </url>
   <url>
     <loc>https://utdata.github.io/tx-campaign-finance/index-methods.html</loc>
-    <lastmod>2026-05-15T14:54:22.058Z</lastmod>
+    <lastmod>2026-06-16T16:38:49.359Z</lastmod>
   </url>
 </urlset>
