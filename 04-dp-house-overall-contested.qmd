@@ -9,15 +9,14 @@ editor_options:
 
 {{< include _note-inflation.qmd >}}
 
-**NOTE**: Most of my changes for just looking at contested races will take place in [contested vs. uncontested districts section](#contested-vs.-uncontested-districts). 
+{{< include _note-partial-year.qmd >}}
 
 ## Load libraries and import data
 
-Let's import:
+Data we are using:
 
 - `data-processed/cover-combined.rds`
-- `data-processed/ballot-data-house.rds`
-- `data-tx-districts-shape/tx-state-house-shape-files/tl_2025_48_sldl.shp`
+- `data-processed/ballot-data-house-simplified.rds`
 
 ```{r}
 #| label: setup
@@ -157,7 +156,7 @@ total_house_spending_w_outliers_bar_chart <- plot_ly(
   text = ~paste0("$", formatC(total_spending, format='f', big.mark = ",", digits=0))
 ) |> 
   layout(
-    title = "Total House Spending Over Election Cycles with Outliers (2016-2024)",
+    title = "Total House Spending Over Election Cycles with Outliers (2016-2026)",
     margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
     yaxis = list(title = "Total Spending (in dollars)",
@@ -185,7 +184,7 @@ total_house_spending_wo_outliers_bar_chart <- plot_ly(
   text = ~paste("$", formatC(total_spending_wo_outliers, format = "f", big.mark = ",", digits = 0))
 ) |>
   layout(
-    title = "Total House Spending Over Election Cycles without Outliers (2016-2024)",
+    title = "Total House Spending Over Election Cycles without Outliers (2016-2026)",
     margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
     yaxis = list(title = "Total Spending (in dollars)",
@@ -216,7 +215,7 @@ For the *lower bound*, we simply made anything equal to \$0 an outlier, which me
 
 - These typically represent candidates who are unchallenged or do not plan on running again. (CONFIRM THIS WITH SPOT CHECKING).
 
-For the *upper bound*, we used a statistical technique that's resistant to outliers to determine an upper bound number for each election cycle. This was done instead of using the entire data from 2016 to 2024 to make the bound, which would not represent how spending changes each election cycle.
+For the *upper bound*, we used a statistical technique that's resistant to outliers to determine an upper bound number for each election cycle. This was done instead of using the entire data set from all years to make the bound, which would not represent how spending changes each election cycle.
 
 <details>
 
@@ -394,8 +393,8 @@ ggplot(election_cycle_total_cands_median_cost_w_outliers,
     x = "Election Cycle"
   ) + 
   scale_y_continuous(labels = scales::dollar,
-                     breaks = seq(80000, 150000, 10000),
-                     limits = c(78000, 150000)
+                     breaks = seq(20000, 150000, 10000),
+                     limits = c(30000, 150000)
                      ) +
   theme_minimal()
 ```
@@ -434,8 +433,8 @@ ggplot(election_cycle_total_cands_median_cost_wo_outliers,
     x = "Election Cycle"
   ) + 
   scale_y_continuous(labels = scales::dollar,
-                     breaks = seq(80000, 150000, 10000),
-                     limits = c(78000, 150000)
+                     breaks = seq(20000, 150000, 10000),
+                     limits = c(30000, 150000)
                      ) + 
   theme_minimal()
 ```
@@ -672,173 +671,7 @@ ggplot(democrats_election_type_yr_counts,
   theme_minimal()
 ```
 
-<!-- #### Independents -->
 
-<!-- ```{r} -->
-
-<!-- #| label: independent-election-type-yr-counts-graph -->
-
-<!-- ggplot(independent_election_type_yr_counts,  -->
-
-<!--        aes( -->
-
-<!--          fill = election_type_cd, -->
-
-<!--          x = election_year, -->
-
-<!--          y = cand_count -->
-
-<!--        )) +  -->
-
-<!--   geom_bar(position = "stack", stat="identity") +  -->
-
-<!--   geom_text(aes( -->
-
-<!--     label = cand_count -->
-
-<!--   ), position = position_stack(vjust = 0.8)) +  -->
-
-<!--   labs( -->
-
-<!--     title = "Number of Independent candidates in each election type since 2016", -->
-
-<!--     x = "Election Cycle", -->
-
-<!--     y = "Number of Candidates", -->
-
-<!--     fill = "Election Type" -->
-
-<!--   ) +  -->
-
-<!--   theme_minimal() -->
-
-<!-- ``` -->
-
-<!-- #### Libertarians -->
-
-<!-- ```{r} -->
-
-<!-- #| label: libertarian-election-type-yr-counts-graph -->
-
-<!-- ggplot(lib_election_type_yr_counts,  -->
-
-<!--        aes( -->
-
-<!--          fill = election_type_cd, -->
-
-<!--          x = election_year, -->
-
-<!--          y = cand_count -->
-
-<!--        )) +  -->
-
-<!--   geom_bar(position = "stack", stat="identity") +  -->
-
-<!--   geom_text(aes( -->
-
-<!--     label = cand_count -->
-
-<!--   ), position = position_stack(vjust = 0.8)) +  -->
-
-<!--   labs( -->
-
-<!--     title = "Number of Libertarian candidates in each election type since 2016", -->
-
-<!--     x = "Election Cycle", -->
-
-<!--     y = "Number of Candidates", -->
-
-<!--     fill = "Election Type" -->
-
-<!--   ) +  -->
-
-<!--   theme_minimal() -->
-
-<!-- ``` -->
-
-<!-- #### Write-Ins -->
-
-<!-- ```{r} -->
-
-<!-- #| label: write-in-election-type-yr-counts-graph -->
-
-<!-- ggplot(wi_election_type_yr_counts,  -->
-
-<!--        aes( -->
-
-<!--          fill = election_type_cd, -->
-
-<!--          x = election_year, -->
-
-<!--          y = cand_count -->
-
-<!--        )) +  -->
-
-<!--   geom_bar(position = "stack", stat="identity") +  -->
-
-<!--   geom_text(aes( -->
-
-<!--     label = cand_count -->
-
-<!--   ), position = position_stack(vjust = 0.8)) +  -->
-
-<!--   labs( -->
-
-<!--     title = "Number of Write-In candidates in each election type since 2016", -->
-
-<!--     x = "Election Cycle", -->
-
-<!--     y = "Number of Candidates", -->
-
-<!--     fill = "Election Type" -->
-
-<!--   ) +  -->
-
-<!--   theme_minimal() -->
-
-<!-- ``` -->
-
-<!-- #### Green -->
-
-<!-- ```{r} -->
-
-<!-- #| label: green-election-type-yr-counts-graph -->
-
-<!-- ggplot(green_election_type_yr_counts,  -->
-
-<!--        aes( -->
-
-<!--          fill = election_type_cd, -->
-
-<!--          x = election_year, -->
-
-<!--          y = cand_count -->
-
-<!--        )) +  -->
-
-<!--   geom_bar(position = "stack", stat="identity") +  -->
-
-<!--   geom_text(aes( -->
-
-<!--     label = cand_count -->
-
-<!--   ), position = position_stack(vjust = 0.8)) +  -->
-
-<!--   labs( -->
-
-<!--     title = "Number of Green Party candidates in each election type since 2016", -->
-
-<!--     x = "Election Cycle", -->
-
-<!--     y = "Number of Candidates", -->
-
-<!--     fill = "Election Type" -->
-
-<!--   ) +  -->
-
-<!--   theme_minimal() -->
-
-<!-- ``` -->
 :::
 
 ### Party Expenditures by Election Cycle
@@ -895,7 +728,7 @@ ggplot(house_party_both, aes(
   ) +
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 110000000, 10000000)) +
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  # scale_x_continuous(breaks = c(2016, 2020, 2026)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() + 
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
@@ -923,7 +756,7 @@ with_outliers <- ggplot(house_party_both, aes(
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 110000000, 10000000),
                      limits = c(0, 110000000)) +
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  # scale_x_continuous(breaks = c(2016, 2020, 2026)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() + 
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
@@ -954,7 +787,7 @@ ggplot(house_party_both, aes(
     color = "Political Party"
   ) +
   scale_y_continuous(labels = scales::dollar) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  # scale_x_continuous(breaks = c(2016, 2020, 2026)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() + 
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
@@ -1027,7 +860,7 @@ med_spending <- ggplot(party_cycle_avgmed_spending_w_outliers,
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 250000, 20000),
                      limits = c(0, 250000)) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) +
+  # scale_x_continuous(breaks = c(2016, 2020, 2026)) +
   scale_color_manual(values = party_colors) + 
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
@@ -1061,7 +894,7 @@ ggplot(party_cycle_avgmed_spending_w_outliers,
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 550000, 50000),
                      limits = c(0, 550000)) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) +
+  # scale_x_continuous(breaks = c(2016, 2020, 2026)) +
   scale_color_manual(values = party_colors) + 
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
@@ -1094,7 +927,7 @@ ggplot(party_cycle_avgmed_spending_wo_outliers,
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 250000, 20000),
                      limits = c(0, 250000)) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) +
+  # scale_x_continuous(breaks = c(2016, 2020, 2026)) +
   scale_color_manual(values = party_colors) + 
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
@@ -1123,7 +956,7 @@ ggplot(party_cycle_avgmed_spending_wo_outliers,
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 550000, 50000),
                      limits = c(0, 550000)) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) +
+  # scale_x_continuous(breaks = c(2016, 2020, 2026)) +
   scale_color_manual(values = party_colors) + 
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
@@ -1134,7 +967,7 @@ ggplot(party_cycle_avgmed_spending_wo_outliers,
 
 ### Which districts have had the most candidates run for office?
 
-Let's see the top-10 districts that have had the most candidates run for them between 2016 and 2024.
+Let's see the top-10 districts that have had the most candidates run for them between 2016 and 2026.
 
 ```{r}
 #| label: creating-top-10-sound-districts
@@ -1159,7 +992,7 @@ ggplot(top_10_districts,
   geom_col() + 
   geom_text(aes(label = total_candidates), hjust = 2, color="white") + 
   labs(
-    title = "Texas House Districts with most candidates running between 2016-2024",
+    title = "Texas House Districts with most candidates running between 2016-2026",
     y = "District",
     x = "Number of candidates"
   ) + 
@@ -1169,7 +1002,7 @@ ggplot(top_10_districts,
 
 ### Which districts have the most expenditures?
 
-Let's look at the top-10 spending districts across all election cycles (2016-2024), both with and without outliers.
+Let's look at the top-10 spending districts across all election cycles (2016-2026), both with and without outliers.
 
 ```{r}
 #| label: district-expenditure-setup 
@@ -1208,7 +1041,8 @@ top_districts <- ggplot(top_10_spending_districts_w_outliers,
   geom_col() +
   geom_text(aes(label=paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0))), hjust=1.2, color = "white") + 
   labs(
-    title = str_wrap("Top 10 Texas House Districts Candidates Spent the Most On between 2016-2024 with Outliers"),
+    title = str_wrap("Top 10 Texas House Districts Candidates
+                     Spent the Most On between 2016-2026 with Outliers"),
     y = "District",
     x = "Total Spending (in dollars)"
   ) + 
@@ -1236,7 +1070,7 @@ ggplot(top_10_spending_districts_wo_outliers,
   geom_col() +
   geom_text(aes(label=paste0("$", formatC(total_expend_adjusted, format="f", big.mark = ",", digits=0))), hjust=1.2, color="white") + 
   labs(
-    title = str_wrap("Top 10 Texas House Districts Candidates Spent the Most On between 2016-2024 without Outliers"),
+    title = str_wrap("Top 10 Texas House Districts Candidates Spent the Most On between 2016-2026 without Outliers"),
     y = "District",
     x = "Total Spending (in dollars)"
   ) + 
@@ -1300,13 +1134,13 @@ plot_ly(
   hoverinfo = "none"
 ) |>
   layout(
-    title = "Top 10 Spending Districts Between 2016-2024 with Outliers",
+    title = "Top 10 Spending Districts Between 2016-2026 with Outliers",
     margin = list(t = 60),
     xaxis = list(
       title = "Election Cycle",
       tickmode = "array",
-      tickvals = c(2016, 2018, 2020, 2022, 2024),
-      ticktext = c("2016", "2018", "2020", "2022", "2024")
+      tickvals = c(2016, 2018, 2020, 2022, 2024, 2026),
+      ticktext = c("2016", "2018", "2020", "2022", "2024", "2026")
     ),
     yaxis = list(
       title = "Total spending (in dollars)",
@@ -1339,13 +1173,13 @@ plot_ly(
   hoverinfo = "none"
 ) |>
   layout(
-    title = "Top 10 Spending Districts Between 2016-2024 without Outliers",
+    title = "Top 10 Spending Districts Between 2016-2026 without Outliers",
     margin = list(t = 60),
     xaxis = list(
       title = "Election Cycle",
       tickmode = "array",
-      tickvals = c(2016, 2018, 2020, 2022, 2024),
-      ticktext = c("2016", "2018", "2020", "2022", "2024")
+      tickvals = c(2016, 2018, 2020, 2022, 2024, 2026),
+      ticktext = c("2016", "2018", "2020", "2022", "2024", "2026")
     ),
     yaxis = list(
       title = "Total spending (in dollars)",
@@ -1671,7 +1505,7 @@ plot_ly(districts_contested_election_cycle,
     margin = list(t = 60),
     yaxis = list(title = "Number of Districts"), 
     barmode = "stack",
-    xaxis = list(title = "Election Cycle", tickmode = "array", tickvals = c(2016, 2018, 2020, 2022, 2024))
+    xaxis = list(title = "Election Cycle", tickmode = "array", tickvals = c(2016, 2018, 2020, 2022, 2024, 2026))
   )
 ```
 
@@ -1709,7 +1543,7 @@ plot_ly(districts_contested_spending_info,
   layout(
     title = "Spending of contested vs. uncontested districts per election cycle",
     margin = list(t = 60),
-    yaxis = list(title = "Election Cycle", tickmode = "array", tickvals = c(2016, 2018, 2020, 2022, 2024)),
+    yaxis = list(title = "Election Cycle", tickmode = "array", tickvals = c(2016, 2018, 2020, 2022, 2024, 2026)),
     barmode = "group",
     xaxis = list(title = "Total Spending")
   )
@@ -1781,15 +1615,15 @@ ggplot(election_cycle_total_cands_median_cost_contested_w_outliers, aes(
              ) + 
   scale_size_continuous(
     name = "Number of Candidates",
-    breaks = seq(240, 420, 20),
-    limits = c(240, 420),
+    breaks = seq(200, 420, 20),
+    limits = c(200, 420),
     guide = "legend"
   ) + 
   scale_fill_viridis_c(
     direction = -1,
     name = "Number of Candidates",
-    breaks = seq(240, 420, 20),
-    limits = c(240, 420),
+    breaks = seq(200, 420, 20),
+    limits = c(200, 420),
     guide = "legend"
   ) + 
   labs(
@@ -1798,8 +1632,8 @@ ggplot(election_cycle_total_cands_median_cost_contested_w_outliers, aes(
     x = "Election Cycle"
   ) + 
   scale_y_continuous(labels = scales::dollar,
-                     breaks = seq(80000, 150000, 10000),
-                     limits = c(78000, 150000)
+                     breaks = seq(20000, 120000, 10000),
+                     limits = c(30000, 120000)
                      ) +
   theme_minimal()
 ```
@@ -1820,15 +1654,15 @@ ggplot(election_cycle_total_cands_median_cost_contested_wo_outliers, aes(
              color = "black") +
   scale_size_continuous(
     name = "Number of Candidates",
-    breaks = seq(240, 420, 20),
-    limits = c(240, 420),
+    breaks = seq(200, 420, 20),
+    limits = c(200, 420),
     guide = "legend"
   ) + 
   scale_fill_viridis_c(
     direction = -1,
     name = "Number of Candidates",
-    breaks = seq(240, 420, 20),
-    limits = c(240, 420),
+    breaks = seq(200, 420, 20),
+    limits = c(200, 420),
     guide = "legend"
   ) + 
   labs(
@@ -1837,8 +1671,8 @@ ggplot(election_cycle_total_cands_median_cost_contested_wo_outliers, aes(
     x = "Election Cycle"
   ) + 
   scale_y_continuous(labels = scales::dollar,
-                     breaks = seq(80000, 150000, 10000),
-                     limits = c(78000, 150000)
+                     breaks = seq(20000, 120000, 10000),
+                     limits = c(30000, 120000)
                      ) +
   theme_minimal()
 ```
@@ -1891,15 +1725,15 @@ ggplot(election_cycle_total_cands_total_expend_contested_w_outliers, aes(
   ) + 
   scale_size_continuous(
     name = "Number of Candidates",
-    breaks = seq(240, 420, 20),
-    limits = c(240, 420),
+    breaks = seq(200, 420, 20),
+    limits = c(200, 420),
     guide = "legend"
   ) + 
   scale_fill_viridis_c(
     direction = -1,
     name = "Number of Candidates",
-    breaks = seq(240, 420, 20),
-    limits = c(240, 420),
+    breaks = seq(200, 420, 20),
+    limits = c(200, 420),
     guide = "legend"
   ) + 
   labs(
@@ -1908,8 +1742,8 @@ ggplot(election_cycle_total_cands_total_expend_contested_w_outliers, aes(
     x = "Election Cycle"
   ) + 
 scale_y_continuous(labels = scales::dollar,
-                      breaks = seq(40000000, 140000000, 10000000),
-                     limits = c(40000000, 140000000)) + 
+                      breaks = seq(30000000, 140000000, 10000000),
+                     limits = c(30000000, 140000000)) + 
   theme_minimal()
 ```
 
@@ -1934,15 +1768,15 @@ ggplot(election_cycle_total_cands_total_expend_contested_wo_outliers,
   ) + 
   scale_size_continuous(
     name = "Number of Candidates",
-    breaks = seq(240, 420, 20),
-    limits = c(240, 420),
+    breaks = seq(200, 420, 20),
+    limits = c(200, 420),
     guide = "legend"
   ) + 
   scale_fill_viridis_c(
     direction = -1,
     name = "Number of Candidates",
-    breaks = seq(240, 420, 20),
-    limits = c(240, 420),
+    breaks = seq(200, 420, 20),
+    limits = c(200, 420),
     guide = "legend"
   ) + 
   labs(
@@ -1951,8 +1785,8 @@ ggplot(election_cycle_total_cands_total_expend_contested_wo_outliers,
     x = "Election Cycle"
   ) + 
   scale_y_continuous(labels = scales::dollar,
-                      breaks = seq(40000000, 140000000, 10000000),
-                     limits = c(40000000, 140000000)) + 
+                      breaks = seq(30000000, 140000000, 10000000),
+                     limits = c(30000000, 140000000)) + 
   theme_minimal()
 ```
 
@@ -2008,7 +1842,7 @@ ggplot(contested_house_party_both, aes(
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 110000000, 10000000),
                      limits = c(0, 110000000)) +
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  scale_x_continuous(breaks = c(2016, 2020, 2026)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
@@ -2036,7 +1870,7 @@ ggplot(contested_house_party_both, aes(
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 110000000, 10000000),
                      limits = c(0, 110000000)) +
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  # scale_x_continuous(breaks = c(2016, 2020, 2022, 2024, 2026)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "right")
@@ -2097,7 +1931,7 @@ ggplot(party_cycle_avgmed_contested_spending_w_outliers,
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 250000, 20000),
                      limits = c(0, 250000)) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  # scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() + 
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
@@ -2124,7 +1958,7 @@ ggplot(party_cycle_avgmed_contested_spending_w_outliers,
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 550000, 50000),
                      limits = c(0, 550000)) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  # scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() + 
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
@@ -2153,7 +1987,7 @@ ggplot(party_cycle_avgmed_contested_spending_wo_outliers,
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 250000, 20000),
                      limits = c(0, 250000)) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  # scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() + 
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
@@ -2180,7 +2014,7 @@ ggplot(party_cycle_avgmed_contested_spending_wo_outliers,
   scale_y_continuous(labels = scales::dollar,
                      breaks = seq(0, 550000, 50000),
                      limits = c(0, 550000)) + 
-  scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
+  # scale_x_continuous(breaks = c(2016, 2020, 2024)) + 
   scale_color_manual(values = party_colors) + 
   theme_minimal() + 
   theme(axis.text.x = element_text(angle = 45, hjust=1), legend.position = "right")
@@ -2258,7 +2092,7 @@ plot_ly(
                          "<extra></extra>") 
 ) |>
   layout(
-    title = "Top 10 Candidate Spending between 2016-2024 with Outliers",
+    title = "Top 10 Candidate Spending between 2016-2026 with Outliers",
     margin = list(t = 60),
     xaxis = list(title = "Total Spending (in dollars)"),
     yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")
@@ -2284,7 +2118,7 @@ plot_ly(
                          "<extra></extra>") 
 ) |>
   layout(
-    title = "Top 10 Candidate Spending between 2016-2024 without Outliers",
+    title = "Top 10 Candidate Spending between 2016-2026 without Outliers",
     margin = list(t = 60),
     xaxis = list(title = "Total Spending (in dollars)"),
     yaxis = list(title = "Candidate (Election Year)", categoryorder = "total ascending")

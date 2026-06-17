@@ -18,6 +18,7 @@ Let's start with importing libraries.
 
 library(tidyverse)
 library(janitor)
+library(readxl)
 ```
 
 ## Load data
@@ -51,11 +52,52 @@ ballot_col_dtypes <- cols(
   .default = col_character()
 )
 
-ballot_data_raw <- map_dfr(ballot_csvs,
+ballot_data_raw_csvs <- map_dfr(ballot_csvs,
                            ~ read_csv(.x, col_types = ballot_col_dtypes))
 
-ballot_data_raw |> glimpse()
+ballot_data_raw_csvs |> glimpse()
 ```
+
+### 2026 Elections
+
+In June 2026, Christian is trying to add 2026 ballot data for the primary and runoff to do some "comparisons to date". These files came from the Texas Ethics Commission as Excel files, which is different than our previous data. I only wanted the primary and runoff, so brought in those specifically. This required me to change the incoming csv file names too to avoid overwriting.
+
+I created a function to deal with those files.
+
+```{r}
+read_cfs_excel_ballot <- 
+  function(path) {
+    read_excel(
+      path,
+      col_types = "text"
+    ) |>
+    mutate(
+      election_dt = excel_numeric_to_date(election_dt |> parse_number(), date_system = "modern"),
+      election_dt = election_dt |> as.character()) |> 
+    clean_names()
+
+  }
+
+# bring in each
+primary_2026 <- read_cfs_excel_ballot("data-ballot/2026_Primary.xlsx")
+runoff_2026 <- read_cfs_excel_ballot("data-ballot/2026_Runoff.xlsx")
+
+# put them together
+ballot_2026 <- primary_2026 |> bind_rows(runoff_2026)
+
+ballot_2026 |> glimpse()
+```
+
+Now let's add them to ballot_data_raw
+
+```{r}
+ballot_data_raw <- 
+  ballot_data_raw_csvs |>
+  bind_rows(ballot_2026)
+```
+
+
+### Getting back to ballot
 
 Let's first see if there are any inconsistencies in `ballot_data_raw` when it comes to State Representatives and the districts they're seeking office for.
 
@@ -427,3 +469,11 @@ Now let's export this version to be used in the cover sheet.
 
 cand_challenger_info |> write_rds("data-processed/ballot-data-comp-info.rds")
 ```
+
+## Testing for new data
+
+```{r}
+cand_challenger_info |> 
+  count(election_year)
+```
+

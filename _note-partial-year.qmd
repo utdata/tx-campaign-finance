@@ -1,0 +1,7 @@
+::: {.callout-warning}
+
+### 2026 is incomplete
+
+All "Total spending" currency values for 2026 are through 6/15/2026, covering the primary and primary runoffs.
+
+:::

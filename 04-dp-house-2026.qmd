@@ -1,0 +1,168 @@
+---
+title: "Analysis: Into 2026"
+author: "Christian McDonald"
+code-fold: true
+code-summary: "Expand this to see code"
+editor_options: 
+  chunk_output_type: inline
+---
+
+## Goal
+
+Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.
+
+Our challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from [03-dp-house-cover-filter](03-dp-house-cover-filter.qmd) before aggregation, and then pick up from there.
+
+
+{{< include _note-inflation.qmd >}}
+
+<!-- {{< include _note-partial-year.qmd >}} -->
+
+::: callout-warning
+
+## Partial year
+
+For now this notebook is just preparatory, as we don't yet have the July Semiannual reports for 2026, which are due on July 15. Those reports would include primary spending for this year.
+
+This is what the comparison would be with reports of a period end date before June 1st:
+
+![](figures/through-may.png)
+
+:::
+
+
+## Setup
+
+```{r}
+#| label: setup
+#| warning: false
+#| message: false
+
+library(tidyverse)
+library(janitor)
+library(inflateR)
+library(plotly)
+```
+
+## Import
+
+```{r}
+cover <- read_rds("data-processed/cover-with-spacs.rds")
+```
+
+## Data through June 30
+
+This uses the "period end date" to cut the data through June 30th for each year. (They SEMIJUL reports, which are due July 15th, would be included in these).
+
+The table below shows the number of reports for each month.
+
+```{r}
+cover_cut <- cover |> 
+  filter(month(periodEndDt) < 7)
+
+cover_cut |>
+  count(election_cycle,
+        periodEndDt_mo = month(periodEndDt, label = T)) |> 
+  pivot_wider(names_from = election_cycle, values_from = n)
+```
+
+## Continuing cleaning
+
+And now we pick up with code from house-cover-filter:
+
+### Aggregating per cycle
+
+With this unified column, we can now group rows by `candidate_filer_ident` and `election_cycle` to get what each candidate spent in a year, including their SPAC(s) spending, if applicable.
+
+**NOTE**: We don't need to add candidates that are on the ballot but not in the cover data because our goal here is to just add total spending.
+
+```{r}
+#| label: grouping-cand-and-spac-spending-by-year
+
+cand_expend_per_year_sums <- cover_cut |>
+  group_by(election_cycle, candidate_filer_ident) |>
+  summarize(total_expend = sum(totalExpendAmount), .groups="drop") |>
+  mutate(total_expend = round(total_expend, 2))
+```
+
+## Skipping outlier detection
+
+Since we are only getting total spending for Texas House members, we're skipping outlier detection. (At least at this point),
+
+## Skipping ballot flags
+
+We also don't need ballot flags because we aren't looking at specific candidates. (At least at this point.) 
+
+## Adjusting for inflation
+
+Here we create a new variable to adjust `total_expend` to 2024 dollars.
+
+```{r}
+#| output: false
+
+# set target year
+target_year <- 2024
+
+cand_expend_per_year_adjusted <- cand_expend_per_year_sums |>
+  mutate(
+    total_expend_adjusted = case_when(
+      election_cycle == 2016 ~ adjust_inflation(total_expend, 2016, "USD", to_year = target_year),
+      election_cycle == 2018 ~ adjust_inflation(total_expend, 2018, "USD", to_year = target_year),
+      election_cycle == 2020 ~ adjust_inflation(total_expend, 2020, "USD", to_year = target_year),
+      election_cycle == 2022 ~ adjust_inflation(total_expend, 2022, "USD", to_year = target_year),
+      election_cycle == 2024 ~ adjust_inflation(total_expend, 2024, "USD", to_year = target_year),
+      election_cycle == 2026 ~ adjust_inflation(total_expend, 2024, "USD", to_year = target_year)
+    )
+  ) |>
+  relocate(total_expend_adjusted, .after = total_expend) 
+
+cand_expend_per_year_adjusted |> glimpse()
+```
+## Export
+
+We can now export `cand_expend_per_year_final` to be used for visualization and further analysis. 
+
+```{r}
+#| label: exporting_cand_expend_per_year_final-as-rds
+
+cand_expend_per_year_adjusted |> write_rds("data-processed/cover-midyear-cut.rds")
+```
+
+## Check total spending
+
+First we need to total spending by cycle.
+
+```{r}
+midyr_spdnding <- cand_expend_per_year_adjusted |> 
+  group_by(election_cycle) |> 
+  summarize(midyr_spending_adjusted = sum(total_expend_adjusted))
+
+midyr_spdnding
+```
+
+And chart it.
+
+```{r}
+#| label: midyr_house_spending_bar_chart
+
+midyr_house_spending_bar_chart <- plot_ly(
+  data = midyr_spdnding,
+  x = ~election_cycle,
+  y = ~midyr_spending_adjusted,
+  type = "bar",
+  text = ~paste("$", formatC(midyr_spending_adjusted, format = "f", big.mark = ",", digits = 0))
+) |>
+  layout(
+    title = "Midyear House Spending through June by Cycle",
+    margin = list(t = 80),
+    xaxis = list(title = "Election Cycle"),
+    yaxis = list(title = "Total Spending",
+                 tickprefix = "$",
+                 range = c(0, 110000000),
+                 tick0 = 0,
+                 dtick = 20000000)
+  )
+
+midyr_house_spending_bar_chart
+```
+

@@ -11,12 +11,18 @@ editor_options:
 
 ## Import libraries and data
 
+::: callout-warning
+
+We are missing some documentation about `how cleaned-tx-district-shape-file-16-20` and 
+`cleaned-tx-district-shape-file-22-24.rds` are generated. I've added them to gitkeep in the .gitignore file.
+:::
+
 Let's import the libraries necessary and the data
 
 ```{r}
 #| label: setup
 #| message: false
-#| include: false
+#| warning: false
 
 library(tidyverse)
 library(sf)
