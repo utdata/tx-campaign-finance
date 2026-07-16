@@ -304,7 +304,7 @@
     "href": "04-dp-house-2026.html",
     "title": "Analysis: Into 2026",
     "section": "",
-    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\n\nWarningPartial year\n\n\n\nFor now this notebook is just preparatory, as we don’t yet have the July Semiannual reports for 2026, which are due on July 15. Those reports would include primary spending for this year.\nThis is what the comparison would be with reports of a period end date before June 1st:",
+    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through 7/15/2026, covering the primary and primary runoffs.",
     "crumbs": [
       "Analysis: Into 2026"
     ]
@@ -314,7 +314,7 @@
     "href": "04-dp-house-2026.html#goal",
     "title": "Analysis: Into 2026",
     "section": "",
-    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\n\nWarningPartial year\n\n\n\nFor now this notebook is just preparatory, as we don’t yet have the July Semiannual reports for 2026, which are due on July 15. Those reports would include primary spending for this year.\nThis is what the comparison would be with reports of a period end date before June 1st:",
+    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through 7/15/2026, covering the primary and primary runoffs.",
     "crumbs": [
       "Analysis: Into 2026"
     ]
