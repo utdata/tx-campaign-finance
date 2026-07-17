@@ -16,19 +16,7 @@ Our challenge is our cleaned data has already removed the submission date. We ha
 
 {{< include _note-inflation.qmd >}}
 
-<!-- {{< include _note-partial-year.qmd >}} -->
-
-::: callout-warning
-
-## Partial year
-
-For now this notebook is just preparatory, as we don't yet have the July Semiannual reports for 2026, which are due on July 15. Those reports would include primary spending for this year.
-
-This is what the comparison would be with reports of a period end date before June 1st:
-
-![](figures/through-may.png)
-
-:::
+{{< include _note-partial-year.qmd >}}
 
 
 ## Setup
