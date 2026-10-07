@@ -2,7 +2,7 @@
 title: "Individual House District Reports"
 author: "Kylee Howard"
 params:
-  district: "121"
+  district: "21"
 echo: true
 output-dir: docs
 df-print: paged
@@ -48,6 +48,7 @@ cover_house <- read_rds("data-processed/matched-winners-and-cover-data.rds") |>
 
 ```
 
+
 ```{r}
 #| label: create-district-list
 #| include: false
@@ -60,6 +61,7 @@ house_districts <- cover_house |>
   filter((seek_office_district %in% district_list), !is.na(total_expend_adjusted))
 
 house_districts
+
 ```
 
 ## District `r params$district` at a glance
