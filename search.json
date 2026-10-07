@@ -304,7 +304,7 @@
     "href": "04-dp-house-2026.html",
     "title": "Analysis: Into 2026",
     "section": "",
-    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through the “30th day before the November 3, 2026, general election” report with ending date of period covered being September 24, 2026.",
+    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\nResources for this include the filing schedules.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through the “30th day before the November 3, 2026, general election” report with ending date of period covered being September 24, 2026. The data was pulled on Oct. 6th.",
     "crumbs": [
       "Analysis: Into 2026"
     ]
@@ -314,7 +314,7 @@
     "href": "04-dp-house-2026.html#goal",
     "title": "Analysis: Into 2026",
     "section": "",
-    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through the “30th day before the November 3, 2026, general election” report with ending date of period covered being September 24, 2026.",
+    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\nResources for this include the filing schedules.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through the “30th day before the November 3, 2026, general election” report with ending date of period covered being September 24, 2026. The data was pulled on Oct. 6th.",
     "crumbs": [
       "Analysis: Into 2026"
     ]
@@ -334,17 +334,17 @@
     "href": "04-dp-house-2026.html#import",
     "title": "Analysis: Into 2026",
     "section": "Import",
-    "text": "Import\n\n\nExpand this to see code\ncover &lt;- read_rds(\"data-processed/cover-with-spacs.rds\")",
+    "text": "Import\n\nCover data\n\n\nExpand this to see code\ncover &lt;- read_rds(\"data-processed/cover-with-spacs.rds\")\n\n\n\n\nFiling schedules\nThis is a copy of a sheet created by Diego that includes the filing dates.\n\n\nExpand this to see code\n# download.file(\"https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_Av-rB7d4nj9NZ1Z2uDVaNlN6k9Rc4VTTcXYJdqlpD6g2b6bAiGJQk0meS1o4hTAm9ah5YF20p7r5/pub?gid=1167713399&single=true&output=csv\", \"data-processed/filing-schedules.csv\")\n\n\nImport the filing schedule\n\n\nExpand this to see code\n# import schedule\nfiling_raw &lt;- read_csv(\"data-processed/filing-schedules.csv\")\n\n\nRows: 110 Columns: 7\n── Column specification ────────────────────────────────────────────────────────\nDelimiter: \",\"\nchr  (2): type_of_report, election_type\ndbl  (1): year\ndate (4): beginning_date, ending_dt, due_dt, election_due_dt\n\nℹ Use `spec()` to retrieve the full column specification for this data.\nℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.\n\n\nExpand this to see code\n# filter to get 30-day dates\nfiling_30day &lt;- filing_raw |&gt; \n  filter(election_type == \"general\",\n         year &gt;= 2016,\n         type_of_report == \"E30DAYBEF\") |&gt; \n  select(year, ending_30_Dt = ending_dt, due_30_Dt = due_dt)\n\n# peek\nfiling_30day",
     "crumbs": [
       "Analysis: Into 2026"
     ]
   },
   {
-    "objectID": "04-dp-house-2026.html#data-through-june-30",
-    "href": "04-dp-house-2026.html#data-through-june-30",
+    "objectID": "04-dp-house-2026.html#data-through-the-30-day-report",
+    "href": "04-dp-house-2026.html#data-through-the-30-day-report",
     "title": "Analysis: Into 2026",
-    "section": "Data through June 30",
-    "text": "Data through June 30\nThis uses the “period end date” to cut the data through June 30th for each year. (They SEMIJUL reports, which are due July 15th, would be included in these).\nThe table below shows the number of reports for each month.\n\n\nExpand this to see code\ncover_cut &lt;- cover |&gt; \n  filter(month(periodEndDt) &lt; 7)\n\ncover_cut |&gt;\n  count(election_cycle,\n        periodEndDt_mo = month(periodEndDt, label = T)) |&gt; \n  pivot_wider(names_from = election_cycle, values_from = n)",
+    "section": "Data through the 30-day report",
+    "text": "Data through the 30-day report\nOur challenge here is how to compare the same time periods across multiple election cycles when this current 2026 cycle is not yet complete. What I did here is exclude reports with a staring period date after the end of the 30-day reporting. This captures mostly 8-day reports and some finals that started after the 30 day report.\nHow? We have a column for each report called “election_cycle” which is the year of the election. I have filing dates for the 30-day reports for general elections in those year. I use that ending period date to find reports after it and filter them out.\n\n\nExpand this to see code\n# period start date after 30-day period\ncover_post30day &lt;- cover |&gt; \n  arrange(receivedDt) |&gt; \n  left_join(filing_30day, by = join_by(election_cycle == year)) |&gt; \n  filter_out(periodStartDt &gt; ending_30_Dt)",
     "crumbs": [
       "Analysis: Into 2026"
     ]
@@ -354,7 +354,7 @@
     "href": "04-dp-house-2026.html#continuing-cleaning",
     "title": "Analysis: Into 2026",
     "section": "Continuing cleaning",
-    "text": "Continuing cleaning\nAnd now we pick up with code from house-cover-filter:\n\nAggregating per cycle\nWith this unified column, we can now group rows by candidate_filer_ident and election_cycle to get what each candidate spent in a year, including their SPAC(s) spending, if applicable.\nNOTE: We don’t need to add candidates that are on the ballot but not in the cover data because our goal here is to just add total spending.\n\n\nExpand this to see code\ncand_expend_per_year_sums &lt;- cover_cut |&gt;\n  group_by(election_cycle, candidate_filer_ident) |&gt;\n  summarize(total_expend = sum(totalExpendAmount), .groups=\"drop\") |&gt;\n  mutate(total_expend = round(total_expend, 2))",
+    "text": "Continuing cleaning\nAnd now we pick up with code from house-cover-filter:\n\nAggregating per cycle\nWe can use candidate_filer_ident and election_cycle from the cover data to get what each candidate spent in a year, including their SPAC(s) spending, if applicable.\nNOTE: We don’t need to add candidates that are on the ballot but not in the cover data because our goal here is to just add total spending.\n\n\nExpand this to see code\ncand_expend_per_year_sums &lt;- cover_post30day |&gt;\n  group_by(election_cycle, candidate_filer_ident) |&gt;\n  summarize(total_expend = sum(totalExpendAmount), .groups=\"drop\") |&gt;\n  mutate(total_expend = round(total_expend, 2))",
     "crumbs": [
       "Analysis: Into 2026"
     ]
@@ -404,7 +404,7 @@
     "href": "04-dp-house-2026.html#check-total-spending",
     "title": "Analysis: Into 2026",
     "section": "Check total spending",
-    "text": "Check total spending\nFirst we need to total spending by cycle.\n\n\nExpand this to see code\nmidyr_spdnding &lt;- cand_expend_per_year_adjusted |&gt; \n  group_by(election_cycle) |&gt; \n  summarize(midyr_spending_adjusted = sum(total_expend_adjusted))\n\nmidyr_spdnding\n\n\n\n  \n\n\n\nAnd chart it.\n\n\nExpand this to see code\nmidyr_house_spending_bar_chart &lt;- plot_ly(\n  data = midyr_spdnding,\n  x = ~election_cycle,\n  y = ~midyr_spending_adjusted,\n  type = \"bar\",\n  text = ~paste(\"$\", formatC(midyr_spending_adjusted, format = \"f\", big.mark = \",\", digits = 0))\n) |&gt;\n  layout(\n    title = \"Midyear House Spending through June by Cycle\",\n    margin = list(t = 80),\n    xaxis = list(title = \"Election Cycle\"),\n    yaxis = list(title = \"Total Spending\",\n                 tickprefix = \"$\",\n                 range = c(0, 110000000),\n                 tick0 = 0,\n                 dtick = 20000000)\n  )\n\nmidyr_house_spending_bar_chart",
+    "text": "Check total spending\nFirst we need to total spending by cycle.\n\n\nExpand this to see code\nmidyr_spdnding &lt;- cand_expend_per_year_adjusted |&gt; \n  group_by(election_cycle) |&gt; \n  summarize(midyr_spending_adjusted = sum(total_expend_adjusted))\n\nmidyr_spdnding\n\n\n\n  \n\n\n\nAnd then chart it.\n\n\nExpand this to see code\nmidyr_house_spending_bar_chart &lt;- plot_ly(\n  data = midyr_spdnding,\n  x = ~election_cycle,\n  y = ~midyr_spending_adjusted,\n  type = \"bar\",\n  text = ~paste(\"$\", formatC(midyr_spending_adjusted, format = \"f\", big.mark = \",\", digits = 0))\n) |&gt;\n  layout(\n    title = \"House Spending excluding 8-day reports on election Years\",\n    margin = list(t = 80),\n    xaxis = list(title = \"Election Cycle\"),\n    yaxis = list(title = \"Total Spending\",\n                 tickprefix = \"$\",\n                 range = c(0, 140000000),\n                 tick0 = 0,\n                 dtick = 20000000)\n  )\n\nmidyr_house_spending_bar_chart",
     "crumbs": [
       "Analysis: Into 2026"
     ]
