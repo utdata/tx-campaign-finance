@@ -304,7 +304,7 @@
     "href": "04-dp-house-2026.html",
     "title": "Analysis: Into 2026",
     "section": "",
-    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\nResources for this include the filing schedules.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through the “30th day before the November 3, 2026, general election” report with ending date of period covered being September 24, 2026. The data was pulled on Oct. 6th.",
+    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\nResources for this include the filing schedules.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through the “8th day before the November 3, 2026, general election” report with ending date of period covered being October 26, 2026. The data was pulled on Oct. 28th.",
     "crumbs": [
       "Analysis: Into 2026"
     ]
@@ -314,7 +314,7 @@
     "href": "04-dp-house-2026.html#goal",
     "title": "Analysis: Into 2026",
     "section": "",
-    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\nResources for this include the filing schedules.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through the “30th day before the November 3, 2026, general election” report with ending date of period covered being September 24, 2026. The data was pulled on Oct. 6th.",
+    "text": "Our goal here is to see how overall spending in the 2026 cycle (to date) compares to previous election cycles.\nOur challenge is our cleaned data has already removed the submission date. We have to intercept that cleaning process from 03-dp-house-cover-filter before aggregation, and then pick up from there.\nResources for this include the filing schedules.\n\n\n\n\n\n\nNoteAdjusted for inflation\n\n\n\nAll “Total spending” currency values have been adjusted for inflation to 2024 spending.\n\n\n\n\n\n\n\n\nWarning2026 is incomplete\n\n\n\nAll “Total spending” currency values for 2026 are through the “8th day before the November 3, 2026, general election” report with ending date of period covered being October 26, 2026. The data was pulled on Oct. 28th.",
     "crumbs": [
       "Analysis: Into 2026"
     ]
