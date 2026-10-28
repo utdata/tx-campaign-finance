@@ -278,7 +278,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#cover-data" id="toc-cover-data" class="nav-link" data-scroll-target="#cover-data">Cover data</a></li>
   <li><a href="#filing-schedules" id="toc-filing-schedules" class="nav-link" data-scroll-target="#filing-schedules">Filing schedules</a></li>
   </ul></li>
-  <li><a href="#data-through-the-30-day-report" id="toc-data-through-the-30-day-report" class="nav-link" data-scroll-target="#data-through-the-30-day-report">Data through the 30-day report</a></li>
+  <li><a href="#data-through-the-8-day-report" id="toc-data-through-the-8-day-report" class="nav-link" data-scroll-target="#data-through-the-8-day-report">Data through the 8-day report</a></li>
   <li><a href="#continuing-cleaning" id="toc-continuing-cleaning" class="nav-link" data-scroll-target="#continuing-cleaning">Continuing cleaning</a>
   <ul class="collapse">
   <li><a href="#aggregating-per-cycle" id="toc-aggregating-per-cycle" class="nav-link" data-scroll-target="#aggregating-per-cycle">Aggregating per cycle</a></li>
@@ -403,15 +403,23 @@ date (4): beginning_date, ending_dt, due_dt, election_due_dt
 </div>
 <details class="code-fold">
 <summary>Expand this to see code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># filter to get 30-day dates</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># filter to get 30-day dates, which we aren't using now</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>filing_30day <span class="ot">&lt;-</span> filing_raw <span class="sc">|&gt;</span> </span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(election_type <span class="sc">==</span> <span class="st">"general"</span>,</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>         year <span class="sc">&gt;=</span> <span class="dv">2016</span>,</span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>         type_of_report <span class="sc">==</span> <span class="st">"E30DAYBEF"</span>) <span class="sc">|&gt;</span> </span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(year, <span class="at">ending_30_Dt =</span> ending_dt, <span class="at">due_30_Dt =</span> due_dt)</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># peek</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>filing_30day</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># filter to get 8-day dates</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>filing_08day <span class="ot">&lt;-</span> filing_raw <span class="sc">|&gt;</span> </span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(election_type <span class="sc">==</span> <span class="st">"general"</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>         year <span class="sc">&gt;=</span> <span class="dv">2016</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>         type_of_report <span class="sc">==</span> <span class="st">"E08DAYBEF"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(year, <span class="at">ending_08_Dt =</span> ending_dt, <span class="at">due_08_Dt =</span> due_dt)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># peek</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>filing_30day</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div data-pagedtable="false">
@@ -420,21 +428,32 @@ date (4): beginning_date, ending_dt, due_dt, election_due_dt
   </script>
 </div>
 </div>
+<details class="code-fold">
+<summary>Expand this to see code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>filing_08day</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["year"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["ending_08_Dt"],"name":[2],"type":["date"],"align":["right"]},{"label":["due_08_Dt"],"name":[3],"type":["date"],"align":["right"]}],"data":[{"1":"2016","2":"2016-10-29","3":"2016-10-31"},{"1":"2018","2":"2018-10-27","3":"2018-10-29"},{"1":"2020","2":"2020-10-24","3":"2020-10-26"},{"1":"2022","2":"2022-10-29","3":"2022-10-31"},{"1":"2024","2":"2024-10-26","3":"2024-10-28"},{"1":"2026","2":"2026-10-24","3":"2026-10-26"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
 </div>
 </section>
 </section>
-<section id="data-through-the-30-day-report" class="level2">
-<h2 class="anchored" data-anchor-id="data-through-the-30-day-report">Data through the 30-day report</h2>
-<p>Our challenge here is how to compare the same time periods across multiple election cycles when this current 2026 cycle is not yet complete. What I did here is exclude reports with a staring period date after the end of the 30-day reporting. This captures mostly 8-day reports and some finals that started after the 30 day report.</p>
-<p>How? We have a column for each report called “election_cycle” which is the year of the election. I have filing dates for the 30-day reports for general elections in those year. I use that ending period date to find reports after it and filter them out.</p>
+<section id="data-through-the-8-day-report" class="level2">
+<h2 class="anchored" data-anchor-id="data-through-the-8-day-report">Data through the 8-day report</h2>
+<p>Our challenge here is how to compare the same time periods across multiple election cycles when this current 2026 cycle is not yet complete. What I did here is exclude reports with a staring period date after the end of the 8-day reporting period.</p>
+<p>How? We have a column for each report called “election_cycle” which is the year of the election. I have filing dates for the 8-day reports for general elections in those year. I use that ending period date to find reports after it and filter them out.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Expand this to see code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># period start date after 30-day period</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>cover_post30day <span class="ot">&lt;-</span> cover <span class="sc">|&gt;</span> </span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(receivedDt) <span class="sc">|&gt;</span> </span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(filing_30day, <span class="at">by =</span> <span class="fu">join_by</span>(election_cycle <span class="sc">==</span> year)) <span class="sc">|&gt;</span> </span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(periodStartDt <span class="sc">&gt;</span> ending_30_Dt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># period start date after 8-day period</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>cover_post08day <span class="ot">&lt;-</span> cover <span class="sc">|&gt;</span> </span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(receivedDt) <span class="sc">|&gt;</span> </span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(filing_08day, <span class="at">by =</span> <span class="fu">join_by</span>(election_cycle <span class="sc">==</span> year)) <span class="sc">|&gt;</span> </span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter_out</span>(periodStartDt <span class="sc">&gt;</span> ending_08_Dt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -448,10 +467,10 @@ date (4): beginning_date, ending_dt, due_dt, election_due_dt
 <div class="cell">
 <details class="code-fold">
 <summary>Expand this to see code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>cand_expend_per_year_sums <span class="ot">&lt;-</span> cover_post30day <span class="sc">|&gt;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(election_cycle, candidate_filer_ident) <span class="sc">|&gt;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">total_expend =</span> <span class="fu">sum</span>(totalExpendAmount), <span class="at">.groups=</span><span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">total_expend =</span> <span class="fu">round</span>(total_expend, <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>cand_expend_per_year_sums <span class="ot">&lt;-</span> cover_post08day <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(election_cycle, candidate_filer_ident) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">total_expend =</span> <span class="fu">sum</span>(totalExpendAmount), <span class="at">.groups=</span><span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">total_expend =</span> <span class="fu">round</span>(total_expend, <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -470,23 +489,23 @@ date (4): beginning_date, ending_dt, due_dt, election_due_dt
 <div class="cell">
 <details class="code-fold">
 <summary>Expand this to see code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># set target year</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>target_year <span class="ot">&lt;-</span> <span class="dv">2024</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>cand_expend_per_year_adjusted <span class="ot">&lt;-</span> cand_expend_per_year_sums <span class="sc">|&gt;</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_expend_adjusted =</span> <span class="fu">case_when</span>(</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2016</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2016</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2018</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2018</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2020</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2020</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2022</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2022</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2024</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2024</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2026</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2024</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year)</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(total_expend_adjusted, <span class="at">.after =</span> total_expend) </span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>cand_expend_per_year_adjusted <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># set target year</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>target_year <span class="ot">&lt;-</span> <span class="dv">2024</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>cand_expend_per_year_adjusted <span class="ot">&lt;-</span> cand_expend_per_year_sums <span class="sc">|&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_expend_adjusted =</span> <span class="fu">case_when</span>(</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2016</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2016</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2018</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2018</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2020</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2020</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2022</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2022</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2024</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2024</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year),</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>      election_cycle <span class="sc">==</span> <span class="dv">2026</span> <span class="sc">~</span> <span class="fu">adjust_inflation</span>(total_expend, <span class="dv">2024</span>, <span class="st">"USD"</span>, <span class="at">to_year =</span> target_year)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">relocate</span>(total_expend_adjusted, <span class="at">.after =</span> total_expend) </span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>cand_expend_per_year_adjusted <span class="sc">|&gt;</span> <span class="fu">glimpse</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -496,7 +515,7 @@ date (4): beginning_date, ending_dt, due_dt, election_due_dt
 <div class="cell">
 <details class="code-fold">
 <summary>Expand this to see code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>cand_expend_per_year_adjusted <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/cover-midyear-cut.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>cand_expend_per_year_adjusted <span class="sc">|&gt;</span> <span class="fu">write_rds</span>(<span class="st">"data-processed/cover-midyear-cut.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -506,16 +525,16 @@ date (4): beginning_date, ending_dt, due_dt, election_due_dt
 <div class="cell">
 <details class="code-fold">
 <summary>Expand this to see code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>midyr_spdnding <span class="ot">&lt;-</span> cand_expend_per_year_adjusted <span class="sc">|&gt;</span> </span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(election_cycle) <span class="sc">|&gt;</span> </span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">midyr_spending_adjusted =</span> <span class="fu">sum</span>(total_expend_adjusted))</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>midyr_spdnding</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>midyr_spdnding <span class="ot">&lt;-</span> cand_expend_per_year_adjusted <span class="sc">|&gt;</span> </span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(election_cycle) <span class="sc">|&gt;</span> </span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">midyr_spending_adjusted =</span> <span class="fu">sum</span>(total_expend_adjusted))</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>midyr_spdnding</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["election_cycle"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["midyr_spending_adjusted"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"2016","2":"78261890"},{"1":"2018","2":"76078845"},{"1":"2020","2":"75675135"},{"1":"2022","2":"86718424"},{"1":"2024","2":"116244818"},{"1":"2026","2":"79800428"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["election_cycle"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["midyr_spending_adjusted"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"2016","2":"82475793"},{"1":"2018","2":"86067447"},{"1":"2020","2":"106054927"},{"1":"2022","2":"94275429"},{"1":"2024","2":"128408302"},{"1":"2026","2":"100124115"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
@@ -524,29 +543,29 @@ date (4): beginning_date, ending_dt, due_dt, election_due_dt
 <div class="cell">
 <details class="code-fold">
 <summary>Expand this to see code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>midyr_house_spending_bar_chart <span class="ot">&lt;-</span> <span class="fu">plot_ly</span>(</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> midyr_spdnding,</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="sc">~</span>election_cycle,</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="sc">~</span>midyr_spending_adjusted,</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"bar"</span>,</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">text =</span> <span class="sc">~</span><span class="fu">paste</span>(<span class="st">"$"</span>, <span class="fu">formatC</span>(midyr_spending_adjusted, <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">digits =</span> <span class="dv">0</span>))</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layout</span>(</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"House Spending excluding 8-day reports on election Years"</span>,</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">margin =</span> <span class="fu">list</span>(<span class="at">t =</span> <span class="dv">80</span>),</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">xaxis =</span> <span class="fu">list</span>(<span class="at">title =</span> <span class="st">"Election Cycle"</span>),</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">yaxis =</span> <span class="fu">list</span>(<span class="at">title =</span> <span class="st">"Total Spending"</span>,</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>                 <span class="at">tickprefix =</span> <span class="st">"$"</span>,</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>                 <span class="at">range =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">140000000</span>),</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>                 <span class="at">tick0 =</span> <span class="dv">0</span>,</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>                 <span class="at">dtick =</span> <span class="dv">20000000</span>)</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>midyr_house_spending_bar_chart</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>midyr_house_spending_bar_chart <span class="ot">&lt;-</span> <span class="fu">plot_ly</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> midyr_spdnding,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="sc">~</span>election_cycle,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="sc">~</span>midyr_spending_adjusted,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"bar"</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">text =</span> <span class="sc">~</span><span class="fu">paste</span>(<span class="st">"$"</span>, <span class="fu">formatC</span>(midyr_spending_adjusted, <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">digits =</span> <span class="dv">0</span>))</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layout</span>(</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"House Spending through 8-day Reports on Election Years"</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">margin =</span> <span class="fu">list</span>(<span class="at">t =</span> <span class="dv">80</span>),</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">xaxis =</span> <span class="fu">list</span>(<span class="at">title =</span> <span class="st">"Election Cycle"</span>),</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">yaxis =</span> <span class="fu">list</span>(<span class="at">title =</span> <span class="st">"Total Spending"</span>,</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>                 <span class="at">tickprefix =</span> <span class="st">"$"</span>,</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>                 <span class="at">range =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">140000000</span>),</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>                 <span class="at">tick0 =</span> <span class="dv">0</span>,</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>                 <span class="at">dtick =</span> <span class="dv">20000000</span>)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>midyr_house_spending_bar_chart</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div class="plotly html-widget html-fill-item" id="htmlwidget-aaba2f01dcc936575e6b" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-aaba2f01dcc936575e6b">{"x":{"visdat":{"4bb1429f9c5f":["function () ","plotlyVisDat"]},"cur_data":"4bb1429f9c5f","attrs":{"4bb1429f9c5f":{"x":{},"y":{},"text":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar"}},"layout":{"margin":{"b":40,"l":60,"t":80,"r":10},"title":"House Spending excluding 8-day reports on election Years","xaxis":{"domain":[0,1],"automargin":true,"title":"Election Cycle"},"yaxis":{"domain":[0,1],"automargin":true,"title":"Total Spending","tickprefix":"$","range":[0,140000000],"tick0":0,"dtick":20000000},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[2016,2018,2020,2022,2024,2026],"y":[78261889.719999939,76078845.230000094,75675135.050000057,86718424.190000072,116244817.89999995,79800427.749999955],"text":["$ 78,261,890","$ 76,078,845","$ 75,675,135","$ 86,718,424","$ 116,244,818","$ 79,800,428"],"type":"bar","marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-58331c4af3c07af645a2" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-58331c4af3c07af645a2">{"x":{"visdat":{"152a6f625974":["function () ","plotlyVisDat"]},"cur_data":"152a6f625974","attrs":{"152a6f625974":{"x":{},"y":{},"text":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar"}},"layout":{"margin":{"b":40,"l":60,"t":80,"r":10},"title":"House Spending through 8-day Reports on Election Years","xaxis":{"domain":[0,1],"automargin":true,"title":"Election Cycle"},"yaxis":{"domain":[0,1],"automargin":true,"title":"Total Spending","tickprefix":"$","range":[0,140000000],"tick0":0,"dtick":20000000},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[2016,2018,2020,2022,2024,2026],"y":[82475793.159999877,86067447.460000157,106054926.76999997,94275428.520000041,128408302.31999996,100124115.43999995],"text":["$ 82,475,793","$ 86,067,447","$ 106,054,927","$ 94,275,429","$ 128,408,302","$ 100,124,115"],"type":"bar","marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 
