@@ -105,7 +105,13 @@ for (cycle in election_cycles) {
                        "<br><b>Status</b>: ", str_to_sentence(df$district_contested))
   
   contested_districts_maps[[cycle]] <- leaflet() |>
-    addProviderTiles("CartoDB.Positron") |>
+    addTiles(
+      urlTemplate = paste0(
+        "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=",
+        Sys.getenv("CARTO_MAPS_API_KEY")
+      ),
+      attribution = "&copy; OpenStreetMap contributors &copy; CARTO"
+    ) |>
     setView(-99.9018, 31.9686, zoom=6) |>
     addPolygons(
       data = df,
