@@ -55,30 +55,39 @@ Import the filing schedule
 # import schedule
 filing_raw <- read_csv("data-processed/filing-schedules.csv")
 
-# filter to get 30-day dates
+# filter to get 30-day dates, which we aren't using now
 filing_30day <- filing_raw |> 
   filter(election_type == "general",
          year >= 2016,
          type_of_report == "E30DAYBEF") |> 
   select(year, ending_30_Dt = ending_dt, due_30_Dt = due_dt)
 
+# filter to get 8-day dates
+filing_08day <- filing_raw |> 
+  filter(election_type == "general",
+         year >= 2016,
+         type_of_report == "E08DAYBEF") |> 
+  select(year, ending_08_Dt = ending_dt, due_08_Dt = due_dt)
+
+
 # peek
 filing_30day
+filing_08day
 
 ```
 
-## Data through the 30-day report
+## Data through the 8-day report
 
-Our challenge here is how to compare the same time periods across multiple election cycles when this current 2026 cycle is not yet complete. What I did here is exclude reports with a staring period date after the end of the 30-day reporting. This captures mostly 8-day reports and some finals that started after the 30 day report.
+Our challenge here is how to compare the same time periods across multiple election cycles when this current 2026 cycle is not yet complete. What I did here is exclude reports with a staring period date after the end of the 8-day reporting period.
 
-How? We have a column for each report called "election_cycle" which is the year of the election. I have filing dates for the 30-day reports for general elections in those year. I use that ending period date to find reports after it and filter them out.
+How? We have a column for each report called "election_cycle" which is the year of the election. I have filing dates for the 8-day reports for general elections in those year. I use that ending period date to find reports after it and filter them out.
 
 ```{r}
-# period start date after 30-day period
-cover_post30day <- cover |> 
+# period start date after 8-day period
+cover_post08day <- cover |> 
   arrange(receivedDt) |> 
-  left_join(filing_30day, by = join_by(election_cycle == year)) |> 
-  filter_out(periodStartDt > ending_30_Dt)
+  left_join(filing_08day, by = join_by(election_cycle == year)) |> 
+  filter_out(periodStartDt > ending_08_Dt)
 ```
 
 
@@ -95,7 +104,7 @@ We can use `candidate_filer_ident` and `election_cycle` from the cover data to g
 ```{r}
 #| label: grouping-cand-and-spac-spending-by-year
 
-cand_expend_per_year_sums <- cover_post30day |>
+cand_expend_per_year_sums <- cover_post08day |>
   group_by(election_cycle, candidate_filer_ident) |>
   summarize(total_expend = sum(totalExpendAmount), .groups="drop") |>
   mutate(total_expend = round(total_expend, 2))
@@ -170,7 +179,7 @@ midyr_house_spending_bar_chart <- plot_ly(
   text = ~paste("$", formatC(midyr_spending_adjusted, format = "f", big.mark = ",", digits = 0))
 ) |>
   layout(
-    title = "House Spending excluding 8-day reports on election Years",
+    title = "House Spending through 8-day Reports on Election Years",
     margin = list(t = 80),
     xaxis = list(title = "Election Cycle"),
     yaxis = list(title = "Total Spending",

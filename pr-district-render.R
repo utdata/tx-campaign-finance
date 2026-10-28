@@ -1,6 +1,7 @@
 library(quarto)
 library(tidyverse)
 library(fs)
+library(beepr)
 
 # List of district inputs
 district_inputs <- 1:150 |> as.character()
@@ -31,3 +32,5 @@ file_move("pr-district-template_files", "_site/")
 
 #KH:: Okay, as far as I know this worked just fine, but I got this error message: Length of `path` must equal length of `new_path`
 
+# sound to note completion
+beepr::beep(4)
