@@ -2,7 +2,7 @@
 
 ### 2026 is incomplete
 
-All "Total spending" currency values for 2026 are through the "30th day before the
-November 3, 2026, general election" report with ending date of period covered being September 24, 2026. The data was pulled on Oct. 6th.
+All "Total spending" currency values for 2026 are through the "8th day before the
+November 3, 2026, general election" report with ending date of period covered being October 26, 2026. The data was pulled on Oct. 28th.
 
 :::

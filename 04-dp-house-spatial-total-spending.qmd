@@ -96,7 +96,13 @@ for (yr in election_cycles) {
   popup_text_wo_outliers <- paste0("<b>District</b>: ", as.character(curr_df_wo_outliers$seek_office_district), "<br><b>Total Spending</b>: $", as.character(curr_df_wo_outliers$total_expend_adjusted))
   
   spending_districts_over_time_w_outliers_graph_list[[as.character(yr)]] <- leaflet() |>
-    addProviderTiles("CartoDB.Positron") |>
+    addTiles(
+      urlTemplate = paste0(
+        "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=",
+        Sys.getenv("CARTO_MAPS_API_KEY")
+      ),
+      attribution = "&copy; OpenStreetMap contributors &copy; CARTO"
+    ) |>
     setView(-99.9018, 31.9686, zoom=6) |> 
     addPolygons(
       data = curr_df_w_outliers,
@@ -114,7 +120,13 @@ for (yr in election_cycles) {
     )
     
   spending_districts_over_time_wo_outliers_graph_list[[as.character(yr)]] <- leaflet() |>
-    addProviderTiles("CartoDB.Positron") |>
+    addTiles(
+      urlTemplate = paste0(
+        "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=",
+        Sys.getenv("CARTO_MAPS_API_KEY")
+      ),
+      attribution = "&copy; OpenStreetMap contributors &copy; CARTO"
+    ) |>
     setView(-99.9018, 31.9686, zoom=6) |> 
     addPolygons(
       data = curr_df_wo_outliers,

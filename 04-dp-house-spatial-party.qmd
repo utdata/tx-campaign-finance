@@ -141,7 +141,13 @@ create_political_party_map_for_year <- function(df, election_year, w_outlier_fla
   popup_text <- paste0("<b>District</b>: ", as.character(df_w_shape$seek_office_district), "<br><b>Total Spending</b>: ", dollar(df_w_shape$total_expend_adjusted))
   
   leaflet_map <- leaflet() |>
-    addProviderTiles("CartoDB.Positron") |>
+    addTiles(
+      urlTemplate = paste0(
+        "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=",
+        Sys.getenv("CARTO_MAPS_API_KEY")
+      ),
+      attribution = "&copy; OpenStreetMap contributors &copy; CARTO"
+    ) |>
     setView(-99.9018, 31.9686, zoom=6) |>
     addPolygons(
       data = df_w_shape,
